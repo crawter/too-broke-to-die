@@ -1,41 +1,99 @@
 # G0 baseline
 
-Recorded 2026-12-13 UTC. **The automated baseline ran; G0 is not a native-gameplay pass.** The engine builds and its requested tests pass. Native startup failed without a supported display. The PR #49 integration findings and the differences below remain review inputs, not fixes or silently approved tuning.
+Recorded 2026-12-14 UTC, continuing the supplied draft. **The automated baseline ran; G0 is not a native-gameplay pass.** The engine builds and its requested tests pass. The no-display launch failed; a subsequent rootless Xvfb/Mesa run successfully initialized native graphics, then the application rejected the incomplete content inventory and closed the window during startup rollback. Missing display support is no longer the blocker. The PR #49 integration findings and the differences below remain review inputs, not fixes or silently approved tuning.
 
 ## Source and procedure
 
-The requested base is `hexforge/auto/1900eae1-desktop-lifecycle-a2`, full revision **`bd6125fd2ea541479ab70f9a277b5b853a00969f`** (PR #49 head). The initial supplied checkout was README-only `d981c4c68bcb9e4b11a29ec71076e359f6d4ba7d`; its prerequisite failure was reported. Following the instruction to continue, the locally available requested revision was applied without fetching or reconstructing the engine. Command containers do not preserve branch/HEAD changes, so the delivered files contain that base plus the local delta listed below; the baseline command used the named revision as HEAD inside its disposable container.
+The requested engine base is `hexforge/auto/1900eae1-desktop-lifecycle-a2`, full revision **`bd6125fd2ea541479ab70f9a277b5b853a00969f`** (PR #49 head). This run started with the supplied draft at **`688d73bc90b1ab5715bd60b14781f6ebe4dfaef3`**, on `hexforge/auto/6db55bc3-g0-baseline-a2`. The draft is a restored snapshot, not a Git descendant of the engine base. `git diff --name-only bd6125fd2ea541479ab70f9a277b5b853a00969f` confirms exactly the nine implementation/report paths listed below differ. All other engine files match the user-named base. No work was rebuilt on main and no engine implementation was recreated.
 
-Before engine edits, the baseline command selected that exact source in the disposable container and created the required unchanged copy:
+Before the first edit in this run, the required unchanged draft copy was made and checked:
 
 ```sh
-git checkout -f -B baseline-source bd6125fd2ea541479ab70f9a277b5b853a00969f
 mkdir -p /tmp/tlr-g0-baseline && git archive HEAD | tar -x -C /tmp/tlr-g0-baseline
 git rev-parse HEAD
 cd /tmp/tlr-g0-baseline
 ```
 
-`git rev-parse HEAD` printed `bd6125fd2ea541479ab70f9a277b5b853a00969f`. All baseline commands in the next table ran in the archive copy, not in the edited tree. The archive excludes Git metadata and the local report. In particular, the inherited content test's generator could only rewrite the copied manifest.
+`git rev-parse HEAD` printed `688d73bc90b1ab5715bd60b14781f6ebe4dfaef3`. Each command container is fresh, so the archive command was repeated for each group of baseline commands. To distinguish the inherited mechanics from the draft, the same checks also ran on an independent archive of the exact PR #49 head:
 
-The setup provided Go **1.26.12**, Linux x86-64, a C compiler and the raylib native development dependencies. A subsequent environment command confirmed `go version go1.26.12 linux/amd64`, `Linux x86_64`, and unset `DISPLAY` and `WAYLAND_DISPLAY`. `xvfb-run` was unavailable. These are sandbox observations, not reference-hardware performance data.
+```sh
+mkdir -p /tmp/tlr-engine-baseline
+git archive bd6125fd2ea541479ab70f9a277b5b853a00969f | tar -x -C /tmp/tlr-engine-baseline
+git rev-parse bd6125fd2ea541479ab70f9a277b5b853a00969f
+cd /tmp/tlr-engine-baseline
+```
 
-Read before execution: the base README, `scripts/check.sh`, `docs/verification.md`, the manifest command/validator, the attached PDD §§2.1–2.9 and §§11–12, and PR #49's description and open findings. The base provides no Makefile, Taskfile, package scripts, CI workflow or `.golangci.yml`; the short commands are Go's package-scoped checks. The full check script is reserved for qualification.
+The second revision command printed `bd6125fd2ea541479ab70f9a277b5b853a00969f`. Both copies exclude Git metadata. The inherited content test's generator could only rewrite the engine archive's manifest, never the maintained artifact. Executables and temporary profiles stayed in command-owned temporary directories.
+
+The setup provided Go **1.26.12**, Linux x86-64, a C compiler and the raylib native development dependencies. Execution confirmed `go version go1.26.12 linux/amd64`, `Linux x86_64`, and unset `DISPLAY` and `WAYLAND_DISPLAY`. `command -v xvfb-run` initially found no executable. The native follow-up below provisions it without root privileges and records actual Xvfb launches. These are sandbox observations, not reference-hardware performance data.
+
+Read for this review: README, `scripts/check.sh`, `docs/verification.md`, the manifest command/validator/tests, the attached PDD R3 §§2.1–2.9 and §§11–12, PR #49's description/open findings, and the accepted R4 document in PR #50 (`e194cd53ac8d399a6ea3b645deb62d7d8b5f79d8`). R4 is the maintained requirements authority with the owner's later decisions; it is not rewritten here. Neither base nor draft provides a Makefile, Taskfile, package scripts, CI workflow or `.golangci.yml`; the short checks are Go's package-scoped commands. The full check script is reserved for qualification.
 
 ## Unchanged-tree commands and actual outcomes
 
-| Command | Exit / observed result |
-| --- | --- |
-| `git rev-parse HEAD` | 0; exact requested revision above. |
-| `go build ./...` | 0; successful compilation/linking. |
-| `go vet ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation` | 0; no diagnostics. |
-| `go test ./internal/tbtd/simulation ./internal/tbtd/campaign ./internal/tbtd/persistence ./internal/tbtd/session` | 0; simulation 53.305 s, campaign 2.087 s, persistence 9.554 s, session 13.445 s. These are test-command timings, not game duration. |
-| `go test ./internal/tbtd/content ./cmd/tbtdcontent` | 0; content 28.738 s; the inherited command package had no test files. |
-| `go test -race ./internal/tbtd/session ./internal/tbtd/desktop` | 0; session 68.497 s, desktop 32.261 s. No race reported in executed tests; this does not cover a running native frame loop. |
-| `go build -o tbtd ./cmd/tbtd` | 0; native executable built in the temporary copy only. |
-| `XDG_DATA_HOME="$(mktemp -d)" timeout 15s ./tbtd --windowed` | 1, **not a timeout**. Raylib 6.2 began initialization, GLFW reported error 65550, `Failed to detect any supported platform`, followed by platform initialization failure. The application reported `GraphicsUnavailable` and a diagnostic-log location. No playable frame or successful native shutdown was observed. |
-| `XDG_DATA_HOME="$(mktemp -d)" timeout 15s xvfb-run -a ./tbtd --windowed` | Not run: `command -v xvfb-run` found no executable. No Xvfb success is inferred. |
+All commands below ran in both temporary trees before this run's first edit. Timings are test-command output, not game duration.
 
-The baseline wrapper continued after each command, printing its exit status. The wrapper's overall exit 0 does **not** turn the native startup exit 1 into a pass. No display, audio-device, input-device or GPU performance qualification ran.
+| Command | PR #49 engine archive | Supplied unchanged draft archive |
+| --- | --- | --- |
+| Revision identification | 0; `git rev-parse bd6125fd2ea541479ab70f9a277b5b853a00969f` printed the exact engine revision. | 0; `git rev-parse HEAD` printed `688d73bc90b1ab5715bd60b14781f6ebe4dfaef3`. |
+| `go build ./...` | 0. | 0. |
+| `go vet ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation` | 0; no diagnostics. | 0; no diagnostics. |
+| `go test ./internal/tbtd/simulation ./internal/tbtd/campaign ./internal/tbtd/persistence ./internal/tbtd/session` | 0; simulation 73.928 s, campaign 2.323 s, persistence 13.124 s, session 22.161 s. | 0; simulation 64.718 s, campaign 2.258 s, persistence 12.372 s, session 18.080 s. |
+| `go test ./internal/tbtd/content ./cmd/tbtdcontent` | 0; content 36.209 s; command package had no test files. | 0; content 53.362 s, command 8.999 s. |
+| `go test -race ./internal/tbtd/session ./internal/tbtd/desktop` | 0; session 79.822 s, desktop 41.873 s. | 0; session 68.734 s, desktop 34.310 s. |
+| `go build -o tbtd ./cmd/tbtd` | 0. | 0. |
+| `XDG_DATA_HOME="$(mktemp -d)" timeout 15s ./tbtd --windowed` | 1, not a timeout; `GraphicsUnavailable` after GLFW platform initialization failed. | Same failure, exit 1, not a timeout. |
+| `XDG_DATA_HOME="$(mktemp -d)" timeout 15s xvfb-run -a ./tbtd --windowed` | Initially not run; native follow-up below ran it: exit 1, `ContentInvalid`. | Initially not run; native follow-up below ran it: exit 1, `ContentInvalid`. |
+
+Both initial no-display launches initialized raylib 6.2, then GLFW reported error 65550, `Failed to detect any supported platform`, followed by platform initialization failure. The application reported `GraphicsUnavailable` and a diagnostic-log location. No playable frame or normal native window shutdown was observed. The startup wrappers printed the application's exit status; wrapper exit 0 is **not** a startup pass. No display, audio-device, input-device or GPU performance qualification ran. Race checks reported no race in executed tests, not in a running native frame loop.
+
+### Native follow-up with a working virtual display
+
+The missing-display finding was actively investigated rather than left at an absent `xvfb-run` executable. All preparation and execution stayed outside the maintained checkout:
+
+| Preparation / diagnostic | Observed outcome |
+| --- | --- |
+| System `apt-get update` / install attempt | Permission denied for `/var/lib/apt/lists/partial`; no sudo executable. The attempted launch without the package exited 127. |
+| Rootless APT update and download-only installation with user-owned lists/cache | Exit 0; Debian trixie packages downloaded, not installed into the system. An APT cleanup hook reported permission denied on the system cache; downloaded packages remained usable. |
+| Extracted `xvfb-run -a glxinfo -B` without a namespace | Exit 1; Xvfb could not execute the compiled-in `/usr/bin/xkbcomp` path. This was not a successful virtual display. |
+| PRoot wrapper experiment | Killed at the command's 600-second limit; no result or pass inferred. |
+| `unshare -Ur true` | Exit 0; user namespaces available. |
+| Extracted tools plus a merged `/usr/bin` bind mount inside `unshare -Urnm`, then `xvfb-run -a glxinfo -B` | Exit 0; real X11/GLX display, Mesa **25.0.7**, **llvmpipe (LLVM 19.1.7, 256 bits)**, OpenGL **4.5 core**, `Accelerated: no`. |
+
+The successful rootless method is reproduced in [verification instructions](verification.md#native-startup-with-a-virtual-display). It uses downloaded Xvfb **21.1.16** packages, existing Mesa software rendering, an isolated user/mount namespace, and temporary files only. PRoot is not required by that method. No GPU/reference-hardware performance result is claimed.
+
+Both source archives were recreated from their exact revisions and built with `go build -o tbtd ./cmd/tbtd` (exit 0). Inside each copied tree, after extracting tools and setting `TLR_NATIVE`, `LD_LIBRARY_PATH` and `LIBGL_ALWAYS_SOFTWARE=1`, the executed launch was:
+
+```sh
+timeout 25s unshare -Urnm sh -ec '
+  mount --bind "$TLR_NATIVE/bin" /usr/bin
+  profile=$(mktemp -d)
+  set +e
+  XDG_DATA_HOME="$profile" timeout 15s xvfb-run -a ./tbtd --windowed
+  result=$?
+  set -e
+  printf "Xvfb application exit: %s\\n" "$result"
+  test "$result" -eq 1
+'
+```
+
+The explicit exit-1 assertion records the observed startup failure, **not** acceptance of a playable game. Both launches finished before either timeout:
+
+| Source revision | Executable SHA-256 | Actual native result |
+| --- | --- | --- |
+| PR #49 `bd6125fd2ea541479ab70f9a277b5b853a00969f` | `ff56a44299fc24e85833b5cf6f06316a5b0089e95a99c2a5c693ecdefdc9e17f` | Exit 1, `ContentInvalid`, after successful native initialization and window rollback. |
+| Supplied draft `688d73bc90b1ab5715bd60b14781f6ebe4dfaef3` | `4a340935b4220b822a4351b02d6afad65a03181758a7e163ce7f44e31e5926ac` | Same exit 1 and startup/rollback behavior. |
+
+Raylib reported `Device initialized successfully`, X11 platform initialization, successful shader compilation, a **1280×720** window on a **1280×1024** virtual display, and loaded its default font. It then unloaded the default resources and reported `Window closed successfully`, followed by the application's `ContentInvalid` diagnostic. This establishes real native graphics acquisition and cleanup on the startup-failure path. The raylib default font is **not** a delivered Noto Sans face. No application frame, player input, playable scene, audio initialization or normal gameplay exit was reached.
+
+The maintained inventory contains **1,488 records, all non-final**, with **790 missing exports**, including **597 visual**, **3 font** and **190 audio/score** exports. All three required Noto Sans records have `final: false`, empty source/export paths and null file metadata. `assets.loadFonts` (`internal/tbtd/desktop/assets/fonts.go:106–122`) rejects the first required face before renderer/audio construction. This explains the first content barrier; visual loading would also reject the unfinished PNG exports (`textures.go:98–99`). No media status was forged, no fallback was substituted, and the manifest was not regenerated. Its SHA-256 remains `7cca8d71d10bfed6f987ec26daeb1778ccf1fc39859cf64286855e93d7b35ef9` in both archives and the maintained tree.
+
+Corroborating narrow tests ran uncached and passed:
+
+- `go test -v -count=1 ./internal/tbtd/desktop -run '^TestNativeCompositionRejectsMissingFinalFonts$'` — exit 0; verifies the same content rejection with a recording window and profile-lock rollback. It is not native-frame-loop coverage.
+- `go test -v -count=1 ./internal/tbtd/desktop/assets -run '^TestProductionMissingFontIsContentFailure$'` — exit 0; verifies the production inventory's missing required face.
+
+**Remaining prerequisite:** playable startup requires real delivered font and visual exports plus their authored integration. This baseline step records the inherited rejection; substituting proxies labelled final or weakening the native loader would violate the agreed manifest/media contract rather than verify the unchanged game. The downstream media integration and desktop recovery work must supply a playable candidate before native gameplay, input and normal-exit qualification can pass.
 
 ## PR #49 findings rechecked as review inputs
 
@@ -60,10 +118,10 @@ These desktop issues are recorded for the recovery work, not broadened into runt
 
 | Contract | Applicable values and behavior compared | Evidence / result |
 | --- | --- | --- |
-| §2.1 body capabilities | Two/one/zero legs: run **320/230/120**, jump **760/620/0**, evade **650/440/0**. Arms and legs independently gate their capabilities. | Covered by `TestBodyCapabilityBaseline` and inherited all-mask movement/limb tests. Actual movement, jumps, evades and melee are exercised, not merely constant-to-string mappings. |
+| §2.1 body capabilities | Two/one/zero legs: run **320/230/120**, jump **760/620/0**, evade **650/440/0**. Arms and legs independently gate their capabilities. | Covered by `TestBodyCapabilityBaseline` with independently specified expectations for all 16 masks, plus inherited movement/limb tests. Actual movement, jumps, evades and melee are exercised, not merely constant-to-string mappings. |
 | §2.1 jump, gravity and determinism | **120 Hz** fixed integration; jump buffer **15** ticks; forgiveness **12** ticks (allowed at age 12, rejected at 13); one jump per contact; release cap **280**; gravity **2200**; downward cap **1000**. Invalid ticks do not mutate state. | Covered by `TestMovementTimingBaseline`, `TestJumpArcReleaseAndNoDoubleJump`, `TestForgivenessAndBufferedLanding`, `TestMotionDeterminismAndInvalidInput` and combat/limb rollback tests. Buffer is usable at age 14 and expires at 15. |
 | §2.1 drop and evade | Down+jump excludes a marked one-way platform for **22** ticks. Evade lasts **22**, ordinary immunity the first **15**, cooldown **78** starting on launch; requires a leg, free action and expired cooldown; solid cover and lethal volumes still apply. | Covered by timing/capability baseline tests, inherited action-priority tests, `TestEvasionCooldownWallImmunityAndLethal`, `TestLethalChecksCommittedTravel` and `TestCrusherIsLethalDuringEvasion`. |
-| §2.1 action control | Attacks limit running to **80%**; interaction/removal/hurt/death block horizontal input. Existing velocity brakes toward zero rather than being instantaneously erased. | Source: `movement.go` action/velocity branch. Inherited action/combat movement tests cover committed movement and cancellation. Instant stopping was not substituted for the existing solver. |
+| §2.1 action control | Attacks limit running to **80%**; interaction/removal/hurt/death block horizontal input. Existing velocity brakes toward zero rather than being instantaneously erased. | `TestBodyCapabilityBaseline` checks a running melee attack caps speed at **256/184/96** for two/one/zero legs, independently of arms. Source: `movement.go` action/velocity branch. Inherited action/combat movement tests cover committed movement and cancellation. Instant stopping was not substituted for the existing solver. |
 | §2.2 sockets/removal | Four independently selectable sockets; stationary grounded removal **350 ms = 42 ticks**; requires health **>8**, costs **8**; loose object and automatic carry if an arm remains; pain/blood/capability events. | Covered for all sockets by `TestLimbChannelsBaseline`, health 8/9 boundaries, `TestRemovalRejectionAndDamageBoundary` and `TestLimbOrderedEdgesWithinOneTick`. |
 | §2.2 replace/regenerate/interruption | Matching empty-socket replacement **400 ms = 48 ticks**. Held regeneration **1500 ms = 180 ticks** restores limbs, clears loose/carried state, advances generation and does not heal; full-body regeneration is refused. Interruption cancels channels. | Covered by channel baseline and inherited replacement/regeneration interruption/stale-generation tests. Completion and damage on the same tick use the existing completion-before-damage ordering; damage before completion cancels. RF-12 evidence-specific refusal is absent, as described below. |
 | §2.2 plate weight | Settled loose limbs weigh plates; airborne/carried/stale objects do not. Retrieval and regeneration remove weight. | Covered by `TestLimbProjectileBaseline`, `TestRegenerationRemovesPlateWeights`, `TestPlateWeightsLatchesAndRegeneration` and retrieval tests. A previously latched receptor is a separate persisted-in-attempt flag, not continued physical weight. |
@@ -86,35 +144,37 @@ These desktop issues are recorded for the recovery work, not broadened into runt
 3. **A limb is not immediately settled on every impact (§2.5).** A projectile-target impact clears damaging state but continues flight; first terrain impact bounces and second terrain impact (or the 240-tick limit) settles it. Source: `advanceLimbProjectiles`. Settled-only plate weighting is preserved. This distinction must not be hidden by presentation or by a regression test that assumes instant settlement.
 4. **Inherited content is not the new campaign.** The base catalogue and validation retain 100 credit-producing deeds, four institutions/bosses, 16 batch emergencies, NAR-01–12 and the old ending stages. Source, English catalogue, seven tickets, two encounters, L6/L8 checkpoints and the single ending still need the agreed data-driven campaign work. Passing inherited tests is not a completed Last Receipt playthrough.
 5. **RF-06 was a verified defect:** the inherited script ran `go mod tidy` and the implicit generator, and `TestGenerateManifestArtifact` rewrote the working checkout. The manifest split below addresses that behavior without accepting the missing media. No final export or rights review has been invented.
-6. **Native integration remains incomplete:** the PR review table above and missing final-font rejection prevent treating the display-free source results as a functioning native game. The real no-display launch stopped at graphics initialization, before fonts/audio/frame behavior could be observed.
+6. **Native integration remains incomplete:** the PR review table above and missing final-font rejection prevent treating the display-free source results as a functioning native game. The no-display launch stopped at graphics initialization. The subsequent real Xvfb launch passed graphics acquisition, then stopped with `ContentInvalid` before application frames/audio; missing required final fonts and visual exports are measured in the native follow-up above.
 
 ## Manifest change and post-edit evidence
 
 The local implementation delta against the requested base is limited to:
 
 - `cmd/tbtdcontent/main.go` and `main_test.go`: explicit `generate` versus `verify -mode dev-proxy|release`, root-confined atomic generation, real CLI tests in temporary inventories.
-- `internal/tbtd/content/manifest.go` and `manifest_test.go`: stored-artifact reader/validator, named modes, success/failure immutability tests, complete synthetic final-delivery fixtures and missing/altered/proxy/invalid metadata rejection.
+- `internal/tbtd/content/manifest.go` and `manifest_test.go`: stored-artifact reader/validator, named modes, success/failure immutability tests, complete synthetic final-delivery fixtures and missing/altered/proxy/invalid metadata rejection. Malformed-artifact cases include wrong field spelling, null scalar values, nested duplicate keys, invalid UTF-8 and oversized input.
 - **Outside the forecast:** `internal/tbtd/content/content.go`: share exact-field/duplicate-key validation while allowing the generated manifest's nullable pointer/slice fields and Go's untagged exported JSON field names. Authored document null rejection remains unchanged; its package tests pass.
 - `internal/tbtd/simulation/pdd_baseline_test.go`: observable mechanics and save-boundary regression tests, without production tuning.
 - `scripts/check.sh`: require an explicit verification mode, use `go mod tidy -diff`, never generate/repair the manifest.
 - This report and `docs/verification.md`.
 
-A recursive comparison to a fresh archive of `bd6125fd2ea5` reported exactly those nine paths as different/new. The rest of the delivered engine is the requested base. The maintained manifest was **not regenerated**.
+`git diff --name-only bd6125fd2ea541479ab70f9a277b5b853a00969f` reports exactly those nine paths as different/new. The rest of the delivered engine is the requested base. The maintained manifest was **not regenerated**; `git diff --exit-code 688d73bc90b1ab5715bd60b14781f6ebe4dfaef3 -- content/manifest.json go.mod go.sum` passed.
 
-Executed post-edit checks (all on the restored tree plus the implementation delta):
+This continuation retains the draft production implementation, strengthens the body/melee regression to all 16 independent arm/leg masks and the 80% attack cap, extends malformed-artifact immutability cases, and refreshes the evidence and R4 reference. No production mechanic was tuned.
+
+Executed post-edit checks (restored base plus the implementation delta; repeated after the final documentation edit):
 
 | Command | Actual result |
 | --- | --- |
 | `gofmt -l cmd/tbtdcontent/main.go cmd/tbtdcontent/main_test.go internal/tbtd/content/content.go internal/tbtd/content/manifest.go internal/tbtd/content/manifest_test.go internal/tbtd/simulation/pdd_baseline_test.go` | 0; no output after formatting. |
 | `go build ./...` | 0. |
 | `go vet ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation` | 0. |
-| `go test ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation` | 0; one uncached implementation run recorded command 10.703 s, content 51.112 s, simulation 57.299 s; a subsequent final recheck also passed. |
+| `go test ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation` | 0; uncached run recorded command 15.440 s, content 83.244 s, simulation 90.937 s; final recheck passed. |
 | `go test ./internal/tbtd/campaign ./internal/tbtd/persistence ./internal/tbtd/session ./internal/tbtd/desktop ./internal/tbtd/desktop/assets ./internal/tbtd/desktop/audio ./internal/tbtd/desktop/render ./cmd/tbtd` | 0 for all eight direct-consumer/entry packages. Their display-free results do not imply that display-dependent portions ran. |
 | `go run ./cmd/tbtdcontent verify -mode dev-proxy` | 0; `manifest verified (dev-proxy); no files written; manual qualification not implied`. |
 | `go run ./cmd/tbtdcontent verify -mode release` | 1, expected rejection of inherited unfinished delivery: `COMP-DECODERS: content invalid: rights evidence review is not complete`. This is **not** a release pass. Complete synthetic fixture tests separately exercise successful release verification and missing exports/proxy rejection. |
 | `sha256sum content/manifest.json` before and after both verification modes | Identical: `7cca8d71d10bfed6f987ec26daeb1778ccf1fc39859cf64286855e93d7b35ef9`. CLI tests also compare every fixture file's hash, mode and mtime after successful/failed verification. |
 | `sh -n scripts/check.sh` | 0. |
-| `git diff --check` | 0. The delivered source includes newly restored files; temporary archive comparison and explicit formatting checks supplement this tracked-diff check. |
+| `git diff --check` | 0; no whitespace diagnostics. |
 | `golangci-lint run ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation` | 1: nine inherited staticcheck findings, reproduced unchanged on a separate archive of the exact base. No new finding was reported. Details below. |
 
 The linter also ran on the unmodified base archive after discovering the findings: seven QF1003 tagged-switch suggestions in `content/campaign.go:250`, `content/geometry.go:1474`, `content/manifest.go:505,605`, `simulation/emergencies.go:244`, `simulation/recruitment_test.go:851`, `simulation/services.go:588`; two SA4000 expressions with stateful `bits.take` calls in `content/manifest.go:1000,1024`. Local insertions shift the four manifest locations to 517, 617, 1012 and 1036. These unrelated source lines were not rewritten or suppressed. No repository lint configuration or CI workflow exists in the base; the installed linter's defaults were used without weakening them.
@@ -123,7 +183,7 @@ No concurrent runtime package was changed relative to the requested base. The ba
 
 ## Unexecuted acceptance
 
-- Successful native startup and normal window exit, repeated close requests, real input polling, scene integration, device recovery and storage-error presentation: **unverified**, because the attempted native launch failed at graphics initialization and Xvfb was unavailable.
+- Playable native startup and normal gameplay exit, repeated close requests, real input polling, scene integration, device recovery and storage-error presentation: **unverified**. Xvfb/Mesa now works and actual native graphics acquisition/startup rollback ran on both source revisions, but the application exits with `ContentInvalid` before its first frame because required final media is absent. This is no longer an unavailable-display finding.
 - Physical controllers, audio-device behavior, real-display readability, production font/art/audio acceptance, complete campaign playthrough, 45–75 minute human first-clear duration and reference-hardware frame timing: **not run**. Automated tick tests are not substitutes.
 - G2–G5 and the comparison with an identifiable actual Astra build: **not run**. No Astra build was used or substituted.
 - Steam publication/account/upload: not performed and not authorized by this change. No platform beyond Linux/Steam was introduced.

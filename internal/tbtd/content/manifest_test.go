@@ -108,6 +108,19 @@ func TestVerifyManifestModesAndMalformedArtifacts(t *testing.T) {
 		{name: "unknown mode", mode: "production", wantError: true},
 		{name: "unknown metadata", mode: VerifyDevProxy, mutate: func(data []byte) []byte { return append([]byte(`{"unknown":true,`), data[1:]...) }, wantError: true},
 		{name: "duplicate metadata", mode: VerifyDevProxy, mutate: func(data []byte) []byte { return append([]byte(`{"schema_version":1,`), data[1:]...) }, wantError: true},
+		{name: "wrong field spelling", mode: VerifyDevProxy, mutate: func(data []byte) []byte {
+			return bytes.Replace(data, []byte(`"schema_version"`), []byte(`"Schema_Version"`), 1)
+		}, wantError: true},
+		{name: "null scalar metadata", mode: VerifyDevProxy, mutate: func(data []byte) []byte {
+			return bytes.Replace(data, []byte(`"schema_version": 1`), []byte(`"schema_version": null`), 1)
+		}, wantError: true},
+		{name: "nested duplicate metadata", mode: VerifyDevProxy, mutate: func(data []byte) []byte {
+			return bytes.Replace(data, []byte(`"id":`), []byte(`"id": "duplicate", "id":`), 1)
+		}, wantError: true},
+		{name: "invalid UTF-8", mode: VerifyDevProxy, mutate: func(data []byte) []byte { return append(data, 0xff) }, wantError: true},
+		{name: "oversized artifact", mode: VerifyDevProxy, mutate: func([]byte) []byte {
+			return bytes.Repeat([]byte(" "), maxDocumentBytes+1)
+		}, wantError: true},
 		{name: "trailing document", mode: VerifyDevProxy, mutate: func(data []byte) []byte { return append(data, []byte(` {}`)...) }, wantError: true},
 		{name: "malformed document", mode: VerifyDevProxy, mutate: func(data []byte) []byte { return data[:len(data)/2] }, wantError: true},
 	} {

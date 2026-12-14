@@ -1,6 +1,6 @@
 # Verification and evidence
 
-The Last Receipt targets Linux x86-64 and Steam. Automated source checks are not a claim of a finished campaign, accepted media, native-device qualification or Steam publication. The attached PDD revision 3, with the owner's corrections, defines the game and G0–G5 acceptance. The inherited engine still contains replacement content; see [G0 baseline](g0-baseline.md) for executed checks and deviations.
+The Last Receipt targets Linux x86-64 and Steam. Automated source checks are not a claim of a finished campaign, accepted media, native-device qualification or Steam publication. The accepted PDD revision 4 (`docs/the-last-receipt-pdd-r4.md` in PR #50, revision `e194cd53ac8d399a6ea3b645deb62d7d8b5f79d8`), with the owner's later decisions, defines the game and G0–G5 acceptance. That document is maintained separately; it is not copied or rewritten here. The inherited engine still contains replacement content; see [G0 baseline](g0-baseline.md) for executed checks and deviations.
 
 ## Manifest generation is an explicit write
 
@@ -71,7 +71,52 @@ git diff --check
 
 The command tests build the actual CLI once in a temporary directory and exercise explicit generation, both modes, missing artifacts/exports, altered exports and invalid metadata. They snapshot every fixture file's bytes, permissions and modification time to prove that verification does not write on success or failure. Content tests additionally use complete synthetic delivery fixtures to establish release-mode success and rejection of proxy records, changed/missing primary, source and additional exports, and forged digests. Those synthetic fixtures are tests, not production assets or rights evidence.
 
-The simulation regression file pins independently specified movement/body/channel/projectile/interaction values through observable ticks and tests all four service families and boss save acknowledgment. Inherited focused tests cover further mechanics; the comparison and gaps are recorded in the baseline report. Run race tests for any concurrent packages changed. Display-dependent checks must either run with a real display/Xvfb or explicitly report their unexecuted portions.
+The simulation regression file pins independently specified movement/body/channel/projectile/interaction values through observable ticks, exercises all 16 arm/leg masks independently (including the 80% running-attack cap), and tests all four service families and boss save acknowledgment. Inherited focused tests cover further mechanics; the comparison and gaps are recorded in the baseline report. Run race tests for any concurrent packages changed. Display-dependent checks must either run with a real display/Xvfb or explicitly report their unexecuted portions.
+
+## Native startup with a virtual display
+
+A working Xvfb display is not evidence that the application reached gameplay. Keep native launch results separate from source-test passes, and record both the application's exit code and the last initialization stage. The unchanged inherited inventory currently rejects startup after native window acquisition because required final media is missing; see the [native baseline follow-up](g0-baseline.md#native-follow-up-with-a-working-virtual-display).
+
+On a provisioned Linux machine, build and launch from an isolated source copy, keeping the executable beside its content:
+
+```sh
+mkdir -p /tmp/tlr-g0-baseline
+git archive HEAD | tar -x -C /tmp/tlr-g0-baseline
+cd /tmp/tlr-g0-baseline
+go build -o tbtd ./cmd/tbtd
+XDG_DATA_HOME="$(mktemp -d)" LIBGL_ALWAYS_SOFTWARE=1 \
+  timeout 15s xvfb-run -a ./tbtd --windowed
+```
+
+For this Debian sandbox, system package installation was denied but user/mount namespaces were available. The following rootless preparation was used successfully; it does not alter the game, install system packages, or need PRoot. It needs Debian APT sources, `dpkg-deb` and permitted `unshare -Urnm`/bind mounts. Run preparation and launch in the **same command container**:
+
+```sh
+cache="$HOME/.cache/tlr-native"
+mkdir -p "$cache/lists/partial" "$cache/archives/partial"
+apt-get -o "Dir::State::lists=$cache/lists" \
+  -o "Dir::Cache::archives=$cache/archives" -o Debug::NoLocking=1 update
+apt-get -o "Dir::State::lists=$cache/lists" \
+  -o "Dir::Cache::archives=$cache/archives" -o Debug::NoLocking=1 \
+  -o APT::Get::Download-Only=true -y --no-install-recommends \
+  install xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils
+native=$(mktemp -d)
+for package in "$cache/archives/"*.deb; do
+  case "$package" in */proot_*|*/libtalloc2_*) continue ;; esac
+  dpkg-deb -x "$package" "$native"
+done
+mkdir "$native/bin"
+cp -a /usr/bin/. "$native/bin/"
+cp -a "$native/usr/bin/." "$native/bin/"
+export TLR_NATIVE="$native"
+export LD_LIBRARY_PATH="$native/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LIBGL_ALWAYS_SOFTWARE=1
+timeout 25s unshare -Urnm sh -ec '
+  mount --bind "$TLR_NATIVE/bin" /usr/bin
+  xvfb-run -a glxinfo -B
+'
+```
+
+The private `/usr/bin` mount lets Xvfb execute its compiled-in `xkbcomp` path without writing to the host's `/usr/bin`. In the copied source tree, use that same namespace for `XDG_DATA_HOME="$(mktemp -d)" timeout 15s xvfb-run -a ./tbtd --windowed`. In this run `glxinfo` reported Mesa llvmpipe with no acceleration, and both the PR #49 and draft application launches exited 1 with `ContentInvalid` after window initialization/rollback. A timeout (124), startup error (1), missing command (127), or preparation failure is not a playable-startup pass. Do not bypass media validation to change that result.
 
 ## Evidence rules
 

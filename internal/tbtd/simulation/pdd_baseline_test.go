@@ -21,19 +21,33 @@ func TestBodyCapabilityBaseline(t *testing.T) {
 		name             string
 		limbs            LimbMask
 		run, jump, evade float64
+		attackRun        float64
 		damage           int
 		reach            float64
 		recovery         int
 	}{
-		{name: "intact", limbs: AllLimbs, run: 320, jump: 760, evade: 650, damage: 22, reach: 48, recovery: 30},
-		{name: "left limbs", limbs: LeftArm | LeftLeg, run: 230, jump: 620, evade: 440, damage: 16, reach: 48, recovery: 30},
-		{name: "right limbs", limbs: RightArm | RightLeg, run: 230, jump: 620, evade: 440, damage: 16, reach: 48, recovery: 30},
-		{name: "no limbs", run: 120, damage: 10, reach: 32, recovery: 36},
+		{name: "intact", limbs: AllLimbs, run: 320, jump: 760, evade: 650, attackRun: 256, damage: 22, reach: 48, recovery: 30},
+		{name: "both arms and left leg", limbs: LeftArm | RightArm | LeftLeg, run: 230, jump: 620, evade: 440, attackRun: 184, damage: 22, reach: 48, recovery: 30},
+		{name: "both arms and right leg", limbs: LeftArm | RightArm | RightLeg, run: 230, jump: 620, evade: 440, attackRun: 184, damage: 22, reach: 48, recovery: 30},
+		{name: "both arms without legs", limbs: LeftArm | RightArm, run: 120, attackRun: 96, damage: 22, reach: 48, recovery: 30},
+		{name: "left arm and both legs", limbs: LeftArm | LeftLeg | RightLeg, run: 320, jump: 760, evade: 650, attackRun: 256, damage: 16, reach: 48, recovery: 30},
+		{name: "left limbs", limbs: LeftArm | LeftLeg, run: 230, jump: 620, evade: 440, attackRun: 184, damage: 16, reach: 48, recovery: 30},
+		{name: "left arm and right leg", limbs: LeftArm | RightLeg, run: 230, jump: 620, evade: 440, attackRun: 184, damage: 16, reach: 48, recovery: 30},
+		{name: "left arm without legs", limbs: LeftArm, run: 120, attackRun: 96, damage: 16, reach: 48, recovery: 30},
+		{name: "right arm and both legs", limbs: RightArm | LeftLeg | RightLeg, run: 320, jump: 760, evade: 650, attackRun: 256, damage: 16, reach: 48, recovery: 30},
+		{name: "right arm and left leg", limbs: RightArm | LeftLeg, run: 230, jump: 620, evade: 440, attackRun: 184, damage: 16, reach: 48, recovery: 30},
+		{name: "right limbs", limbs: RightArm | RightLeg, run: 230, jump: 620, evade: 440, attackRun: 184, damage: 16, reach: 48, recovery: 30},
+		{name: "right arm without legs", limbs: RightArm, run: 120, attackRun: 96, damage: 16, reach: 48, recovery: 30},
+		{name: "both legs without arms", limbs: LeftLeg | RightLeg, run: 320, jump: 760, evade: 650, attackRun: 256, damage: 10, reach: 32, recovery: 36},
+		{name: "left leg without arms", limbs: LeftLeg, run: 230, jump: 620, evade: 440, attackRun: 184, damage: 10, reach: 32, recovery: 36},
+		{name: "right leg without arms", limbs: RightLeg, run: 230, jump: 620, evade: 440, attackRun: 184, damage: 10, reach: 32, recovery: 36},
+		{name: "no limbs", run: 120, attackRun: 96, damage: 10, reach: 32, recovery: 36},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			ctx := t.Context()
 			runner, jumper, evader, fighter := combatWorld(t), combatWorld(t), combatWorld(t), combatWorld(t)
-			for _, world := range []*World{runner, jumper, evader, fighter} {
+			attacker := combatWorld(t)
+			for _, world := range []*World{runner, jumper, evader, fighter, attacker} {
 				if err := world.SetPlayerLimbs(ctx, test.limbs); err != nil {
 					t.Fatal(err)
 				}
@@ -42,7 +56,9 @@ func TestBodyCapabilityBaseline(t *testing.T) {
 
 			for tick := 0; tick < 40; tick++ {
 				movementStep(t, runner, PlayerCommand{Move: 1})
+				movementStep(t, attacker, PlayerCommand{Move: 1})
 			}
+			combatStep(t, attacker, CombatCommand{Player: PlayerCommand{Move: 1, Edges: []PlayerEdge{press(settings.Melee)}}})
 			movementStep(t, jumper, PlayerCommand{Edges: []PlayerEdge{press(settings.Jump)}})
 			movementStep(t, evader, PlayerCommand{Edges: []PlayerEdge{press(settings.Evade)}})
 			combatStep(t, fighter, CombatCommand{Visible: Rect{X: -500, Width: 100, Height: 100}, Player: PlayerCommand{Edges: []PlayerEdge{press(settings.Melee)}}})
@@ -52,6 +68,9 @@ func TestBodyCapabilityBaseline(t *testing.T) {
 
 			if runner.state.Player.Velocity.X != test.run {
 				t.Fatalf("run: %v", runner.state.Player.Velocity)
+			}
+			if attacker.state.Player.Velocity.X != test.attackRun || attacker.CombatView(ctx).Attack.Phase != PhaseWindup {
+				t.Fatalf("running attack: velocity %v, attack %+v", attacker.state.Player.Velocity, attacker.CombatView(ctx).Attack)
 			}
 			wantJump := 0.0
 			if test.jump > 0 {
