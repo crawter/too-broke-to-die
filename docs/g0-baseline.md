@@ -2,7 +2,74 @@
 
 Recorded 2026-12-14 UTC, continuing the supplied draft. **The automated baseline ran; G0 is not a native-gameplay pass.** The engine builds and its requested tests pass. The no-display launch failed; a subsequent rootless Xvfb/Mesa run successfully initialized native graphics, then the application rejected the incomplete content inventory and closed the window during startup rollback. Missing display support is no longer the blocker. The PR #49 integration findings and the differences below remain review inputs, not fixes or silently approved tuning.
 
-## Source and procedure
+## Continuation recheck
+
+On 2026-12-14 UTC the continuation started at `2bdae510bd2d856df5cb4cbce716ea2ad3fb5647`, on `hexforge/auto/6db55bc3-g0-baseline-a3`, retaining the supplied implementation rather than rebuilding it. The sections below retain the earlier draft/engine execution record; their revision IDs and timings are historical, not results attributed to this continuation. A fresh `git diff --stat bd6125fd2ea541479ab70f9a277b5b853a00969f` again showed only the same nine paths. PR #49 and the relevant R3/R4 mechanics and acceptance sections were reread.
+
+Before this continuation's first edit, each command group recreated the unchanged tree with `mkdir -p /tmp/tlr-g0-baseline && git archive HEAD | tar -x -C /tmp/tlr-g0-baseline`. `git rev-parse HEAD` printed the full `2bdae510bd2d856df5cb4cbce716ea2ad3fb5647` revision. Checks ran inside that copy:
+
+| Command | Observed result |
+| --- | --- |
+| `go build ./...` | Exit 0. |
+| `go vet ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation` | Exit 0; no diagnostics. |
+| `go test ./internal/tbtd/simulation ./internal/tbtd/campaign ./internal/tbtd/persistence ./internal/tbtd/session` | Exit 0; simulation 60.883 s, campaign 2.025 s, persistence 11.050 s, session 16.316 s. |
+| `go test ./internal/tbtd/content ./cmd/tbtdcontent` | Exit 0; content 58.576 s, command 7.964 s. |
+| `go test -race ./internal/tbtd/session ./internal/tbtd/desktop` | Exit 0; session 74.762 s, desktop 36.935 s. |
+| `go build -o tbtd ./cmd/tbtd` | Exit 0. |
+| `XDG_DATA_HOME="$(mktemp -d)" timeout 15s ./tbtd --windowed` | Exit 1, `GraphicsUnavailable`; not a timeout. |
+| `XDG_DATA_HOME="$(mktemp -d)" timeout 15s xvfb-run -a ./tbtd --windowed` | System `xvfb-run` absent. Repeated with the cached rootless tools and namespace method below: exit 1, `ContentInvalid`; not a timeout. |
+
+Go was `go1.26.12 linux/amd64`; both display environment variables were unset. For the Xvfb retry, cached Debian packages under `$HOME/.cache/tlr-native/archives` were extracted into a temporary directory, without downloading/installing packages or changing the maintained tree. The documented `timeout 25s unshare -Urnm` wrapper bound the merged executable directory, ran `xvfb-run -a glxinfo -B`, then the exact launch command above with `LIBGL_ALWAYS_SOFTWARE=1`. GLX reported Mesa 25.0.7, llvmpipe LLVM 19.1.7, OpenGL 4.5 core, `Accelerated: no`. Raylib initialized X11 and a 1280×720 window, then unloaded resources and closed it before reporting `ContentInvalid`. No application frame, player input, audio initialization or normal gameplay exit was reached. Executable SHA-256 was `4a340935b4220b822a4351b02d6afad65a03181758a7e163ce7f44e31e5926ac`; manifest SHA-256 remained `7cca8d71d10bfed6f987ec26daeb1778ccf1fc39859cf64286855e93d7b35ef9`.
+
+The pre-edit linter again reported the same nine inherited staticcheck findings listed below. No runtime/media fix or acceptance bypass is made here. The continuation strengthens release-verification tests to distinguish stale fingerprints from an accurately recorded missing final source, primary export or additional export: development may permit recorded absence, while release must still refuse it. All fixtures stay test-owned; the maintained manifest is not regenerated.
+
+### Continuation post-edit checks
+
+| Command | Observed result |
+| --- | --- |
+| `gofmt -l cmd/tbtdcontent/main.go cmd/tbtdcontent/main_test.go internal/tbtd/content/content.go internal/tbtd/content/manifest.go internal/tbtd/content/manifest_test.go internal/tbtd/simulation/pdd_baseline_test.go` | Exit 0; no output. |
+| `go test -count=1 -v ./internal/tbtd/content -run '^TestVerifyReleaseDeliveryIntegrity$'` | Exit 0; all ten scenarios passed, including the three accurately recorded absence cases; 23.781 s. |
+| `go build ./...` | Exit 0. |
+| `go vet ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation` | Exit 0. |
+| `go test ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation` | Exit 0; command 11.284 s, content 71.074 s, simulation 66.771 s. |
+| `go test ./internal/tbtd/campaign ./internal/tbtd/persistence ./internal/tbtd/session ./internal/tbtd/desktop ./internal/tbtd/desktop/assets ./internal/tbtd/desktop/audio ./internal/tbtd/desktop/render ./cmd/tbtd` | Exit 0 for all eight packages. These are display-free test results, not native gameplay qualification. |
+| `go run ./cmd/tbtdcontent verify -mode dev-proxy` | Exit 0; verified without writing. |
+| `go run ./cmd/tbtdcontent verify -mode release` | Exit 1; expected rejection, `COMP-DECODERS: content invalid: rights evidence review is not complete`. Not a release pass. |
+| `sha256sum content/manifest.json` before and after both modes | Unchanged, `7cca8d71d10bfed6f987ec26daeb1778ccf1fc39859cf64286855e93d7b35ef9`. |
+| `sh -n scripts/check.sh` and `git diff --check` | Exit 0 for each. |
+| `git diff --exit-code HEAD -- content/manifest.json go.mod go.sum` | Exit 0; no generated artifact or dependency change. |
+| `golangci-lint run ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation` | Exit 1; the same nine pre-edit findings, with no additional finding. |
+
+Only `internal/tbtd/content/manifest_test.go`, this report and `docs/verification.md` changed during this continuation. No concurrent package or production implementation changed; the pre-edit race results above cover the retained runtime. The full `scripts/check.sh` run remains reserved for qualification. Native gameplay and media acceptance remain unverified for the explicit prerequisites recorded below; G0 is not promoted to a pass.
+
+## Native media and access investigation
+
+The requested follow-up investigated whether the native content barrier could actually be removed in this run, rather than merely repeating the generic startup error. `go test -count=1 -v ./internal/tbtd/desktop -run '^TestNativeCompositionRejectsMissingFinalFonts$'` passed (1.062 s), reproducing the maintained inventory's initial rejection. No application runtime or media-validation rule was changed.
+
+### Real-font native probe
+
+A separate `git archive HEAD` copy of `2bdae510bd2d856df5cb4cbce716ea2ad3fb5647` received the unmodified **Noto Sans Regular, SemiBold and Bold** TTF files and upstream `LICENSE` from `notofonts/noto-fonts` revision `ffebf8c1ee449e544955a7e813c54f9b73848eac`. The official repository's contents API supplied the file locations; the accompanying notice identifies the Noto Project Authors and SIL Open Font License 1.1. These are real font files, not the raylib default font or synthetic test fonts.
+
+| Downloaded file (upstream path) | Measured SHA-256 |
+| --- | --- |
+| `hinted/ttf/NotoSans/NotoSans-Regular.ttf` | `b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5` |
+| `hinted/ttf/NotoSans/NotoSans-SemiBold.ttf` | `87a8b90ece1e89746b544e4e086f85a3710e41485a8078f9be874837dfad45d5` |
+| `hinted/ttf/NotoSans/NotoSans-Bold.ttf` | `c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a` |
+| `LICENSE` | `0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb` |
+
+Only that temporary inventory received font delivery/provenance entries. Those three actual delivered fonts used `final: true`, with the accompanying notice and rights review explicitly **pending**; no visual proxy was created or labelled final. The first diagnostic generation attempt used an invalid review-status value and exited 1; correcting it to the validator's supported `pending` value allowed `go run ./cmd/tbtdcontent generate` to exit 0. It reported **1,488 records, 787 missing exports, 1,485 unresolved final statuses and 1,488 open rights reviews**. This was explicit generation in the isolated experiment, not verification or repair of the maintained artifact.
+
+To expose the actual constructor error without changing the shipped executable, a temporary `cmd/nativeprobe` process locked its initial OS thread and called the real `desktop.New` with the copied content root and a fresh profile. It would call `Run` and `Close` only if construction succeeded. `go build -o nativeprobe ./cmd/nativeprobe` exited 0. Using the same extracted Xvfb tools and namespace setup recorded above, `timeout 25s unshare -Urnm` ran `timeout 15s xvfb-run -a ./nativeprobe` with Mesa software rendering.
+
+**Observed result: exit 1, not a timeout.** Native font loading succeeded three times, each at 32 pixels with **167 glyphs**. Startup then returned **`content invalid: AN-GRI-BOTH-ARM-LOSS: unresolved final PNG export`**. All three acquired font textures and the window were unloaded on rollback. The inherited production code, including glyph/name checks and final-PNG requirements, remained unchanged. This demonstrates that supplying real fonts reaches the next visual-export barrier; it is **not** a playable-game or completed native-G0 pass. No frame, input, audio or normal gameplay-exit result is inferred. Downloads, the probe process and its modified inventory stayed outside the maintained checkout; no partial font integration or manifest regeneration was merged into the sequential art/audio/release integration chain.
+
+### Verified image-generation access blocker
+
+The environment check printed credential **availability only**, never a secret: **`OPENAI_API_KEY: absent`**. A non-generating `GET https://api.openai.com/v1/models` without credentials returned **HTTP 401**, with `Missing bearer authentication in header`. It did not list models or generate any image, and no generation success is claimed. No image-generation tool is supplied to this session. The Library search supplied no project media; the art-branch prefix lookup returned no branch. Neither search establishes that media cannot exist elsewhere, but neither supplied a usable production source here.
+
+The agreed art workflow requires the existing authorized OpenAI credential and separately generated/accepted runtime artwork; it explicitly excludes procedural proxy substitutes for production graphics. New accounts, payment arrangements and terms acceptance are not authorized. Therefore the remaining native-gameplay acceptance needs an access prerequisite only the owner/environment can supply: **inject the authorized OpenAI credential into the command environment, or supply the already accepted runtime exports and register entries**. With that access, model discovery, generation, inspection and sequential integration still have to execute; no future success is promised. Working Xvfb, more command time, the real fonts alone, or changing final-status flags cannot establish that acceptance. The maintained native-startup failure remains honestly recorded rather than bypassed.
+
+## Source and procedure (earlier draft review)
 
 The requested engine base is `hexforge/auto/1900eae1-desktop-lifecycle-a2`, full revision **`bd6125fd2ea541479ab70f9a277b5b853a00969f`** (PR #49 head). This run started with the supplied draft at **`688d73bc90b1ab5715bd60b14781f6ebe4dfaef3`**, on `hexforge/auto/6db55bc3-g0-baseline-a2`. The draft is a restored snapshot, not a Git descendant of the engine base. `git diff --name-only bd6125fd2ea541479ab70f9a277b5b853a00969f` confirms exactly the nine implementation/report paths listed below differ. All other engine files match the user-named base. No work was rebuilt on main and no engine implementation was recreated.
 

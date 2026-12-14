@@ -166,6 +166,21 @@ func TestVerifyReleaseDeliveryIntegrity(t *testing.T) {
 		{name: "missing additional export", mutate: func(t *testing.T, filesystem overlayFS, _ *provenanceSource, _ *Manifest) {
 			filesystem.files["content/fixture/two"] = nil
 		}, wantError: true, devError: true},
+		{name: "accurately recorded absent final export", mutate: func(t *testing.T, filesystem overlayFS, _ *provenanceSource, manifest *Manifest) {
+			t.Helper()
+			filesystem.files["content/fixture/one"] = nil
+			*manifest = *generated(t, filesystem)
+		}, wantError: true},
+		{name: "accurately recorded absent final source", mutate: func(t *testing.T, filesystem overlayFS, _ *provenanceSource, manifest *Manifest) {
+			t.Helper()
+			filesystem.files["content/fixture/master"] = nil
+			*manifest = *generated(t, filesystem)
+		}, wantError: true},
+		{name: "accurately recorded absent additional export", mutate: func(t *testing.T, filesystem overlayFS, _ *provenanceSource, manifest *Manifest) {
+			t.Helper()
+			filesystem.files["content/fixture/two"] = nil
+			*manifest = *generated(t, filesystem)
+		}, wantError: true},
 		{name: "altered export", mutate: func(t *testing.T, filesystem overlayFS, _ *provenanceSource, _ *Manifest) {
 			filesystem.files["content/fixture/one"].Data = waveFixture(24)
 		}, wantError: true, devError: true},
