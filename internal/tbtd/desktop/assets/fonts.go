@@ -251,7 +251,7 @@ func checkCoverage(data []byte, glyphs []rune) error {
 	for i := 0; i < n; i++ {
 		entry := cmap[4+8*i : 12+8*i]
 		platform, encoding := binary.BigEndian.Uint16(entry[:2]), binary.BigEndian.Uint16(entry[2:4])
-		if platform != 0 && !(platform == 3 && (encoding == 1 || encoding == 10)) {
+		if platform != 0 && (platform != 3 || (encoding != 1 && encoding != 10)) {
 			continue
 		}
 		offset := uint64(binary.BigEndian.Uint32(entry[4:8]))

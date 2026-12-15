@@ -241,9 +241,10 @@ func (world *World) advanceEmergency(previous Rect) []DamageHit {
 	if contact && !world.protected(body) {
 		amount := 15
 		attack := fmt.Sprint(world.state.Tick)
-		if world.encounter.room.Space.Kind == "fall" {
+		switch world.encounter.room.Space.Kind {
+		case "fall":
 			amount, attack = 35, "fall"
-		} else if world.encounter.room.Space.Kind == "wave" {
+		case "wave":
 			attack = "wave"
 		}
 		hits = append(hits, DamageHit{Attacker: string(runtime.id), Attack: attack, Kind: OrdinaryDamage, Amount: amount, Direction: 1})

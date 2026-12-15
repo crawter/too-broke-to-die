@@ -236,7 +236,8 @@ func (campaign *Campaign) prepareSceneEntry(ctx context.Context, snapshot Snapsh
 	if change.Action == StorySceneEnter && data.SceneEntry != "" {
 		return Snapshot{}, fmt.Errorf("%w: scene already entered", ErrBlocked)
 	}
-	if change.Action == StorySceneUnit && data.SceneEntry == "" && !((change.Narrative == "NAR-02" && data.Anchor == "ANC-PRO-02") || (change.Narrative == "NAR-03" && data.Anchor == "ANC-PRO-03")) {
+	atNarrativeAnchor := (change.Narrative == "NAR-02" && data.Anchor == "ANC-PRO-02") || (change.Narrative == "NAR-03" && data.Anchor == "ANC-PRO-03")
+	if change.Action == StorySceneUnit && data.SceneEntry == "" && !atNarrativeAnchor {
 		return Snapshot{}, fmt.Errorf("%w: scene has not been entered", ErrBlocked)
 	}
 	// The existing milestone operation owns prerequisites and refuses already

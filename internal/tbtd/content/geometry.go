@@ -1471,10 +1471,11 @@ func validateInstitution(ctx context.Context, layout InstitutionGeometry, campai
 	}
 	expectedSupports := []int{-1, -1}
 	expectedTargets := []int{0, 1}
-	if layout.Location == "LOC-MIN" {
+	switch layout.Location {
+	case "LOC-MIN":
 		expectedSupports = []int{-1, 0, -1, 2}
 		expectedTargets = []int{0, 1, 2, 1}
-	} else if layout.Location == "LOC-INS" {
+	case "LOC-INS":
 		expectedSupports = []int{-1, 0, -1, 2}
 		expectedTargets = []int{0, 1, 2, 3}
 	}

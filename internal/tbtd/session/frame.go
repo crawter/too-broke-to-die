@@ -299,9 +299,10 @@ func (policy *FramePolicy) BeginFrame(ctx context.Context, command FrameCommand)
 			disconnected = true
 		}
 	}
-	if frame.Focus == FocusGained {
+	switch frame.Focus {
+	case FocusGained:
 		policy.focused = true
-	} else if frame.Focus == FocusLost {
+	case FocusLost:
 		policy.focused = false
 	}
 	edges := policy.input.sample(ctx, frame, disconnected)
