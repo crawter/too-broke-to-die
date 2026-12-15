@@ -99,15 +99,17 @@ func TestLanternQuayPublishedObjectAssetBindings(t *testing.T) {
 func TestPassagePublishedFollowingAssetBinding(t *testing.T) {
 	bindings := sessionAssetBindings(t)
 	for _, test := range []struct {
-		level content.LocationID
-		task  content.DeedID
-		plate string
-		actor string
-		group string
-		boss  bool
+		level           content.LocationID
+		task            content.DeedID
+		plate           string
+		actor           string
+		group           string
+		boss            bool
+		inspection      content.ObservationID
+		inspectionUnits int
 	}{
 		{level: content.LevelPierNine, task: content.TaskPassagePier, plate: "pier-plate", actor: "pier-adult", group: "level-pier-nine"},
-		{level: content.LevelCountingHouseGate, task: content.TaskPassageGate, plate: "gate-plate", actor: "gate-adult", group: "level-counting-house-gate", boss: true},
+		{level: content.LevelCountingHouseGate, task: content.TaskPassageGate, plate: "gate-plate", actor: "gate-adult", group: "level-counting-house-gate", boss: true, inspection: content.ObservationCountingHouseGate, inspectionUnits: 1},
 	} {
 		t.Run(string(test.level), func(t *testing.T) {
 			service, store, set := levelSessionFixture(t, weightPassagePlates)
@@ -123,7 +125,24 @@ func TestPassagePublishedFollowingAssetBinding(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			loadFixture(t, service, store, active)
+			if got := choose(t, service, "continue", ""); got.State != StateRestoring {
+				t.Fatalf("continue: %+v", got)
+			}
+			request := store.last()
+			store.reply(ProgressResultData{ID: request.ID, Campaign: testID, Status: StorageSucceeded, Revision: 7, RevisionKnown: true, PayloadDigest: oldDigest, Snapshot: active})
+			if got := frame(t, service, FrameInput{}); got.State != StatePause || got.Progress.Revision != 7 || got.Player.Health != 100 || got.Player.Feces != 5 {
+				t.Fatalf("restoration: %+v", got)
+			}
+			restored := choose(t, service, "resume", "")
+			for range test.inspectionUnits {
+				if restored.State != StateScene || restored.Scene.Observation != test.inspection {
+					t.Fatalf("Passage entry inspection: %+v", restored)
+				}
+				restored = choose(t, service, "scene_advance", "")
+			}
+			if restored.State != StateActive {
+				t.Fatalf("Passage did not resume after inspection: %+v", restored)
+			}
 			levelSessionTick(t, service, simulation.PlayerCommand{})
 			if err = service.world.LatchPlate(t.Context(), test.plate); err != nil {
 				t.Fatal(err)

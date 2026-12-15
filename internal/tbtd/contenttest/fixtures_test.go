@@ -6,6 +6,7 @@ package contenttest_test
 import (
 	"encoding/json"
 	"io/fs"
+	"slices"
 	"strings"
 	"testing"
 
@@ -89,6 +90,70 @@ func TestCompleteFixturesAreIndependent(t *testing.T) {
 	}
 	if ordinary != 7 || closing != 1 || observations != 10 || endings != 1 {
 		t.Fatalf("incorrect synthetic campaign: ordinary=%d closing=%d observations=%d endings=%d", ordinary, closing, observations, endings)
+	}
+}
+
+func TestRookFixtureEntryArenaPassageRoute(t *testing.T) {
+	set, err := contenttest.Complete(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	text, err := contenttest.Texts(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var level content.Level
+	var task content.TaskSpec
+	for _, document := range set.Levels {
+		if document.Level.ID == content.LevelCountingHouseGate {
+			level, task = document.Level, document.Tasks[0]
+		}
+	}
+	if level.ID == "" {
+		t.Fatal("missing Rook level")
+	}
+	sections := make(map[content.EncounterID]bool)
+	anchors := make(map[content.AnchorID]content.Anchor)
+	for _, section := range level.Sections {
+		sections[section.ID] = true
+	}
+	for _, anchor := range level.SafeAnchors {
+		anchors[anchor.ID] = anchor
+	}
+
+	err = set.Validate(content.Complete, text)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	current := anchors["gate-start"].Encounter
+	if current != "gate-work" {
+		t.Fatalf("entry section: %s", current)
+	}
+	for _, destination := range []content.EncounterID{"gate-arena", task.Section} {
+		var found bool
+		for _, link := range level.Links {
+			if link.From != current || link.To != destination {
+				continue
+			}
+			found = true
+			if !sections[link.To] || anchors[link.Anchor].Encounter != destination {
+				t.Errorf("invalid route destination: %+v", link)
+			}
+			if current == "gate-arena" && !slices.Contains(link.Prerequisites, content.Prerequisite{Kind: content.PrerequisiteBoss, ID: "b-rook"}) {
+				t.Error("Passage opens before saved Rook victory")
+			}
+		}
+		if !found {
+			t.Fatalf("route from %s to %s is missing", current, destination)
+		}
+		current = destination
+	}
+	if task.ID != content.TaskPassageGate || task.Family != content.FamilyPassage {
+		t.Errorf("post-boss task: %+v", task)
+	}
+	if anchors[task.Anchor].Encounter != current || level.Exit.Section != current {
+		t.Error("route does not reach the Passage anchor and exit")
 	}
 }
 

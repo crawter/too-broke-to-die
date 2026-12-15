@@ -60,6 +60,9 @@ func validateImageDelivery(ctx context.Context, filesystem fs.FS, record Manifes
 	if record.Kind != "visual" || record.Status != AssetAccepted {
 		return nil
 	}
+	if err = validateSourceMetadata(record); err != nil {
+		return err
+	}
 	if record.Visual == nil || record.File == nil || record.ExportPath == "" || record.File.Path != record.ExportPath || record.File.Size <= 0 || record.Measurements == nil {
 		return fmt.Errorf("%s: accepted image has no measured export: %w", record.ID, ErrFinalMediaMissing)
 	}
@@ -115,22 +118,34 @@ func validateCatalogueBinding(ctx context.Context, filesystem fs.FS, key string)
 func validateVisualCatalogue(ctx context.Context, filesystem fs.FS, records []VisualRecord) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	catalogue, err := LoadEnglish(ctx, filesystem)
-	if err != nil {
-		return err
-	}
+	var catalogue *Text
 	for _, record := range records {
-		keys := visualKeys(record)
-		for _, key := range keys {
-			if strings.HasPrefix(string(key), "TXT-") {
-				if _, exists := catalogue.Entry(string(key)); !exists {
-					return ErrInvalid.New("%s: unresolved English state key %s", record.ID, key)
+		for _, key := range visualKeys(record) {
+			if !catalogueTextKey(string(key)) {
+				continue
+			}
+			if catalogue == nil {
+				catalogue, err = LoadEnglish(ctx, filesystem)
+				if err != nil {
+					return err
 				}
+			}
+			if _, exists := catalogue.Entry(string(key)); !exists {
+				return ErrInvalid.Wrap(fmt.Errorf("%s: unresolved English state key %s: %w", record.ID, key, ErrMissingReference))
 			}
 		}
 	}
 
 	return nil
+}
+
+func catalogueTextKey(key string) bool {
+	for _, prefix := range []string{"TXT-", "CAP-", "DLG-", "TUT-"} {
+		if strings.HasPrefix(key, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 // visualKeys is measured by the enclosing inventory validation.

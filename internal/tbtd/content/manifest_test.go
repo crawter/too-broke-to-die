@@ -546,8 +546,9 @@ func TestManifestDeliveryRequirements(t *testing.T) {
 		name       string
 		mutate     func(*provenanceSource)
 		generation bool
+		cause      error
 	}{
-		{name: "missing source", mutate: func(rights *provenanceSource) {
+		{name: "missing source", generation: true, cause: ErrSourceOmitted, mutate: func(rights *provenanceSource) {
 			for i := range rights.Deliveries {
 				if rights.Deliveries[i].AssetID == "ART-FIXTURE" {
 					rights.Deliveries[i].SourcePath = "content/missing"
@@ -612,8 +613,12 @@ func TestManifestDeliveryRequirements(t *testing.T) {
 			manifest, err := GenerateManifest(t.Context(), files)
 
 			if test.generation {
-				if !ErrInvalid.Has(err) {
-					t.Fatalf("invalid delivery accepted: %v", err)
+				if test.cause != nil {
+					if !errors.Is(err, test.cause) {
+						t.Errorf("delivery failure lost cause: %v", err)
+					}
+				} else if !ErrInvalid.Has(err) {
+					t.Errorf("invalid delivery accepted: %v", err)
 				}
 				return
 			}
