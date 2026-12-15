@@ -74,7 +74,7 @@ func New(ctx context.Context, filesystem fs.FS, manifest *content.Manifest, thre
 	if filesystem == nil || manifest == nil || thread == nil || thread() == 0 || !validGroup(group) {
 		return nil, fmt.Errorf("%w: invalid audio dependencies", session.ContentInvalid)
 	}
-	if err = content.ValidateManifest(ctx, filesystem, manifest, false); err != nil {
+	if err = content.ValidateManifest(ctx, filesystem, manifest, content.VerifyDevelopmentProxy); err != nil {
 		return nil, fmt.Errorf("%w: %w", session.ContentInvalid, err)
 	}
 	return newMixer(ctx, filesystem, manifest.Records, thread, group, &raylibDevice{})

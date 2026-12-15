@@ -59,7 +59,7 @@ func New(ctx context.Context, filesystem fs.FS, manifest *content.Manifest, thre
 	if filesystem == nil || manifest == nil || threadID == nil || threadID() == 0 {
 		return nil, content.ErrInvalid.New("missing asset filesystem, manifest or thread identity")
 	}
-	if err = content.ValidateManifest(ctx, filesystem, manifest, false); err != nil {
+	if err = content.ValidateManifest(ctx, filesystem, manifest, content.VerifyDevelopmentProxy); err != nil {
 		return nil, err
 	}
 	glyphs, err := glyphInventory(ctx, filesystem, manifest, additionalText)
