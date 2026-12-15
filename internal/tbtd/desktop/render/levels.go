@@ -13,7 +13,7 @@ import (
 )
 
 const levelInterfaceKeys = `
-TXT-ACTION-ENTER TXT-ACTION-ACCEPT TXT-ACTION-CERTIFY TXT-ACTION-RESET TXT-ACTION-ABANDON TXT-ACTION-PAUSE
+TXT-ACTION-ENTER TXT-ACTION-ACCEPT TXT-ACTION-CERTIFY TXT-ACTION-RESET TXT-ACTION-ABANDON TXT-ACTION-PAUSE TXT-ACTION-RECORD
 TXT-SET-UNAVAILABLE TXT-SET-UNCHANGED
 `
 
@@ -24,6 +24,8 @@ func (ui *Interface) levelAction(ctx context.Context, action session.MenuItem) (
 	switch action.Action {
 	case session.EnterLevelSection:
 		id = "TXT-ACTION-ENTER"
+	case session.RecordObservation:
+		id = "TXT-ACTION-RECORD"
 	case "accept_request":
 		id = "TXT-ACTION-ACCEPT"
 	case session.CertifyRequest:

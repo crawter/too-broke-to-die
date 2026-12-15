@@ -126,6 +126,14 @@ func (world *World) collectLevelEvents(attached LimbMask) {
 			world.level.events = append(world.level.events, LevelEvent{Kind: content.TriggerLimbReplaced, Section: section, Socket: socket})
 		}
 	}
+	for _, event := range world.limbs.events {
+		if event.Kind != "regenerated" {
+			continue
+		}
+		for _, receipt := range world.state.Receipts {
+			world.level.events = append(world.level.events, LevelEvent{Kind: content.TriggerReceiptRegenerated, Section: section, Receipt: receipt})
+		}
+	}
 	var regions []string
 	for _, scene := range world.level.document.Scenes {
 		trigger := scene.Trigger

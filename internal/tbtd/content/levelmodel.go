@@ -375,6 +375,9 @@ const (
 	TriggerObservationRecorded  SceneTriggerKind = "observation-recorded"
 )
 
+// TriggerReceiptRegenerated requires completed regrowth and a saved receipt.
+const TriggerReceiptRegenerated SceneTriggerKind = "receipt-regenerated"
+
 // SceneTrigger carries only the reference relevant to Kind, plus its section.
 type SceneTrigger struct {
 	Kind        SceneTriggerKind `json:"kind"`
@@ -402,6 +405,14 @@ type LevelScene struct {
 	Trigger     SceneTrigger     `json:"trigger"`
 	Observation ObservationID    `json:"observation,omitempty"`
 	Units       []LevelSceneUnit `json:"units"`
+
+	// Departures complete authored off-screen placements after first inspection,
+	// never while rereading the scene or while a presentation unit is open.
+	Departures []ObjectID `json:"departures,omitempty"`
+
+	// Checkpoint saves a reached safe anchor after a normal interaction scene.
+	// It is separate from an observation: each requests one exact transaction.
+	Checkpoint AnchorID `json:"checkpoint,omitempty"`
 }
 
 // LevelSceneUnit references English text rather than embedding rendered prose.
@@ -413,4 +424,7 @@ type LevelSceneUnit struct {
 	Speaker   string         `json:"speaker,omitempty"`
 	Perceiver string         `json:"perceiver,omitempty"`
 	Evidence  EvidenceID     `json:"evidence,omitempty"`
+
+	// Arrivals place authored actors when this unit first opens, never on reread.
+	Arrivals []ObjectID `json:"arrivals,omitempty"`
 }

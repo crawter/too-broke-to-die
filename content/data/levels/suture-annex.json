@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "level": {
+    "id": "suture-annex", "order": 6,
+    "name": "TXT-SUTURE-ANNEX-NAME", "goal": "TXT-SUTURE-ANNEX-GOAL",
+    "load_group": "level-suture-annex",
+    "prerequisites": [{"kind":"checkpoint","id":"cp-counting-house-gate-exit"}],
+    "sections": [
+      {
+        "id":"annex-clinic", "name":"TXT-SUTURE-ANNEX-CLINIC", "risk":"TXT-SUTURE-ANNEX-CLINIC-RISK",
+        "geometry": {
+          "bounds":{"x":0,"y":-20,"width":840,"height":420},
+          "floor":{"x":0,"y":-20,"width":840,"height":20},
+          "solids":[], "one_way":[], "lethal":[], "hazards":[], "features":[], "colliders":[], "routes":[]
+        },
+        "placements":[
+          {"actor":"annex-ansel","position":{"x":140,"y":0},"state":"waiting"},
+          {"actor":"annex-nurse","position":{"x":180,"y":0},"state":"placed"},
+          {"actor":"annex-thessaly","position":{"x":340,"y":0},"state":"placed"}
+        ],
+        "pickups":[{"id":"annex-medical","kind":"medical","bounds":{"x":100,"y":0,"width":24,"height":24}}],
+        "gates":[],
+        "recovery":[{"anchor":"annex-start","bounds":{"x":20,"y":0,"width":440,"height":120},"methods":["retrieve","regenerate"]}]
+      },
+      {
+        "id":"annex-records", "name":"TXT-SUTURE-ANNEX-RECORDS", "risk":"TXT-SUTURE-ANNEX-RECORDS-RISK",
+        "geometry": {
+          "bounds":{"x":0,"y":-20,"width":820,"height":420},
+          "floor":{"x":0,"y":-20,"width":820,"height":20},
+          "solids":[], "one_way":[], "lethal":[], "hazards":[], "features":[], "colliders":[], "routes":[]
+        },
+        "placements":[{"actor":"annex-records-thessaly","position":{"x":220,"y":0},"state":"placed"}],
+        "gates":[], "recovery":[{"anchor":"annex-records-safe","bounds":{"x":20,"y":0,"width":740,"height":120},"methods":["retrieve","regenerate"]}]
+      }
+    ],
+    "objects":[
+      {"id":"annex-ansel","section":"annex-clinic","role":"ACTOR","position":{"x":140,"y":0},"bounds":{"x":126,"y":0,"width":28,"height":64},"presentation":"TXT-SUTURE-ANNEX-ANSEL"},
+      {"id":"annex-nurse","section":"annex-clinic","role":"ACTOR","position":{"x":180,"y":0},"bounds":{"x":166,"y":0,"width":28,"height":64},"presentation":"TXT-SUTURE-ANNEX-NURSE"},
+      {"id":"annex-thessaly","section":"annex-clinic","role":"ACTOR","position":{"x":340,"y":0},"bounds":{"x":326,"y":0,"width":28,"height":64},"presentation":"TXT-SUTURE-ANNEX-THESSALY"},
+      {"id":"annex-weight","section":"annex-clinic","role":"CRATE","position":{"x":240,"y":0},"bounds":{"x":220,"y":0,"width":40,"height":40},"presentation":"TXT-SUTURE-ANNEX-WEIGHT"},
+      {"id":"annex-plate","section":"annex-clinic","role":"PLATE","position":{"x":360,"y":0},"bounds":{"x":300,"y":0,"width":120,"height":8},"presentation":"TXT-SUTURE-ANNEX-PLATE"},
+      {"id":"annex-latch","section":"annex-clinic","role":"LATCH","position":{"x":460,"y":0},"bounds":{"x":450,"y":0,"width":20,"height":40},"presentation":"TXT-SUTURE-ANNEX-LATCH"},
+      {"id":"annex-records-gate","section":"annex-clinic","role":"GATE","position":{"x":550,"y":0},"bounds":{"x":550,"y":0,"width":20,"height":380},"presentation":"TXT-SUTURE-ANNEX-GATE"},
+      {"id":"annex-records-thessaly","section":"annex-records","role":"ACTOR","position":{"x":220,"y":0},"bounds":{"x":206,"y":0,"width":28,"height":64},"presentation":"TXT-SUTURE-ANNEX-THESSALY"}
+    ],
+    "safe_anchors":[{"id":"annex-start","encounter":"annex-clinic","x":60,"y":0},{"id":"annex-records-safe","encounter":"annex-records","x":80,"y":0}],
+    "links":[{"from":"annex-clinic","to":"annex-records","region":{"x":700,"y":0,"width":140,"height":120},"anchor":"annex-records-safe","prerequisites":[]}],
+    "task_ids":[],
+    "exit":{"section":"annex-records","region":{"x":720,"y":0,"width":100,"height":120},"next_level":"drowned-pumps","next_anchor":"pumps-start","checkpoint":"cp-suture-annex-exit","prerequisites":[],"observations":["o-suture-annex-evidence"]}
+  },
+  "tasks":[],
+  "observations":[{"id":"o-suture-annex-evidence","key":"o-suture-annex-evidence","section":"annex-records","title":"TXT-SUTURE-ANNEX-PAPER","evidence":["k10","k11"],"scenes":["annex-chart"],"prerequisites":[]}],
+  "scenes":[
+    {"id":"annex-treatment","trigger":{"kind":"section-entered","section":"annex-clinic"},"units":[
+      {"id":"annex-breathing","kind":"caption","text":"CAP-SUTURE-ANNEX-HELP","perceiver":"CHR-SOL"},
+      {"id":"annex-send-help","kind":"dialogue","text":"DLG-SUTURE-ANNEX-THESSALY-01","speaker":"CHR-THESSALY"},
+      {"id":"annex-fitting-request","kind":"dialogue","text":"DLG-SUTURE-ANNEX-SOL-01","speaker":"CHR-SOL"},
+      {"id":"annex-route-instructions","kind":"document","text":"TXT-SUTURE-ANNEX-ROUTE"}
+    ]},
+    {"id":"annex-chart","trigger":{"kind":"section-entered","section":"annex-records"},"observation":"o-suture-annex-evidence","units":[
+      {"id":"annex-treatment-date","kind":"evidence","text":"TXT-SUTURE-ANNEX-K10","evidence":"k10"},
+      {"id":"annex-programme-register","kind":"evidence","text":"TXT-SUTURE-ANNEX-K11","evidence":"k11"},
+      {"id":"annex-used-on-me","kind":"dialogue","text":"DLG-SUTURE-ANNEX-SOL-02","speaker":"CHR-SOL"},
+      {"id":"annex-last-dose","kind":"dialogue","text":"DLG-SUTURE-ANNEX-THESSALY-02","speaker":"CHR-THESSALY"},
+      {"id":"annex-other-patients","kind":"dialogue","text":"DLG-SUTURE-ANNEX-SOL-03","speaker":"CHR-SOL"},
+      {"id":"annex-transfer-annex","kind":"dialogue","text":"DLG-SUTURE-ANNEX-THESSALY-03","speaker":"CHR-THESSALY"},
+      {"id":"annex-consent-question","kind":"dialogue","text":"DLG-SUTURE-ANNEX-SOL-04","speaker":"CHR-SOL"},
+      {"id":"annex-ward-roll","kind":"dialogue","text":"DLG-SUTURE-ANNEX-THESSALY-04","speaker":"CHR-THESSALY"},
+      {"id":"annex-examination-request","kind":"dialogue","text":"DLG-SUTURE-ANNEX-THESSALY-05","speaker":"CHR-THESSALY"},
+      {"id":"annex-refusal","kind":"dialogue","text":"DLG-SUTURE-ANNEX-SOL-05","speaker":"CHR-SOL"},
+      {"id":"annex-service-route","kind":"caption","text":"CAP-SUTURE-ANNEX-LEAVE","perceiver":"CHR-SOL"}
+    ]}
+  ]
+}

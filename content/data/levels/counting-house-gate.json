@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "level": {
+    "id": "counting-house-gate", "order": 5,
+    "name": "TXT-COUNTING-HOUSE-GATE-NAME", "goal": "TXT-COUNTING-HOUSE-GATE-GOAL",
+    "load_group": "level-counting-house-gate",
+    "prerequisites": [{"kind":"checkpoint","id":"cp-pier-nine-exit"}],
+    "sections": [
+      {
+        "id":"gate-offer", "name":"TXT-COUNTING-HOUSE-GATE-OFFER", "risk":"TXT-COUNTING-HOUSE-GATE-OFFER-RISK",
+        "geometry":{"bounds":{"x":0,"y":-20,"width":800,"height":520},"floor":{"x":0,"y":-20,"width":800,"height":20},"solids":[],"one_way":[],"lethal":[],"hazards":[],"features":[],"colliders":[],"routes":[]},
+        "placements":[{"actor":"gate-clerk","position":{"x":220,"y":0},"state":"waiting"}],
+        "pickups":[{"id":"gate-medical","kind":"medical","bounds":{"x":450,"y":0,"width":24,"height":32}}],
+        "gates":[],
+        "recovery":[{"anchor":"gate-start","bounds":{"x":20,"y":0,"width":580,"height":120},"methods":["retrieve","regenerate"]}]
+      },
+      {
+        "id":"gate-arena", "name":"TXT-COUNTING-HOUSE-GATE-ARENA", "risk":"TXT-COUNTING-HOUSE-GATE-ARENA-RISK",
+        "geometry":{"bounds":{"x":0,"y":-20,"width":1040,"height":520},"floor":{"x":0,"y":-20,"width":1040,"height":20},"solids":[],"one_way":[],"lethal":[],"hazards":[],"features":[],"colliders":[],"routes":[]},
+        "placements":[],
+        "gates":[{"object":"gate-arena-exit","bounds":{"x":900,"y":0,"width":20,"height":400},"prerequisites":[{"kind":"boss","id":"b-rook"}]}],
+        "recovery":[{"anchor":"gate-arena-start","bounds":{"x":20,"y":0,"width":220,"height":120},"methods":["retrieve","regenerate"]}]
+      },
+      {
+        "id":"gate-passage", "name":"TXT-COUNTING-HOUSE-GATE-PASSAGE", "risk":"TXT-COUNTING-HOUSE-GATE-PASSAGE-RISK",
+        "geometry":{
+          "bounds":{"x":0,"y":-20,"width":1100,"height":520},"floor":{"x":0,"y":-20,"width":1100,"height":20},"solids":[],"one_way":[],"lethal":[],
+          "hazards":[{"Bounds":{"x":570,"y":0,"width":70,"height":120},"Waiting":{"x":450,"y":0,"width":100,"height":120},"WarningMS":1000,"ActiveMS":1000,"InactiveMS":6000,"OffsetMS":0,"Lethal":false}],
+          "features":[],"colliders":[],"routes":[]
+        },
+        "placements":[{"actor":"gate-ansel","position":{"x":450,"y":0},"state":"waiting"},{"actor":"gate-wren","position":{"x":900,"y":0},"state":"waiting"}],
+        "gates":[{"object":"gate-act-exit","bounds":{"x":1000,"y":0,"width":20,"height":400},"prerequisites":[{"kind":"receipt","id":"t-passage-gate"}]}],
+        "recovery":[{"anchor":"gate-passage-start","bounds":{"x":20,"y":0,"width":380,"height":120},"methods":["retrieve","regenerate","reset"]}]
+      }
+    ],
+    "objects": [
+      {"id":"gate-clerk","section":"gate-offer","role":"ACTOR","position":{"x":220,"y":0},"bounds":{"x":206,"y":0,"width":28,"height":64},"presentation":"TXT-COUNTING-HOUSE-GATE-CLERK"},
+      {"id":"gate-refill","section":"gate-offer","role":"REFILL","position":{"x":360,"y":0},"bounds":{"x":346,"y":0,"width":28,"height":32},"presentation":"TXT-COUNTING-HOUSE-GATE-REFILL"},
+      {"id":"gate-boss","section":"gate-arena","role":"ACTOR","position":{"x":760,"y":0},"bounds":{"x":740,"y":0,"width":40,"height":80},"presentation":"TXT-COUNTING-HOUSE-GATE-ROOK"},
+      {"id":"gate-relay","section":"gate-arena","role":"PADDLE","position":{"x":580,"y":0},"bounds":{"x":570,"y":0,"width":20,"height":40},"presentation":"TXT-COUNTING-HOUSE-GATE-RELAY"},
+      {"id":"gate-arena-exit","section":"gate-arena","role":"GATE","position":{"x":900,"y":0},"bounds":{"x":900,"y":0,"width":20,"height":400},"presentation":"TXT-COUNTING-HOUSE-GATE-ARENA-EXIT"},
+      {"id":"gate-ansel","section":"gate-passage","role":"ACTOR","position":{"x":450,"y":0},"bounds":{"x":440,"y":0,"width":20,"height":60},"presentation":"TXT-COUNTING-HOUSE-GATE-ANSEL"},
+      {"id":"gate-wren","section":"gate-passage","role":"ACTOR","position":{"x":900,"y":0},"bounds":{"x":886,"y":0,"width":28,"height":64},"presentation":"TXT-COUNTING-HOUSE-GATE-WREN"},
+      {"id":"gate-block","section":"gate-passage","role":"CRATE","position":{"x":200,"y":0},"bounds":{"x":180,"y":0,"width":40,"height":40},"presentation":"TXT-COUNTING-HOUSE-GATE-BLOCK"},
+      {"id":"gate-plate","section":"gate-passage","role":"PLATE","position":{"x":320,"y":0},"bounds":{"x":290,"y":0,"width":60,"height":8},"presentation":"TXT-COUNTING-HOUSE-GATE-PLATE"},
+      {"id":"gate-grille","section":"gate-passage","role":"GATE","position":{"x":410,"y":0},"bounds":{"x":400,"y":0,"width":20,"height":100},"presentation":"TXT-COUNTING-HOUSE-GATE-GRILLE"},
+      {"id":"gate-latch","section":"gate-passage","role":"LATCH","position":{"x":365,"y":0},"bounds":{"x":355,"y":0,"width":20,"height":20},"presentation":"TXT-COUNTING-HOUSE-GATE-LATCH"},
+      {"id":"gate-refuge","section":"gate-passage","role":"REFUGE","position":{"x":820,"y":0},"bounds":{"x":780,"y":0,"width":100,"height":120},"presentation":"TXT-COUNTING-HOUSE-GATE-REFUGE"},
+      {"id":"gate-terminal","section":"gate-passage","role":"TERMINAL","position":{"x":80,"y":0},"bounds":{"x":70,"y":0,"width":20,"height":40},"presentation":"TXT-COUNTING-HOUSE-GATE-TERMINAL"},
+      {"id":"gate-act-exit","section":"gate-passage","role":"GATE","position":{"x":1000,"y":0},"bounds":{"x":1000,"y":0,"width":20,"height":400},"presentation":"TXT-COUNTING-HOUSE-GATE-ACT-EXIT"}
+    ],
+    "safe_anchors":[{"id":"gate-start","encounter":"gate-offer","x":80,"y":0},{"id":"gate-arena-start","encounter":"gate-arena","x":80,"y":0},{"id":"gate-passage-start","encounter":"gate-passage","x":80,"y":0}],
+    "links":[
+      {"from":"gate-offer","to":"gate-arena","region":{"x":680,"y":0,"width":120,"height":120},"anchor":"gate-arena-start","prerequisites":[{"kind":"receipt","id":"t-freight-quay"},{"kind":"receipt","id":"t-deposit-stairs"},{"kind":"receipt","id":"t-witness-loft"},{"kind":"receipt","id":"t-passage-pier"}]},
+      {"from":"gate-arena","to":"gate-offer","region":{"x":20,"y":0,"width":120,"height":120},"anchor":"gate-start","prerequisites":[]},
+      {"from":"gate-arena","to":"gate-passage","region":{"x":940,"y":0,"width":100,"height":120},"anchor":"gate-passage-start","prerequisites":[{"kind":"boss","id":"b-rook"}]},
+      {"from":"gate-passage","to":"gate-offer","region":{"x":20,"y":0,"width":100,"height":120},"anchor":"gate-start","prerequisites":[]}
+    ],
+    "task_ids":["t-passage-gate"], "boss":"b-rook",
+    "exit":{"section":"gate-passage","region":{"x":1030,"y":0,"width":70,"height":120},"next_level":"suture-annex","next_anchor":"annex-start","checkpoint":"cp-counting-house-gate-exit","prerequisites":[{"kind":"boss","id":"b-rook"},{"kind":"receipt","id":"t-passage-gate"}],"observations":["o-counting-house-gate-evidence"]}
+  },
+  "tasks":[{"id":"t-passage-gate","kind":"ordinary","family":"RES","section":"gate-passage","anchor":"gate-passage-start","title":"TXT-COUNTING-HOUSE-GATE-TICKET","objective":"TXT-COUNTING-HOUSE-GATE-PASSAGE-GOAL","bindings":[{"role":"ACTOR","object":"gate-ansel"},{"role":"PLATE","object":"gate-plate"},{"role":"GATE","object":"gate-grille"},{"role":"LATCH","object":"gate-latch"},{"role":"REFUGE","object":"gate-refuge"},{"role":"TERMINAL","object":"gate-terminal"},{"role":"CRATE","object":"gate-block"}],"prerequisites":[{"kind":"boss","id":"b-rook"}],"evidence":"passage","receipt_key":"t-passage-gate","receipt_text":"TXT-COUNTING-HOUSE-GATE-RECEIPT","following":{"actor":"gate-ansel","gate":"gate-grille","latch":"gate-latch","refuge":"gate-refuge"}}],
+  "observations":[{"id":"o-counting-house-gate-evidence","key":"o-counting-house-gate-evidence","section":"gate-offer","title":"TXT-COUNTING-HOUSE-GATE-PAPER","evidence":["k09"],"scenes":["gate-settlement"],"prerequisites":[{"kind":"observation","id":"o-pier-nine-evidence"}]}],
+  "scenes":[
+    {"id":"gate-settlement","trigger":{"kind":"section-entered","section":"gate-offer"},"observation":"o-counting-house-gate-evidence","units":[
+      {"id":"gate-offer-paper","kind":"document","text":"TXT-COUNTING-HOUSE-GATE-CONTRACT"},
+      {"id":"gate-clerk-sign","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-CLERK-01","speaker":"CHR-CLERK"},
+      {"id":"gate-sol-examination","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-SOL-01","speaker":"CHR-SOL"},
+      {"id":"gate-clerk-room","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-CLERK-02","speaker":"CHR-CLERK"},
+      {"id":"gate-sol-witness","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-SOL-02","speaker":"CHR-SOL"},
+      {"id":"gate-clerk-witness","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-CLERK-03","speaker":"CHR-CLERK"},
+      {"id":"gate-return-unsigned","kind":"caption","text":"CAP-COUNTING-HOUSE-GATE-UNSIGNED","perceiver":"CHR-SOL"},
+      {"id":"gate-rook-quarter","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-ROOK-01","speaker":"CHR-ROOK"},
+      {"id":"gate-sol-hearing","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-SOL-03","speaker":"CHR-SOL"},
+      {"id":"gate-rook-bounty","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-ROOK-02","speaker":"CHR-ROOK"},
+      {"id":"gate-settlement-proof","kind":"evidence","text":"TXT-COUNTING-HOUSE-GATE-K09","evidence":"k09"}
+    ]},
+    {"id":"gate-arena-instructions","trigger":{"kind":"section-entered","section":"gate-arena"},"units":[{"id":"gate-rook-pattern","kind":"document","text":"TXT-COUNTING-HOUSE-GATE-FIGHT"}]},
+    {"id":"gate-rook-winded","trigger":{"kind":"section-entered","section":"gate-passage"},"units":[
+      {"id":"gate-winded-caption","kind":"caption","text":"CAP-COUNTING-HOUSE-GATE-WINDED","perceiver":"CHR-SOL"},
+      {"id":"gate-rook-release","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-ROOK-03","speaker":"CHR-ROOK"},
+      {"id":"gate-passage-instructions","kind":"document","text":"TXT-COUNTING-HOUSE-GATE-WORK-ORDER"}
+    ]},
+    {"id":"gate-passage-saved","trigger":{"kind":"receipt-committed","section":"gate-passage","receipt":"t-passage-gate"},"units":[
+      {"id":"gate-wren-settle","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-WREN-01","speaker":"CHR-WREN"},
+      {"id":"gate-sol-sleep","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-SOL-04","speaker":"CHR-SOL"},
+      {"id":"gate-wren-here","kind":"dialogue","text":"DLG-COUNTING-HOUSE-GATE-WREN-02","speaker":"CHR-WREN"},
+      {"id":"gate-passage-receipt","kind":"document","text":"TXT-COUNTING-HOUSE-GATE-RECEIPT"},
+      {"id":"gate-act-pause","kind":"caption","text":"CAP-COUNTING-HOUSE-GATE-ACT-END","perceiver":"CHR-SOL"}
+    ]}
+  ]
+}

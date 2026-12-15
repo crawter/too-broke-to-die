@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "level": {
+    "id": "pier-nine", "order": 4,
+    "name": "TXT-PIER-NINE-NAME", "goal": "TXT-PIER-NINE-GOAL",
+    "load_group": "level-pier-nine", "prerequisites": [],
+    "sections": [
+      {
+        "id": "pier-old-gate", "name": "TXT-PIER-NINE-OLD-GATE", "risk": "TXT-PIER-NINE-LEDGES-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 1100, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 1100, "height": 20},
+          "solids": [], "one_way": [], "lethal": [],
+          "hazards": [
+            {"Bounds": {"x": 260, "y": 0, "width": 80, "height": 100}, "Waiting": {"x": 120, "y": 0, "width": 100, "height": 120}, "WarningMS": 1000, "ActiveMS": 1000, "InactiveMS": 8000, "OffsetMS": 0, "Lethal": true},
+            {"Bounds": {"x": 490, "y": 0, "width": 80, "height": 100}, "Waiting": {"x": 360, "y": 0, "width": 90, "height": 120}, "WarningMS": 1000, "ActiveMS": 1000, "InactiveMS": 8000, "OffsetMS": 0, "Lethal": true}
+          ],
+          "features": [
+            {"id": "pier-first-window", "x": 260, "y": 0, "width": 80, "height": 100},
+            {"id": "pier-second-window", "x": 490, "y": 0, "width": 80, "height": 100}
+          ],
+          "colliders": [],
+          "routes": [
+            {"feature": "pier-first-window", "action": "gap", "recovery": "pier-before-tide"},
+            {"feature": "pier-second-window", "action": "gap", "recovery": "pier-middle-ledge"}
+          ]
+        },
+        "placements": [{"actor": "pier-ansel-meeting", "position": {"x": 760, "y": 0}, "state": "waiting"}],
+        "gates": [],
+        "recovery": [
+          {"anchor": "pier-before-tide", "bounds": {"x": 20, "y": 0, "width": 210, "height": 120}, "methods": ["retrieve", "regenerate"]},
+          {"anchor": "pier-middle-ledge", "bounds": {"x": 350, "y": 0, "width": 110, "height": 120}, "methods": ["retrieve", "regenerate"]},
+          {"anchor": "pier-corner", "bounds": {"x": 620, "y": 0, "width": 350, "height": 120}, "methods": ["retrieve", "regenerate"]}
+        ]
+      },
+      {
+        "id": "pier-grille", "name": "TXT-PIER-NINE-GRILLE", "risk": "TXT-PIER-NINE-GRILLE-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 1400, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 1400, "height": 20},
+          "solids": [], "one_way": [], "lethal": [],
+          "hazards": [{"Bounds": {"x": 820, "y": 0, "width": 80, "height": 100}, "Waiting": {"x": 720, "y": 0, "width": 80, "height": 120}, "WarningMS": 1000, "ActiveMS": 1000, "InactiveMS": 10000, "OffsetMS": 0, "Lethal": true}],
+          "features": [{"id": "pier-plate-throw", "x": 480, "y": 0, "width": 160, "height": 8}],
+          "colliders": [],
+          "routes": [{"feature": "pier-plate-throw", "action": "throw", "recovery": "pier-throw-rest"}]
+        },
+        "placements": [{"actor": "pier-ansel", "position": {"x": 250, "y": 0}, "state": "waiting"}],
+        "gates": [],
+        "recovery": [
+          {"anchor": "pier-work", "bounds": {"x": 80, "y": 0, "width": 120, "height": 120}, "methods": ["retrieve", "regenerate", "reset"]},
+          {"anchor": "pier-throw-rest", "bounds": {"x": 320, "y": 0, "width": 380, "height": 120}, "methods": ["retrieve", "regenerate", "reset"]},
+          {"anchor": "pier-wait", "bounds": {"x": 720, "y": 0, "width": 80, "height": 120}, "methods": ["retrieve", "regenerate", "reset"]},
+          {"anchor": "pier-dry-step", "bounds": {"x": 940, "y": 0, "width": 240, "height": 120}, "methods": ["retrieve", "regenerate", "reset"]}
+        ]
+      }
+    ],
+    "objects": [
+      {"id": "pier-ansel-meeting", "section": "pier-old-gate", "role": "ACTOR", "position": {"x": 760, "y": 0}, "bounds": {"x": 750, "y": 0, "width": 20, "height": 60}, "presentation": "TXT-PIER-NINE-ANSEL"},
+      {"id": "pier-boarded-gate", "section": "pier-old-gate", "role": "GATE", "position": {"x": 1010, "y": 0}, "bounds": {"x": 1000, "y": 0, "width": 20, "height": 400}, "presentation": "TXT-PIER-NINE-BOARDED"},
+      {"id": "pier-log-plate", "section": "pier-old-gate", "role": "CHECKPOINT", "position": {"x": 870, "y": 0}, "bounds": {"x": 860, "y": 0, "width": 20, "height": 48}, "presentation": "TXT-PIER-NINE-PLATE"},
+      {"id": "pier-empty-housing", "section": "pier-old-gate", "role": "PAD", "position": {"x": 950, "y": 0}, "bounds": {"x": 936, "y": 0, "width": 28, "height": 48}, "presentation": "TXT-PIER-NINE-HOUSING"},
+      {"id": "pier-ansel", "section": "pier-grille", "role": "ACTOR", "position": {"x": 250, "y": 0}, "bounds": {"x": 240, "y": 0, "width": 20, "height": 60}, "presentation": "TXT-PIER-NINE-ANSEL"},
+      {"id": "pier-plate", "section": "pier-grille", "role": "PLATE", "position": {"x": 560, "y": 0}, "bounds": {"x": 480, "y": 0, "width": 160, "height": 8}, "presentation": "TXT-PIER-NINE-WEIGHT-PLATE"},
+      {"id": "pier-grille-gate", "section": "pier-grille", "role": "GATE", "position": {"x": 710, "y": 0}, "bounds": {"x": 700, "y": 0, "width": 20, "height": 300}, "presentation": "TXT-PIER-NINE-MAINTENANCE"},
+      {"id": "pier-latch", "section": "pier-grille", "role": "LATCH", "position": {"x": 400, "y": 0}, "bounds": {"x": 390, "y": 0, "width": 20, "height": 32}, "presentation": "TXT-PIER-NINE-LATCH"},
+      {"id": "pier-refuge", "section": "pier-grille", "role": "REFUGE", "position": {"x": 1050, "y": 0}, "bounds": {"x": 1000, "y": 0, "width": 100, "height": 120}, "presentation": "TXT-PIER-NINE-REFUGE"},
+      {"id": "pier-terminal", "section": "pier-grille", "role": "TERMINAL", "position": {"x": 150, "y": 0}, "bounds": {"x": 140, "y": 0, "width": 20, "height": 40}, "presentation": "TXT-PIER-NINE-TERMINAL"}
+    ],
+    "safe_anchors": [
+      {"id": "pier-start", "encounter": "pier-old-gate", "x": 60, "y": 0},
+      {"id": "pier-before-tide", "encounter": "pier-old-gate", "x": 180, "y": 0},
+      {"id": "pier-middle-ledge", "encounter": "pier-old-gate", "x": 400, "y": 0},
+      {"id": "pier-corner", "encounter": "pier-old-gate", "x": 870, "y": 0},
+      {"id": "pier-work", "encounter": "pier-grille", "x": 150, "y": 0},
+      {"id": "pier-throw-rest", "encounter": "pier-grille", "x": 350, "y": 0},
+      {"id": "pier-wait", "encounter": "pier-grille", "x": 760, "y": 0},
+      {"id": "pier-dry-step", "encounter": "pier-grille", "x": 1050, "y": 0}
+    ],
+    "links": [
+      {"from": "pier-old-gate", "to": "pier-grille", "region": {"x": 820, "y": 0, "width": 110, "height": 120}, "anchor": "pier-work", "prerequisites": [{"kind": "observation", "id": "o-pier-nine-evidence"}]},
+      {"from": "pier-grille", "to": "pier-old-gate", "region": {"x": 20, "y": 0, "width": 100, "height": 120}, "anchor": "pier-corner", "prerequisites": [{"kind": "receipt", "id": "t-passage-pier"}]}
+    ],
+    "task_ids": ["t-passage-pier"],
+    "exit": {"section": "pier-grille", "region": {"x": 1260, "y": 0, "width": 140, "height": 120}, "next_level": "counting-house-gate", "next_anchor": "gate-start", "checkpoint": "cp-pier-nine-exit", "prerequisites": [{"kind": "receipt", "id": "t-passage-pier"}], "observations": ["o-pier-nine-evidence"]}
+  },
+  "tasks": [{
+    "id": "t-passage-pier", "kind": "ordinary", "family": "RES", "section": "pier-grille", "anchor": "pier-work",
+    "title": "TXT-PIER-NINE-TICKET", "objective": "TXT-PIER-NINE-GOAL",
+    "bindings": [{"role": "ACTOR", "object": "pier-ansel"}, {"role": "PLATE", "object": "pier-plate"}, {"role": "GATE", "object": "pier-grille-gate"}, {"role": "LATCH", "object": "pier-latch"}, {"role": "REFUGE", "object": "pier-refuge"}, {"role": "TERMINAL", "object": "pier-terminal"}],
+    "prerequisites": [{"kind": "observation", "id": "o-pier-nine-evidence"}],
+    "evidence": "passage", "receipt_key": "t-passage-pier", "receipt_text": "TXT-PIER-NINE-RECEIPT",
+    "following": {"actor": "pier-ansel", "gate": "pier-grille-gate", "latch": "pier-latch", "refuge": "pier-refuge"}
+  }],
+  "observations": [{"id": "o-pier-nine-evidence", "key": "o-pier-nine-evidence", "section": "pier-old-gate", "title": "TXT-PIER-NINE-PROOF", "evidence": ["k07", "k08"], "scenes": ["pier-inspection"], "prerequisites": []}],
+  "scenes": [
+    {"id": "pier-inspection", "trigger": {"kind": "interaction-completed", "section": "pier-old-gate", "object": "pier-log-plate"}, "observation": "o-pier-nine-evidence", "units": [
+      {"id": "pier-brass-log", "kind": "document", "text": "TXT-PIER-NINE-LOG"},
+      {"id": "pier-eleven-minutes", "kind": "dialogue", "text": "DLG-PIER-NINE-ANSEL-01", "speaker": "CHR-ANSEL"},
+      {"id": "pier-read-it", "kind": "dialogue", "text": "DLG-PIER-NINE-SOL-01", "speaker": "CHR-SOL"},
+      {"id": "pier-housing-look", "kind": "caption", "text": "CAP-PIER-NINE-HOUSING", "perceiver": "CHR-SOL"},
+      {"id": "pier-were-here", "kind": "dialogue", "text": "DLG-PIER-NINE-ANSEL-02", "speaker": "CHR-ANSEL"},
+      {"id": "pier-yes", "kind": "dialogue", "text": "DLG-PIER-NINE-SOL-02", "speaker": "CHR-SOL"},
+      {"id": "pier-knock", "kind": "caption", "text": "CAP-PIER-NINE-KNOCK", "perceiver": "CHR-SOL"},
+      {"id": "pier-perception", "kind": "evidence", "text": "TXT-PIER-NINE-K07", "evidence": "k07"},
+      {"id": "pier-entries", "kind": "evidence", "text": "TXT-PIER-NINE-K08", "evidence": "k08"}
+    ]},
+    {"id": "pier-other-passage", "trigger": {"kind": "section-entered", "section": "pier-grille"}, "units": [
+      {"id": "pier-round-corner", "kind": "dialogue", "text": "DLG-PIER-NINE-ANSEL-03", "speaker": "CHR-ANSEL"},
+      {"id": "pier-passage-order", "kind": "document", "text": "TXT-PIER-NINE-WORK-ORDER"}
+    ]},
+    {"id": "pier-saved-passage", "trigger": {"kind": "receipt-committed", "section": "pier-grille", "receipt": "t-passage-pier"}, "units": [
+      {"id": "pier-passage-receipt", "kind": "document", "text": "TXT-PIER-NINE-RECEIPT"},
+      {"id": "pier-wait-here", "kind": "dialogue", "text": "DLG-PIER-NINE-ANSEL-04", "speaker": "CHR-ANSEL"},
+      {"id": "pier-drier-step", "kind": "dialogue", "text": "DLG-PIER-NINE-SOL-03", "speaker": "CHR-SOL"}
+    ]}
+  ]
+}
