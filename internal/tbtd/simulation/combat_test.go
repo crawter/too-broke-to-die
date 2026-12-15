@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"too-broke-to-die/internal/tbtd/campaign"
+	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
@@ -705,37 +705,23 @@ func TestRangedProjectileCollisionAndEnemyKnockback(t *testing.T) {
 }
 
 func TestAuthoredCombatRestoration(t *testing.T) {
-	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	saved, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, id := range manifest.Batches(ctx)[0].Deeds {
-		saved = certifyFixture(t, owner, manifest, saved, id)
-	}
-	saved, err = owner.Accept(ctx, saved, "D-HOS-RES-01")
-	if err != nil {
-		t.Fatal(err)
-	}
-	saved, err = owner.Checkpoint(ctx, saved, "ANC-HOS-02")
-	if err != nil {
-		t.Fatal(err)
-	}
-	world, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	view := world.CombatView(ctx)
-	if len(view.Enemies) != 1 || view.Enemies[0].Health != 60 || view.Enemies[0].Kind != MeleeEnemy || len(view.Civilians) == 0 {
-		t.Fatalf("missing authored combat actors: %+v", view)
+	world, saved := levelWorldFixture(t, content.LevelLanternQuay, false, func(set *content.LevelSet) {
+		level := &set.Levels[0].Level
+		level.Objects = append(level.Objects, content.LevelObject{ID: "quay-guard", Section: "quay-work", Role: content.RoleActor, Position: content.GeometryPoint{X: 574}, Bounds: content.Rect{X: 560, Width: 28, Height: 58}, Presentation: "TXT-FIXTURE-OBJECT"})
+		level.Sections[0].Enemies = []content.EnemyPlacement{{Actor: "quay-guard", Kind: content.EnemyMelee, Bounds: content.Rect{X: 560, Width: 28, Height: 58}}}
+	})
+	view := world.CombatView(t.Context())
+	if len(view.Enemies) == 0 {
+		t.Fatal("missing authored combat actor")
 	}
 	world.hurtEnemy(&world.combat.enemies[0], 60, 1)
-	reset, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
+
+	reset, err := NewLevelWorld(t.Context(), world.level.owner, world.level.manifest, saved)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if reset.CombatView(ctx).Enemies[0].Health != 60 {
+
+	if reset.CombatView(t.Context()).Enemies[0].Health != 60 {
 		t.Fatal("restoration retained enemy damage")
 	}
 }

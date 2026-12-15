@@ -206,7 +206,7 @@ func TestLevelWorldConstructionAndIsolation(t *testing.T) {
 	if !slices.ContainsFunc(colliders, func(collider Collider) bool { return collider.ID == "one-way-000" && collider.Kind == OneWay }) || !slices.ContainsFunc(colliders, func(collider Collider) bool { return collider.ID == "solid-000" && collider.Kind == Solid }) || !slices.ContainsFunc(colliders, func(collider Collider) bool { return collider.ID == "terrain-marked-solid" }) {
 		t.Fatalf("section terrain missing: %+v", colliders)
 	}
-	if len(world.state.Emergencies) != 0 || len(world.lethal) != 1 || world.state.Anchor != "quay-start" || len(world.Objects(t.Context())) != 1 {
+	if len(world.lethal) != 1 || world.state.Anchor != "quay-start" || len(world.Objects(t.Context())) != 1 {
 		t.Fatal("template-free construction did not use authored data")
 	}
 	document, err := world.LevelContent(t.Context())
@@ -1034,7 +1034,7 @@ func TestLevelBossRoomPathAndCommittedDefeat(t *testing.T) {
 	}
 
 	view := levelView(t, world)
-	if view.BossRoom.ID != "b-rook" || view.BossRoom.Target != "gate-boss" || !view.BossRoom.Ready || view.BossRoom.Committed || !world.state.BossActive || len(world.state.Emergencies) != 0 {
+	if view.BossRoom.ID != "b-rook" || view.BossRoom.Target != "gate-boss" || !view.BossRoom.Ready || view.BossRoom.Committed || !world.state.BossActive {
 		t.Fatalf("boss room binding: %+v", view.BossRoom)
 	}
 	spec, found, err := world.LevelBoss(t.Context())
@@ -1337,7 +1337,7 @@ func TestLevelTerminalCertificationChoiceRequiresHoldAndFreezesProposal(t *testi
 	}
 	levelHold(t, world, "stairs-terminal")
 	invalid := levelTransition(t, world)
-	invalid.Failure = true
+	invalid.Observation = &campaign.ObservationCandidate{}
 	if _, err := world.PrepareLevelService(t.Context(), invalid); err == nil {
 		t.Fatal("invalid certification selection prepared")
 	}

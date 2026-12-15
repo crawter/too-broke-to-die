@@ -4,7 +4,6 @@
 package campaign
 
 import (
-	"fmt"
 	"slices"
 
 	"too-broke-to-die/internal/tbtd/content"
@@ -48,8 +47,6 @@ type Receipt struct {
 	Ordinal int `json:"ordinal"`
 
 	Anchor content.AnchorID `json:"anchor"`
-
-	Consequence content.ConsequenceID `json:"consequence"`
 }
 
 func cloneCertification(event Certification) Certification {
@@ -68,25 +65,5 @@ func sameCertification(left, right Certification) bool {
 
 // checkEvidence is a hot per-receipt helper; the enclosing operation is measured.
 func (campaign *Campaign) checkEvidence(deed content.CampaignDeed, event Certification) error {
-	if campaign.levels != nil {
-		return campaign.checkLevelEvidence(deed, event)
-	}
-	var objects []content.ObjectID
-	var terminal content.ObjectID
-	for _, id := range deed.Deed.Objects {
-		object, ok := campaign.objects[id]
-		if !ok {
-			return fmt.Errorf("%w: missing object %s", ErrInvalid, id)
-		}
-		if object.Deed == deed.Deed.ID {
-			objects = append(objects, id)
-		}
-		if object.Role == content.RoleTerminal {
-			terminal = id
-		}
-	}
-	if event.Deed != deed.Deed.ID || event.Attempt == 0 || event.Evidence != deed.Evidence || !slices.Equal(event.EvidenceObjects, objects) || event.Trigger != deed.Trigger || terminal == "" || event.Terminal != terminal || event.HoldMilliseconds < deed.Deed.HoldMilliseconds {
-		return fmt.Errorf("%w: evidence or trigger for %s", ErrInvalid, deed.Deed.ID)
-	}
-	return nil
+	return campaign.checkLevelEvidence(deed, event)
 }

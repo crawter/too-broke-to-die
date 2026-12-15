@@ -76,6 +76,30 @@ type BossDefinition struct {
 	Phases       []BossPhase
 }
 
+// Definition adapts a validated BossSpec to the shared encounter stage machine.
+// Geometry, relay actions and recovery policies remain in the spec.
+func (spec BossSpec) Definition(ctx context.Context) BossDefinition {
+	defer mon.Task()(&ctx)(nil)
+
+	definition := BossDefinition{Encounter: spec.ID, Anchor: spec.Anchor, Health: spec.Health,
+		Thresholds: spec.Thresholds, TransitionMS: spec.TransitionMS}
+	for _, attack := range spec.Attacks {
+		definition.Attacks = append(definition.Attacks, BossAttack{ID: attack.ID, Behavior: attack.Behavior,
+			Target: attack.Target, TelegraphMS: attack.TelegraphMS, ActiveMS: attack.ActiveMS,
+			RecoveryMS: attack.Recovery.DurationMS, Damage: attack.Damage, TargetCount: 1,
+			ReleaseCount: attack.ReleaseCount, ReleaseIntervalMS: attack.ReleaseIntervalMS,
+			ProjectileSpeed: attack.ProjectileSpeed})
+	}
+	for _, phase := range spec.Phases {
+		adapted := BossPhase{Attacks: slices.Clone(phase.Attacks)}
+		for _, id := range phase.RequiredRelays {
+			adapted.Relays = append(adapted.Relays, string(id))
+		}
+		definition.Phases = append(definition.Phases, adapted)
+	}
+	return definition
+}
+
 // BossDefinitions returns fresh authored records for the four encounters.
 func BossDefinitions(ctx context.Context) []BossDefinition {
 	defer mon.Task()(&ctx)(nil)

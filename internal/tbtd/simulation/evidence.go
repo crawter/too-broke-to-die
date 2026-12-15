@@ -105,7 +105,7 @@ func (world *World) finishRegeneration(ctx context.Context) (err error) {
 }
 
 // MarkEvidenceProposed associates proof with the immutable certification
-// proposal. Failure, waste and attempt-transition snapshots do not save proof.
+// proposal. Failed trials and attempt-transition snapshots do not save proof.
 func (world *World) MarkEvidenceProposed(ctx context.Context, attempt campaign.Attempt, proposalID EvidenceProposalID) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	if world == nil || proposalID == "" || evidenceAttempt(attempt) != evidenceAttempt(world.service.attempt) || world.service.pending == nil || world.service.prepared == nil {

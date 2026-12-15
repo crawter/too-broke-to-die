@@ -18,28 +18,27 @@ import (
 type ServiceStatus string
 
 const (
-	// ServiceAvailable is an authored request whose prerequisites are met.
+	// ServiceAvailable has met its prerequisites.
 	ServiceAvailable ServiceStatus = "available"
-	// ServiceBlocked is an authored request with missing prerequisites.
+	// ServiceBlocked has missing prerequisites.
 	ServiceBlocked ServiceStatus = "blocked"
 	// ServiceCertified is represented by an acknowledged receipt.
 	ServiceCertified ServiceStatus = "certified"
-	// ServiceActive is an accepted, unfinished attempt.
+	// ServiceActive is an accepted unfinished attempt.
 	ServiceActive ServiceStatus = "active"
-	// ServiceEvidenceReady means the certification hold is now possible.
+	// ServiceEvidenceReady permits a certification hold.
 	ServiceEvidenceReady ServiceStatus = "evidence_ready"
-	// ServiceFailed requires a request reset before further work.
+	// ServiceFailed requires a reset before further work.
 	ServiceFailed ServiceStatus = "attempt_failed"
-	// ServicePending means a completed action awaits a durable transition.
+	// ServicePending awaits a durable transition.
 	ServicePending ServiceStatus = "pending"
 )
 
-// ServiceView is a detached description of one attempt. A candidate is not a receipt.
+// ServiceView is a detached description of one attempt, not a receipt.
 type ServiceView struct {
 	Deed              content.DeedID
 	Attempt           uint64
 	Family            string
-	Variant           int
 	Title             string
 	Status            ServiceStatus
 	Objective         string
@@ -74,7 +73,6 @@ type serviceState struct {
 	following, waiting, refuge       bool
 	waitIndex                        int
 	pending                          *campaign.CertificationCandidate
-	failure                          bool
 	prepared                         *campaign.Snapshot
 	attemptChange                    *campaign.AttemptChange
 	committed                        campaign.Snapshot
@@ -109,81 +107,6 @@ func copyService(state serviceState) serviceState {
 	return state
 }
 
-func (world *World) installService(ctx context.Context, manifest *content.Campaign, bays []content.ServiceBay, committed campaign.Snapshot) (err error) {
-	defer mon.Task()(&ctx)(&err)
-	world.service.committed = committed
-	attempt, ok := committed.ActiveAttempt()
-	if !ok {
-		return nil
-	}
-	var deed content.CampaignDeed
-	for _, entry := range manifest.Deeds(ctx) {
-		if entry.Deed.ID == attempt.Deed {
-			deed = entry
-			break
-		}
-	}
-	if deed.Family == "END" || deed.Deed.Encounter != world.state.Encounter {
-		return nil
-	}
-	var bay *content.ServiceBay
-	for i := range bays {
-		if bays[i].Deed == attempt.Deed {
-			bay = &bays[i]
-			break
-		}
-	}
-	if bay == nil || deed.Deed.ID == "" {
-		return fmt.Errorf("missing active service binding %s", attempt.Deed)
-	}
-	service := serviceState{deed: deed, attempt: attempt, roles: make(map[content.ObjectRole]content.ObjectID), hazards: slices.Clone(bay.Hazards), status: ServiceActive, committed: committed}
-	for _, placed := range bay.Objects {
-		object := placed.Object
-		service.roles[object.Role] = object.ID
-	}
-	// Candidate evidence follows the manifest order, not geometry ordering.
-	for _, id := range deed.Deed.Objects {
-		for _, placed := range bay.Objects {
-			if placed.Object.ID == id && placed.Object.Deed == deed.Deed.ID {
-				service.ticketObjects = append(service.ticketObjects, id)
-			}
-		}
-	}
-	world.service = service
-	// Keep only the active certification target selectable. Sibling receipts
-	// remain accessible through the protected request console.
-	terminals := make(map[string]bool)
-	for _, entity := range world.state.Entities {
-		if entity.Role == content.RoleTerminal && entity.ID != service.roles[content.RoleTerminal] {
-			terminals[string(entity.ID)] = true
-		}
-	}
-	world.objects.interactions = slices.DeleteFunc(world.objects.interactions, func(target InteractionTarget) bool {
-		return terminals[target.ID]
-	})
-	// The receiving pad and terminal share an edge with the trolley. Give the
-	// terminal a one-pixel approach side so the trolley's push prompt cannot
-	// mask the required hold when the trolley is parked on the pad.
-	if deed.Family == "SUP" {
-		for i := range world.objects.interactions {
-			if world.objects.interactions[i].ID == string(service.roles[content.RoleTerminal]) {
-				world.objects.interactions[i].Bounds.X++
-			}
-		}
-	}
-	// Inactive siblings remain represented in the restored entity inventory,
-	// but cannot take the active adult's prompt or absorb its projectiles.
-	world.combat.civilians = slices.DeleteFunc(world.combat.civilians, func(civilian Civilian) bool {
-		for _, entity := range world.state.Entities {
-			if string(entity.ID) == civilian.ID && entity.Role == content.RoleActor {
-				return entity.Ticket != attempt.Deed
-			}
-		}
-		return false
-	})
-	return nil
-}
-
 // ServiceView reports current evidence and an actionable next objective.
 func (world *World) ServiceView(ctx context.Context) ServiceView {
 	defer mon.Task()(&ctx)(nil)
@@ -195,7 +118,6 @@ func (world *World) ServiceView(ctx context.Context) ServiceView {
 	if status == ServiceActive && world.serviceReady() {
 		status = ServiceEvidenceReady
 	}
-	objective := world.serviceObjective()
 	failure := ""
 	if status == ServiceFailed {
 		failure = s.deed.Failure
@@ -208,19 +130,17 @@ func (world *World) ServiceView(ctx context.Context) ServiceView {
 	if s.timed != nil {
 		stamped, tolerance = s.timed.StampedTicks, s.timed.ToleranceTicks
 	}
-	return ServiceView{MeasuredTicks: s.measured, StampedTicks: stamped, ToleranceTicks: tolerance, Deed: s.attempt.Deed, Attempt: s.attempt.Number, Family: s.deed.Family, Variant: s.deed.Variant, Title: s.deed.Title, Status: status, Objective: objective, Failure: failure, Invalid: invalid, RecorderStarted: s.recorder, CameraInterrupted: s.camera, CameraFouled: s.fouled, PaddleLatched: s.paddle, BypassClosed: s.bypass, FuseTripped: s.fuseTripped, SealBroken: s.sealBroken, AdultFollowing: s.following, AdultWaiting: s.waiting, AdultInRefuge: s.refuge, Receipt: s.lastReceipt}
+	return ServiceView{MeasuredTicks: s.measured, StampedTicks: stamped, ToleranceTicks: tolerance, Deed: s.attempt.Deed, Attempt: s.attempt.Number, Family: s.deed.Family, Title: s.deed.Title, Status: status, Objective: world.serviceObjective(), Failure: failure, Invalid: invalid, RecorderStarted: s.recorder, CameraInterrupted: s.camera, CameraFouled: s.fouled, PaddleLatched: s.paddle, BypassClosed: s.bypass, FuseTripped: s.fuseTripped, SealBroken: s.sealBroken, AdultFollowing: s.following, AdultWaiting: s.waiting, AdultInRefuge: s.refuge, Receipt: s.lastReceipt}
 }
 
-// ServiceTicketView combines authored request information with committed state.
-// Missing and Receipt are detached from the supplied snapshot.
+// ServiceTicketView combines authored information with committed state.
 type ServiceTicketView struct {
 	Service ServiceView
 	Missing []string
 	Receipt *campaign.Receipt
 }
 
-// ServiceTicket reports an authored ticket without accepting it or creating a
-// receipt. Callers pass only the last durably acknowledged snapshot.
+// ServiceTicket reports a ticket without accepting it or creating a receipt.
 func (world *World) ServiceTicket(ctx context.Context, owner *campaign.Campaign, manifest *content.Campaign, committed campaign.Snapshot, id content.DeedID) (_ ServiceTicketView, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if world == nil || owner == nil || manifest == nil {
@@ -239,7 +159,7 @@ func (world *World) ServiceTicket(ctx context.Context, owner *campaign.Campaign,
 	if deed.Deed.ID == "" {
 		return ServiceTicketView{}, fmt.Errorf("unknown service %s", id)
 	}
-	result := ServiceTicketView{Service: ServiceView{Deed: id, Family: deed.Family, Variant: deed.Variant, Title: deed.Title, Objective: deed.Evidence}}
+	result := ServiceTicketView{Service: ServiceView{Deed: id, Family: deed.Family, Title: deed.Title, Objective: deed.Evidence}}
 	for _, receipt := range committed.Data(ctx).Receipts {
 		if receipt.Certification.Deed == id {
 			result.Service.Status = ServiceCertified
@@ -326,7 +246,7 @@ func (world *World) serviceObjective() string {
 		if !s.recorder {
 			return "start the evidence recorder"
 		}
-		return "hit the marked camera with feces"
+		return "hit the marked camera with a tally weight"
 	}
 	return ""
 }
@@ -341,42 +261,28 @@ func (world *World) servicePrompts() {
 				target.Reason = "requires_crate_or_settled_limb"
 			}
 		}
-		if target.ID != string(s.roles[content.RoleTerminal]) {
-			continue
-		}
-		target.Prerequisite = world.serviceObjective()
-		target.Reason = ""
-		if world.level != nil {
-			// The public terminal also selects reset/abandon. Incomplete proof
-			// refuses certification, not the protected console hold itself.
-			continue
-		}
-		if s.status == ServiceFailed {
-			target.Reason = "reset_failed_request"
-		} else if s.status != ServiceCertified && !world.serviceReady() {
-			target.Reason = "service_evidence_incomplete"
+		if target.ID == string(s.roles[content.RoleTerminal]) {
+			// The public terminal offers reset and abandonment as well as proof.
+			target.Prerequisite = world.serviceObjective()
+			target.Reason = ""
 		}
 	}
 }
 
-// ServiceCommand combines the ordinary object tick with the current authored
-// hazard states. Hazard execution supplies one flag per station, in bay order.
-// The crusher flag is meaningful only when its authored volume is occupied.
+// ServiceCommand supplies an ordinary object tick and authored hazard states.
 type ServiceCommand struct {
 	Objects       ObjectCommand
 	CrusherActive bool
 	Hazards       []bool
 }
 
-// StepServices advances the actual world and collects only completed actions.
-// A pending certification or failure must be resolved through storage before
-// another tick; restoring a world clears transient work instead.
+// StepServices advances physical work. Pending proposals freeze the attempt.
 func (world *World) StepServices(ctx context.Context, command ServiceCommand) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	if world == nil || world.grid == nil {
 		return fmt.Errorf("invalid service world")
 	}
-	if world.service.pending != nil || world.service.failure || world.service.attemptChange != nil || world.service.prepared != nil || world.feces.pending != nil {
+	if world.service.pending != nil || world.service.attemptChange != nil || world.service.prepared != nil {
 		return fmt.Errorf("service transition awaiting commit or restoration")
 	}
 	if len(command.Hazards) != 0 && len(command.Hazards) != len(world.service.hazards) {
@@ -423,7 +329,6 @@ func (world *World) StepServices(ctx context.Context, command ServiceCommand) (e
 func (world *World) serviceObjects(ctx context.Context, command ServiceCommand) {
 	defer mon.Task()(&ctx)(nil)
 	s := &world.service
-	// Channel completions precede projectile impacts and lethal resolution.
 	for _, event := range world.objects.events {
 		if event.Kind == "completed" {
 			world.serviceInteraction(ctx, event.Target, command.Hazards)
@@ -436,11 +341,7 @@ func (world *World) serviceObjects(ctx context.Context, command ServiceCommand) 
 		world.privacyImpacts()
 	}
 	if s.status == ServiceActive && s.deed.Family == "SUP" && command.CrusherActive {
-		if world.level != nil {
-			world.levelSupplyHazards(command.Hazards)
-		} else {
-			world.supplyCrusher()
-		}
+		world.levelSupplyHazards(command.Hazards)
 	}
 	if s.status == ServiceActive && s.deed.Family == "RES" {
 		world.advanceRescue(command.Hazards)
@@ -464,12 +365,6 @@ func (world *World) serviceInteraction(ctx context.Context, target string, hazar
 	if target == string(s.roles[content.RoleTerminal]) {
 		if !world.serviceReady() {
 			s.invalid = "service_evidence_incomplete"
-			return
-		}
-		// A level terminal offers reset and abandonment as well as certification.
-		// PrepareLevelService selects certification after the completed hold.
-		if world.level == nil {
-			world.proposeServiceCertification(ctx)
 		}
 		return
 	}
@@ -488,7 +383,6 @@ func (world *World) serviceInteraction(ctx context.Context, target string, hazar
 
 func (world *World) proposeServiceCertification(ctx context.Context) {
 	defer mon.Task()(&ctx)(nil)
-
 	s := &world.service
 	s.pending = &campaign.CertificationCandidate{Completed: true, Event: campaign.Certification{Deed: s.attempt.Deed, Attempt: s.attempt.Number, Evidence: s.deed.Evidence, EvidenceObjects: slices.Clone(s.ticketObjects), Trigger: s.deed.Trigger, Terminal: s.roles[content.RoleTerminal], HoldMilliseconds: s.deed.Deed.HoldMilliseconds, MeasuredTicks: s.measured}}
 	s.status = ServicePending
@@ -498,17 +392,12 @@ func (world *World) proposeServiceCertification(ctx context.Context) {
 func (world *World) failService() {
 	world.service.status = ServiceFailed
 	world.service.following, world.service.waiting = false, false
-	// Level trials are transient. Reset and abandonment are the durable attempt
-	// transitions; a failed equipment trial creates no campaign fact.
-	world.service.failure = world.level == nil
 }
 
-// PrepareService asks campaign to prepare the pending certification or failure.
-// The proposal is not a receipt and must be committed before publication. The
-// caller supplies the stable operation identity and any same-tick death/contact.
+// PrepareService binds pending proof or an attempt change to an exact proposal.
 func (world *World) PrepareService(ctx context.Context, owner *campaign.Campaign, committed campaign.Snapshot, transition campaign.Transition) (_ campaign.Snapshot, err error) {
 	defer mon.Task()(&ctx)(&err)
-	if world == nil || owner == nil || (world.service.pending == nil && !world.service.failure && world.service.attemptChange == nil) || transition.Certification != nil || transition.Failure || transition.Attempt != nil {
+	if world == nil || owner == nil || (world.service.pending == nil && world.service.attemptChange == nil) || transition.Certification != nil || transition.Attempt != nil {
 		return campaign.Snapshot{}, fmt.Errorf("no pending service transition")
 	}
 	if !reflect.DeepEqual(committed.Data(ctx), world.service.committed.Data(ctx)) && (world.service.prepared == nil || !reflect.DeepEqual(committed.Data(ctx), world.service.prepared.Data(ctx))) {
@@ -517,25 +406,14 @@ func (world *World) PrepareService(ctx context.Context, owner *campaign.Campaign
 	if world.service.pending != nil {
 		copy := copyService(world.service)
 		transition.Certification = copy.pending
-	} else if world.service.failure {
-		transition.Failure = true
 	} else {
 		change := *world.service.attemptChange
 		transition.Attempt = &change
 	}
-	if world.service.attemptChange == nil && world.feces.pending != nil {
-		contact := world.feces.pending
-		if contact.Attempt.Deed != world.service.attempt.Deed || contact.Attempt.Number != world.service.attempt.Number {
-			return campaign.Snapshot{}, fmt.Errorf("waste contact belongs to another attempt")
-		}
-		if !slices.Contains(transition.Contacts, contact.Contact) {
-			transition.Contacts = append(slices.Clone(transition.Contacts), contact.Contact)
-		}
-	}
 	data := committed.Data(ctx)
 	if world.service.attemptChange == nil && (data.LatestOperation == nil || transition.Sequence != data.OperationSequence) {
-		attempt, ok := committed.ActiveAttempt()
-		if !ok || attempt.Deed != world.service.attempt.Deed || attempt.Number != world.service.attempt.Number {
+		attempt, active := committed.ActiveAttempt()
+		if !active || attempt.Deed != world.service.attempt.Deed || attempt.Number != world.service.attempt.Number {
 			return campaign.Snapshot{}, fmt.Errorf("service attempt changed")
 		}
 	}
@@ -550,40 +428,17 @@ func (world *World) PrepareService(ctx context.Context, owner *campaign.Campaign
 	return proposed, nil
 }
 
-// PrepareServiceWaste prepares a reporting refill independently when no
-// certification or failure completed in the same tick. The same transition
-// must be retried after a failed or ambiguous write.
-func (world *World) PrepareServiceWaste(ctx context.Context, owner *campaign.Campaign, committed campaign.Snapshot, transition campaign.Transition) (_ campaign.Snapshot, err error) {
-	defer mon.Task()(&ctx)(&err)
-	if world == nil || owner == nil || world.feces.pending == nil || world.service.pending != nil || world.service.failure || world.service.attemptChange != nil || transition.Attempt != nil || transition.Certification != nil || transition.Failure {
-		return campaign.Snapshot{}, fmt.Errorf("no independent service waste transition")
-	}
-	if !reflect.DeepEqual(committed.Data(ctx), world.service.committed.Data(ctx)) && (world.service.prepared == nil || !reflect.DeepEqual(committed.Data(ctx), world.service.prepared.Data(ctx))) {
-		return campaign.Snapshot{}, fmt.Errorf("service waste uses a different committed snapshot")
-	}
-	proposal, err := world.PrepareWaste(ctx, owner, committed, transition)
-	if err != nil {
-		return campaign.Snapshot{}, err
-	}
-	if world.service.prepared != nil && !reflect.DeepEqual(world.service.prepared.Data(ctx), proposal.Data(ctx)) {
-		return campaign.Snapshot{}, fmt.Errorf("service proposal changed")
-	}
-	world.service.prepared = &proposal
-	return proposal, nil
-}
-
-// RequestService selects a ticket after a completed protected console hold.
+// RequestService selects a ticket after a protected console hold.
 // A certified ticket returns its committed receipt without creating an event.
-// Other selections freeze simulation until PrepareService and acknowledgment.
 func (world *World) RequestService(ctx context.Context, owner *campaign.Campaign, manifest *content.Campaign, committed campaign.Snapshot, action campaign.AttemptAction, id content.DeedID) (_ *campaign.Receipt, err error) {
 	defer mon.Task()(&ctx)(&err)
-	if world == nil || owner == nil || manifest == nil || world.service.pending != nil || world.service.failure || world.service.attemptChange != nil || world.feces.pending != nil {
+	if world == nil || world.level == nil || owner == nil || manifest == nil || world.service.pending != nil || world.service.attemptChange != nil {
 		return nil, fmt.Errorf("service request unavailable")
 	}
 	if err = owner.Validate(ctx, committed); err != nil {
 		return nil, err
 	}
-	if world.level != nil && len(world.limbs.evidence) != 0 && world.service.status == ServiceCertified && action == campaign.AttemptAccept && id != world.service.attempt.Deed {
+	if len(world.limbs.evidence) != 0 && world.service.status == ServiceCertified && action == campaign.AttemptAccept && id != world.service.attempt.Deed {
 		return nil, fmt.Errorf("previous proof acknowledgment is unresolved")
 	}
 	if !reflect.DeepEqual(world.service.committed.Data(ctx), committed.Data(ctx)) {
@@ -614,14 +469,7 @@ func (world *World) RequestService(ctx context.Context, owner *campaign.Campaign
 		return nil, fmt.Errorf("unknown service ticket %s", id)
 	}
 	if selected.Deed.Encounter != world.state.Encounter {
-		missing, missingErr := owner.MissingDeed(ctx, committed, id)
-		if missingErr != nil {
-			return nil, missingErr
-		}
-		if len(missing) != 0 {
-			return nil, fmt.Errorf("%w: missing %v", campaign.ErrBlocked, missing)
-		}
-		return nil, fmt.Errorf("%w: ticket is not in this encounter", campaign.ErrBlocked)
+		return nil, fmt.Errorf("%w: ticket is not in this section", campaign.ErrBlocked)
 	}
 	switch action {
 	case campaign.AttemptAccept:
@@ -633,13 +481,13 @@ func (world *World) RequestService(ctx context.Context, owner *campaign.Campaign
 				return &result, nil
 			}
 		}
-		if active, ok := committed.ActiveAttempt(); ok && active.Deed == id {
+		if active, exists := committed.ActiveAttempt(); exists && active.Deed == id {
 			return nil, nil
 		}
 		_, err = owner.Accept(ctx, committed, id)
 	case campaign.AttemptReset, campaign.AttemptAbandon:
-		attempt, ok := committed.ActiveAttempt()
-		if !ok || attempt.Deed != id {
+		attempt, active := committed.ActiveAttempt()
+		if !active || attempt.Deed != id {
 			return nil, fmt.Errorf("wrong active request")
 		}
 		if action == campaign.AttemptReset {
@@ -657,8 +505,8 @@ func (world *World) RequestService(ctx context.Context, owner *campaign.Campaign
 	return nil, nil
 }
 
-// ServiceAcknowledgment is supplied by the storage owner after it resolves a
-// commit. Failed or ambiguous results have Succeeded false and publish nothing.
+// ServiceAcknowledgment is supplied by storage; failed or ambiguous saves
+// have Succeeded false and cannot publish a proposal.
 type ServiceAcknowledgment struct {
 	Succeeded  bool
 	CampaignID string
@@ -666,29 +514,22 @@ type ServiceAcknowledgment struct {
 	Snapshot   campaign.Snapshot
 }
 
-// AcknowledgeService applies only the exact successfully saved proposal.
-// Attempt changes rebuild the local bay while preserving the living player.
-func (world *World) AcknowledgeService(ctx context.Context, owner *campaign.Campaign, manifest *content.Campaign, bays []content.ServiceBay, result ServiceAcknowledgment) (err error) {
+// AcknowledgeService publishes only the exact successfully saved proposal.
+func (world *World) AcknowledgeService(ctx context.Context, owner *campaign.Campaign, result ServiceAcknowledgment) (err error) {
 	defer mon.Task()(&ctx)(&err)
-	if world == nil || owner == nil || world.service.prepared == nil {
-		return fmt.Errorf("no prepared service transition")
-	}
-	if !result.Succeeded {
-		return fmt.Errorf("service save has not succeeded")
+	if world == nil || world.level == nil || owner == nil || world.service.prepared == nil || !result.Succeeded {
+		return fmt.Errorf("no successfully saved service proposal")
 	}
 	committed := result.Snapshot
 	data := committed.Data(ctx)
-	if result.CampaignID == "" || result.CampaignID != data.CampaignID || result.Sequence == 0 || result.Sequence != data.OperationSequence {
-		return fmt.Errorf("service acknowledgment identity mismatch")
+	if result.CampaignID == "" || result.CampaignID != data.CampaignID || result.Sequence == 0 || result.Sequence != data.OperationSequence || !reflect.DeepEqual(world.service.prepared.Data(ctx), data) {
+		return fmt.Errorf("service acknowledgment differs from proposal")
 	}
 	if err = owner.Validate(ctx, committed); err != nil {
 		return err
 	}
-	if !reflect.DeepEqual(world.service.prepared.Data(ctx), committed.Data(ctx)) {
-		return fmt.Errorf("acknowledged service result differs from proposal")
-	}
 	if world.service.attemptChange != nil {
-		return world.acknowledgeAttempt(ctx, owner, manifest, bays, committed)
+		return world.acknowledgeAttempt(ctx, committed)
 	}
 	plan, err := owner.RestorePlan(ctx, committed)
 	if err != nil {
@@ -696,122 +537,64 @@ func (world *World) AcknowledgeService(ctx context.Context, owner *campaign.Camp
 	}
 	world.state.Anchor = plan.Anchor
 	world.state.Routes = slices.Clone(plan.Routes)
-	world.state.ItemRoutes = slices.Clone(plan.ItemRoutes)
-	world.state.OwnedItems = slices.Clone(plan.OwnedItems)
-	world.state.Installed = slices.Clone(plan.Installed)
 	world.state.Defeated = slices.Clone(plan.Defeated)
 	world.state.Receipts = nil
 	for _, receipt := range plan.Receipts {
 		world.state.Receipts = append(world.state.Receipts, receipt.Certification.Deed)
 	}
 	slices.Sort(world.state.Receipts)
-	if slices.Contains(plan.Defeated, world.state.Encounter) {
-		world.state.BossActive = false
-	}
-	for _, emergency := range plan.Emergencies {
-		found := false
-		for i := range world.state.Emergencies {
-			existing := &world.state.Emergencies[i]
-			if existing.ID == emergency.Emergency.ID {
-				if existing.Stage != emergency.Emergency.Stage {
-					existing.Stage = emergency.Emergency.Stage
-					existing.WarningTicks = 0
-				}
-				found = true
-				break
-			}
-		}
-		if !found {
-			warning := 0
-			if emergency.Emergency.Stage == campaign.EmergencyActive {
-				warning = 180
-			}
-			world.state.Emergencies = append(world.state.Emergencies, EmergencyState{ID: emergency.Emergency.ID, Encounter: emergency.Encounter, Stage: emergency.Emergency.Stage, WarningTicks: warning, SafeBoundary: true, BypassUsable: true})
-		}
-	}
-	slices.SortFunc(world.state.Emergencies, func(a, b EmergencyState) int { return compareID(string(a.ID), string(b.ID)) })
 	if world.service.pending != nil {
 		id := world.service.attempt.Deed
-		world.state.ActiveTicket = ""
-		world.state.Objective = ""
-		world.feces.attempt = campaign.Attempt{}
+		world.state.ActiveTicket, world.state.Objective = "", ""
 		world.service.status = ServiceCertified
-		for _, receipt := range committed.Data(ctx).Receipts {
+		for _, receipt := range data.Receipts {
 			if receipt.Certification.Deed == id {
 				world.service.lastReceipt = &receipt
 				break
 			}
 		}
 	}
-	if world.feces.pending != nil {
-		pending := world.feces.pending
-		for _, incident := range committed.Data(ctx).Incidents {
-			if incident.Kind == campaign.IncidentWaste && incident.Deed == pending.Attempt.Deed && incident.Attempt == pending.Attempt.Number {
-				world.feces.pending = nil
-				break
-			}
-		}
-	}
-	world.service.pending = nil
-	world.service.failure = false
-	world.service.prepared = nil
+	world.service.pending, world.service.prepared = nil, nil
 	world.service.committed = committed
-	if world.level != nil {
-		world.level.events = nil
-		before := world.level.committed.Data(ctx)
-		for _, receipt := range data.Receipts {
-			if !slices.ContainsFunc(before.Receipts, func(existing campaign.Receipt) bool { return existing.Certification.Deed == receipt.Certification.Deed }) {
-				world.level.events = append(world.level.events, LevelEvent{Kind: content.TriggerReceiptCommitted, Section: world.state.Encounter, Receipt: receipt.Certification.Deed})
-			}
+	world.level.events = nil
+	before := world.level.committed.Data(ctx)
+	for _, receipt := range data.Receipts {
+		if !slices.ContainsFunc(before.Receipts, func(existing campaign.Receipt) bool { return existing.Certification.Deed == receipt.Certification.Deed }) {
+			world.level.events = append(world.level.events, LevelEvent{Kind: content.TriggerReceiptCommitted, Section: world.state.Encounter, Receipt: receipt.Certification.Deed})
 		}
-		world.level.committed = committed
-		world.level.sealed = data.SealedEnding != ""
-		return world.refreshLevelGates(ctx)
 	}
-	return nil
+	world.level.committed = committed
+	world.level.sealed = data.SealedEnding != ""
+	return world.refreshLevelGates(ctx)
 }
 
-func (world *World) acknowledgeAttempt(ctx context.Context, owner *campaign.Campaign, manifest *content.Campaign, bays []content.ServiceBay, committed campaign.Snapshot) (err error) {
+func (world *World) acknowledgeAttempt(ctx context.Context, committed campaign.Snapshot) (err error) {
 	defer mon.Task()(&ctx)(&err)
-	var platforms []Platform
-	for _, platform := range world.state.Platforms {
-		if !world.isObjectPlatform(platform.Collider.ID) {
-			platforms = append(platforms, platform)
-		}
-	}
-	var fresh *World
-	if world.level != nil {
-		level := *world.level
-		level.committed = committed
-		fresh, err = buildLevelSection(ctx, &level, world.state.Anchor)
-	} else {
-		fresh, err = NewWorld(ctx, owner, manifest, committed, bays, platforms)
-	}
+	level := *world.level
+	level.committed = committed
+	fresh, err := buildLevelSection(ctx, &level, world.state.Anchor)
 	if err != nil {
 		return err
 	}
 	if fresh.state.Encounter != world.state.Encounter {
-		return fmt.Errorf("request does not belong to the current encounter")
+		return fmt.Errorf("request does not belong to the current section")
 	}
-	// Live attacks belong to the old attempt. Spent ammunition stays spent;
-	// detached limbs remain recoverable at the safe vestibule, but cannot
-	// continue an old damaging flight or hold a freshly reset plate.
+	// Retire live attacks but keep spent ammunition and recoverable limbs.
+	// A protected limb returns to safety only with its saved attempt change.
 	safe := Vector{X: centerX(fresh.state.Player.Bounds), Y: fresh.state.Player.Bounds.Y}
 	fresh.state.Player = world.state.Player
 	fresh.state.Health, fresh.state.Limbs, fresh.state.Feces = world.state.Health, world.state.Limbs, world.state.Feces
 	fresh.state.Tick, fresh.state.Mode = world.state.Tick, world.state.Mode
 	fresh.motion = world.motion
 	fresh.motion.buffer = ""
-	if fresh.motion.action == AttackAction || (world.level != nil && (fresh.motion.action == InteractionAction || fresh.motion.action == RemovalAction)) {
+	if fresh.motion.action == AttackAction || fresh.motion.action == InteractionAction || fresh.motion.action == RemovalAction {
 		fresh.motion.action = FreeAction
 		fresh.motion.actionUntil = 0
 	}
 	fresh.limbs = cloneLimbs(world.limbs)
-	if world.level != nil {
-		fresh.limbs.channel = limbChannel{}
-		fresh.limbs.regenDue = false
-		fresh.level.events = nil
-	}
+	fresh.limbs.channel = limbChannel{}
+	fresh.limbs.regenDue = false
+	fresh.level.events = nil
 	fresh.limbs.evidence = nil
 	fresh.limbs.proposal = ""
 	fresh.limbs.savedAttempt = campaign.Attempt{}
@@ -837,15 +620,7 @@ func (world *World) acknowledgeAttempt(ctx context.Context, owner *campaign.Camp
 	}
 	fresh.feces.smears = slices.Clone(world.feces.smears)
 	fresh.feces.pickups = slices.Clone(world.feces.pickups)
-	for i := range fresh.state.Emergencies {
-		for _, existing := range world.state.Emergencies {
-			if existing.ID == fresh.state.Emergencies[i].ID {
-				fresh.state.Emergencies[i] = existing
-			}
-		}
-	}
-	// The request terminal is protected. Do not materialize reset props on a
-	// player who reached a terminal from the working area.
+	// Reset props must not materialize around a player at a public terminal.
 	for i := range fresh.objects.items {
 		object := &fresh.objects.items[i]
 		if objectBlocks(*object) && overlaps(object.Bounds, fresh.state.Player.Bounds) {
@@ -858,8 +633,7 @@ func (world *World) acknowledgeAttempt(ctx context.Context, owner *campaign.Camp
 	return nil
 }
 
-// ServiceReceipt returns an existing receipt only from the supplied validated
-// committed snapshot. It never creates a certification or reward.
+// ServiceReceipt reads an existing receipt from validated committed progress.
 func (world *World) ServiceReceipt(ctx context.Context, owner *campaign.Campaign, committed campaign.Snapshot, id content.DeedID) (_ *campaign.Receipt, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if world == nil || owner == nil {

@@ -50,7 +50,7 @@ func (world *World) AcknowledgeLevelService(ctx context.Context, result ServiceA
 	if world == nil || world.level == nil {
 		return fmt.Errorf("not a level service")
 	}
-	return world.AcknowledgeService(ctx, world.level.owner, world.level.manifest, nil, result)
+	return world.AcknowledgeService(ctx, world.level.owner, result)
 }
 
 // RequestRecoveryReset proposes an attempt reset at an authored safe point.
@@ -111,7 +111,6 @@ func (world *World) installLevelService(ctx context.Context) (err error) {
 			service.timed = &timed
 		}
 		world.service = service
-		world.feces.attempt = attempt
 		return nil
 	}
 	return nil
@@ -146,7 +145,7 @@ func (world *World) levelLatchReady(latch string) bool {
 
 func (world *World) levelBusy() bool {
 	return world.level.prepared != nil || world.level.exited || world.level.sealed ||
-		world.service.pending != nil || world.service.prepared != nil || world.service.attemptChange != nil
+		world.service.pending != nil || world.service.prepared != nil || world.service.attemptChange != nil || world.boss.stage == BossPending
 }
 
 // PrepareLevelProgress binds observations, checkpoints or a level exit to one
@@ -155,7 +154,7 @@ func (world *World) levelBusy() bool {
 func (world *World) PrepareLevelProgress(ctx context.Context, transition campaign.Transition) (_ campaign.Snapshot, err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	if world == nil || world.level == nil || world.service.pending != nil || world.service.prepared != nil || world.service.attemptChange != nil || world.level.exited {
+	if world == nil || world.level == nil || world.service.pending != nil || world.service.prepared != nil || world.service.attemptChange != nil || world.level.exited || world.boss.stage == BossPending {
 		return campaign.Snapshot{}, fmt.Errorf("level progress unavailable")
 	}
 	if transition.Attempt != nil || transition.Certification != nil || transition.Encounter != nil || (transition.Observation == nil && transition.LevelExit == nil && transition.Checkpoint == "") {

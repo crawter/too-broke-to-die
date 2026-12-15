@@ -4,6 +4,7 @@
 package campaign
 
 import (
+	"encoding/json"
 	"errors"
 	"reflect"
 	"slices"
@@ -118,6 +119,24 @@ func routeBefore(t *testing.T, engine *Campaign, set *content.LevelSet, level co
 	}
 	t.Fatalf("level missing: %s", level)
 	return Snapshot{}
+}
+
+func TestCampaignRequiresLevelContent(t *testing.T) {
+	for _, test := range []struct {
+		name     string
+		manifest *content.Campaign
+	}{
+		{name: "nil manifest"},
+		{name: "missing levels", manifest: &content.Campaign{}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := New(t.Context(), test.manifest)
+
+			if !errors.Is(err, ErrInvalid) {
+				t.Fatalf("campaign without level content accepted: %v", err)
+			}
+		})
+	}
 }
 
 func TestLevelFamiliesAttemptLifecycle(t *testing.T) {
@@ -247,7 +266,7 @@ func TestLevelExitAtomicObservationsAndReplay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if plan.Location != "brass-stairs" || plan.Anchor != "stairs-start" || len(plan.Receipts) != 1 || len(plan.Observations) != 1 || len(plan.Checkpoints) != 1 || !plan.ClearPartialEvidence || len(plan.Emergencies) != 0 {
+	if plan.Location != "brass-stairs" || plan.Anchor != "stairs-start" || len(plan.Receipts) != 1 || len(plan.Observations) != 1 || len(plan.Checkpoints) != 1 || !plan.ClearPartialEvidence {
 		t.Fatalf("restoration plan: %+v", plan)
 	}
 	plan.Observations[0].Evidence[0] = "changed"
@@ -274,7 +293,7 @@ func TestLevelCampaignBossOrderAndSealedEnding(t *testing.T) {
 		t.Fatal("victory requires a closure deed or grants a receipt")
 	}
 	postBoss := levelCertify(t, engine, victory, content.TaskPassageGate)
-	if len(postBoss.data.Emergencies) != 0 || postBoss.Credits() != 5 {
+	if postBoss.Credits() != 5 {
 		t.Fatal("emergency blocked post-boss Passage")
 	}
 	beforeClosing := routeBefore(t, engine, set, content.LevelClosingSeal)
@@ -317,7 +336,7 @@ func TestLevelCampaignBossOrderAndSealedEnding(t *testing.T) {
 		t.Fatalf("sealed restoration: %+v %v", plan, err)
 	}
 	replay, err := engine.ReplayEnding(t.Context(), restored)
-	if err != nil || !replay.ReadOnly || replay.CampaignEnding != "ending-dispute-registered" || replay.Start != "" {
+	if err != nil || !replay.ReadOnly || replay.CampaignEnding != "ending-dispute-registered" {
 		t.Fatalf("ending replay: %+v %v", replay, err)
 	}
 }
@@ -554,6 +573,80 @@ func TestLevelIncrementalDestinationSurvivesRestart(t *testing.T) {
 	plan, err := engine.RestorePlan(t.Context(), restored)
 	if err != nil || plan.Location != "brass-stairs" || plan.Anchor != "stairs-start" || len(plan.Observations) != 1 || len(plan.Checkpoints) != 1 {
 		t.Fatalf("absent destination lost committed proof: %+v %v", plan, err)
+	}
+}
+
+func TestCampaignSnapshotContainsOnlyDurableLevelFacts(t *testing.T) {
+	engine, _, set := levelFixture(t)
+	before := routeBefore(t, engine, set, content.LevelClosingSeal)
+	final := levelAdvance(t, engine, before, set.Levels[len(set.Levels)-1])
+
+	encoded, err := json.Marshal(final.Data(t.Context()))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var fields map[string]json.RawMessage
+	if err = json.Unmarshal(encoded, &fields); err != nil {
+		t.Fatal(err)
+	}
+	keys := make([]string, 0, len(fields))
+	for key := range fields {
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+	want := []string{"active", "anchor", "attempts", "campaign_id", "checkpoints", "completed", "defeated", "latest_operation", "level", "observations", "operation_sequence", "progress", "receipts", "sealed_ending"}
+	if !slices.Equal(keys, want) {
+		t.Fatalf("snapshot has non-level state or lost durable facts: %v", keys)
+	}
+}
+
+func TestLevelOperationRequiresOneAction(t *testing.T) {
+	engine, _, _ := levelFixture(t)
+	for _, test := range []struct {
+		name       string
+		transition Transition
+	}{
+		{name: "empty"},
+		{name: "two actions", transition: Transition{Attempt: &AttemptChange{Action: AttemptAccept, Deed: content.TaskFreightQuay}, Checkpoint: "quay-start"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			transition := test.transition
+			transition.CampaignID, transition.Sequence = levelCampaignID, 1
+
+			_, err := engine.Prepare(t.Context(), Snapshot{}, transition)
+
+			if !errors.Is(err, ErrInvalid) {
+				t.Fatalf("ambiguous operation accepted: %v", err)
+			}
+		})
+	}
+}
+
+func TestLevelOperationMetadataValidation(t *testing.T) {
+	engine, _, _ := levelFixture(t)
+	active := levelProposal(t, engine, Snapshot{}, Transition{Attempt: &AttemptChange{Action: AttemptAccept, Deed: content.TaskFreightQuay}})
+	for _, test := range []struct {
+		name   string
+		mutate func(*State)
+	}{
+		{name: "missing operation", mutate: func(data *State) { data.LatestOperation = nil }},
+		{name: "missing sequence", mutate: func(data *State) { data.OperationSequence = 0 }},
+		{name: "wrong campaign", mutate: func(data *State) { data.CampaignID = "invalid" }},
+		{name: "wrong record sequence", mutate: func(data *State) { data.LatestOperation.Sequence++ }},
+		{name: "invalid request digest", mutate: func(data *State) { data.LatestOperation.Digest = "invalid" }},
+		{name: "invalid result digest", mutate: func(data *State) { data.LatestOperation.ResultDigest = "invalid" }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			data := active.Data(t.Context())
+			test.mutate(&data)
+
+			_, err := engine.Restore(t.Context(), data)
+
+			if !errors.Is(err, ErrInvalid) {
+				t.Fatalf("invalid operation metadata accepted: %v", err)
+			}
+		})
 	}
 }
 

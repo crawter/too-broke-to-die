@@ -10,7 +10,6 @@ import (
 	"slices"
 	"time"
 
-	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/settings"
 )
@@ -31,7 +30,7 @@ const (
 	FecesMachinery FecesTargetKind = "machinery"
 	// FecesBoss accepts damage only during an identified exposed recovery.
 	FecesBoss FecesTargetKind = "boss"
-	// FecesSource exposes an impact and timing for a recruitment source.
+	// FecesSource exposes a direct impact on a marked physical relay.
 	FecesSource FecesTargetKind = "source"
 )
 
@@ -46,11 +45,10 @@ type FecesTarget struct {
 	Recovery string
 }
 
-// RefillStation is a marked, unlimited source; reporting never blocks its use.
+// RefillStation is a marked, unlimited projectile source.
 type RefillStation struct {
-	ID        string
-	Position  Vector
-	Reporting bool
+	ID       string
+	Position Vector
 }
 
 // WastePickup is sealed ammunition, not an enemy hazard.
@@ -63,17 +61,15 @@ type WastePickup struct {
 // FecesImpact describes one consumed projectile and its first collision.
 // Boss damage and stagger are candidates for the boss executor, not a victory.
 type FecesImpact struct {
-	Projectile    string
-	Target        string
-	Ticket        content.DeedID
-	Kind          string
-	Position      Vector
-	Damage        int
-	StaggerTicks  int
-	Recovery      string
-	Tick          uint64
-	StopTicks     int
-	CooldownTicks int
+	Projectile   string
+	Target       string
+	Ticket       content.DeedID
+	Kind         string
+	Position     Vector
+	Damage       int
+	StaggerTicks int
+	Recovery     string
+	Tick         uint64
 }
 
 // Smear is temporary non-damaging terrain for the physical-reaction system.
@@ -84,23 +80,15 @@ type Smear struct {
 	Expires  uint64
 }
 
-// WasteCandidate identifies the attempt and the campaign-owned contact to prepare.
-type WasteCandidate struct {
-	Attempt campaign.Attempt
-	Contact campaign.Contact
-}
-
-// FecesView is an isolated transient view. Impacts are for the last tick;
-// pending waste remains available until the session commits or restores.
+// FecesView is an isolated transient view. Impacts describe the last tick.
 type FecesView struct {
-	Portions     int
-	Impacts      []FecesImpact
-	Smears       []Smear
-	Pickups      []WastePickup
-	PendingWaste *WasteCandidate
-	Channel      string
-	Remaining    uint64
-	Invalid      string
+	Portions  int
+	Impacts   []FecesImpact
+	Smears    []Smear
+	Pickups   []WastePickup
+	Channel   string
+	Remaining uint64
+	Invalid   string
 }
 
 type distraction struct {
@@ -116,9 +104,6 @@ type fecesState struct {
 	smears       []Smear
 	distracted   map[string]distraction
 	bossRecovery map[string]string
-	attempt      campaign.Attempt
-	reported     bool
-	pending      *WasteCandidate
 	channel      string
 	until        uint64
 	held         bool
@@ -132,10 +117,6 @@ func cloneFeces(state fecesState) fecesState {
 	state.targets = slices.Clone(state.targets)
 	state.impacts = slices.Clone(state.impacts)
 	state.smears = slices.Clone(state.smears)
-	if state.pending != nil {
-		pending := *state.pending
-		state.pending = &pending
-	}
 	if state.distracted != nil {
 		copyMap := make(map[string]distraction, len(state.distracted))
 		for id, timer := range state.distracted {
@@ -164,11 +145,10 @@ func (world *World) FecesView(ctx context.Context) FecesView {
 	if state.until > world.state.Tick {
 		remaining = state.until - world.state.Tick
 	}
-	return FecesView{Portions: world.state.Feces, Impacts: state.impacts, Smears: state.smears, Pickups: state.pickups, PendingWaste: state.pending, Channel: state.channel, Remaining: remaining, Invalid: state.invalid}
+	return FecesView{Portions: world.state.Feces, Impacts: state.impacts, Smears: state.smears, Pickups: state.pickups, Channel: state.channel, Remaining: remaining, Invalid: state.invalid}
 }
 
-// AddRefillStation registers a marked station. Existing authored stations are
-// installed during world construction, including ministry reporting stations.
+// AddRefillStation registers a marked station during world construction.
 func (world *World) AddRefillStation(ctx context.Context, station RefillStation) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	if world == nil || station.ID == "" || !validVector(station.Position) {
@@ -354,12 +334,7 @@ func (world *World) advanceFecesChannel(ctx context.Context) {
 		world.cancelRefill(PlayerCommand{})
 	}
 	if state.channel != "" && world.state.Tick >= state.until {
-		station, _ := world.station(state.channel)
 		world.state.Feces = fecesCapacity
-		if station.Reporting && !state.reported && state.attempt.Deed != "" && state.attempt.Number != 0 {
-			state.pending = &WasteCandidate{Attempt: state.attempt, Contact: campaign.Contact{Kind: campaign.IncidentWaste, Detail: station.ID}}
-			state.reported = true
-		}
 		state.channel, state.until = "", 0
 		world.limbs.interactHeld = false
 	}
@@ -371,27 +346,6 @@ func (world *World) advanceFecesChannel(ctx context.Context) {
 		}
 	}
 	state.smears = slices.DeleteFunc(state.smears, func(smear Smear) bool { return world.state.Tick >= smear.Expires })
-}
-
-// PrepareWaste delegates incident identity, deduplication and debt to campaign.
-// The returned snapshot is only a proposal and must not be published before save.
-func (world *World) PrepareWaste(ctx context.Context, owner *campaign.Campaign, committed campaign.Snapshot, transition campaign.Transition) (_ campaign.Snapshot, err error) {
-	defer mon.Task()(&ctx)(&err)
-	if world == nil || owner == nil || world.feces.pending == nil {
-		return campaign.Snapshot{}, fmt.Errorf("no pending waste contact")
-	}
-	transition.Contacts = append(slices.Clone(transition.Contacts), world.feces.pending.Contact)
-	data := committed.Data(ctx)
-	// A committed certification can clear the active attempt. Only campaign
-	// may decide whether a retry has the original identity and exact payload.
-	if data.LatestOperation != nil && transition.Sequence == data.OperationSequence {
-		return owner.Prepare(ctx, committed, transition)
-	}
-	attempt, ok := committed.ActiveAttempt()
-	if !ok || attempt.Deed != world.feces.pending.Attempt.Deed || attempt.Number != world.feces.pending.Attempt.Number {
-		return campaign.Snapshot{}, fmt.Errorf("waste attempt changed")
-	}
-	return owner.Prepare(ctx, committed, transition)
 }
 
 func (world *World) prepareDistraction() {
@@ -420,7 +374,7 @@ func (world *World) fecesImpact(projectile Projectile, impact Impact, position V
 		case FecesReceptor:
 			event.Kind = "receptor"
 		case FecesSource:
-			event.Kind, event.StopTicks, event.CooldownTicks = "source", 240, 480
+			event.Kind = "source"
 		case FecesBoss:
 			if target.Exposed && target.Recovery != "" {
 				event.Kind, event.Damage = "boss_exposed", 8

@@ -1,6 +1,6 @@
 # Level campaign transitions
 
-The campaign package retains its `Snapshot` / `Prepare` contract. `content.NewLevelCampaign(ctx, set)` accepts a `LevelSet` checked with `Validate(mode, textResolver)`, repeats structural/reference validation, freezes an independent copy, and adapts tasks to the retained `CampaignDeed` contract. The constructor cannot resolve locale entries without the caller's text resolver; public `LevelSet.Validate` remains mandatory. It does not expand missing levels or synthesize emergency batches, closure deeds, narratives or player text. `campaign.New` accepts this manifest as well as the retained manifest during coexistence.
+The campaign package retains its `Snapshot` / `Prepare` contract. `content.NewLevelCampaign(ctx, set)` accepts a `LevelSet` checked with `Validate(mode, textResolver)`, repeats structural/reference validation, freezes an independent copy, and adapts tasks to the retained `CampaignDeed` contract. The constructor cannot resolve locale entries without the caller's text resolver; public `LevelSet.Validate` remains mandatory. It does not expand missing levels or synthesize emergency batches, closure deeds, narratives or player text. `campaign.New` requires this level manifest and refuses a catalogue without level content.
 
 ## Service evidence and prerequisites
 
@@ -16,7 +16,7 @@ Only one ticket is active. Acceptance, reset and abandonment retain the existing
 
 `LevelExitCandidate` names the exited level and supplies each of `LevelExit.Observations` in authored order, with its full inspection payload. `ExitLevel` atomically proposes those records, the authored checkpoint, destination level and destination anchor. It refuses an active ticket, unmet exit prerequisites, partial inspections or a conflicting payload. Already recorded observations and checkpoints are not duplicated. An incremental installation may save an authored destination whose registered level is not installed yet; its exact checkpoint anchor is retained, not replaced by an invented spawn.
 
-`State.Progress` orders receipts, boss victories, observations and checkpoints. Snapshot validation replays this ledger, checking each fact against only its predecessors, and checks all saved bindings against the frozen content. It refuses duplicate facts, missing or reordered requirements, unsupported legacy state, forged checkpoint destinations and progress after closing. `Restore` also verifies an identified proposal's result digest before returning isolated state.
+`State.Progress` orders receipts, boss victories, observations and checkpoints. Snapshot validation replays this ledger, checking each fact against only its predecessors, and checks all saved bindings against the frozen content. It refuses duplicate facts, missing or reordered requirements, forged checkpoint destinations and progress after closing. `Restore` also verifies an identified proposal's result digest before returning isolated state.
 
 `RestorePlan` derives location, section, safe anchor, open route objects, mandatory actors and protected terminals from the level content. It includes committed receipts, observations, checkpoint history and boss victories. Accepted ticket identities and attempt numbers survive, but partial physical evidence, positions, projectiles, damage and other excursion state do not. The plan does not recreate following or transient evidence-limb protection. Simulation owns those lifecycles and the existing exact-save evidence acknowledgment contract.
 
@@ -26,11 +26,11 @@ Use `Prepare` with an immutable `Transition`, a campaign UUID and the next opera
 
 The latest identical request returns the existing snapshot. A changed payload under that sequence, a nonconsecutive sequence or a mismatched restored result digest conflicts. Direct helpers also return proposals, but durable callers use `Prepare` for operation identity. Queries such as `RequirementsMet` must receive the consumer's committed snapshot, never a pending proposal.
 
-Certification of the authored closing task commits its receipt and `SealedEnding` together. Further mutating transitions are blocked. Exact request replay and identical receipt lookup remain read-only. `RestorePlan` and `ReplayEnding` expose the sealed ending by its typed identity without re-entering the retained ending sequence.
+Certification of the authored closing task commits its receipt and `SealedEnding` together. Further mutating transitions are blocked. Exact request replay and identical receipt lookup remain read-only. `RestorePlan` and `ReplayEnding` expose the sealed ending by its typed identity. There is no separate story-stage transition or ending sequence in the campaign model.
 
 ## Save identity and isolated profiles
 
-The level composition uses `persistence.NewLevelCodec(ctx, service, manifest, compatibility, aliases)` and `platform.ProductDataDirectory(ctx, inputs)`. The codec requires level content and `content.ProductContentVersion` (`the-last-receipt-1`). It writes magic `THE-LAST-RECEIPT-SAVE` and `ProductSchemaVersion` 2. The retained `NewCodec` / `SchemaVersion` 1 and `DataDirectory` APIs remain available only for the retained campaign during coexistence; they do not select or migrate the new product's saves.
+The level composition uses `persistence.NewLevelCodec(ctx, service, manifest, compatibility, aliases)` and `platform.ProductDataDirectory(ctx, inputs)`. The codec requires level content and `content.ProductContentVersion` (`the-last-receipt-1`). It writes magic `THE-LAST-RECEIPT-SAVE` and `ProductSchemaVersion` 2. The codec does not select or migrate another product's saves.
 
 On Linux the profile is `$XDG_DATA_HOME/hexforge/the-last-receipt`, falling back to `$HOME/.local/share/hexforge/the-last-receipt`. On Windows it is the Local AppData known folder plus `Hexforge/TheLastReceipt`. Directory resolution creates nothing and never searches another product's profile. The composition root creates and opens only the selected new directory. There is no automatic import or fallback to another profile.
 

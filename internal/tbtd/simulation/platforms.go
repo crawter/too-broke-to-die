@@ -270,12 +270,6 @@ func (world *World) stepWithTrace(ctx context.Context, input TickInput) (_ []mov
 
 // finishTick is measured by Step.
 func (world *World) finishTick(before State) {
-	for i := range world.state.Emergencies {
-		emergency := &world.state.Emergencies[i]
-		if emergency.Encounter == world.state.Encounter && emergency.WarningTicks > 0 {
-			emergency.WarningTicks--
-		}
-	}
 	world.state.Tick++
 	world.previous = before
 }

@@ -9,7 +9,6 @@ import (
 	"math"
 	"testing"
 
-	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/settings"
 )
@@ -363,35 +362,13 @@ func TestPaddleLatchSurvivesRegeneration(t *testing.T) {
 
 func TestAuthoredUtilityPaddleAndRegeneration(t *testing.T) {
 	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	saved, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, batch := range manifest.Batches(ctx)[:2] {
-		for _, id := range batch.Deeds {
-			saved = certifyFixture(t, owner, manifest, saved, id)
-		}
-	}
-	saved, err = owner.Accept(ctx, saved, "D-HOS-UTL-01")
-	if err != nil {
-		t.Fatal(err)
-	}
-	saved, err = owner.Checkpoint(ctx, saved, "ANC-HOS-03")
-	if err != nil {
-		t.Fatal(err)
-	}
-	world, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	world.state.Player.Bounds.X, world.state.Player.Bounds.Y = 610, 80
-	world.state.Player.Support = "terrain-STEP-2"
+	world, _ := levelWorldFixture(t, content.LevelBrassStairs, true, nil)
+	levelPosition(t, world, 310, 0)
 	objectTick(t, world, PlayerCommand{Edges: []PlayerEdge{press(settings.RemoveLimb)}})
 	for i := 1; i < 42; i++ {
 		objectTick(t, world, PlayerCommand{})
 	}
-	objectTick(t, world, PlayerCommand{Aim: Vector{X: 1, Y: 0.5}, Edges: []PlayerEdge{press(settings.Throw)}})
+	objectTick(t, world, PlayerCommand{Aim: Vector{X: 1}, Edges: []PlayerEdge{press(settings.Throw)}})
 	var receiver PuzzleObject
 	latched := false
 	for i := 0; i < 100; i++ {
@@ -442,125 +419,32 @@ func TestAuthoredUtilityPaddleAndRegeneration(t *testing.T) {
 }
 
 func TestAuthoredRescueObjectsAndReset(t *testing.T) {
-	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	saved, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
+	ctx := t.Context()
+	world, saved := levelWorldFixture(t, content.LevelPierNine, true, nil)
+	opening := PuzzleObject{ID: "certified-opening", Kind: ObjectBreakable, Bounds: Rect{X: 600, Width: 20, Height: 40}, Origin: Rect{X: 600, Width: 20, Height: 40}, Reachable: Rect{X: 0, Y: -20, Width: 1200, Height: 520}, CertifiedOpen: true, Ticket: content.TaskFreightQuay}
+	if err := world.AddPuzzleObject(ctx, opening); err != nil {
 		t.Fatal(err)
 	}
-	for _, id := range manifest.Batches(ctx)[0].Deeds {
-		saved = certifyFixture(t, owner, manifest, saved, id)
-	}
-	saved, err = owner.Accept(ctx, saved, "D-HOS-RES-01")
-	if err != nil {
-		t.Fatal(err)
-	}
-	saved, err = owner.Checkpoint(ctx, saved, "ANC-HOS-02")
-	if err != nil {
-		t.Fatal(err)
-	}
-	world, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	opening := PuzzleObject{ID: "certified-opening", Kind: ObjectBreakable, Bounds: Rect{X: 600, Width: 20, Height: 40}, Origin: Rect{X: 600, Width: 20, Height: 40}, Reachable: Rect{X: 0, Y: -8, Width: 1536, Height: 568}, CertifiedOpen: true, Ticket: "D-HOS-SUP-01"}
-	if err = world.AddPuzzleObject(ctx, opening); err != nil {
-		t.Fatal(err)
-	}
-	opening.ID, opening.Ticket = "uncommitted-opening", "D-HOS-RES-01"
-	if err = world.AddPuzzleObject(ctx, opening); err == nil {
+	opening.ID, opening.Ticket = "uncommitted-opening", content.TaskPassagePier
+	if err := world.AddPuzzleObject(ctx, opening); err == nil {
 		t.Fatal("uncertified ticket opened a required route")
 	}
-	var crate, plate, gate string
-	for _, object := range world.Objects(ctx) {
-		switch object.Kind {
-		case ObjectCrate:
-			crate = object.ID
-		case ObjectPlate:
-			plate = object.ID
-		case ObjectGate:
-			gate = object.ID
-		}
+	levelProof(t, world, content.RolePlate, true)
+	levelTick(t, world, PlayerCommand{})
+	levelHold(t, world, "pier-latch")
+	if !world.rescueGateLatched() {
+		t.Fatal("gate latch interaction did not complete")
 	}
-	if crate == "" || plate == "" || gate == "" {
-		t.Fatalf("missing authored RES objects: %+v", world.Objects(ctx))
+	before := world.LimbView(ctx)
+	levelPosition(t, world, 700, 0)
+
+	levelTick(t, world, PlayerCommand{Edges: []PlayerEdge{press(settings.Regenerate)}})
+	levelTicks(t, world, 179)
+
+	if world.LimbView(ctx).Invalid != RegenEvidenceUnsaved || world.LimbView(ctx).Generation != before.Generation || !world.rescueGateLatched() {
+		t.Fatal("regeneration changed unsaved Passage evidence")
 	}
-	// Start directly behind the real authored crate, preserving the same world
-	// and its real collision and campaign restoration plan.
-	for i := range world.objects.items {
-		if world.objects.items[i].ID == crate {
-			world.state.Player.Bounds.X = world.objects.items[i].Bounds.X - PlayerWidth
-		}
-	}
-	world.state.Player.Support = "boundary-floor"
-	objectTick(t, world, PlayerCommand{Move: 1})
-	for _, object := range world.Objects(ctx) {
-		if object.ID == crate && object.Bounds.X == object.Origin.X {
-			t.Fatal("authored crate did not move")
-		}
-	}
-	_, state := world.Snapshot(ctx).Data(ctx)
-	for _, entity := range state.Entities {
-		if string(entity.ID) == crate && entity.Role == content.RoleCrate {
-			for _, object := range world.Objects(ctx) {
-				if object.ID == crate && entity.Position.X != centerX(object.Bounds) {
-					t.Fatal("snapshot and object view disagree")
-				}
-			}
-		}
-	}
-	var plateBox Rect
-	for _, object := range world.objects.items {
-		if object.ID == plate {
-			plateBox = object.Bounds
-		}
-	}
-	for i := range world.objects.items {
-		if world.objects.items[i].ID == crate {
-			world.objects.items[i].Bounds.X = plateBox.X
-		}
-	}
-	world.state.Player.Bounds.X = 643
-	world.state.Player.Velocity = Vector{}
-	objectTick(t, world, PlayerCommand{})
-	for i := 0; i < 25; i++ {
-		objectTick(t, world, PlayerCommand{Move: 1})
-	}
-	if world.state.Player.Bounds.X <= 672 {
-		t.Fatal("weighted plate did not open the actual rescue gate")
-	}
-	world.state.Player.Bounds.X = 700
-	world.state.Player.Velocity = Vector{}
-	objectTick(t, world, PlayerCommand{Edges: []PlayerEdge{press(settings.Interact)}})
-	for i := 1; i < 36; i++ {
-		objectTick(t, world, PlayerCommand{})
-	}
-	for _, object := range world.Objects(ctx) {
-		if object.ID == gate && !object.Latched {
-			t.Fatal("gate latch interaction did not complete")
-		}
-	}
-	for i := range world.objects.items {
-		if world.objects.items[i].ID == crate {
-			world.objects.items[i].Bounds.X = 320
-		}
-	}
-	if err = world.SetPlayerLimbs(ctx, AllLimbs&^LeftArm); err != nil {
-		t.Fatal(err)
-	}
-	objectTick(t, world, PlayerCommand{Edges: []PlayerEdge{press(settings.Regenerate)}})
-	for i := 1; i < 180; i++ {
-		objectTick(t, world, PlayerCommand{})
-	}
-	for _, object := range world.Objects(ctx) {
-		if object.ID == gate && !object.Active {
-			t.Fatal("regeneration closed the latched rescue gate")
-		}
-		if object.ID == plate && (object.Active || object.Latched) {
-			t.Fatal("gate latch incorrectly kept an unweighted plate active")
-		}
-	}
-	restored, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
+	restored, err := NewLevelWorld(ctx, world.level.owner, world.level.manifest, saved)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -983,30 +867,8 @@ func TestPaddleImpactOnReleaseTick(t *testing.T) {
 
 func TestAuthoredPaddlePreviewMatchesExecution(t *testing.T) {
 	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	saved, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, batch := range manifest.Batches(ctx)[:2] {
-		for _, id := range batch.Deeds {
-			saved = certifyFixture(t, owner, manifest, saved, id)
-		}
-	}
-	saved, err = owner.Accept(ctx, saved, "D-HOS-UTL-01")
-	if err != nil {
-		t.Fatal(err)
-	}
-	saved, err = owner.Checkpoint(ctx, saved, "ANC-HOS-03")
-	if err != nil {
-		t.Fatal(err)
-	}
-	world, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	world.state.Player.Bounds.X, world.state.Player.Bounds.Y = 610, 80
-	world.state.Player.Support = "terrain-STEP-2"
+	world, _ := levelWorldFixture(t, content.LevelBrassStairs, true, nil)
+	levelPosition(t, world, 310, 0)
 	objectTick(t, world, PlayerCommand{Edges: []PlayerEdge{press(settings.RemoveLimb)}})
 	for i := 1; i < 42; i++ {
 		objectTick(t, world, PlayerCommand{})
@@ -1017,7 +879,7 @@ func TestAuthoredPaddlePreviewMatchesExecution(t *testing.T) {
 			paddleID = object.ID
 		}
 	}
-	aim := Vector{X: 1, Y: 0.5}
+	aim := Vector{X: 1}
 	preview, err := world.PreviewLimbThrow(ctx, aim, nil)
 	if err != nil {
 		t.Fatal(err)

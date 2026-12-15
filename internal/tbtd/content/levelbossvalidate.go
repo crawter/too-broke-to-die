@@ -83,6 +83,11 @@ func (validator *levelValidator) boss(boss BossSpec) {
 			// Division avoids overflowing an authored release-count product.
 			validator.check(attack.ReleaseCount-1 <= (attack.ActiveMS-1)/attack.ReleaseIntervalMS, "%s: releases exceed active interval", attack.ID)
 		}
+		if attack.ReleaseCount > 1 && duration(int64(attack.ReleaseIntervalMS)) && duration(int64(attack.ActiveMS)) {
+			activeTicks := (attack.ActiveMS*120 + 999) / 1000
+			intervalTicks := (attack.ReleaseIntervalMS*120 + 999) / 1000
+			validator.check(attack.ReleaseCount-1 <= (activeTicks-1)/intervalTicks, "%s: releases exceed deterministic active ticks", attack.ID)
+		}
 		validator.check(attack.ProjectileSpeed >= 0, "%s: invalid projectile speed", attack.ID)
 		switch attack.Target {
 		case BossTargetArea, BossTargetLane, BossTargetPosition, BossTargetHalf, BossTargetLevel, BossTargetTrajectories:
@@ -127,7 +132,7 @@ func (validator *levelValidator) boss(boss BossSpec) {
 			seen[id] = true
 			exposes = exposes || attack.Recovery.Exposure == BossExposed
 			if boss.ID == BossRook {
-				validator.check((index == 0 && attack.Behavior == BossHookSweep) || (index == 1 && attack.Behavior == BossThrownWeight) || (index == 2 && (attack.Behavior == BossHookSweep || attack.Behavior == BossThrownWeight)), "%s: invalid Rook phase attack", id)
+				validator.check((index == 0 && attack.Behavior == BossHookSweep) || (index == 1 && attack.Behavior == BossThrownWeight) || (index == 2 && (attack.Behavior == BossHookSweep || attack.Behavior == BossThrownWeight || attack.Behavior == BossRestraintBarrier)), "%s: invalid Rook phase attack", id)
 			} else if index == 0 {
 				validator.check(attack.Behavior == BossPoweredSweep || attack.Behavior == BossFloorBarrier, "%s: invalid initial interlock attack", id)
 			} else if index == 1 {
@@ -139,6 +144,10 @@ func (validator *levelValidator) boss(boss BossSpec) {
 		validator.check(exposes, "%s: phase has no exposed recovery", boss.ID)
 		validator.relayReferences(phase.RequiredRelays, relays)
 		if boss.ID == BossRook && index == 2 {
+			learned := slices.ContainsFunc(phase.Attacks, func(id string) bool {
+				return attacks[id].Behavior == BossHookSweep || attacks[id].Behavior == BossThrownWeight
+			})
+			validator.check(learned, "%s: restraint phase requires a learned attack", boss.ID)
 			validator.check(phase.Barrier == BossRestraintBarrier && len(phase.RequiredRelays) > 0, "%s: restraint phase requires barrier and relay", boss.ID)
 		} else {
 			validator.check(phase.Barrier == "", "%s: unexpected phase barrier", boss.ID)

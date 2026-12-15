@@ -59,7 +59,7 @@ func (codec *Codec) Encode(ctx context.Context, revision Revision) (_ []byte, _ 
 	guidance := revision.Guidance
 	guidance.Tutorials = slices.Clone(guidance.Tutorials)
 	slices.Sort(guidance.Tutorials)
-	value := payload{State: state, Operation: operation{Event: revision.Operation.Event, Sequence: revision.Operation.Sequence}, Recovery: recovery{Location: plan.Location, Anchor: plan.Anchor, Mode: plan.State}, Guidance: guidance, Metadata: revision.Metadata}
+	value := payload{State: state, Operation: operation{Event: revision.Operation.Event, Sequence: revision.Operation.Sequence}, Recovery: recovery{Location: plan.Location, Anchor: plan.Anchor}, Guidance: guidance, Metadata: revision.Metadata}
 	for _, id := range revision.Operations {
 		value.Operations = append(value.Operations, operation{Event: id.Event, Sequence: id.Sequence})
 	}
@@ -224,7 +224,7 @@ func (codec *Codec) Decode(ctx context.Context, encoded []byte) (_ Revision, err
 	if err != nil {
 		return fail(err)
 	}
-	if value.Recovery != (recovery{Location: plan.Location, Anchor: plan.Anchor, Mode: plan.State}) {
+	if value.Recovery != (recovery{Location: plan.Location, Anchor: plan.Anchor}) {
 		return fail(fmt.Errorf("recovery does not match campaign"))
 	}
 	return Revision{CampaignID: env.CampaignID, Number: env.Revision, Compatibility: env.Compatibility, Snapshot: snapshot, Operation: operationID, Operations: operations, Guidance: value.Guidance, Metadata: value.Metadata, PayloadDigest: env.PayloadDigest, PayloadLength: env.PayloadLength}, nil
