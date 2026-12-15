@@ -72,13 +72,15 @@ func glyphInventory(ctx context.Context, filesystem fs.FS, manifest *content.Man
 		return nil
 	}
 	for _, record := range manifest.Records {
-		if record.Kind == "text" {
+		if record.Kind == "text" && record.Status.Runtime() {
 			if err = readText(record.ID, record.ExportPath, record.File); err != nil {
 				return nil, err
 			}
 		}
 	}
+	requiresServiceText := false
 	for _, identity := range manifest.Campaign {
+		requiresServiceText = requiresServiceText || strings.HasPrefix(identity.ID, "D-")
 		for _, file := range identity.SourceFiles {
 			if file != nil && file.Path == "content/data/ru-services.json" {
 				if err = readText(identity.ID, file.Path, file); err != nil {
@@ -87,7 +89,7 @@ func glyphInventory(ctx context.Context, filesystem fs.FS, manifest *content.Man
 			}
 		}
 	}
-	if !seen["content/data/ru-services.json"] {
+	if requiresServiceText && !seen["content/data/ru-services.json"] {
 		return nil, content.ErrInvalid.New("missing service text glyph source")
 	}
 	glyphs := make([]rune, 0, len(set))
@@ -112,8 +114,20 @@ func (cache *Cache) loadFonts(ctx context.Context) (err error) {
 				break
 			}
 		}
-		if found == nil || found.Kind != "font" || found.LoadGroup != "shared" || !found.Final || found.Font == nil || found.Font.Family != "Noto Sans" || found.Font.Weight != weight {
-			return assetFailure(id, errors.New("required final Noto Sans face unresolved"))
+		if found == nil || found.Kind != "font" || found.LoadGroup != "shared" || found.Font == nil || found.Font.Family != "Noto Sans" || found.Font.Weight != weight || !found.Status.Runtime() {
+			return assetFailure(id, errors.New("required Noto Sans face unresolved"))
+		}
+		if err = found.ValidateStatus(cache.mode); err != nil {
+			return err
+		}
+		if found.Status == content.AssetProxy {
+			font, fallbackErr := cache.native.defaultFont()
+			if fallbackErr != nil {
+				return assetFailure(id, fallbackErr)
+			}
+			cache.fonts[id] = font
+			cache.loaded[id] = found.Status
+			continue
 		}
 		extension := strings.ToLower(path.Ext(found.ExportPath))
 		if extension != ".ttf" && extension != ".otf" {
@@ -134,6 +148,8 @@ func (cache *Cache) loadFonts(ctx context.Context) (err error) {
 			return assetFailure(id, loadErr)
 		}
 		cache.fonts[id] = font
+		cache.fontOwned[id] = true
+		cache.loaded[id] = found.Status
 	}
 	return nil
 }

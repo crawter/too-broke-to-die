@@ -22,6 +22,9 @@ import (
 	"strings"
 )
 
+// ManifestSchemaVersion identifies the asset-status manifest format.
+const ManifestSchemaVersion = 2
+
 // VerifyMode selects the delivery requirements for manifest validation.
 type VerifyMode string
 
@@ -38,6 +41,21 @@ func (mode VerifyMode) Validate() error {
 		return ErrInvalid.New("invalid manifest verification mode %q", mode)
 	}
 	return nil
+}
+
+// AssetStatus distinguishes runtime media from production references.
+type AssetStatus string
+
+const (
+	AssetProxy         AssetStatus = "proxy"
+	AssetReferenceOnly AssetStatus = "reference-only"
+	AssetRejected      AssetStatus = "rejected"
+	AssetAccepted      AssetStatus = "accepted"
+)
+
+// Runtime reports whether this status may participate in runtime loading.
+func (status AssetStatus) Runtime() bool {
+	return status == AssetProxy || status == AssetAccepted
 }
 
 // FileMetadata is calculated from a delivered file, never from its name.
@@ -116,12 +134,44 @@ type ManifestRecord struct {
 	File              *FileMetadata     `json:"file"`
 	AdditionalExports []string          `json:"additional_exports"`
 	AdditionalFiles   []*FileMetadata   `json:"additional_files"`
+	Status            AssetStatus       `json:"status"`
 	Final             bool              `json:"final"`
 	Provenance        *Provenance       `json:"provenance"`
 	Visual            *VisualRecord     `json:"visual,omitempty"`
 	VisualHandoff     *VisualHandoff    `json:"visual_handoff,omitempty"`
 	Audio             *AudioRequirement `json:"audio,omitempty"`
 	Font              *FontRequirement  `json:"font,omitempty"`
+}
+
+// ValidateStatus checks delivery-state invariants without reading media. Release
+// refuses runtime proxies; reference-only and rejected records have no exports.
+func (record ManifestRecord) ValidateStatus(mode VerifyMode) error {
+	if err := mode.Validate(); err != nil {
+		return err
+	}
+	if record.Final != (record.Status == AssetAccepted) {
+		return ErrInvalid.New("%s: final must equal accepted status", record.ID)
+	}
+	switch record.Status {
+	case AssetAccepted:
+		return nil
+	case AssetProxy, AssetReferenceOnly, AssetRejected:
+		if record.ExportPath != "" || record.File != nil || len(record.AdditionalExports) != 0 || len(record.AdditionalFiles) != 0 {
+			return ErrInvalid.New("%s: non-accepted record has runtime exports", record.ID)
+		}
+	default:
+		return ErrInvalid.New("%s: invalid asset status %q", record.ID, record.Status)
+	}
+	if record.Status == AssetProxy {
+		p := record.Provenance
+		if p != nil && (p.Authorship != "" || p.License != "" || p.Permission != "" || p.PerformerConsent != "" || p.Attribution != "" || len(p.Evidence) != 0 || len(p.Notices) != 0 || len(p.NoticeFiles) != 0 || p.ReviewStatus == "reviewed") {
+			return ErrInvalid.New("%s: proxy has accepted provenance", record.ID)
+		}
+		if mode == VerifyRelease {
+			return fmt.Errorf("%s: proxy runtime asset: %w", record.ID, ErrFinalMediaMissing)
+		}
+	}
+	return nil
 }
 
 // MixPolicy specifies accessible mixing targets, not a measured final mix.
@@ -237,7 +287,7 @@ func GenerateManifest(ctx context.Context, filesystem fs.FS) (_ *Manifest, err e
 	if err = readCampaignDocument(ctx, filesystem, "content/data/campaign.json", &campaignDocument); err != nil {
 		return nil, err
 	}
-	manifest := &Manifest{SchemaVersion: 1, ContentVersion: campaignDocument.ContentVersion}
+	manifest := &Manifest{SchemaVersion: ManifestSchemaVersion, ContentVersion: campaignDocument.ContentVersion}
 	manifest.Campaign, err = expandCampaignIdentities(ctx, filesystem, campaign)
 	if err != nil {
 		return nil, err
@@ -274,6 +324,13 @@ func GenerateManifest(ctx context.Context, filesystem fs.FS) (_ *Manifest, err e
 			bindings = append(bindings, entry.Reference)
 		}
 		manifest.Records = append(manifest.Records, ManifestRecord{ID: entry.ID, Kind: "text", Bindings: bindings, LoadGroup: loadGroup(bindings), Format: "UTF-8 JSON", SourcePath: path, ExportPath: path})
+	}
+	for i := range manifest.Records {
+		record := &manifest.Records[i]
+		record.Status = AssetProxy
+		if record.Kind == "text" {
+			record.Status, record.Final = AssetAccepted, true
+		}
 	}
 	if err = applyProvenance(ctx, filesystem, manifest, rights); err != nil {
 		return nil, err
@@ -1226,7 +1283,18 @@ func validateMediaHeader(ctx context.Context, filesystem fs.FS, path, kind, id s
 		return Error.Wrap(err)
 	}
 	if kind == "visual" && !source {
-		config, decodeErr := png.DecodeConfig(io.LimitReader(file, 1<<20))
+		const (
+			pngColorTypeOffset = 25
+			pngRGBAColorType   = 6
+		)
+		var header [pngColorTypeOffset + 1]byte
+		if _, err = io.ReadFull(file, header[:]); err != nil {
+			return ErrInvalid.Wrap(fmt.Errorf("%s: invalid PNG header: %w", path, err))
+		}
+		if header[pngColorTypeOffset] != pngRGBAColorType {
+			return ErrInvalid.New("%s: expected RGBA PNG", path)
+		}
+		config, decodeErr := png.DecodeConfig(io.LimitReader(io.MultiReader(bytes.NewReader(header[:]), file), 1<<20))
 		if decodeErr != nil || config.Width <= 0 || config.Height <= 0 || config.Width > 2048 || config.Height > 2048 {
 			return ErrInvalid.New("%s: invalid PNG or atlas dimensions", path)
 		}
@@ -1386,8 +1454,17 @@ func ValidateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 
 func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest, strict bool, canonical *Manifest) (err error) {
 	defer mon.Task()(&ctx)(&err)
-	if filesystem == nil || manifest == nil || manifest.SchemaVersion != 1 || manifest.ContentVersion == "" || len(manifest.Records) == 0 {
+	if filesystem == nil || manifest == nil || manifest.SchemaVersion != ManifestSchemaVersion || manifest.ContentVersion == "" || len(manifest.Records) == 0 {
 		return ErrInvalid.New("invalid manifest header")
+	}
+	mode := VerifyDevelopmentProxy
+	if strict {
+		mode = VerifyRelease
+	}
+	for _, record := range manifest.Records {
+		if err = record.ValidateStatus(mode); err != nil {
+			return err
+		}
 	}
 	var required map[string]ManifestRecord
 	if canonical != nil {
@@ -1461,6 +1538,12 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			if (actual == nil) != (record.SourceFile == nil) || (actual != nil && *actual != *record.SourceFile) {
 				return ErrInvalid.New("%s: inconsistent source metadata", record.ID)
 			}
+		}
+		if !record.Status.Runtime() {
+			if err = validateProvenance(ctx, filesystem, record.Provenance, false); err != nil {
+				return fmt.Errorf("%s: %w", record.ID, err)
+			}
+			continue
 		}
 		if record.ExportPath == "" {
 			if record.File != nil {

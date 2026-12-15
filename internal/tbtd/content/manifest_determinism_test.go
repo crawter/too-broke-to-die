@@ -34,11 +34,42 @@ func TestManifestGenerationWithIsolatedCurrentInputs(t *testing.T) {
 	if len(firstBytes) == 0 {
 		t.Fatal("manifest generation returned no bytes")
 	}
+	if first.SchemaVersion != 2 || second.SchemaVersion != 2 {
+		t.Fatal("generation did not emit schema version 2")
+	}
+	for _, record := range first.Records {
+		if record.Status == "" || record.Final != (record.Status == AssetAccepted) {
+			t.Fatalf("ambiguous generated delivery state: %+v", record)
+		}
+	}
 	if !bytes.Equal(firstBytes, secondBytes) {
 		t.Fatal("repeated generation over isolated current inputs produced different bytes")
 	}
 	if _, exists := inputs["content/manifest.json"]; exists {
 		t.Fatal("isolated inputs include the generated artifact")
+	}
+}
+
+func TestLevelDataIsNotManifestInput(t *testing.T) {
+	inputs := isolatedManifestInputs(t)
+	manifest := generated(t, inputs)
+	before, err := ManifestBytes(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inputs["content/data/levels/lantern-quay.json"] = &fstest.MapFile{Data: []byte("not a level or a manifest input")}
+
+	afterManifest, err := GenerateManifest(t.Context(), inputs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, err := ManifestBytes(t.Context(), afterManifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !bytes.Equal(before, after) {
+		t.Fatal("level authoring changed the asset manifest")
 	}
 }
 

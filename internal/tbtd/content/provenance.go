@@ -28,18 +28,19 @@ type Provenance struct {
 }
 
 type provenanceEntry struct {
-	AssetID          string   `json:"asset_id"`
-	Notices          []string `json:"notices,omitempty"`
-	Final            bool     `json:"final"`
-	Authorship       string   `json:"authorship"`
-	SourceMaterial   string   `json:"source_material"`
-	License          string   `json:"license"`
-	Permission       string   `json:"permission"`
-	PerformerConsent string   `json:"performer_consent"`
-	Attribution      string   `json:"attribution"`
-	Evidence         []string `json:"evidence"`
-	Review           string   `json:"review"`
-	ReviewStatus     string   `json:"review_status"`
+	AssetID          string      `json:"asset_id"`
+	Notices          []string    `json:"notices,omitempty"`
+	Status           AssetStatus `json:"status,omitempty"`
+	Final            bool        `json:"final"`
+	Authorship       string      `json:"authorship"`
+	SourceMaterial   string      `json:"source_material"`
+	License          string      `json:"license"`
+	Permission       string      `json:"permission"`
+	PerformerConsent string      `json:"performer_consent"`
+	Attribution      string      `json:"attribution"`
+	Evidence         []string    `json:"evidence"`
+	Review           string      `json:"review"`
+	ReviewStatus     string      `json:"review_status"`
 }
 
 type deliveryEntry struct {
@@ -160,6 +161,11 @@ func applyProvenance(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 		}
 		entries[entry.AssetID] = true
 		manifest.Records[index].Final = entry.Final
+		if entry.Status != "" {
+			manifest.Records[index].Status = entry.Status
+		} else if entry.Final {
+			manifest.Records[index].Status = AssetAccepted
+		}
 		manifest.Records[index].Provenance = &Provenance{Authorship: entry.Authorship, SourceMaterial: entry.SourceMaterial, License: entry.License, Permission: entry.Permission, PerformerConsent: entry.PerformerConsent, Attribution: entry.Attribution, Evidence: entry.Evidence, Notices: entry.Notices, Review: entry.Review, ReviewStatus: entry.ReviewStatus}
 	}
 	if err = applyComponents(ctx, filesystem, manifest, source.Components); err != nil {
