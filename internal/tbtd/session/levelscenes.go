@@ -156,10 +156,15 @@ func (service *Service) openNextLevelScene(ctx context.Context) (err error) {
 	if endingReread {
 		event = ReplayEnding
 	}
+	scene := service.levels.queue[index]
+	if !service.levels.rereading {
+		if err = service.arriveLevelSceneUnit(ctx, scene.Units[0]); err != nil {
+			return err
+		}
+	}
 	if err = service.policy.Transition(ctx, event, ""); err != nil {
 		return err
 	}
-	scene := service.levels.queue[index]
 	service.levels.queue = slices.Delete(service.levels.queue, index, index+1)
 	service.levels.current, service.levels.unit, service.levels.pressed = &scene, 0, false
 	return nil
@@ -207,15 +212,33 @@ func (service *Service) advanceLevelScene(ctx context.Context, action levelScene
 		return fmt.Errorf("%w: inspect unsaved evidence in order", InvalidAction)
 	}
 	if action == levelSceneAdvance && playback.unit+1 < len(scene.Units) {
+		if !playback.rereading {
+			if err = service.arriveLevelSceneUnit(ctx, scene.Units[playback.unit+1]); err != nil {
+				return err
+			}
+		}
 		playback.unit++
 		return nil
 	}
 	rereading := playback.rereading
 	if !rereading {
+		for _, actor := range scene.Departures {
+			if err = service.world.CompleteDeparture(ctx, actor); err != nil {
+				return err
+			}
+		}
+		if scene.Checkpoint != "" {
+			if err = service.checkpointLevelAnchor(ctx, scene.Checkpoint); err != nil {
+				return err
+			}
+		}
 		playback.inspected[scene.ID] = true
 	}
 	playback.current, playback.unit, playback.pressed = nil, 0, false
 	playback.rereading = rereading && len(playback.queue) > 0
+	if service.pending != nil {
+		return nil
+	}
 	if len(playback.queue) == 0 && service.committed.Data(ctx).SealedEnding != "" {
 		return service.policy.Transition(ctx, EndReplay, "")
 	}
@@ -230,6 +253,19 @@ func (service *Service) advanceLevelScene(ctx context.Context, action levelScene
 	}
 	if rereading {
 		return service.openNextLevelScene(ctx)
+	}
+	// A safe inspection hold is also the player's request to attach its proof.
+	// Reading must finish before preparing the ordinary progress transaction.
+	if scene.Observation != "" && scene.Trigger.Kind == content.TriggerInteractionCompleted && !service.observationRecorded(ctx, scene.Observation) {
+		document, contentErr := service.world.LevelContent(ctx)
+		if contentErr != nil {
+			return contentErr
+		}
+		for _, observation := range document.Observations {
+			if observation.ID == scene.Observation && len(observation.Scenes) > 0 && observation.Scenes[len(observation.Scenes)-1] == scene.ID {
+				return service.recordLevelObservation(ctx, scene.Observation)
+			}
+		}
 	}
 	return service.collectLevel(ctx)
 }
@@ -409,6 +445,9 @@ func (service *Service) selectLevelAction(ctx context.Context, selection MenuSel
 		if err = service.world.EnterSection(ctx, content.EncounterID(selection.Target)); err != nil {
 			return true, err
 		}
+		// Section travel replaces the room in place, preserving the world pointer.
+		// Its arena must be rebound even when that pointer has not changed.
+		service.bossWorld, service.bossArena = nil, nil
 		err = service.queueLevelEvents(ctx)
 	case RecordObservation:
 		err = service.recordLevelObservation(ctx, content.ObservationID(selection.Target))
@@ -419,15 +458,7 @@ func (service *Service) selectLevelAction(ctx context.Context, selection MenuSel
 	case CertifyRequest:
 		err = service.prepareLevelService(ctx)
 	case SaveCheckpoint:
-		if service.committed.Data(ctx).Anchor == content.AnchorID(selection.Target) {
-			return true, nil
-		}
-		var transition campaign.Transition
-		transition, err = service.levelTransition(ctx)
-		if err == nil {
-			transition.Checkpoint = content.AnchorID(selection.Target)
-			err = service.prepareLevelProgress(ctx, transition, ownerLevelProgress, selection.Target)
-		}
+		err = service.checkpointLevelAnchor(ctx, content.AnchorID(selection.Target))
 	case RecoverLimbs:
 		err = service.world.RecoverLooseLimbs(ctx, content.AnchorID(selection.Target))
 	case RecoveryReset:

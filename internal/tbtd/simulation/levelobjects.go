@@ -20,7 +20,7 @@ func (world *World) installLevelObjects(ctx context.Context) (err error) {
 		world.combat.protection = append(world.combat.protection, rectFromContent(recovery.Bounds))
 	}
 	for _, object := range world.level.document.Level.Objects {
-		if object.Section != section.ID {
+		if object.Section != section.ID || world.levelActorAwaitingArrival(object.ID) {
 			continue
 		}
 		ticket := world.levelObjectTicket(object.ID)
@@ -79,7 +79,7 @@ func (world *World) installLevelObjects(ctx context.Context) (err error) {
 		}
 	}
 	for _, placement := range section.Placements {
-		if slices.Contains(world.level.departed, placement.Actor) {
+		if slices.Contains(world.level.departed, placement.Actor) || world.levelActorAwaitingArrival(placement.Actor) {
 			continue
 		}
 		if err = world.placeLevelActor(ctx, placement.Actor, placement.Position); err != nil {
@@ -230,6 +230,9 @@ func (world *World) CompleteDeparture(ctx context.Context, actor content.ObjectI
 		}
 		if world.service.following && world.service.roles[content.RoleActor] == actor {
 			return fmt.Errorf("passage actor cannot depart")
+		}
+		if err = world.departureLatchOpen(placement); err != nil {
+			return err
 		}
 		if !slices.Contains(world.level.departed, actor) {
 			world.level.departed = append(slices.Clone(world.level.departed), actor)

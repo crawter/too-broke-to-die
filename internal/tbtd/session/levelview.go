@@ -109,7 +109,10 @@ func (service *Service) levelFrameView(ctx context.Context) (_ FrameView, err er
 			if !exists {
 				return FrameView{}, fmt.Errorf("%w: receipt text %s", content.ErrMissingReference, target.id)
 			}
-			*target.value = entry.Text
+			*target.value, err = service.timedReceiptText(ctx, target.id, entry.Text)
+			if err != nil {
+				return FrameView{}, err
+			}
 		}
 	}
 	// The first level may be implicit even when a ticket has saved an anchor.
@@ -267,6 +270,9 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		if object.Section != view.Section {
 			continue
 		}
+		if object.Role == content.RoleActor && !slices.ContainsFunc(state.Entities, func(entity simulation.Entity) bool { return entity.ID == object.ID }) {
+			continue
+		}
 		key := object.State
 		if key == "" {
 			key = content.StateWaiting
@@ -324,6 +330,14 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		data.Entities = append(data.Entities, EntityView{ID: enemy.ID, Kind: "enemy", X: box.X + box.Width/2, Y: box.Y, PreviousX: box.X + box.Width/2, PreviousY: box.Y, Width: box.Width, Height: box.Height, Facing: enemy.Facing})
 		if marker, visible := enemyWarning(enemy, state.Tick); visible {
 			data.World.Markers = append(data.World.Markers, marker)
+		}
+		distracted, immune := service.world.Distraction(enemy.ID)
+		if distracted || immune {
+			kind, key := "actor", content.StateRecovery
+			if immune {
+				kind, key = "immune", content.StateProtected
+			}
+			data.World.Markers = append(data.World.Markers, WorldMarker{ID: enemy.ID + ":distraction", Kind: kind, Key: key, Bounds: worldRect(box)})
 		}
 	}
 	if data.State == StatePause || data.State == StateLedger {
@@ -502,7 +516,10 @@ func (service *Service) resolveLevelText(ctx context.Context, data *FrameViewDat
 		if !exists {
 			return fmt.Errorf("%w: text %s", content.ErrMissingReference, text.ID)
 		}
-		text.Text = entry.Text
+		text.Text, err = service.timedReceiptText(ctx, text.ID, entry.Text)
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }

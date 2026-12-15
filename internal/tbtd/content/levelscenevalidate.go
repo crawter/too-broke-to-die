@@ -10,15 +10,39 @@ import (
 func (local *levelScope) validateScenes() {
 	validator := local.validator
 	units := make(map[string]bool)
+	arrivals := make(map[ObjectID]bool)
 	for _, scene := range local.document.Scenes {
 		local.trigger(scene.Trigger)
 		validator.check(len(scene.Units) > 0, "%s: empty scene", scene.ID)
+		if scene.Checkpoint != "" {
+			local.anchor(scene.Checkpoint, scene.Trigger.Section)
+			validator.check(scene.Trigger.Kind == TriggerInteractionCompleted && scene.Observation == "", "%s: checkpoint requires a separate safe interaction", scene.ID)
+		}
+		departures := make(map[ObjectID]bool)
+		for _, actor := range scene.Departures {
+			local.object(actor, scene.Trigger.Section, RoleActor)
+			section := local.section(scene.Trigger.Section)
+			departing := slices.ContainsFunc(section.Placements, func(placement ActorPlacement) bool {
+				return placement.Actor == actor && placement.State == PlacementDeparting
+			})
+			validator.check(departing && !departures[actor], "%s: invalid or duplicate scene departure %s", scene.ID, actor)
+			departures[actor] = true
+		}
 		if scene.Observation != "" {
 			key := Prerequisite{Kind: PrerequisiteObservation, ID: PrerequisiteID(scene.Observation)}
 			validator.reference(key)
 			validator.check(validator.owners[key] == local.document.Level.ID, "%s: scene observation is not local", scene.ID)
 		}
 		for _, unit := range scene.Units {
+			for _, actor := range unit.Arrivals {
+				local.object(actor, scene.Trigger.Section, RoleActor)
+				section := local.section(scene.Trigger.Section)
+				placed := slices.ContainsFunc(section.Placements, func(placement ActorPlacement) bool {
+					return placement.Actor == actor
+				})
+				validator.check(placed && !arrivals[actor], "%s: invalid or duplicate scene arrival %s", unit.ID, actor)
+				arrivals[actor] = true
+			}
 			validator.check(ValidCampaignID(unit.ID) && !units[unit.ID], "%s: invalid or duplicate scene unit", unit.ID)
 			units[unit.ID] = true
 			validator.texts(unit.Text)

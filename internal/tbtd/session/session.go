@@ -254,7 +254,9 @@ func (service *Service) HandleFrame(ctx context.Context, command FrameCommand) (
 
 func (service *Service) bindBossArena(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
-	if service.world == service.bossWorld {
+	// Section travel can replace the world's contents without changing its pointer.
+	hasBoss := service.world != nil && service.world.Boss(ctx).Encounter != ""
+	if service.world == service.bossWorld && hasBoss == (service.bossArena != nil) {
 		return nil
 	}
 	var arena *simulation.BossArena

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "level": {
+    "id": "counting-house-hall",
+    "order": 8,
+    "name": "TXT-HALL-NAME",
+    "goal": "TXT-HALL-GOAL",
+    "load_group": "level-counting-house-hall",
+    "prerequisites": [{"kind": "checkpoint", "id": "cp-drowned-pumps-exit"}, {"kind": "observation", "id": "o-drowned-pumps-evidence"}],
+    "sections": [
+      {
+        "id": "hall-office",
+        "name": "TXT-HALL-OFFICE",
+        "risk": "TXT-HALL-OFFICE-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 800, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 800, "height": 20},
+          "solids": [],
+          "one_way": [{"x": 0, "y": 140, "width": 800, "height": 8}],
+          "lethal": [], "hazards": [], "features": [], "colliders": [], "routes": []
+        },
+        "placements": [
+          {"actor": "hall-clerk", "position": {"x": 250, "y": 148}, "state": "placed"},
+          {"actor": "hall-customer", "position": {"x": 180, "y": 148}, "state": "waiting"}
+        ],
+        "enemies": [{"actor": "hall-patrol", "kind": "melee", "bounds": {"x": 400, "y": 0, "width": 28, "height": 64}}],
+        "gates": [],
+        "recovery": [{"anchor": "hall-start", "bounds": {"x": 20, "y": 148, "width": 130, "height": 120}, "methods": ["retrieve", "regenerate"]}]
+      },
+      {
+        "id": "hall-interview",
+        "name": "TXT-HALL-INTERVIEW",
+        "risk": "TXT-HALL-INTERVIEW-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 800, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 800, "height": 20},
+          "solids": [], "one_way": [], "lethal": [], "hazards": [], "features": [], "colliders": [], "routes": []
+        },
+        "placements": [{"actor": "hall-hale", "position": {"x": 330, "y": 0}, "state": "placed"}],
+        "gates": [],
+        "recovery": [{"anchor": "hall-desk", "bounds": {"x": 20, "y": 0, "width": 140, "height": 120}, "methods": ["retrieve", "regenerate"]}]
+      },
+      {
+        "id": "hall-dispatch",
+        "name": "TXT-HALL-DISPATCH",
+        "risk": "TXT-HALL-DISPATCH-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 800, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 800, "height": 20},
+          "solids": [], "one_way": [{"x": 520, "y": 80, "width": 200, "height": 8}],
+          "lethal": [], "hazards": [], "features": [], "colliders": [], "routes": []
+        },
+        "placements": [
+          {"actor": "hall-rook", "position": {"x": 250, "y": 0}, "state": "placed"},
+          {"actor": "hall-dispatch-guard", "position": {"x": 340, "y": 0}, "state": "waiting"}
+        ],
+        "gates": [],
+        "recovery": [{"anchor": "hall-stair", "bounds": {"x": 20, "y": 0, "width": 140, "height": 120}, "methods": ["retrieve", "regenerate"]}]
+      }
+    ],
+    "objects": [
+      {"id": "hall-clerk", "section": "hall-office", "role": "ACTOR", "position": {"x": 250, "y": 148}, "bounds": {"x": 236, "y": 148, "width": 28, "height": 64}, "presentation": "TXT-HALL-CLERK"},
+      {"id": "hall-customer", "section": "hall-office", "role": "ACTOR", "position": {"x": 180, "y": 148}, "bounds": {"x": 166, "y": 148, "width": 28, "height": 64}, "presentation": "TXT-HALL-CUSTOMER"},
+      {"id": "hall-counter", "section": "hall-office", "role": "PAD", "position": {"x": 230, "y": 148}, "bounds": {"x": 210, "y": 148, "width": 40, "height": 40}, "presentation": "TXT-HALL-COUNTER"},
+      {"id": "hall-patrol", "section": "hall-office", "role": "ACTOR", "position": {"x": 414, "y": 0}, "bounds": {"x": 400, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-HALL-PATROL"},
+      {"id": "hall-hale", "section": "hall-interview", "role": "ACTOR", "position": {"x": 330, "y": 0}, "bounds": {"x": 316, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-HALL-HALE"},
+      {"id": "hall-settlement", "section": "hall-interview", "role": "PAD", "position": {"x": 290, "y": 0}, "bounds": {"x": 270, "y": 0, "width": 40, "height": 40}, "presentation": "TXT-HALL-SETTLEMENT"},
+      {"id": "hall-rook", "section": "hall-dispatch", "role": "ACTOR", "position": {"x": 250, "y": 0}, "bounds": {"x": 236, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-HALL-ROOK"},
+      {"id": "hall-dispatch-guard", "section": "hall-dispatch", "role": "ACTOR", "position": {"x": 340, "y": 0}, "bounds": {"x": 326, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-HALL-GUARD"},
+      {"id": "hall-dispatch-papers", "section": "hall-dispatch", "role": "PAD", "position": {"x": 290, "y": 0}, "bounds": {"x": 280, "y": 0, "width": 20, "height": 30}, "presentation": "TXT-HALL-PAPERS"}
+    ],
+    "safe_anchors": [
+      {"id": "hall-start", "encounter": "hall-office", "x": 80, "y": 148},
+      {"id": "hall-desk", "encounter": "hall-interview", "x": 80, "y": 0},
+      {"id": "hall-stair", "encounter": "hall-dispatch", "x": 80, "y": 0}
+    ],
+    "links": [
+      {"from": "hall-office", "to": "hall-interview", "region": {"x": 680, "y": 148, "width": 120, "height": 120}, "anchor": "hall-desk", "prerequisites": []},
+      {"from": "hall-interview", "to": "hall-dispatch", "region": {"x": 680, "y": 0, "width": 120, "height": 120}, "anchor": "hall-stair", "prerequisites": []}
+    ],
+    "task_ids": [],
+    "exit": {"section": "hall-dispatch", "region": {"x": 700, "y": 0, "width": 100, "height": 120}, "next_level": "vault", "next_anchor": "vault-start", "checkpoint": "cp-counting-house-hall-exit", "prerequisites": [], "observations": ["o-counting-house-hall-evidence"]}
+  },
+  "tasks": [],
+  "observations": [{"id": "o-counting-house-hall-evidence", "key": "o-counting-house-hall-evidence", "section": "hall-dispatch", "title": "TXT-HALL-EVIDENCE-TITLE", "evidence": ["k14"], "scenes": ["hall-refused-dispatch"], "prerequisites": [{"kind": "observation", "id": "o-drowned-pumps-evidence"}]}],
+  "scenes": [
+    {"id": "hall-double-pledge", "trigger": {"kind": "section-entered", "section": "hall-office"}, "units": [
+      {"id": "hall-wait-caption", "kind": "caption", "text": "CAP-HALL-WAIT", "perceiver": "CHR-SOL"},
+      {"id": "hall-clerk-duplicate", "kind": "dialogue", "text": "DLG-HALL-CLERK-01", "speaker": "CHR-CLERK"},
+      {"id": "hall-customer-copy", "kind": "dialogue", "text": "DLG-HALL-CUSTOMER-01", "speaker": "CHR-CUSTOMER"},
+      {"id": "hall-clerk-copy", "kind": "dialogue", "text": "DLG-HALL-CLERK-02", "speaker": "CHR-CLERK"},
+      {"id": "hall-pledge-corrected", "kind": "caption", "text": "CAP-HALL-PLEDGE", "perceiver": "CHR-SOL"},
+      {"id": "hall-summons", "kind": "document", "text": "TXT-HALL-SUMMONS"}
+    ]},
+    {"id": "hall-current-number", "trigger": {"kind": "section-entered", "section": "hall-interview"}, "units": [
+      {"id": "hall-hale-signature", "kind": "dialogue", "text": "DLG-HALL-HALE-01", "speaker": "CHR-HALE"},
+      {"id": "hall-sol-annex", "kind": "dialogue", "text": "DLG-HALL-SOL-01", "speaker": "CHR-SOL"},
+      {"id": "hall-hale-flag", "kind": "dialogue", "text": "DLG-HALL-HALE-02", "speaker": "CHR-HALE"},
+      {"id": "hall-sol-empty", "kind": "dialogue", "text": "DLG-HALL-SOL-02", "speaker": "CHR-SOL"},
+      {"id": "hall-hale-correction", "kind": "dialogue", "text": "DLG-HALL-HALE-03", "speaker": "CHR-HALE"},
+      {"id": "hall-sol-original", "kind": "dialogue", "text": "DLG-HALL-SOL-03", "speaker": "CHR-SOL"},
+      {"id": "hall-hale-accession", "kind": "dialogue", "text": "DLG-HALL-HALE-04", "speaker": "CHR-HALE"},
+      {"id": "hall-offer-slides", "kind": "caption", "text": "CAP-HALL-OFFER", "perceiver": "CHR-SOL"},
+      {"id": "hall-offer-terms", "kind": "document", "text": "TXT-HALL-OFFER"},
+      {"id": "hall-offer-left", "kind": "caption", "text": "CAP-HALL-LEAVE", "perceiver": "CHR-SOL"}
+    ]},
+    {"id": "hall-refused-dispatch", "trigger": {"kind": "section-entered", "section": "hall-dispatch"}, "observation": "o-counting-house-hall-evidence", "units": [
+      {"id": "hall-writ-comparison", "kind": "caption", "text": "CAP-HALL-COMPARE", "perceiver": "CHR-SOL"},
+      {"id": "hall-dispatch-card", "kind": "document", "text": "TXT-HALL-DISPATCH-CARD"},
+      {"id": "hall-rook-destination", "kind": "dialogue", "text": "DLG-HALL-ROOK-01", "speaker": "CHR-ROOK"},
+      {"id": "hall-guard-concern", "kind": "dialogue", "text": "DLG-HALL-GUARD-01", "speaker": "CHR-GUARD"},
+      {"id": "hall-rook-refusal", "kind": "dialogue", "text": "DLG-HALL-ROOK-02", "speaker": "CHR-ROOK"},
+      {"id": "hall-witness-route", "kind": "caption", "text": "CAP-HALL-ROUTE", "perceiver": "CHR-SOL"},
+      {"id": "hall-annex-and-dispatch", "kind": "evidence", "text": "TXT-HALL-K14", "evidence": "k14"}
+    ]}
+  ]
+}

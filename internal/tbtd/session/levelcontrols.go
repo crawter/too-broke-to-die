@@ -32,6 +32,30 @@ func (service *Service) levelControls(ctx context.Context, data *FrameViewData, 
 	if status.Dead {
 		return nil
 	}
+	for _, observation := range document.Observations {
+		if observation.Section != view.Section || service.observationRecorded(ctx, observation.ID) {
+			continue
+		}
+		inspected := true
+		for _, scene := range observation.Scenes {
+			if !service.levels.inspected[scene] {
+				inspected = false
+				break
+			}
+		}
+		if !inspected {
+			continue
+		}
+		met, checkErr := service.campaign.RequirementsMet(ctx, service.committed, observation.Prerequisites)
+		if checkErr != nil {
+			return checkErr
+		}
+		if met {
+			if err = add(observation.Title, RecordObservation, string(observation.ID)); err != nil {
+				return err
+			}
+		}
+	}
 	if service.committed.Data(ctx).Active == "" && len(view.Evidence) == 0 && status.Action == simulation.FreeAction {
 		_, state := service.world.Snapshot(ctx).Data(ctx)
 		body := state.Player.Bounds

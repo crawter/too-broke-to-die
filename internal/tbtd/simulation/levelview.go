@@ -143,6 +143,9 @@ func (world *World) LevelView(ctx context.Context) (_ LevelView, err error) {
 	}
 	for _, source := range world.level.document.Level.Sections {
 		for _, placement := range source.Placements {
+			if world.levelActorAwaitingArrival(placement.Actor) && !slices.Contains(world.level.departed, placement.Actor) {
+				continue
+			}
 			departed := slices.Contains(world.level.departed, placement.Actor)
 			actor := PlacementView{Actor: placement.Actor, Position: Vector{X: placement.Position.X, Y: placement.Position.Y},
 				State: placement.State, Destination: placement.Destination, Departed: departed, Key: content.StateWaiting}
