@@ -132,7 +132,7 @@ func TestDeathRecoveryRetainsSavedSummaryWithoutInventedFee(t *testing.T) {
 
 func TestRecoveryNoticeDoesNotExposeInternalLabels(t *testing.T) {
 	ui, _ := interfaceFixture(t)
-	view := frameView(t, session.FrameViewData{State: session.StatePause, Notice: "Discarded: t-freight-quay"})
+	view := frameView(t, session.FrameViewData{State: session.StatePause, NoticeKey: session.NoticeEventDiscarded, NoticeEvent: "t-freight-quay", Notice: "Untrusted fallback wording"})
 
 	err := ui.Advance(t.Context(), view, 0)
 	if err != nil {
@@ -148,18 +148,18 @@ func TestRecoveryNoticeDoesNotExposeInternalLabels(t *testing.T) {
 	}
 	for _, test := range []struct {
 		name     string
-		kind     session.NoticeKind
+		key      session.NoticeKey
 		event    string
 		message  string
 		expected string
 	}{
-		{name: "typed discard", kind: session.NoticeDiscarded, event: "t-freight-quay", message: "Opaque recovery payload", expected: "Discarded: Freight — Lantern Quay"},
-		{name: "typed outcome without prose", kind: session.NoticeAlreadySaved, event: "t-freight-quay", expected: "Already saved: Freight — Lantern Quay"},
-		{name: "unknown event", kind: session.NoticeDiscarded, event: "unrecognized-technical-label", message: "Opaque recovery payload", expected: "Discarded: Progress event"},
+		{name: "typed discard", key: session.NoticeEventDiscarded, event: "t-freight-quay", message: "Opaque recovery payload", expected: "Discarded: Freight — Lantern Quay"},
+		{name: "typed outcome without prose", key: session.NoticeEventAlreadySaved, event: "t-freight-quay", expected: "Already saved: Freight — Lantern Quay"},
+		{name: "unknown event", key: session.NoticeEventDiscarded, event: "unrecognized-technical-label", message: "Opaque recovery payload", expected: "Discarded: Progress event"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			presentation, _ := interfaceFixture(t)
-			frame := frameView(t, session.FrameViewData{State: session.StatePause, NoticeKind: test.kind, NoticeEvent: test.event, Notice: test.message})
+			frame := frameView(t, session.FrameViewData{State: session.StatePause, NoticeKey: test.key, NoticeEvent: test.event, Notice: test.message})
 
 			advanceErr := presentation.Advance(t.Context(), frame, 0)
 			if advanceErr != nil {

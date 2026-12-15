@@ -136,7 +136,11 @@ func (ui *Interface) sceneScreen(ctx context.Context, screen *Screen, data sessi
 	}
 	screen.Items = append(screen.Items, continueItem)
 	if data.Scene.CanSkip {
-		screen.Items = append(screen.Items, Item{Label: "Skip scene", Action: session.SkipLevelScene})
+		skip, textErr := ui.item(ctx, "TXT-MENU-SKIP-SCENE", session.SkipLevelScene, "")
+		if textErr != nil {
+			return textErr
+		}
+		screen.Items = append(screen.Items, skip)
 	}
 	return nil
 }
@@ -148,9 +152,23 @@ func (ui *Interface) evidenceScreen(ctx context.Context, screen *Screen, data se
 	defer mon.Task()(&ctx)(&err)
 
 	screen.panel = panelEvidence
-	screen.Lines = append(screen.Lines, "Recorded evidence")
+	heading, err := ui.text(ctx, "TXT-MENU-EVIDENCE", nil)
+	if err != nil {
+		return err
+	}
+	screen.Lines = append(screen.Lines, heading)
 	for _, document := range ui.levels.Levels {
 		for _, observation := range document.Observations {
+			var published *session.MenuItem
+			for i := range data.Menu {
+				if data.Menu[i].Action == session.RereadObservation && data.Menu[i].Target == string(observation.ID) {
+					published = &data.Menu[i]
+					break
+				}
+			}
+			if published == nil {
+				continue
+			}
 			for _, saved := range data.Progress.Observations {
 				if saved.ID != observation.ID {
 					continue
@@ -163,7 +181,7 @@ func (ui *Interface) evidenceScreen(ctx context.Context, screen *Screen, data se
 				for _, id := range saved.Evidence {
 					ids = append(ids, strings.ToUpper(string(id)))
 				}
-				screen.Items = append(screen.Items, Item{Label: strings.Join(ids, ", ") + " — " + title, Action: session.RereadObservation, Target: string(observation.ID)})
+				screen.Items = append(screen.Items, Item{Label: strings.Join(ids, ", ") + " — " + title, Action: published.Action, Target: published.Target, DisabledReason: published.DisabledReason})
 			}
 		}
 	}
@@ -302,7 +320,11 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 		headingY += 8
 	}
 	if screen.panel == panelEvidence {
-		rows := append(pinned, LayoutRow{Text: "Recorded evidence", X: 80, Y: headingY, Width: 1120, ItemIndex: -1})
+		heading, textErr := ui.text(ctx, "TXT-MENU-EVIDENCE", nil)
+		if textErr != nil {
+			return nil, textErr
+		}
+		rows := append(pinned, LayoutRow{Text: heading, X: 80, Y: headingY, Width: 1120, ItemIndex: -1})
 		count := len(screen.Items)
 		columnRows := max(1, (count+1)/2)
 		startY := headingY + 52

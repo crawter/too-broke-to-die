@@ -15,6 +15,8 @@ import (
 const levelInterfaceKeys = `
 TXT-ACTION-ENTER TXT-ACTION-ACCEPT TXT-ACTION-CERTIFY TXT-ACTION-RESET TXT-ACTION-ABANDON TXT-ACTION-PAUSE TXT-ACTION-RECORD
 TXT-SET-UNAVAILABLE TXT-SET-UNCHANGED
+TXT-MENU-EVIDENCE TXT-MENU-REREAD TXT-MENU-SKIP-SCENE TXT-ACTION-RECOVER
+TXT-NOTICE-ATTEMPT-RESET TXT-NOTICE-LIVE-RESET TXT-NOTICE-NEXT-UNAVAILABLE TXT-NOTICE-DISCARDED TXT-NOTICE-ALREADY-SAVED
 `
 
 func (ui *Interface) levelAction(ctx context.Context, action session.MenuItem) (_ Item, err error) {
@@ -26,14 +28,16 @@ func (ui *Interface) levelAction(ctx context.Context, action session.MenuItem) (
 		id = "TXT-ACTION-ENTER"
 	case session.RecordObservation:
 		id = "TXT-ACTION-RECORD"
-	case session.RecoverLimbs, session.RecoveryReset:
+	case session.RecoverLimbs:
+		id = "TXT-ACTION-RECOVER"
+	case session.RecoveryReset:
 		label, textErr := ui.text(ctx, string(action.ID), nil)
 		if textErr != nil {
 			return Item{}, textErr
 		}
 		return Item{Label: label, Action: action.Action, Target: action.Target, DisabledReason: action.DisabledReason}, nil
 	case session.RereadObservation:
-		label, textErr := ui.text(ctx, "TXT-MENU-REPLAY", nil)
+		label, textErr := ui.text(ctx, "TXT-MENU-REREAD", nil)
 		if textErr != nil {
 			return Item{}, textErr
 		}
@@ -49,7 +53,11 @@ func (ui *Interface) levelAction(ctx context.Context, action session.MenuItem) (
 	default:
 		return Item{}, content.ErrInvalid.New("unsupported level control %s", action.Action)
 	}
-	label, err := ui.text(ctx, id, map[string]string{"target": action.Label})
+	values := map[string]string{"target": action.Label}
+	if action.Action == session.RecoverLimbs {
+		values = nil
+	}
+	label, err := ui.text(ctx, id, values)
 	if err != nil {
 		return Item{}, err
 	}
