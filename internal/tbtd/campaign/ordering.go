@@ -58,8 +58,16 @@ type AttemptChange struct {
 	Deed   content.DeedID `json:"deed"`
 }
 
+// AttemptFailure identifies the physical attempt that failed without certification.
+type AttemptFailure struct {
+	Deed    content.DeedID `json:"deed"`
+	Attempt uint64         `json:"attempt"`
+}
+
 // Transition is an immutable request. Retries reuse its identity and payload.
 // Exactly one operation is permitted; a level exit includes its observations.
+// Gameplay death and service failure retain the committed snapshot, including
+// its operation sequence: transient outcomes do not consume a durable identity.
 type Transition struct {
 	CampaignID    string                  `json:"campaign_id"`
 	Sequence      uint64                  `json:"sequence"`
@@ -73,6 +81,9 @@ type Transition struct {
 	// Regrown uses State's socket bits. Nil keeps the committed mask;
 	// a pointer to zero explicitly clears it in the private proposal.
 	Regrown *uint8 `json:"regrown,omitempty"`
+
+	GameplayDeath  bool            `json:"gameplay_death,omitempty"`
+	ServiceFailure *AttemptFailure `json:"service_failure,omitempty"`
 }
 
 // Prepare returns a private proposal, never a persistence acknowledgment.

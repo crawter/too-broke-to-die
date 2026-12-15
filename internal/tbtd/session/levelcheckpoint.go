@@ -15,8 +15,12 @@ import (
 func (service *Service) checkpointLevelAnchor(ctx context.Context, anchor content.AnchorID) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	if service.committed.Data(ctx).Anchor == anchor {
+	committed := service.committed.Data(ctx)
+	if committed.Anchor == anchor && committed.Regrown == uint8(service.world.LimbView(ctx).Regrown) {
 		return nil
+	}
+	if service.world.PlayerStatus().Dead {
+		return fmt.Errorf("%w: checkpoint unavailable", InvalidAction)
 	}
 	transition, err := service.levelTransition(ctx)
 	if err != nil {

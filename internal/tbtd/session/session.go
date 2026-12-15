@@ -71,6 +71,7 @@ type Service struct {
 	blocked string
 
 	notice      string
+	noticeKey   NoticeKey
 	noticeKind  NoticeKind
 	noticeEvent string
 
@@ -120,6 +121,14 @@ func (service *Service) nextID(ctx context.Context) (_ RequestID, err error) {
 
 func (service *Service) setNotice(kind NoticeKind, event, text string) {
 	service.notice, service.noticeKind, service.noticeEvent = text, kind, event
+	service.noticeKey = NoticeNoMessage
+	switch kind {
+	case NoticeDiscarded:
+		service.noticeKey = NoticeEventDiscarded
+	case NoticeAlreadySaved:
+		service.noticeKey = NoticeEventAlreadySaved
+	case NoticeNone:
+	}
 }
 
 // HandleFrame polls storage before applying focus and menu changes, then steps

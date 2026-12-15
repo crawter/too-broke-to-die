@@ -18,13 +18,27 @@ func (campaign *Campaign) prepareLevel(ctx context.Context, snapshot Snapshot, t
 		return Snapshot{}, fmt.Errorf("%w: campaign sealed", ErrBlocked)
 	}
 	count := 0
-	for _, present := range []bool{transition.Attempt != nil, transition.Certification != nil, transition.Encounter != nil, transition.Observation != nil, transition.LevelExit != nil, transition.Checkpoint != ""} {
+	for _, present := range []bool{transition.Attempt != nil, transition.Certification != nil, transition.Encounter != nil, transition.Observation != nil, transition.LevelExit != nil, transition.Checkpoint != "", transition.GameplayDeath, transition.ServiceFailure != nil} {
 		if present {
 			count++
 		}
 	}
 	if count != 1 {
 		return Snapshot{}, fmt.Errorf("%w: require one level operation", ErrInvalid)
+	}
+	if transition.GameplayDeath || transition.ServiceFailure != nil {
+		if transition.Regrown != nil {
+			return Snapshot{}, fmt.Errorf("%w: transient outcome cannot commit socket tint", ErrInvalid)
+		}
+		if failure := transition.ServiceFailure; failure != nil {
+			attempt, active := snapshot.ActiveAttempt()
+			if !active || failure.Deed != attempt.Deed || failure.Attempt != attempt.Number {
+				return Snapshot{}, fmt.Errorf("%w: failure outside active attempt", ErrBlocked)
+			}
+		}
+		// Physical work and failure presentation belong to the live world.
+		// Recovery uses only this unchanged, independently owned snapshot.
+		return Snapshot{data: snapshot.Data(ctx)}, nil
 	}
 	var proposed Snapshot
 	switch {

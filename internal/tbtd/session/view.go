@@ -35,7 +35,7 @@ const (
 	// StateSaving freezes gameplay while a durable event is processed.
 	StateSaving AppState = "ST-SAV"
 
-	// StateDead displays the acknowledged temporary-death result.
+	// StateDead freezes a transient gameplay death until recovery is selected.
 	StateDead AppState = "ST-DEAD"
 
 	// StateRestoring loads a committed campaign and recovery location.
@@ -306,6 +306,25 @@ type BossView struct {
 	Phase int
 
 	Protected bool
+
+	// Thresholds are authored health values, not percentages.
+	Thresholds []int
+
+	// Telegraph is true exactly during the encounter's warning stage.
+	Telegraph bool
+
+	Relays []BossRelayView
+}
+
+// BossRelayView describes a relay without exposing simulation-owned state.
+type BossRelayView struct {
+	ID string
+
+	Bounds WorldRect
+
+	Health int
+
+	Required bool
 }
 
 // WorldRect uses world coordinates with positive Y upward.
@@ -458,6 +477,18 @@ const (
 	NoticeAlreadySaved NoticeKind = "already-saved"
 )
 
+// NoticeKey identifies an outcome without depending on its displayed wording.
+type NoticeKey string
+
+const (
+	NoticeNoMessage            NoticeKey = ""
+	NoticeAttemptWorkReset     NoticeKey = "attempt-work-reset"
+	NoticeLiveWorkReset        NoticeKey = "live-work-reset"
+	NoticeNextLevelUnavailable NoticeKey = "next-level-unavailable"
+	NoticeEventDiscarded       NoticeKey = "event-discarded"
+	NoticeEventAlreadySaved    NoticeKey = "event-already-saved"
+)
+
 // FrameViewData contains application, recovery, world and cue data. Progress
 // passed in this structure is ignored by NewFrameView: the constructor derives
 // it from the supplied acknowledged snapshot. Slices are copied on both sides.
@@ -486,6 +517,7 @@ type FrameViewData struct {
 	// Notice describes a resolved recovery or rollback without claiming unsaved success.
 	// A structured outcome carries an opaque event label that presentation must resolve.
 	Notice      string
+	NoticeKey   NoticeKey
 	NoticeKind  NoticeKind
 	NoticeEvent string
 
@@ -577,6 +609,8 @@ func (view FrameView) Data(ctx context.Context) FrameViewData {
 }
 
 func cloneFrameView(data FrameViewData) FrameViewData {
+	data.Boss.Thresholds = slices.Clone(data.Boss.Thresholds)
+	data.Boss.Relays = slices.Clone(data.Boss.Relays)
 	data.StateKeys = slices.Clone(data.StateKeys)
 	data.Player.StateKeys = slices.Clone(data.Player.StateKeys)
 	data.Progress.Checkpoints = slices.Clone(data.Progress.Checkpoints)

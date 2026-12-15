@@ -26,7 +26,7 @@ const (
 func (service *Service) levelFrameView(ctx context.Context) (_ FrameView, err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	data := FrameViewData{State: service.policy.State(), Save: service.save, Error: service.failure, Candidates: slices.Clone(service.candidates), BothRevisionsInvalid: service.bothRevisionsInvalid, RestorationReady: service.restorationReady, Confirmation: service.confirmation, Notice: service.notice, NoticeKind: service.noticeKind, NoticeEvent: service.noticeEvent, ExitRequested: service.exit, Events: service.events}
+	data := FrameViewData{State: service.policy.State(), Save: service.save, Error: service.failure, Candidates: slices.Clone(service.candidates), BothRevisionsInvalid: service.bothRevisionsInvalid, RestorationReady: service.restorationReady, Confirmation: service.confirmation, Notice: service.notice, NoticeKey: service.noticeKey, NoticeKind: service.noticeKind, NoticeEvent: service.noticeEvent, ExitRequested: service.exit, Events: service.events}
 	switch service.confirmation {
 	case "return_checkpoint", "reset_request", "abandon_request":
 		data.Warning = "Uncertified attempt work will reset. Saved receipts and checkpoints remain."
@@ -315,7 +315,14 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		data.World.Markers = append(data.World.Markers, marker)
 	}
 	for _, actor := range view.Actors {
-		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(actor.Actor), Kind: "actor", Key: actor.Key, Bounds: WorldRect{X: actor.Position.X, Y: actor.Position.Y}})
+		var presentation content.PresentationID
+		for _, object := range document.Level.Objects {
+			if object.ID == actor.Actor {
+				presentation = object.Presentation
+				break
+			}
+		}
+		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(actor.Actor), Kind: "actor", Key: actor.Key, TextID: presentation, Bounds: WorldRect{X: actor.Position.X, Y: actor.Position.Y}})
 	}
 	for _, hazard := range service.world.Hazards(ctx) {
 		key := content.StateWaiting
@@ -350,8 +357,7 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 	if err = service.levelControls(ctx, data, document, view); err != nil {
 		return err
 	}
-	if view.BossRoom.ID != "" {
-		boss := service.world.Boss(ctx)
+	if boss := service.world.Boss(ctx); boss.Encounter != "" {
 		key := content.StateProtected
 		if !boss.Protected && boss.Stage == simulation.BossRecovery {
 			key = content.StateExposed
@@ -359,18 +365,37 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		if boss.Pending != nil {
 			key = content.StatePending
 		}
-		if view.BossRoom.Committed {
+		if boss.Confirmed {
 			key = content.StateDefeated
 		}
-		data.Boss = BossView{ID: view.BossRoom.ID, Health: boss.Health, Phase: boss.Phase, Protected: key == content.StateProtected}
+		data.Boss = BossView{ID: boss.Encounter, Health: boss.Health, MaximumHealth: boss.MaximumHealth, Phase: boss.Phase, Protected: key == content.StateProtected, Telegraph: boss.Stage == simulation.BossTelegraph}
+		for i, danger := range boss.Danger {
+			if boss.Stage != simulation.BossTelegraph && boss.Stage != simulation.BossActive {
+				break
+			}
+			dangerKey := content.StateTelegraph
+			if boss.Stage == simulation.BossActive {
+				dangerKey = content.StateActive
+			}
+			data.World.Markers = append(data.World.Markers, WorldMarker{ID: fmt.Sprintf("%s:danger:%d", boss.Encounter, i), Kind: "danger", Key: dangerKey, Bounds: worldRect(danger)})
+		}
+		for _, relay := range boss.Relays {
+			relayKey := content.StateDefeated
+			if relay.Required && relay.Health > 0 {
+				relayKey = content.StateProtected
+			}
+			bounds := worldRect(relay.Bounds)
+			data.Boss.Relays = append(data.Boss.Relays, BossRelayView{ID: relay.ID, Bounds: bounds, Health: relay.Health, Required: relay.Required})
+			data.World.Markers = append(data.World.Markers, WorldMarker{ID: relay.ID, Kind: "relay", Key: relayKey, Bounds: bounds})
+		}
 		spec, exists, specErr := service.world.LevelBoss(ctx)
 		if specErr != nil {
 			return specErr
 		}
 		if exists {
-			data.Boss.MaximumHealth = spec.Health
+			data.Boss.Thresholds = slices.Clone(spec.Thresholds[:])
 		}
-		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(view.BossRoom.ID), Kind: "boss", Key: key, Bounds: worldRect(view.BossRoom.Bounds)})
+		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(boss.Encounter), Kind: "boss", Key: key, Bounds: worldRect(boss.Bounds)})
 	}
 	return service.levelAim(ctx, data)
 }

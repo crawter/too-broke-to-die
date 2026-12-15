@@ -144,9 +144,11 @@ func (service *Service) confirmAction(ctx context.Context) (err error) {
 		return service.requestService(ctx, campaign.AttemptAbandon, content.DeedID(target))
 	case "return_checkpoint":
 		service.setNotice(NoticeNone, "", "Uncertified attempt work resets; saved receipts and checkpoints remain.")
+		service.noticeKey = NoticeAttemptWorkReset
 		return service.restore(ctx, ReturnCheckpoint)
 	case "quit_to_title":
 		service.setNotice(NoticeNone, "", "Live position and uncertified work reset; saved receipts and checkpoints remain.")
+		service.noticeKey = NoticeLiveWorkReset
 		service.resetLevelPlayback(ctx)
 		return service.policy.Transition(ctx, ReturnTitle, "")
 	case "reload_saved", "exit_unsaved":

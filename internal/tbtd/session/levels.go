@@ -115,7 +115,22 @@ func (service *Service) levelTransition(ctx context.Context) (_ campaign.Transit
 	if sequence == math.MaxUint64 || service.committed.Data(ctx).SealedEnding != "" {
 		return campaign.Transition{}, fmt.Errorf("%w: sealed campaign or exhausted sequence", campaign.ErrBlocked)
 	}
-	return campaign.Transition{CampaignID: string(service.id), Sequence: sequence + 1}, nil
+	regrown := uint8(service.world.LimbView(ctx).Regrown)
+	return campaign.Transition{CampaignID: string(service.id), Sequence: sequence + 1, Regrown: &regrown}, nil
+}
+
+// prepareLevelFailure validates a transient outcome without saving or publishing
+// a campaign result. Recovery still reconstructs the last acknowledged snapshot.
+func (service *Service) prepareLevelFailure(ctx context.Context, transition campaign.Transition) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	sequence := service.committed.Data(ctx).OperationSequence
+	if sequence == math.MaxUint64 {
+		return fmt.Errorf("%w: exhausted sequence", campaign.ErrConflict)
+	}
+	transition.CampaignID, transition.Sequence = string(service.id), sequence+1
+	_, err = service.campaign.Prepare(ctx, service.committed, transition)
+	return err
 }
 
 func (service *Service) stepLevel(ctx context.Context, input simulation.PlayerCommand) (err error) {
@@ -131,6 +146,7 @@ func (service *Service) stepLevel(ctx context.Context, input simulation.PlayerCo
 	if view.Exit.Exited {
 		return service.policy.Transition(ctx, OpenPause, "")
 	}
+	previousService := service.world.ServiceView(ctx).Status
 	_, state := service.world.Snapshot(ctx).Data(ctx)
 	body := state.Player.Bounds
 	command := simulation.ObjectCommand{Feces: simulation.FecesCommand{Limb: simulation.LimbCommand{Combat: simulation.CombatCommand{Player: input, Visible: simulation.Rect{X: body.X - 640, Y: body.Y - 360, Width: 1280, Height: 720}}}}}
@@ -147,7 +163,16 @@ func (service *Service) stepLevel(ctx context.Context, input simulation.PlayerCo
 	}
 	service.collectSoundEvents(ctx)
 	if service.world.PlayerStatus().Dead {
+		if err = service.prepareLevelFailure(ctx, campaign.Transition{GameplayDeath: true}); err != nil {
+			return err
+		}
 		return service.policy.Transition(ctx, PlayerDefeated, "")
+	}
+	if failed := service.world.ServiceView(ctx); failed.Status == simulation.ServiceFailed && previousService != simulation.ServiceFailed {
+		transition := campaign.Transition{ServiceFailure: &campaign.AttemptFailure{Deed: failed.Deed, Attempt: failed.Attempt}}
+		if err = service.prepareLevelFailure(ctx, transition); err != nil {
+			return err
+		}
 	}
 	return service.collectLevel(ctx)
 }
@@ -368,6 +393,7 @@ func (service *Service) installLevelDestination(ctx context.Context) (err error)
 		return document.Level.ID == service.committed.Data(ctx).Level
 	}) {
 		service.setNotice(NoticeNone, "", "The next level is not installed. Your exit is saved.")
+		service.noticeKey = NoticeNextLevelUnavailable
 		if service.policy.State() == StateActive {
 			return service.policy.Transition(ctx, OpenPause, "")
 		}

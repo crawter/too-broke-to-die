@@ -109,6 +109,22 @@ func (service *Service) levelControls(ctx context.Context, data *FrameViewData, 
 			}
 		}
 	}
+	limbs := service.world.LimbView(ctx)
+	for _, recovery := range view.Recovery {
+		if !recovery.Available || status.Action != simulation.FreeAction {
+			continue
+		}
+		if !recovery.Protected && len(limbs.Objects) > 0 && slices.Contains(recovery.Methods, content.RecoveryRetrieve) {
+			if err = add("TXT-CTRL-INTERACT", RecoverLimbs, string(recovery.Anchor)); err != nil {
+				return err
+			}
+		}
+		if service.committed.Data(ctx).Active != "" && slices.Contains(recovery.Methods, content.RecoveryReset) {
+			if err = add("TXT-LED-RESET", RecoveryReset, string(recovery.Anchor)); err != nil {
+				return err
+			}
+		}
+	}
 	if data.State != StatePause {
 		return nil
 	}
