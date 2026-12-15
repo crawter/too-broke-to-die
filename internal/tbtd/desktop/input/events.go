@@ -106,9 +106,11 @@ func (queue *eventQueue) take() ([]ButtonEvent, error) {
 	return events, nil
 }
 
-// NewNative creates the sampler and attaches an ordered callback buffer to
-// the current native window. Close must run on the owner thread before the
-// window closes, even if Run never starts. Raylib's callbacks remain chained.
+// NewNative creates the sampler and, where available, attaches an ordered
+// callback buffer to the current native window. Other backends use raylib's
+// per-frame button state; taps wholly between polls cannot be ordered there.
+// Close must run on the owner thread before the window closes, even if Run
+// never starts. Attached raylib callbacks remain chained.
 func NewNative(ctx context.Context, values settings.Values, threadID ThreadID) (_ *Sampler, err error) {
 	defer mon.Task()(&ctx)(&err)
 
@@ -132,6 +134,9 @@ func newNativeSampler(ctx context.Context, values settings.Values, threadID Thre
 	if err != nil {
 		if detach != nil {
 			detach()
+		}
+		if errors.Is(err, errNativeEvents) {
+			return sampler, nil
 		}
 		return nil, err
 	}
