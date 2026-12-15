@@ -228,7 +228,11 @@ func TestRetentionReductionOnReopen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	config := Config{ProductVersion: "1", ContentDigest: strings.Repeat("e", 64), LogSize: 512, LogFiles: 5, Sensitive: []string{"Alice"}}
 	recorder, err := New(t.Context(), config, monkit.NewRegistry(), root)
 	if err != nil {
@@ -262,7 +266,11 @@ func TestPathContainmentAndInitialization(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	config := Config{ProductVersion: "1", ContentDigest: strings.Repeat("b", 64), Sensitive: []string{"Alice"}}
 	if _, err := New(t.Context(), config, nil, root); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("nil registry: %v", err)
@@ -302,7 +310,11 @@ func TestPathContainmentAndInitialization(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer recorder.Close()
+	t.Cleanup(func() {
+		if err := recorder.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	for _, name := range []string{"../outside.json", "/tmp/outside.json", `..\outside.json`, "nested/x.json", "bad.txt"} {
 		if err := recorder.Export(t.Context(), name); !errors.Is(err, ErrInvalid) {
 			t.Errorf("accepted %q: %v", name, err)
@@ -344,7 +356,11 @@ func TestWriteFlushAndCleanupFailures(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	recorder, err := New(t.Context(), Config{ProductVersion: "1", ContentDigest: strings.Repeat("c", 64), Sensitive: []string{"Alice"}}, monkit.NewRegistry(), root)
 	if err != nil {
 		t.Fatal(err)
@@ -402,7 +418,11 @@ func TestDistinctFlushFailuresAreReported(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	recorder, err := New(t.Context(), Config{ProductVersion: "1", ContentDigest: strings.Repeat("a", 64), Sensitive: []string{"Alice"}}, monkit.NewRegistry(), root)
 	if err != nil {
 		t.Fatal(err)
@@ -448,7 +468,11 @@ func TestRotationFailureIsRetained(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer root.Close()
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
 	recorder, err := New(t.Context(), Config{ProductVersion: "1", ContentDigest: strings.Repeat("d", 64), LogSize: 512, Sensitive: []string{"Alice"}}, monkit.NewRegistry(), root)
 	if err != nil {
 		t.Fatal(err)

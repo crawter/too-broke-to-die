@@ -821,7 +821,7 @@ type settlementDeadlineFault struct {
 
 func (files *settlementDeadlineFault) ReplaceFile(ctx context.Context, source, destination string) (platform.ReplaceResult, error) {
 	if destination == selectorGuardName && !files.failed {
-		data, err := files.Root.ReadFile(ctx, source, maxProfileFile)
+		data, err := files.ReadFile(ctx, source, maxProfileFile)
 		if err != nil {
 			return platform.ReplaceResult{}, err
 		}
@@ -970,7 +970,7 @@ type fencePanicFiles struct {
 
 func (files *fencePanicFiles) ReplaceFile(ctx context.Context, source, destination string) (platform.ReplaceResult, error) {
 	if destination == selectorFenceName {
-		data, err := files.Root.ReadFile(ctx, source, maxProfileFile)
+		data, err := files.ReadFile(ctx, source, maxProfileFile)
 		if err != nil {
 			return platform.ReplaceResult{}, err
 		}

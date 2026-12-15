@@ -200,7 +200,7 @@ func TestInitialSlotsAndAlternatingCommits(t *testing.T) {
 			t.Fatalf("invalid slots: %#v", inspection)
 		}
 		a, b := inspection.Slots[0].Revision.Number, inspection.Slots[1].Revision.Number
-		if !((a == number && b == number-1) || (b == number && a == number-1)) {
+		if (a != number || b != number-1) && (b != number || a != number-1) {
 			t.Fatalf("missing predecessor: %d, %d", a, b)
 		}
 		repeated, err := commitTest(t.Context(), store, number-1, operation, proposal)

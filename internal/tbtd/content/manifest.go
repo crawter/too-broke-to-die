@@ -502,11 +502,12 @@ func expandAudio(ctx context.Context, manifest *Manifest, source audioSource, te
 	stingerOwners := []string{"durable receipt", "durable consequence", "failed evidence", "durable checkpoint", "durable death", "durable encounter victory", "durable permit", "ending completion"}
 	for i, name := range source.Stingers {
 		direction := "Distinct original stinger at its semantic event."
-		if name == "CREDIT" {
+		switch name {
+		case "CREDIT":
 			direction = "Receipt arrangement of administrative motif; duration strictly less than one second."
-		} else if name == "CONSEQUENCE" {
+		case "CONSEQUENCE":
 			direction = "Broken mechanical descent, not the receipt melody."
-		} else if name == "VICTORY" {
+		case "VICTORY":
 			direction = "Victory only after the durable encounter result succeeds."
 		}
 		id := "STG-" + name
@@ -602,9 +603,10 @@ func expandAudio(ctx context.Context, manifest *Manifest, source audioSource, te
 		for _, category := range source.VocalCategories {
 			id := "VOC-" + character + "-" + category
 			direction := "Nonverbal; use only where the action requires it."
-			if character == "SAT" {
+			switch character {
+			case "SAT":
 				direction += " Restrained reaction."
-			} else if character == "NIN" {
+			case "NIN":
 				direction += " No comic pleasure at patient suffering."
 			}
 			addAudio(manifest, id, "vocal", []string{"CHR-" + character}, audioBase("CHR-"+character+":"+category, "", direction, 1, 3, false))
@@ -997,7 +999,9 @@ func validateVorbisSetup(data []byte) error {
 		if bits.take(1) != 0 {
 			steps := bits.take(8) + 1
 			for i := uint64(0); i < steps && !bits.bad; i++ {
-				if bits.take(1) == bits.take(1) { // Stereo has one bit per channel index.
+				// Stereo has one bit per channel index.
+				magnitude, angle := bits.take(1), bits.take(1)
+				if magnitude == angle {
 					return fmt.Errorf("invalid Vorbis coupling")
 				}
 			}
@@ -1021,7 +1025,8 @@ func validateVorbisSetup(data []byte) error {
 	modes := bits.take(6) + 1
 	for mode := uint64(0); mode < modes && !bits.bad; mode++ {
 		bits.take(1)
-		if bits.take(16) != 0 || bits.take(16) != 0 || bits.take(8) >= mappings {
+		windowType := bits.take(16)
+		if windowType != 0 || bits.take(16) != 0 || bits.take(8) >= mappings {
 			return fmt.Errorf("invalid Vorbis mode")
 		}
 	}
