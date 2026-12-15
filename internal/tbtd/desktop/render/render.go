@@ -93,10 +93,10 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 	}
 	// Recovery must remain usable even when the world or an asset failed to
 	// load. It needs only the already validated recovery UI font.
-	if data.State == session.StateActive && data.World.Background == "" {
+	if renderer.interfaceUI.nativeRecovery.Kind == RecoveryNone && data.State == session.StateActive && data.World.Background == "" {
 		return input.Viewport{}, content.ErrInvalid.New("world: missing background")
 	}
-	if interfaceOnly(data) {
+	if renderer.interfaceUI.nativeRecovery.Kind != RecoveryNone || interfaceOnly(data) {
 		viewport := renderer.camera.Viewport(width, height)
 		if err = renderer.drawInterface(ctx, view, viewport); err != nil {
 			return viewport, err

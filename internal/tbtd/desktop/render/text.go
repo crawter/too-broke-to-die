@@ -13,6 +13,17 @@ import (
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
+// ProxyText keeps English punctuation readable with the built-in development
+// font. Accepted font rendering preserves the authored typography instead.
+// This per-row transform is measured by the enclosing native frame.
+func ProxyText(text string) string {
+	return strings.NewReplacer(
+		"…", "...", "—", "-", "–", "-", "‐", "-", "‑", "-",
+		"‘", "'", "’", "'", "“", "\"", "”", "\"",
+		"\u00a0", " ", "\u202f", " ",
+	).Replace(text)
+}
+
 // wrapText uses the final font's measured width. Long words are split at rune
 // boundaries rather than shrunk or clipped. Newlines remain explicit breaks.
 func wrapText(text string, width float64, measure func(string) float64) ([]string, error) {

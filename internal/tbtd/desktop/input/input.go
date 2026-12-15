@@ -50,6 +50,8 @@ type Sampler struct {
 	connected     bool
 	initialized   bool
 	previous      Snapshot
+	events        *eventQueue
+	detachEvents  func()
 	held          map[settings.Action]bool
 	aim           Point
 	aimed         bool
@@ -80,14 +82,22 @@ func New(ctx context.Context, values settings.Values, threadID ThreadID) (_ *Sam
 	return sampler, nil
 }
 
-// Sample polls raylib once on the owning thread. The caller disables raylib's
-// Escape exit key and supplies the window close request separately.
+// Sample reads raylib's device state and drains the callback buffer once on
+// the owning thread. EndDrawing owns native event polling; this method never
+// polls the window again. The caller supplies window close requests separately.
 func (sampler *Sampler) Sample(ctx context.Context, frame Frame) (_ session.FrameCommand, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if sampler == nil || sampler.threadID == nil || sampler.threadID() != sampler.owner {
 		return session.FrameCommand{}, ErrThread
 	}
-	return sampler.SampleSnapshot(ctx, frame, pollNative(ctx))
+	snapshot := pollNative(ctx)
+	if sampler.events != nil {
+		snapshot.Events, err = sampler.events.take()
+		if err != nil {
+			return session.FrameCommand{}, err
+		}
+	}
+	return sampler.SampleSnapshot(ctx, frame, snapshot)
 }
 
 // SampleSnapshot translates a single already-polled snapshot. This seam is
@@ -100,6 +110,11 @@ func (sampler *Sampler) SampleSnapshot(ctx context.Context, frame Frame, snapsho
 	for _, value := range []float64{snapshot.Pointer.X, snapshot.Pointer.Y, snapshot.Wheel, snapshot.LeftStick.X, snapshot.LeftStick.Y, snapshot.RightStick.X, snapshot.RightStick.Y, frame.ThrowOrigin.X, frame.ThrowOrigin.Y} {
 		if math.IsNaN(value) || math.IsInf(value, 0) {
 			return session.FrameCommand{}, fmt.Errorf("%w: non-finite device input", session.InvalidAction)
+		}
+	}
+	for _, event := range snapshot.Events {
+		if (event.Kind != session.Pressed && event.Kind != session.Released) || (event.Control.Device != settings.Keyboard && event.Control.Device != settings.Mouse) || event.Control.Name == "" {
+			return session.FrameCommand{}, fmt.Errorf("%w: button event", session.InvalidAction)
 		}
 	}
 	if !snapshot.Connected {
@@ -130,8 +145,10 @@ func (sampler *Sampler) SampleSnapshot(ctx context.Context, frame Frame, snapsho
 		input.Devices = append(input.Devices, session.DeviceChange{Device: sampler.active, Connected: true, Active: true})
 	}
 
-	// Aggregate before calculating edges: releasing one of two bindings for the
-	// same action must not release that action while the other is still held.
+	input.Edges = sampler.buttonEdges(snapshot, blocked, interrupted)
+
+	// Reconcile final held values after the ordered events. This also handles
+	// analog controls and display-free snapshots without a native event log.
 	values := make(map[settings.Action]float64)
 	pulses := make(map[settings.Action]bool)
 	order := make([]settings.Action, 0)
@@ -229,6 +246,7 @@ func (sampler *Sampler) SampleSnapshot(ctx context.Context, frame Frame, snapsho
 	}
 	// Snapshot maps belong to the caller and may be reused immediately.
 	sampler.previous = snapshot
+	sampler.previous.Events = nil
 	sampler.previous.Buttons = make(map[Control]bool, len(snapshot.Buttons))
 	for control, down := range snapshot.Buttons {
 		sampler.previous.Buttons[control] = down
@@ -311,7 +329,14 @@ func (sampler *Sampler) chooseDevice(snapshot Snapshot, blocked map[Control]bool
 			continue
 		}
 		current, previous := controlValue(snapshot, control), controlValue(sampler.previous, control)
-		if current > 0 && previous == 0 {
+		pressed := current > 0 && previous == 0
+		for _, event := range snapshot.Events {
+			if event.Control == control && event.Kind == session.Pressed {
+				pressed = true
+				break
+			}
+		}
+		if pressed {
 			switch control.Device {
 			case settings.Keyboard:
 				keyboard = true

@@ -23,6 +23,7 @@ import (
 // or chooses a storage outcome. The owner supplies validated content and the
 // same input sampler used for frame commands.
 type Interface struct {
+	nativeRecovery    NativeRecovery
 	texts             *content.Text
 	levels            *content.LevelSet
 	campaign          *content.Campaign
@@ -126,6 +127,9 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		return Screen{}, content.ErrInvalid.New("missing interface")
 	}
 	data := view.Data(ctx)
+	if ui.nativeRecovery.Kind != RecoveryNone {
+		return ui.nativeRecoveryScreen(ctx)
+	}
 	if data.State != session.StateTitle && data.State != session.StatePause {
 		ui.section, ui.returnSection = "", ""
 	}
@@ -294,6 +298,9 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			}
 		case session.StateEnd:
 			if err = line("TXT-MENU-END"); err != nil {
+				return Screen{}, err
+			}
+			if err = add("TXT-MENU-REPLAY", session.ReplayLevelEnding, ""); err != nil {
 				return Screen{}, err
 			}
 			for _, observation := range data.Progress.Observations {
@@ -859,7 +866,7 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 	if err != nil {
 		return session.FrameCommand{}, err
 	}
-	modal := ui.section != "" || view.Data(ctx).Confirmation != "" || (view.Data(ctx).State == session.StateTitle && !ui.adultSeen)
+	modal := ui.nativeRecovery.Kind != RecoveryNone || ui.section != "" || view.Data(ctx).Confirmation != "" || (view.Data(ctx).State == session.StateTitle && !ui.adultSeen)
 	if frame.Focus == session.FocusLost {
 		ui.armedKey = ""
 		return command, nil
@@ -1283,7 +1290,20 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	if font.Texture.ID == 0 || font.CharsCount <= 0 {
 		return content.ErrInvalid.New("FONT-NOTO-REGULAR: invalid font")
 	}
+	status, err := renderer.cache.Status(ctx, "FONT-NOTO-REGULAR")
+	if err != nil {
+		return err
+	}
+	fontText := func(text string) string {
+		if status == content.AssetProxy {
+			return ProxyText(text)
+		}
+		return text
+	}
 	data := view.Data(ctx)
+	if ui.nativeRecovery.Kind != RecoveryNone {
+		data.State = session.StateError
+	}
 	scale := float32(viewport.Width / LogicalWidth)
 	size := float32(24) * float32(ui.values.Interface.TextSize) / 100 * scale
 	spacing := scale
@@ -1294,6 +1314,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	}
 	var rows []row
 	add := func(text string, x, y, width float32, focused bool) (float32, error) {
+		text = fontText(text)
 		for _, r := range text {
 			if r != '?' && r != '\n' && rl.GetGlyphIndex(font, r) == rl.GetGlyphIndex(font, '?') {
 				return y, content.ErrInvalid.New("FONT-NOTO-REGULAR: missing glyph U+%04X", r)
@@ -1318,7 +1339,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 			return hudErr
 		}
 		layout, layoutErr := ui.ActiveLayout(ctx, screen, left, right, func(text string, logicalSize float64) float64 {
-			return float64(rl.MeasureTextEx(font, text, float32(logicalSize)*scale, spacing).X / scale)
+			return float64(rl.MeasureTextEx(font, fontText(text), float32(logicalSize)*scale, spacing).X / scale)
 		})
 		if layoutErr != nil {
 			return layoutErr
@@ -1331,7 +1352,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	}
 	if data.State != session.StateActive {
 		layout, layoutErr := ui.MenuLayout(ctx, screen, func(text string, logicalSize float64) float64 {
-			return float64(rl.MeasureTextEx(font, text, float32(logicalSize)*scale, spacing).X / scale)
+			return float64(rl.MeasureTextEx(font, fontText(text), float32(logicalSize)*scale, spacing).X / scale)
 		})
 		if layoutErr != nil {
 			return layoutErr
