@@ -1,33 +1,58 @@
 # Verification and evidence
 
-PDD §§7.15, 8.11, 9.11 and 12–13 define the scenarios, parameters and complete-game gate, subject to the revised Linux-only scope. This record separates implementation checks, external production and manual qualification. Definitions are not executions. No source, build, distribution, game run, asset or qualification success is asserted by this baseline.
+This record distinguishes source checks from native startup, campaign qualification, production assets and human review. The accepted Revision 4 digest governs; its PDD is unavailable in this checkout and this record does not claim to have read it. See [G0 baseline](g0-baseline.md) for candidate identities, attributed upstream evidence, unexecuted commands and deviations.
 
-## Status and evidence rules
+## Manifest commands
 
-- **Pass**: the specified procedure and every required parameter set ran on the identified candidate and met the expected result, with reviewable evidence.
-- **Fail**: execution produced a result that violates the specified condition; link the defect and affected candidate.
-- **Blocked**: a prerequisite needed to execute or accept the case is missing; identify it. Blocked is not Pass.
-- **Not run**: no execution evidence exists, including manual work not yet performed. Not run is not Pass.
+From the repository root:
 
-For each scenario and parameter set record its ID and requirement references, source revision, executable hash and content digest; OS, distribution, driver and hardware; setup, device, settings, fixture and steps; expected and observed results; logs, screenshots, recordings, assertions or measurements; status, defect, executor, reviewer and date (PDD §12.1). Do not invent values. Ranges below include every intervening ID, and PDD §12.2 supplies the mapping and parameters for individual SYS-T, CAM-T and PRE-T cases.
+```sh
+go run ./cmd/tbtdcontent generate
+go run ./cmd/tbtdcontent verify -mode development-proxy
+go run ./cmd/tbtdcontent verify -mode release
+```
 
-## Current evidence by track
+There are exactly two subcommands. Only `generate` writes `content/manifest.json`, using an exclusive staging file and atomic rename. It loads and validates current authored inputs, fingerprints actual files and encodes deterministic bytes. Generation is not final-media acceptance. A failed generation preserves the installed manifest; a staging-file collision fails without deleting another generator's file.
 
-| Track and trace | Status | Remaining evidence / boundary |
-|---|---|---|
-| Bootstrap documentation | Not run in this record; the lane must report the actual result. | `git diff --check` is the bootstrap gate. No Go module or `scripts/check.sh` exists in the inspected baseline. |
-| Implementation/source gate; FGA-E01–E10 and applicable automated FGA-N/G/C/R/V cases | Not run for game implementation | The project's check command is the implementation gate, with Linux vet, build and tests, without opening native devices. The source-gates change is expected to introduce `scripts/check.sh`; it is absent from this baseline. |
-| Story and campaign: SYS-T01–T14, CAM-T01–T17; FGA-N01–N07, FGA-G01–G10, FGA-C01–C08 | Not run | Exercise all tickets, four bosses and phases, 16 emergencies, exact 0–100 receipt arithmetic, repeat/failure paths, high debt and full ending. PDD §§12.2–12.5 define parameter sets. |
-| Persistence: SYS-T07–T14, CAM-T10–T17; FGA-R01–R11 | Not run | Test same-tick ordering, idempotent retries, both valid revisions, corruption, failed writes, locks, consent and ending recovery. FGA-R05 repeats each specified write cut point 20 times. Fault injection is not physical power-loss proof. |
-| Production and presentation: PRE-T01–T18; FGA-V01–V08 | Blocked for final-media/provenance acceptance; other unexecuted cases Not run | No final exports or rights evidence supplied. Validate actual manifest bindings, source handoff and rights, then review original expression, animation, Russian, audio, accessibility and final tableau. Placeholders and silent slots do not pass final presentation. |
-| Build and compatibility: applicable Linux portions of FGA-B01–B08 | Not run | Automated Linux checks are distinct from candidate archives and offline desktop use. Packaging implementation or a build alone is not an accepted distribution. |
-| Manual qualification: FGA-N01–N07, G02/G08/G10, V01–V08, applicable Linux portions of B02–B08, P01–P05 and applicable E cases | Not run | Requires the specified desktop, displays, physical devices where applicable, people and final candidate. Includes focus and controller changes, audio/graphics behavior, perceptual Russian/media review, controlled physical power-loss exercise when safe equipment is available, and performance/endurance. These do not gate implementation steps. |
-| Whole candidate: AUD-01–AUD-10; PH-09 | Blocked | No implementation, final media, rights evidence, candidate or executed full-game qualification has been established. See [phases](phases.md) and [production dependencies](production-dependencies.md). |
+`verify` defaults to **release** when `-mode` is omitted. It reads the committed artifact, regenerates in memory, compares bytes exactly (including whitespace), and validates the selected delivery mode. It never writes or repairs the artifact. Missing files, stale/malformed bytes, invalid mode values, missing flag values and invalid final exports fail with a nonzero exit. An absent or unknown subcommand prints usage and fails without writing. `generate` accepts no arguments and `verify` accepts no positional arguments.
 
-Where a case spans automated and manual evidence, a passing display-free portion does not pass its remaining device or perceptual parameters. ENV-CHECK is Linux x86-64 with Go, a C compiler and X11/OpenGL/Wayland development headers; no display is needed. ENV-DESKTOP is a manual qualification environment (PDD §12.8).
+The content contract is `VerifyMode`, `VerifyDevelopmentProxy`, `VerifyRelease`, `ValidateManifest(ctx, fs, manifest, mode)` and `VerifyManifest(ctx, fs, committedBytes, mode)`. Unknown and empty modes are invalid. Development-proxy initially applies the inherited non-strict checks: unresolved production deliveries/rights may remain, but authored references, declared file metadata and delivered technical formats must be valid. Release applies the inherited strict checks, requiring final media, source handoffs, rights, notices and resolved technical metadata. Neither mode certifies artistic quality, listening review, human glyph/readability approval or legal conclusions. Generation and byte encoding retain their existing interfaces.
 
-## Full-game completion gate
+`scripts/check.sh` calls `verify -mode development-proxy`, never `generate`. Its other source checks do not turn that explicit development verification into release qualification. Run release verification explicitly when qualifying or packaging; downstream packaging and qualification scripts default to release. A release failure is recorded as a failure, never relabeled a development pass.
 
-PDD §12.1 requires the applicable §13 requirements and SYS-T, CAM-T, PRE-T and FGA scenarios to pass their mandatory parameter sets within the Linux-only scope. Three fresh-profile campaigns must reach ST-END without fixture shortcuts: one using keyboard and mouse, one a controller, and a third covering failures, catastrophes, interruptions, revisits and high debt. All final media and required rights records must be present; performance, packaging, compatibility and lifecycle evidence must identify the same candidate. No blocker or major defect may remain, and minor defects may not violate acceptance. Production must record readiness separately from any release decision.
+## Generated-artifact ownership
 
-Manual performance uses final media and the PDD §12.9 workloads, reference environment and thresholds, not a source-check proxy. Source checks, unrun scenarios, a vertical slice, temporary media or a built executable cannot by themselves close a phase or establish full-game readiness. Publication and release remain outside this task.
+The artifact inherited from lint-fix stays untouched here. Upstream lint-fix's generation and independent match check were not executed by this writer; its handoff reported only the fast-check result. Later authorized regeneration owners run in this order: engine-campaign, asset-binding, audio-integration, release-packaging. Level authors do not regenerate. Between those handoffs, stale committed bytes are possible and read-only verification must report them, not repair them.
+
+`go test` does not require a fresh repository manifest and must never refresh it as a side effect. Content tests snapshot inputs independently of `content/manifest.json`; command tests write only in `t.TempDir()`. Complete synthetic final-media fixtures prove release success and failures independently of stale bytes; they do not ship or claim production media. The runtime derives its content digest from generated in-memory bytes, not by trusting the artifact.
+
+When explicitly authorized to refresh an artifact, retain the generation command and result, run it again, and compare the two files byte-for-byte. Do not infer that comparison from a test silently repairing the repository. No regeneration or comparison is claimed in this record.
+
+## Focused source verification
+
+```sh
+go build ./...
+go vet ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation ./internal/tbtd/qualification ./internal/tbtd/desktop/...
+go test ./cmd/tbtdcontent ./internal/tbtd/content ./internal/tbtd/simulation ./internal/tbtd/qualification
+go test -race ./internal/tbtd/desktop/...
+go test -v ./internal/tbtd/desktop -run '^TestNativeStartup$' -count=1
+```
+
+Format changed Go files with gofmt and lint them with the repository's lint configuration. No baseline lint outside owned files is repaired by this work. The qualification probes run build, retained-mechanics tests, focused vet and read-only `gofmt -l` on changed Go files only. They never recursively run `scripts/check.sh` or qualification tests. Native startup runs in a bounded subprocess and skips without DISPLAY. Preserve failure logs and skipped/unexecuted outcomes as such. Full `scripts/check.sh` execution belongs to qualification, not an incidental test subprocess.
+
+## Evidence rules
+
+- **Pass**: the exact named procedure ran on the identified candidate and met all its specified parameters.
+- **Fail**: execution ran and violated the expected result, including cleanup or deadline failure.
+- **Unexecuted**: it did not run or a prerequisite was unavailable. A skipped test is not a pass for the skipped procedure.
+- **Unverified**: a proposed comparison, target or approval lacks the required external evidence.
+
+For each actual run retain revision/source snapshot, executable hash and content digest where applicable, toolchain, OS, hardware/driver/display/input/settings, procedure, expected and observed result, logs or measurements, executor, date and reviewer. Identify missing fields instead of inventing them. JSON probe logs name the procedure and candidate and carry observed output/status/date; the lane must retain the source artifact and environment log alongside them. Logs are not committed execution reports and do not update documentation automatically.
+
+Build, native construction, mechanics and focused vet are separate G0 tracks. A working-tree candidate is not the designated base. Full checks, human playthrough, restart/recovery, first-frame/visual approval, final-media/provenance acceptance, offline packaged-game use and reference-hardware performance require their own evidence. Source success, scripted routes and test durations cannot establish those outcomes.
+
+## Campaign and production qualification
+
+The planned campaign has ten levels, seven ordinary tickets, two encounters and one committed sealed ending. Its scripted routes, save/retry/crash boundaries, RF-12 proof protection, following restrictions and encounters need their own qualification. An independent offline human playthrough, literary/directorial review, muted-audio and non-colour-only readability checks, controls and smallest-window checks, accepted final images/audio/fonts and Linux package validation remain separate. None is passed by this baseline.
+
+The 60 FPS performance target needs an identified reference environment, display settings, scenario, method and measured result. The Astra comparison is unverified without an identifiable build. USD 4 and a 45–75 minute first clear including reading and ordinary retries are design targets. Human first-clear duration remains unverified until measured; an automated session route is not that measurement. Publication, accounts and uploads are not authorized by verification.

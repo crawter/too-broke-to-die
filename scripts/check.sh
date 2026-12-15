@@ -10,13 +10,8 @@ if [ -n "$unformatted" ]; then
 fi
 golangci-lint run ./...
 printf '%s\n' 'Full lint passed.'
-manifest_copy=$(mktemp)
-trap 'rm -f "$manifest_copy"' 0
-go run ./cmd/tbtdcontent
-cp content/manifest.json "$manifest_copy"
-go run ./cmd/tbtdcontent
-cmp "$manifest_copy" content/manifest.json
-printf '%s\n' 'Manifest regenerated; the second generation is byte-for-byte identical.'
+go run ./cmd/tbtdcontent verify -mode development-proxy
+printf '%s\n' 'Manifest verified read-only; final media and rights acceptance are not implied.'
 go vet ./...
 go build ./...
 go test ./...

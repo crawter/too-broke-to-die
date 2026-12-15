@@ -15,7 +15,6 @@ import (
 	"image/png"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"reflect"
 	"slices"
@@ -24,31 +23,24 @@ import (
 	"testing/fstest"
 )
 
-// The display-free check command runs Go tests rather than scripts/check.sh.
-// Run the real generator in that lane, then verify its output against the registers.
+var _ fs.FS = overlayFS{}
+
 func TestGenerateManifestArtifact(t *testing.T) {
-	cmd := exec.CommandContext(t.Context(), "go", "run", "./cmd/tbtdcontent")
-	cmd.Dir = "../../.."
-	if output, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("generate manifest: %v: %s", err, output)
-	}
-	root, err := os.OpenRoot("../../..")
+	inputs := isolatedManifestInputs(t)
+	manifest := generated(t, inputs)
+	data, err := ManifestBytes(t.Context(), manifest)
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() {
-		if err := root.Close(); err != nil {
-			t.Error(err)
-		}
-	})
-	manifest := generated(t, root.FS())
-	want, err := ManifestBytes(t.Context(), manifest)
+	inputs["content/manifest.json"] = &fstest.MapFile{Data: bytes.Clone(data), Mode: 0444}
+
+	err = VerifyManifest(t.Context(), inputs, data, VerifyDevelopmentProxy)
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := fs.ReadFile(root.FS(), "content/manifest.json")
-	if err != nil || !bytes.Equal(got, want) {
-		t.Fatalf("generated manifest differs from registers: %v", err)
+
+	if !bytes.Equal(inputs["content/manifest.json"].Data, data) {
+		t.Fatal("verification changed the isolated artifact")
 	}
 }
 
@@ -164,10 +156,10 @@ func TestManifestInventoryAndDeterminism(t *testing.T) {
 	if record := manifestEntry(t, first, "TXT-ENDING-TABLEAU"); record.File == nil || record.SourcePath == "" {
 		t.Error("delivered text source missing its metadata")
 	}
-	if err := ValidateManifest(ctx, filesystem, first, false); err != nil {
+	if err := ValidateManifest(ctx, filesystem, first, VerifyDevelopmentProxy); err != nil {
 		t.Fatal(err)
 	}
-	if err := ValidateManifest(ctx, filesystem, first, true); err == nil {
+	if err := ValidateManifest(ctx, filesystem, first, VerifyRelease); err == nil {
 		t.Fatal("strict validation accepted missing final media and rights")
 	}
 }
@@ -235,7 +227,7 @@ func TestManifestDeliveredFileAndProvenance(t *testing.T) {
 	if record.File == nil || record.File.Size != int64(len(data)) || record.File.SHA256 != hex.EncodeToString(sum[:]) {
 		t.Fatalf("bad digest: %+v", record.File)
 	}
-	if err := ValidateManifest(ctx, filesystem, manifest, false); err != nil {
+	if err := ValidateManifest(ctx, filesystem, manifest, VerifyDevelopmentProxy); err != nil {
 		t.Fatal(err)
 	}
 	for i := range manifest.Records {
@@ -244,7 +236,7 @@ func TestManifestDeliveredFileAndProvenance(t *testing.T) {
 			break
 		}
 	}
-	if err := ValidateManifest(ctx, filesystem, manifest, false); err == nil {
+	if err := ValidateManifest(ctx, filesystem, manifest, VerifyDevelopmentProxy); err == nil {
 		t.Fatal("changed metadata accepted")
 	}
 	for i := range manifest.Records {
@@ -254,7 +246,7 @@ func TestManifestDeliveredFileAndProvenance(t *testing.T) {
 		}
 	}
 	filesystem.files["content/audio/fixture.wav"] = &fstest.MapFile{Data: []byte("different bytes")}
-	if err := ValidateManifest(ctx, filesystem, manifest, false); err == nil {
+	if err := ValidateManifest(ctx, filesystem, manifest, VerifyDevelopmentProxy); err == nil {
 		t.Fatal("changed file accepted")
 	}
 }
@@ -329,13 +321,13 @@ func TestManifestInvalidSourcesAndPaths(t *testing.T) {
 	manifest := generated(t, filesystem)
 	duplicate := *manifest
 	duplicate.Records = append(append([]ManifestRecord(nil), manifest.Records...), manifest.Records[0])
-	if err := ValidateManifest(ctx, filesystem, &duplicate, false); err == nil {
+	if err := ValidateManifest(ctx, filesystem, &duplicate, VerifyDevelopmentProxy); err == nil {
 		t.Fatal("duplicate record accepted")
 	}
 	broken := *manifest
 	broken.Records = append([]ManifestRecord(nil), manifest.Records...)
 	broken.Records[0].Bindings = []string{"CAP-NOT-EXIST"}
-	if err := ValidateManifest(ctx, filesystem, &broken, false); err == nil {
+	if err := ValidateManifest(ctx, filesystem, &broken, VerifyDevelopmentProxy); err == nil {
 		t.Fatal("dangling caption accepted")
 	}
 	if reflect.DeepEqual(manifest.Records[0].Bindings, broken.Records[0].Bindings) {
@@ -533,8 +525,8 @@ func fontFixture() []byte {
 	return data
 }
 
-func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
-	ctx := context.Background()
+func finalManifestFixture(t *testing.T) (overlayFS, *Manifest, provenanceSource) {
+	t.Helper()
 	filesystem := manifestFS()
 	for _, name := range []string{"one", "two", "three", "four"} {
 		filesystem.files["content/fixture/"+name] = &fstest.MapFile{Data: waveFixture(16)}
@@ -610,9 +602,21 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 	}
 	filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
 	manifest = generated(t, filesystem)
-	if err := ValidateManifest(ctx, filesystem, manifest, true); err != nil {
+	return filesystem, manifest, rights
+}
+
+func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
+	ctx := context.Background()
+	filesystem, manifest, rights := finalManifestFixture(t)
+	var (
+		encoded []byte
+		err     error
+	)
+
+	if err := ValidateManifest(ctx, filesystem, manifest, VerifyRelease); err != nil {
 		t.Fatalf("isolated complete fixture: %v", err)
 	}
+
 	for i := range rights.Components {
 		if rights.Components[i].ID != "COMP-DECODERS" {
 			continue
@@ -626,10 +630,10 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 			}
 			filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
 			incomplete := generated(t, filesystem)
-			if err := ValidateManifest(ctx, filesystem, incomplete, false); err != nil {
+			if err := ValidateManifest(ctx, filesystem, incomplete, VerifyDevelopmentProxy); err != nil {
 				t.Fatal(err)
 			}
-			if err := ValidateManifest(ctx, filesystem, incomplete, true); err == nil || !strings.Contains(err.Error(), "COMP-DECODERS") || !strings.Contains(err.Error(), "notice") {
+			if err := ValidateManifest(ctx, filesystem, incomplete, VerifyRelease); err == nil || !strings.Contains(err.Error(), "COMP-DECODERS") || !strings.Contains(err.Error(), "notice") {
 				t.Fatalf("missing component notice was not rejected: %v", err)
 			}
 		}
@@ -648,10 +652,10 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 		}
 		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
 		incomplete := generated(t, filesystem)
-		if err := ValidateManifest(ctx, filesystem, incomplete, false); err != nil {
+		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyDevelopmentProxy); err != nil {
 			t.Fatal(err)
 		}
-		if err := ValidateManifest(ctx, filesystem, incomplete, true); err == nil || !strings.Contains(err.Error(), "FONT-NOTO-BOLD: missing required font license notice") {
+		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyRelease); err == nil || !strings.Contains(err.Error(), "FONT-NOTO-BOLD: missing required font license notice") {
 			t.Fatalf("missing font notice was not rejected: %v", err)
 		}
 		rights.Sources[i].Notices = original
@@ -675,10 +679,10 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 		}
 		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
 		incomplete := generated(t, filesystem)
-		if err := ValidateManifest(ctx, filesystem, incomplete, false); err != nil {
+		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyDevelopmentProxy); err != nil {
 			t.Fatal(err)
 		}
-		if err := ValidateManifest(ctx, filesystem, incomplete, true); err == nil || !strings.Contains(err.Error(), id) {
+		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyRelease); err == nil || !strings.Contains(err.Error(), id) {
 			t.Fatalf("missing audio handoff %s was not rejected: %v", id, err)
 		}
 		rights.Deliveries = original
@@ -689,7 +693,7 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 			forged := *original
 			forged.Authorship = "forged author"
 			manifest.Records[i].Provenance = &forged
-			if err := ValidateManifest(ctx, filesystem, manifest, true); err == nil {
+			if err := ValidateManifest(ctx, filesystem, manifest, VerifyRelease); err == nil {
 				t.Fatal("unregistered rights evidence accepted")
 			}
 			manifest.Records[i].Provenance = original
@@ -714,10 +718,10 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 		}
 		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
 		incomplete := generated(t, filesystem)
-		if err := ValidateManifest(ctx, filesystem, incomplete, false); err != nil {
+		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyDevelopmentProxy); err != nil {
 			t.Fatal(err)
 		}
-		if err := ValidateManifest(ctx, filesystem, incomplete, true); err == nil || !strings.Contains(err.Error(), "MUS-FUNERAL: unresolved transition marker resurrection_stop") {
+		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyRelease); err == nil || !strings.Contains(err.Error(), "MUS-FUNERAL: unresolved transition marker resurrection_stop") {
 			t.Fatalf("missing resurrection stop not rejected: %v", err)
 		}
 		rights.Deliveries[i] = original
@@ -728,7 +732,7 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 		}
 		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
 		shortLoop := generated(t, filesystem)
-		if err := ValidateManifest(ctx, filesystem, shortLoop, true); err == nil || !strings.Contains(err.Error(), "MUS-FUNERAL: loop duration differs") {
+		if err := ValidateManifest(ctx, filesystem, shortLoop, VerifyRelease); err == nil || !strings.Contains(err.Error(), "MUS-FUNERAL: loop duration differs") {
 			t.Fatalf("short loop accepted: %v", err)
 		}
 		rights.Deliveries[i] = original
@@ -739,7 +743,7 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 		}
 		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
 		atEnd := generated(t, filesystem)
-		if err := ValidateManifest(ctx, filesystem, atEnd, true); err != nil {
+		if err := ValidateManifest(ctx, filesystem, atEnd, VerifyRelease); err != nil {
 			t.Fatalf("loop ending at the sample boundary rejected: %v", err)
 		}
 		rights.Deliveries[i].LoopEndSample = 48*48000 + 1
@@ -769,10 +773,10 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 			}
 			filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
 			incorrect := generated(t, filesystem)
-			if err := ValidateManifest(ctx, filesystem, incorrect, false); err != nil {
+			if err := ValidateManifest(ctx, filesystem, incorrect, VerifyDevelopmentProxy); err != nil {
 				t.Fatal(err)
 			}
-			if err := ValidateManifest(ctx, filesystem, incorrect, true); err == nil || !strings.Contains(err.Error(), "MUS-PRO: delivered cue duration differs") {
+			if err := ValidateManifest(ctx, filesystem, incorrect, VerifyRelease); err == nil || !strings.Contains(err.Error(), "MUS-PRO: delivered cue duration differs") {
 				t.Fatalf("cue duration delta %d accepted: %v", delta, err)
 			}
 		}
@@ -789,10 +793,10 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 		if len(pro.Audio.Markers) != 2 || pro.Audio.Markers[1].Name != "heart_attack_break" || pro.Audio.Markers[1].Resolved {
 			t.Fatal("missing break did not remain explicitly unresolved")
 		}
-		if err := ValidateManifest(ctx, filesystem, incomplete, false); err != nil {
+		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyDevelopmentProxy); err != nil {
 			t.Fatal(err)
 		}
-		if err := ValidateManifest(ctx, filesystem, incomplete, true); err == nil || !strings.Contains(err.Error(), "MUS-PRO: unresolved transition marker heart_attack_break") {
+		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyRelease); err == nil || !strings.Contains(err.Error(), "MUS-PRO: unresolved transition marker heart_attack_break") {
 			t.Fatalf("missing break not rejected: %v", err)
 		}
 		rights.Deliveries[i].Markers = append([]TransitionMarker(nil), original...)
@@ -824,10 +828,10 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 	}
 	filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
 	manifest = generated(t, filesystem)
-	if err := ValidateManifest(ctx, filesystem, manifest, false); err != nil {
+	if err := ValidateManifest(ctx, filesystem, manifest, VerifyDevelopmentProxy); err != nil {
 		t.Fatalf("ordinary validation rejected incomplete delivery: %v", err)
 	}
-	if err := ValidateManifest(ctx, filesystem, manifest, true); err == nil || !strings.Contains(err.Error(), "SFX-MOVE-TILE: missing required variations or takes") {
+	if err := ValidateManifest(ctx, filesystem, manifest, VerifyRelease); err == nil || !strings.Contains(err.Error(), "SFX-MOVE-TILE: missing required variations or takes") {
 		t.Fatalf("missing fourth variation was not specifically rejected: %v", err)
 	}
 }
@@ -1012,7 +1016,7 @@ func TestProvenanceEvidenceAndLoops(t *testing.T) {
 			break
 		}
 	}
-	if err := ValidateManifest(ctx, filesystem, manifest, false); err == nil {
+	if err := ValidateManifest(ctx, filesystem, manifest, VerifyDevelopmentProxy); err == nil {
 		t.Fatal("negative loop accepted")
 	}
 }
