@@ -247,9 +247,10 @@ func expandCampaign(ctx context.Context, source campaignSource, text serviceText
 			return nil, ErrInvalid.New("campaign: invalid institution %s", code)
 		}
 		expectedMilestone := NarrativeID("")
-		if code == "HOS" {
+		switch code {
+		case "HOS":
 			expectedMilestone = "NAR-05"
-		} else if code == "INS" {
+		case "INS":
 			expectedMilestone = "NAR-09"
 		}
 		if institution.Milestone != expectedMilestone {
