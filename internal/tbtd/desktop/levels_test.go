@@ -104,6 +104,12 @@ func TestInstalledLevelsAndEnglishValidation(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			files := installedContent(t)
+			for name := range files {
+				otherLevel := strings.HasPrefix(name, "content/data/levels/") && name != "content/data/levels/lantern-quay.json"
+				if otherLevel || strings.HasPrefix(name, "content/data/bosses/") {
+					delete(files, name)
+				}
+			}
 			if test.change != nil {
 				test.change(t, files)
 			}

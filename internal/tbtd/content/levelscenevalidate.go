@@ -50,7 +50,8 @@ func (local *levelScope) trigger(trigger SceneTrigger) {
 	section := local.section(trigger.Section)
 	validator.check((trigger.Region != nil) == (trigger.Kind == TriggerRegionEntered), "irrelevant or missing scene region")
 	validator.check((trigger.Object != "") == (trigger.Kind == TriggerInteractionCompleted), "irrelevant or missing scene object")
-	validator.check((trigger.Receipt != "") == (trigger.Kind == TriggerReceiptCommitted), "irrelevant or missing scene receipt")
+	receiptTrigger := trigger.Kind == TriggerReceiptCommitted || trigger.Kind == TriggerReceiptRegenerated
+	validator.check((trigger.Receipt != "") == receiptTrigger, "irrelevant or missing scene receipt")
 	validator.check((trigger.Observation != "") == (trigger.Kind == TriggerObservationRecorded), "irrelevant or missing scene observation")
 	switch trigger.Kind {
 	case TriggerSectionEntered, TriggerLimbRemoved, TriggerLimbReplaced:
@@ -60,7 +61,7 @@ func (local *levelScope) trigger(trigger SceneTrigger) {
 		}
 	case TriggerInteractionCompleted:
 		local.object(trigger.Object, trigger.Section, "")
-	case TriggerReceiptCommitted:
+	case TriggerReceiptCommitted, TriggerReceiptRegenerated:
 		validator.reference(Prerequisite{Kind: PrerequisiteReceipt, ID: PrerequisiteID(trigger.Receipt)})
 	case TriggerObservationRecorded:
 		validator.reference(Prerequisite{Kind: PrerequisiteObservation, ID: PrerequisiteID(trigger.Observation)})

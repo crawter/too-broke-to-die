@@ -372,6 +372,9 @@ const (
 	TriggerObservationRecorded  SceneTriggerKind = "observation-recorded"
 )
 
+// TriggerReceiptRegenerated requires completed regrowth and a saved receipt.
+const TriggerReceiptRegenerated SceneTriggerKind = "receipt-regenerated"
+
 // SceneTrigger carries only the reference relevant to Kind, plus its section.
 type SceneTrigger struct {
 	Kind        SceneTriggerKind `json:"kind"`

@@ -173,13 +173,17 @@ func (service *Service) collectLevel(ctx context.Context) (err error) {
 	if err != nil {
 		return err
 	}
-	for _, event := range service.world.InteractionView(ctx).Events {
-		if event.Kind != "completed" {
+	view, err := service.world.LevelView(ctx)
+	if err != nil {
+		return err
+	}
+	for _, event := range view.Events {
+		if event.Kind != content.TriggerInteractionCompleted {
 			continue
 		}
 		for _, task := range document.Tasks {
 			for _, binding := range task.Bindings {
-				if binding.Role != content.RoleTerminal || string(binding.Object) != event.Target {
+				if binding.Role != content.RoleTerminal || binding.Object != event.Object {
 					continue
 				}
 				if task.Kind == content.TaskClosing {

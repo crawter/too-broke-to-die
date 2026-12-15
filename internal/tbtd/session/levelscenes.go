@@ -120,7 +120,7 @@ func matchesLevelScene(scene content.LevelScene, event simulation.LevelEvent) bo
 		return scene.ID == event.Region
 	case content.TriggerInteractionCompleted:
 		return trigger.Object == event.Object
-	case content.TriggerReceiptCommitted:
+	case content.TriggerReceiptCommitted, content.TriggerReceiptRegenerated:
 		return trigger.Receipt == event.Receipt
 	case content.TriggerObservationRecorded:
 		return trigger.Observation == event.Observation
