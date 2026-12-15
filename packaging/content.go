@@ -101,7 +101,10 @@ func (bundle *Bundle) readProvenance(ctx context.Context, filesystem fs.FS, prov
 		}
 	}
 	for _, name := range provenance.Evidence {
-		if exports[name] || canvases[name] {
+		if canvases[name] {
+			return fmt.Errorf("%s: editable canvas cannot serve as runtime rights evidence; supply a distributable receipt", name)
+		}
+		if exports[name] {
 			continue
 		}
 		if err = bundle.readEvidence(ctx, filesystem, name); err != nil {

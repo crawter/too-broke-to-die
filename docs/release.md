@@ -14,6 +14,11 @@ the resulting executable there: this is not a static or universal-glibc promise.
 No host shared libraries are copied. Record `ldd the-last-receipt`, compiler,
 libc, display/driver and audio stack versions during target-machine qualification.
 A working desktop/OpenGL stack and audio device must be checked on that machine.
+Linux x86-64 is the only distribution target; other operating systems,
+architectures and non-GLFW backends are unsupported release targets. The input
+adapter tolerates unavailable native event attachment by polling per frame,
+without reconstructing taps wholly between polls. This preserves a usable
+fallback, not a claim of successful native startup on another target.
 
 ```sh
 # Explicit content maintenance, only when inputs change:
@@ -34,9 +39,9 @@ Output is `the-last-receipt-linux-x86_64.tar.gz`, or
 `the-last-receipt-linux-x86_64-proxy.tar.gz`. Existing files are never overwritten;
 use a fresh output directory to compare two builds. Output should be outside the
 checkout. The command verifies the exact selected installation again before
-writing. Neither tests nor packaging require the checkout's manifest to be
-current: tests generate isolated fixture manifests; production packaging rejects
-a stale committed manifest. It never invokes generate implicitly.
+writing. Tests generate isolated fixture manifests and do not require a fresh
+checkout artifact. Production packaging requires the committed manifest to match
+current inputs and rejects stale bytes. It never invokes generate implicitly.
 
 The tarball contains the executable `the-last-receipt`, `launch.sh`, authored JSON
 content and its unchanged manifest, accepted runtime exports, their evidence and
@@ -86,15 +91,29 @@ incompatible creative identity before writing; internal executable symbols keep
 the permitted Go module/package identifiers. Automated scanning is not human
 pixel inspection or literary review.
 
-The desktop regenerates its inventory on startup. Consequently, all verification
-inputs used at runtime must also be distributable. Use the approved flat runtime
-export as a visual SourcePath (or another accepted export), and JSON/text receipts
-for reference provenance, rather than making a source canvas or reference image
-a runtime dependency. The packager refuses such dependencies rather than leaking
-them or emitting a package that cannot start. Keep editable canvases, reference
-pixels, rejected candidates and production histories in their artifact store;
-record their artifact IDs/reference IDs in the handoff receipts. Non-image
-synthesis parameters and font provenance required for offline verification ship.
+An accepted visual may have a separate editable canvas. Source-tree generation,
+read-only verification and pre-package checks read and fingerprint that canvas;
+a missing canvas fails with the omitted-source error and changed bytes invalidate
+the committed manifest. The packager omits a separate canvas but preserves
+`source_path`, `source_file` (path, size, SHA-256), export measurements, provenance
+and the exact verified manifest bytes. Its post-selection source overlay can
+borrow only omitted canvases, never runtime exports, notices or other inputs.
+
+Desktop startup first attempts normal generation. Only the omitted-source error
+permits loading the canonical committed manifest with `LoadInstalledManifest`.
+The loader validates safe, well-formed source metadata without opening a canvas;
+it still validates exports, headers, notices, rights evidence and the selected
+asset mode. Other generation failures do not permit this fallback. The same
+loaded manifest flows through the asset and audio loaders and supplies the save
+compatibility digest; no packaged manifest or provenance register is rewritten.
+
+Rights evidence and licence notices must be distributable independently of an
+omitted canvas. Packaging rejects a canvas also named as required evidence or a
+notice rather than silently dropping it or shipping it. Use separate JSON/text
+receipts with artifact/reference IDs. Keep reference pixels, rejected candidates
+and production histories outside the runtime archive. Non-image synthesis
+parameters and font provenance required for offline verification ship. Synthetic
+archive-to-installed-loader tests establish this contract, not final-media approval.
 
 The manual font handoff offered by the person is only:
 
@@ -127,6 +146,13 @@ The Linux profile is `$XDG_DATA_HOME/hexforge/the-last-receipt`, or
 Use an absolute local writable directory. The program never imports another
 product's profile. The content version and save compatibility are product-specific;
 old saves are not migrated. Do not copy incompatible saves into the new profile.
+Schema-2 development saves containing retired campaign fields are explicitly
+content-incompatible, even when those fields are empty; recovery must not
+normalize or overwrite them. Legacy snapshots of this campaign without the
+optional per-socket regrown mask still decode as zero tint, without a schema bump.
+Committed socket tint survives transitions, checkpoint restoration and restart;
+unsaved regeneration is not committed progress. Restoration fits all four grafts
+and uses the committed mask, not loose-limb generation or an unconditional reset.
 Back up this product's directory before deliberate campaign restart.
 `./launch.sh -windowed` uses a recovery window; `-reset-settings` resets settings,
 not campaign progress. `-diagnostics` enables additional local diagnostics, not
@@ -152,17 +178,38 @@ method and actual result. Do not call a proxy, skipped test or session-only rout
 a release pass. Human first-clear duration, the 60 FPS performance target and the
 Astra comparison remain unverified without the corresponding evidence/build.
 
-## Maintainer checks
+## Release verification status
 
-```sh
-gofmt -l packaging/*.go cmd/tbtdpackage/*.go
-go vet ./packaging ./cmd/tbtdpackage
-go build ./...
-go test ./packaging ./cmd/tbtdpackage
-go test -race ./packaging
-```
+No candidate command execution, produced archive, native playthrough or release
+pass is evidenced here. The combined candidate's command-by-command ledger is in
+`docs/qualification.md`; each unexecuted procedure remains unexecuted. In
+particular, the committed manifest still has an empty records array and has not
+been regenerated by hand or by a test. Source inspection shows 59 registered
+visual requirements, 26 bound audio cues and two automatic Noto Sans requirements,
+not 87 delivered final assets. The audio/font registers themselves are empty;
+the cue bindings and manual production handoff supply automatic requirements.
+Generation and verification are outstanding, not successful inventory checks.
 
-Only qualification runs scripts/check.sh in full. No command execution, produced
-archive, native playthrough or release pass is claimed by this document. The
-Revision 4 PDD was unavailable in the checkout; these release decisions implement
-the supplied accepted digest, not a replacement creative plan.
+After finalizing inputs, `sh scripts/release-verify.sh --output /tmp` provides the
+explicit maintenance sequence. It is not an ordinary check: it generates once,
+freezes bytes externally, runs both verification modes and compares after each,
+then records the original checks, qualification and development packaging
+independently. Do not run manual generation first and then this entrypoint for
+the same candidate. It has not been executed here. See `docs/verification.md`
+for evidence-file semantics and the isolated fake-command tests, which are not
+candidate results. The entrypoint does not generate production media or approve
+human milestones.
+
+When using individual commands instead, explicitly generate once, retain a copy
+of the resulting bytes outside the checkout, and run development-proxy
+verification and default release verification separately. Compare the retained copy after each read-only
+check, including failed release verification. Do not regenerate to hide a stale
+verification result. Run the original formatting, full lint, vet, build, tests and
+race checks, the qualification runner and the development-proxy package command;
+retain each exact argv, exit code, output and checked source identity outside
+maintained source. A script stopping before vet/build/tests/race leaves those
+procedures unexecuted unless separately run. The lane fast check alone does not
+establish the original script or separate vet/race execution.
+
+The Revision 4 PDD was unavailable in the checkout; these release decisions
+implement the supplied accepted digest, not a replacement creative plan.

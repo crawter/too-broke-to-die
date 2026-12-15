@@ -468,7 +468,6 @@ func TestCanvasOverlayNeverBorrowsSharedExportPath(t *testing.T) {
 func setVisualSource(t *testing.T, files fstest.MapFS, name string) {
 	t.Helper()
 	data := strings.ReplaceAll(string(files["content/catalogue/provenance.json"].Data), `"source_path":"content/runtime/accepted.png"`, `"source_path":"`+name+`"`)
-	data = strings.ReplaceAll(data, `"evidence":["content/fixture/evidence.txt"]`, `"evidence":["content/fixture/evidence.txt","`+name+`"]`)
 	files["content/catalogue/provenance.json"].Data = []byte(data)
 	files[name] = &fstest.MapFile{Data: []byte(`{"purpose":"Synthetic editable canvas, not delivered artwork"}`)}
 	commitFixture(t, files)

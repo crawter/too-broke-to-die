@@ -42,4 +42,7 @@ preview is not run here; templates are inert and are not a Steam qualification.
 This task neither authorizes nor automates the later account, upload or publish
 operations. Keep credentials and SDK caches outside the source and staging tree.
 No Steam SDK or Steam client is needed to build or play the standalone package.
-Read-only content verification must pass before any future distribution work.
+Read-only release content verification must pass before any future distribution
+work. The combined candidate has no evidenced release verification, production
+archive or Steam preview execution; see `docs/qualification.md`. A successful
+synthetic package test or development-proxy archive cannot authorize publication.

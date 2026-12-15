@@ -6,7 +6,7 @@ Recorded December 15, 2026. This is an evidence boundary, not a replacement crea
 
 - Designated technical base: `hexforge/auto/1900eae1-desktop-lifecycle-a2`, revision `bd6125fd2ea5`.
 - Inherited lint-fixed candidate: `hexforge/auto/df6aaf17-lint-fix-a1`, revision `5405d4e3516207d5899773a2ed3dadf419526305`. The inspected history places it immediately above the designated base.
-- Current candidate: the working-tree changes over that lint-fixed revision. Probe logs identify their own HEAD and explicitly label the working-tree overlay; they are not evidence from an isolated designated-base checkout. Retain the lane's checked revision and source artifact with those logs.
+- Historical G0 probe candidate: the working-tree changes over that lint-fixed revision. This is not the combined release candidate identified in `docs/qualification.md`. Probe logs identify their own HEAD and explicitly label the working-tree overlay; they are not evidence from an isolated designated-base checkout. Retain the lane's checked revision and source artifact with those logs. No later candidate pass backfills designated-base evidence.
 - The Revision 4 PDD at `e194cd53ac8d` is unavailable in this checkout and was not read. Implementation follows the supplied accepted mechanics, manifest and qualification digest. The stopped `566cdd9fca37` implementation was not fetched or tested; its described qualifying recorder, tests and command interface are reimplemented here.
 - The supplied lint handoff reports a passing fast check including full lint and content tests. That is attributed upstream evidence only. It does not report an independent generator run and byte comparison. This record does not upgrade that omission to a pass.
 
