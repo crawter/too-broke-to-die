@@ -109,6 +109,9 @@ func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.Fr
 		}
 		screen.Lines = append(screen.Lines, name)
 		for _, task := range document.Tasks {
+			if task.Kind == content.TaskClosing {
+				continue
+			}
 			title, titleErr := ui.text(ctx, string(task.Title), nil)
 			if titleErr != nil {
 				return titleErr

@@ -16,12 +16,12 @@ func TestMarkerDecisionsIgnoreDisplayedText(t *testing.T) {
 		key  content.StateKey
 		want markerShape
 	}{
-		{kind: "boss", key: content.StateProtected, want: shapeHatch},
+		{kind: "boss", key: content.StateProtected, want: shapeBracket},
 		{kind: "boss", key: content.StateExposed, want: shapeBroken},
-		{kind: "evidence", key: content.StateProtected, want: shapeHatch},
+		{kind: "evidence", key: content.StateProtected, want: shapeBracket},
 		{kind: "hazard", key: content.StateTelegraph, want: shapeSerrated},
 		{kind: "hazard", key: content.StateActive, want: shapeActive},
-		{kind: "recovery", key: content.StateRefuge, want: shapeDoorway},
+		{kind: "recovery", key: content.StateRefuge, want: shapeDotted},
 	} {
 		t.Run(test.kind+"/"+string(test.key), func(t *testing.T) {
 			marker := session.WorldMarker{Kind: test.kind, Key: test.key, Label: "Exposed", State: "arbitrary displayed text"}

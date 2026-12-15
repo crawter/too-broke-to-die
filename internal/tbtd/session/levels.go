@@ -28,6 +28,8 @@ type levelSession struct {
 
 	rereading bool
 
+	rereadPause bool
+
 	departing bool
 
 	seen map[string]bool
@@ -292,7 +294,7 @@ func (service *Service) acknowledgeLevel(ctx context.Context, data ProgressResul
 	service.pending, service.failure, service.save = nil, "", SaveConfirmed
 	service.events = []SemanticEvent{{Kind: "saved", Durable: true, Revision: data.Revision, Operation: input.Operation}}
 	if pending.choice != "" && pending.choice != RetrySave {
-		service.notice = "Already saved: " + pending.label
+		service.setNotice(NoticeAlreadySaved, pending.label, "Already saved: "+pending.label)
 	}
 	if service.policy.State() == StateError {
 		if err = service.policy.Transition(ctx, RetryOperation, ""); err != nil {
@@ -360,7 +362,7 @@ func (service *Service) installLevelDestination(ctx context.Context) (err error)
 	if !slices.ContainsFunc(set.Levels, func(document content.LevelDocument) bool {
 		return document.Level.ID == service.committed.Data(ctx).Level
 	}) {
-		service.notice = "The next level is not installed. Your exit is saved."
+		service.setNotice(NoticeNone, "", "The next level is not installed. Your exit is saved.")
 		if service.policy.State() == StateActive {
 			return service.policy.Transition(ctx, OpenPause, "")
 		}

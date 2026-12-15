@@ -70,7 +70,9 @@ type Service struct {
 
 	blocked string
 
-	notice string
+	notice      string
+	noticeKind  NoticeKind
+	noticeEvent string
 
 	exit bool
 
@@ -116,6 +118,10 @@ func (service *Service) nextID(ctx context.Context) (_ RequestID, err error) {
 	return RequestID(fmt.Sprintf("session-%d", service.serial)), nil
 }
 
+func (service *Service) setNotice(kind NoticeKind, event, text string) {
+	service.notice, service.noticeKind, service.noticeEvent = text, kind, event
+}
+
 // HandleFrame polls storage before applying focus and menu changes, then steps
 // at most the policy's permitted tick budget. Required saves remain private
 // until storage acknowledges their exact snapshot.
@@ -124,7 +130,7 @@ func (service *Service) HandleFrame(ctx context.Context, command FrameCommand) (
 	if service == nil {
 		return FrameView{}, fmt.Errorf("%w: nil session", InvalidAction)
 	}
-	service.notice = ""
+	service.setNotice(NoticeNone, "", "")
 	service.events = nil
 	if service.policy.State() == StateTitle && !service.titleInspected && service.pending == nil && len(command.Data(ctx).Selections) == 0 {
 		service.titleInspected = true

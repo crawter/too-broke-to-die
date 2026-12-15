@@ -82,6 +82,9 @@ func TestLiveSessionPreparationAndMissingHandoff(t *testing.T) {
 	if _, err := planWorld(ctx, view); err == nil || !content.ErrInvalid.Has(err) {
 		t.Fatalf("missing asset handoff was accepted: %v", err)
 	}
+	if view.Player.LimbGeneration != 1 {
+		t.Fatal("session did not publish the original limb generation")
+	}
 	if len(view.Entities) == 0 || len(view.Entities[0].Parts) != 0 {
 		t.Fatal("unexpected authored animation handoff on a media-free checkout")
 	}
@@ -366,7 +369,7 @@ func TestMarkerShapesAndEffectLimits(t *testing.T) {
 		}
 		phases[shape] = true
 	}
-	if markerFor(session.WorldMarker{Kind: "immune"}) != shapeHatch {
+	if markerFor(session.WorldMarker{Kind: "immune"}) != shapeHexagon {
 		t.Fatal("immunity outline missing")
 	}
 	var pool effectPool
@@ -683,7 +686,7 @@ func TestLayerGeometryAndThreadFailures(t *testing.T) {
 	if err := validatePart(part, texture); err == nil {
 		t.Fatal("non-finite size accepted")
 	}
-	if _, err := New(context.Background(), nil, nil); err == nil {
+	if _, err := New(context.Background(), nil, nil, nil); err == nil {
 		t.Fatal("missing cache accepted")
 	}
 	var renderer *Renderer

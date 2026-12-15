@@ -26,7 +26,7 @@ const (
 func (service *Service) levelFrameView(ctx context.Context) (_ FrameView, err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	data := FrameViewData{State: service.policy.State(), Save: service.save, Error: service.failure, Candidates: slices.Clone(service.candidates), BothRevisionsInvalid: service.bothRevisionsInvalid, RestorationReady: service.restorationReady, Confirmation: service.confirmation, Notice: service.notice, ExitRequested: service.exit, Events: service.events}
+	data := FrameViewData{State: service.policy.State(), Save: service.save, Error: service.failure, Candidates: slices.Clone(service.candidates), BothRevisionsInvalid: service.bothRevisionsInvalid, RestorationReady: service.restorationReady, Confirmation: service.confirmation, Notice: service.notice, NoticeKind: service.noticeKind, NoticeEvent: service.noticeEvent, ExitRequested: service.exit, Events: service.events}
 	switch service.confirmation {
 	case "return_checkpoint", "reset_request", "abandon_request":
 		data.Warning = "Uncertified attempt work will reset. Saved receipts and checkpoints remain."
@@ -148,6 +148,8 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 	data.StateKeys = append(data.StateKeys, key)
 	data.World = WorldView{Location: view.Level, Encounter: view.Section, Generation: service.worldGeneration, Tick: state.Tick, Fraction: service.policy.game.Fraction()}
 	data.Player = PlayerView{Health: state.Health, Feces: state.Feces, Immune: status.OrdinaryImmune, Facing: status.Facing, Grounded: state.Player.Support != "", Velocity: Point{X: state.Player.Velocity.X, Y: state.Player.Velocity.Y}, Limbs: [4]bool{status.Limbs&simulation.LeftArm != 0, status.Limbs&simulation.RightArm != 0, status.Limbs&simulation.LeftLeg != 0, status.Limbs&simulation.RightLeg != 0}, SelectedSocket: string(limbs.Selected), Channel: limbs.Channel, AttackPhase: string(combat.Attack.Phase), AttackStart: combat.Attack.Start, AttackReleased: combat.Attack.Released, SelectedPayload: "feces"}
+	data.Player.LimbGeneration = limbs.Generation
+	data.Player.RegrownLimbs = [4]bool{limbs.Regrown&simulation.LeftArm != 0, limbs.Regrown&simulation.RightArm != 0, limbs.Regrown&simulation.LeftLeg != 0, limbs.Regrown&simulation.RightLeg != 0}
 	switch status.Action {
 	case simulation.HurtAction:
 		data.Player.Action = "hurt"

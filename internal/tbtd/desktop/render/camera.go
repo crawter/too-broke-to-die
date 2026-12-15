@@ -11,6 +11,7 @@ import (
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
+	"too-broke-to-die/internal/tbtd/settings"
 )
 
 const (
@@ -100,6 +101,25 @@ func (camera *Camera) FollowBounds(ctx context.Context, player session.Point, ve
 	if !locked {
 		next.X = math.Max(minX, math.Min(maxX, next.X))
 		next.Y = math.Max(minY, math.Min(maxY, next.Y))
+	}
+	*camera = next
+	return nil
+}
+
+// followLevel removes decorative lead immediately when reduced motion is
+// selected. Failed framing preserves the last valid transform.
+func (camera *Camera) followLevel(ctx context.Context, player session.Point, velocity float64, elapsed time.Duration, access settings.Accessibility, landings []session.WorldRect) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if camera == nil {
+		return content.ErrInvalid.New("missing presentation camera")
+	}
+	next := *camera
+	if access.ReducedMotion {
+		next.look = 0
+	}
+	if err = next.FollowBounds(ctx, player, cameraLead(velocity, access), elapsed, false, 0, landings); err != nil {
+		return err
 	}
 	*camera = next
 	return nil

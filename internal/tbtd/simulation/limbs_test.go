@@ -256,6 +256,33 @@ func TestRegenerationBoundariesAndStaleObjects(t *testing.T) {
 	}
 }
 
+func TestRegenerationTracksTintPerSocket(t *testing.T) {
+	world := combatWorld(t)
+	removeSocket(t, world, settings.SelectLeftLeg)
+
+	limbStep(t, world, LimbCommand{Combat: CombatCommand{Player: PlayerCommand{Edges: []PlayerEdge{press(settings.Regenerate)}}}})
+	limbTicks(t, world, 179)
+
+	if view := world.LimbView(t.Context()); view.Regrown != LeftLeg || view.Attached != AllLimbs {
+		t.Fatalf("one regeneration brightened older sockets: %+v", view)
+	}
+	removeSocket(t, world, settings.SelectRightArm)
+	if view := world.LimbView(t.Context()); view.Regrown != LeftLeg {
+		t.Fatal("detachment changed brass age")
+	}
+	limbStep(t, world, LimbCommand{Combat: CombatCommand{Player: PlayerCommand{Edges: []PlayerEdge{release(settings.Regenerate), press(settings.Regenerate)}}}})
+	limbTicks(t, world, 179)
+	if view := world.LimbView(t.Context()); view.Regrown != LeftLeg|RightArm || view.Attached != AllLimbs {
+		t.Fatalf("later regeneration lost the first socket's tint: %+v", view)
+	}
+	removeSocket(t, world, settings.SelectLeftLeg)
+	limbStep(t, world, LimbCommand{Combat: CombatCommand{Player: PlayerCommand{Edges: []PlayerEdge{press(settings.Interact)}}}})
+	limbTicks(t, world, 47)
+	if view := world.LimbView(t.Context()); view.Regrown != LeftLeg|RightArm || view.Attached != AllLimbs {
+		t.Fatalf("replacing a regrown limb changed its tint: %+v", view)
+	}
+}
+
 func TestRegenerationInterruptions(t *testing.T) {
 	for _, damageAt := range []int{179, 180, 181} {
 		world := combatWorld(t)
