@@ -325,6 +325,14 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		if marker, visible := enemyWarning(enemy, state.Tick); visible {
 			data.World.Markers = append(data.World.Markers, marker)
 		}
+		distracted, immune := service.world.Distraction(enemy.ID)
+		if distracted || immune {
+			kind, key := "actor", content.StateRecovery
+			if immune {
+				kind, key = "immune", content.StateProtected
+			}
+			data.World.Markers = append(data.World.Markers, WorldMarker{ID: enemy.ID + ":distraction", Kind: kind, Key: key, Bounds: worldRect(box)})
+		}
 	}
 	if data.State == StatePause || data.State == StateLedger {
 		if err = service.levelTickets(ctx, data); err != nil {

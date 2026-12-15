@@ -104,6 +104,19 @@ func TestInstalledLevelsAndEnglishValidation(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			files := installedContent(t)
+			// This fixture exercises an incremental installation independently
+			// of the later levels installed in the working tree.
+			for _, directory := range []string{"content/data/levels", "content/catalogue/en/levels", "content/data/bosses"} {
+				names, err := fs.Glob(files, directory+"/*.json")
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, name := range names {
+					if filepath.Base(name) != "lantern-quay.json" {
+						delete(files, name)
+					}
+				}
+			}
 			if test.change != nil {
 				test.change(t, files)
 			}

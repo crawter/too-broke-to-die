@@ -102,6 +102,9 @@ func (world *World) StepLevel(ctx context.Context, command ServiceCommand) (err 
 	if service.status == ServiceActive && service.timed != nil && service.recorder && !service.camera && world.state.Tick-service.clockStart > uint64(service.timed.StampedTicks)+uint64(service.timed.ToleranceTicks) {
 		world.failService()
 	}
+	if err = world.completeLatchedDepartures(ctx); err != nil {
+		return err
+	}
 	world.collectLevelEvents(before.motion.limbs)
 	return nil
 }
@@ -156,6 +159,9 @@ func (world *World) EnterSection(ctx context.Context, destination content.Encoun
 		}
 		if !met {
 			return fmt.Errorf("section link prerequisites are not committed")
+		}
+		if err = world.checkDepartures(link.To); err != nil {
+			return err
 		}
 		return world.enterLevelSection(ctx, link.Anchor)
 	}

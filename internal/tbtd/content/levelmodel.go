@@ -243,6 +243,9 @@ type ActorPlacement struct {
 	Position    GeometryPoint  `json:"position"`
 	State       PlacementState `json:"state"`
 	Destination AnchorID       `json:"destination,omitempty"`
+
+	// DepartureLatch binds an off-screen placement to a completed weighted hold.
+	DepartureLatch ObjectID `json:"departure_latch,omitempty"`
 }
 
 // EnemyKind selects an ordinary combat contract, independently of actor identity.
