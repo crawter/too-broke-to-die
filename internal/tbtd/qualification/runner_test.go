@@ -7,7 +7,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -151,6 +154,21 @@ func TestQualificationPoliciesRemainExplicitAndReadOnly(t *testing.T) {
 	}
 	if _, err := Procedures(t.Context(), content.VerifyMode(""), t.TempDir()); err == nil {
 		t.Fatal("empty policy became implicit proxy permission")
+	}
+}
+
+func TestCanceledCandidateFingerprintCannotEstablishIdentity(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	path := filepath.Join(t.TempDir(), "artifact")
+	if err := os.WriteFile(path, []byte("candidate artifact"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cancel()
+
+	candidate, err := IdentifyCandidate(ctx, "candidate", path, path)
+
+	if !errors.Is(err, context.Canceled) || candidate.Revision != "candidate" || candidate.ExecutableSHA256 != "" || candidate.ContentSHA256 != "" {
+		t.Fatalf("canceled fingerprint established candidate identity: %+v, %v", candidate, err)
 	}
 }
 

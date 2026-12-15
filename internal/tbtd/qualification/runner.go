@@ -6,10 +6,13 @@ package qualification
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -130,6 +133,70 @@ func Execute(ctx context.Context, revision, directory string, probes []Probe, ou
 		}
 	}
 	return errors.Join(failures...)
+}
+
+// IdentifyCandidate fingerprints the built executable and runtime inventory
+// independently of a supplied capture. The inventory is generated in memory from
+// current inputs, as at desktop startup; content/manifest.json is not consulted
+// or rewritten. Unreadable or invalid inputs leave content identity unavailable.
+func IdentifyCandidate(ctx context.Context, revision, executable, contentDirectory string) (_ CandidateIdentity, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	candidate := CandidateIdentity{Revision: revision}
+	var executableErr, contentErr error
+	candidate.ExecutableSHA256, executableErr = fileSHA256(ctx, executable)
+	if executableErr != nil {
+		candidate.ExecutableSHA256 = ""
+	}
+	candidate.ContentSHA256, contentErr = runtimeContentSHA256(ctx, contentDirectory)
+	if contentErr != nil {
+		candidate.ContentSHA256 = ""
+	}
+	return candidate, errors.Join(executableErr, contentErr)
+}
+
+func runtimeContentSHA256(ctx context.Context, directory string) (_ string, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if err = ctx.Err(); err != nil {
+		return "", err
+	}
+	root, err := os.OpenRoot(directory)
+	if err != nil {
+		return "", err
+	}
+	defer func() { err = errors.Join(err, root.Close()) }()
+	manifest, err := content.GenerateManifest(ctx, root.FS())
+	if err != nil {
+		return "", err
+	}
+	data, err := content.ManifestBytes(ctx, manifest)
+	if err != nil {
+		return "", err
+	}
+	digest := sha256.Sum256(data)
+	return hex.EncodeToString(digest[:]), nil
+}
+
+func fileSHA256(ctx context.Context, path string) (_ string, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if err = ctx.Err(); err != nil {
+		return "", err
+	}
+	input, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer func() { err = errors.Join(err, input.Close()) }()
+	hash := sha256.New()
+	if _, err = io.Copy(hash, input); err != nil {
+		return "", err
+	}
+	if err = ctx.Err(); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(hash.Sum(nil)), nil
 }
 
 func classifyTests(ctx context.Context, result *Result) {

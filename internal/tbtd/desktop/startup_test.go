@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -41,11 +40,9 @@ func init() {
 func TestNativeStartup(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
 	defer cancel()
-	revisionBytes, err := exec.CommandContext(ctx, "git", "rev-parse", "HEAD").Output()
-	if err != nil {
-		t.Fatal(err)
-	}
-	revision := strings.TrimSpace(string(revisionBytes)) + " (working tree under test)"
+	metadata, identity := qualification.ResolveRevision(ctx, ".", os.Getenv("TBTD_QUALIFICATION_REVISION"))
+	t.Logf("revision metadata: %+v; Git probe: %s", metadata, identity.Status())
+	revision := metadata.CandidateLabel()
 	command := []string{"desktop.New", "Program.Close"}
 	if os.Getenv("DISPLAY") == "" {
 		result := qualification.NotRun(revision, qualification.Startup, command, "DISPLAY absent; native startup unexecuted")
@@ -81,6 +78,41 @@ func TestNativeStartup(t *testing.T) {
 	t.Log(data.String())
 	if runErr != nil {
 		t.Fatalf("native startup %s: %v", result.Status(), runErr)
+	}
+}
+
+func TestNativeStartupArchiveWithoutGit(t *testing.T) {
+	executable, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", t.TempDir())
+	t.Setenv("DISPLAY", "")
+	t.Setenv("TBTD_NATIVE_STARTUP_PROBE", "")
+	for _, test := range []struct {
+		name     string
+		revision string
+		label    string
+	}{
+		{name: "unavailable revision", label: "revision unavailable"},
+		{name: "explicit revision", revision: "archive-candidate", label: "archive-candidate"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			t.Setenv("TBTD_QUALIFICATION_REVISION", test.revision)
+			archive := t.TempDir()
+			ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+			defer cancel()
+
+			result, err := qualification.Run(ctx, "archive startup regression", qualification.Checks, archive, []string{executable, "-test.run=^TestNativeStartup$", "-test.v"})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			output := result.Output()
+			if !strings.Contains(output, "--- SKIP: TestNativeStartup") || !strings.Contains(output, `"status":"unexecuted"`) || !strings.Contains(output, test.label+" (working tree under test; not a designated-base checkout)") {
+				t.Fatalf("archive startup failed before recording the display skip: %s", output)
+			}
+		})
 	}
 }
 

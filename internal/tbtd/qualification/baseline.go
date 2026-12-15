@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"strings"
 	"time"
 
 	monkit "github.com/spacemonkeygo/monkit/v3"
@@ -46,6 +47,59 @@ const (
 	// Unexecuted means the procedure did not start or a prerequisite was absent.
 	Unexecuted Status = "unexecuted"
 )
+
+// RevisionSource identifies how revision metadata was obtained.
+type RevisionSource string
+
+const (
+	// RevisionExplicit is a caller-supplied identity, not verified Git provenance.
+	RevisionExplicit RevisionSource = "explicit"
+	// RevisionGit identifies the checkout HEAD, not its uncommitted changes.
+	RevisionGit RevisionSource = "git"
+	// RevisionUnavailable means no revision identity could be obtained.
+	RevisionUnavailable RevisionSource = "unavailable"
+)
+
+// RevisionMetadata keeps unavailable revision information separate from results.
+type RevisionMetadata struct {
+	Revision string         `json:"revision"`
+	Source   RevisionSource `json:"source"`
+	Detail   string         `json:"detail"`
+}
+
+// CandidateLabel labels working-tree evidence, never designated-base evidence.
+func (metadata RevisionMetadata) CandidateLabel() string {
+	revision := metadata.Revision
+	if revision == "" {
+		revision = "revision unavailable"
+	}
+	return revision + " (working tree under test; not a designated-base checkout)"
+}
+
+// ResolveRevision accepts archive metadata explicitly or probes Git. An absent
+// Git executable or checkout is recorded without preventing unrelated probes.
+// The returned result preserves the identity probe's actual outcome.
+func ResolveRevision(ctx context.Context, directory, explicit string) (_ RevisionMetadata, _ Result) {
+	defer mon.Task()(&ctx)(nil)
+
+	if revision := strings.TrimSpace(explicit); revision != "" {
+		metadata := RevisionMetadata{Revision: revision, Source: RevisionExplicit, Detail: "Caller supplied; source provenance is not independently verified."}
+		return metadata, NotRun(metadata.CandidateLabel(), Build, []string{"git", "rev-parse", "HEAD"}, "Explicit revision supplied; Git lookup not required.")
+	}
+
+	const revisionBudget = time.Minute
+	bounded, cancel := context.WithTimeout(ctx, revisionBudget)
+	defer cancel()
+	result, probeErr := Run(bounded, "working-tree candidate revision probe", Build, directory, []string{"git", "rev-parse", "HEAD"})
+	if probeErr != nil || strings.TrimSpace(result.Output()) == "" {
+		detail := "Git revision metadata unavailable."
+		if probeErr != nil {
+			detail += " " + probeErr.Error()
+		}
+		return RevisionMetadata{Source: RevisionUnavailable, Detail: detail}, result
+	}
+	return RevisionMetadata{Revision: strings.TrimSpace(result.Output()), Source: RevisionGit, Detail: "HEAD only; see working-tree status and diff."}, result
+}
 
 // Result owns one observed command outcome. A zero result has no execution evidence.
 type Result struct {
