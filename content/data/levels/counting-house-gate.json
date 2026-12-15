@@ -28,7 +28,7 @@
           "hazards":[{"Bounds":{"x":570,"y":0,"width":70,"height":120},"Waiting":{"x":450,"y":0,"width":100,"height":120},"WarningMS":1000,"ActiveMS":1000,"InactiveMS":6000,"OffsetMS":0,"Lethal":false}],
           "features":[],"colliders":[],"routes":[]
         },
-        "placements":[{"actor":"gate-ansel","position":{"x":450,"y":0},"state":"waiting"},{"actor":"gate-wren","position":{"x":900,"y":0},"state":"waiting"}],
+        "placements":[{"actor":"gate-rook-winded","position":{"x":250,"y":0},"state":"placed"},{"actor":"gate-ansel","position":{"x":450,"y":0},"state":"waiting"},{"actor":"gate-wren","position":{"x":900,"y":0},"state":"waiting"}],
         "gates":[{"object":"gate-act-exit","bounds":{"x":1000,"y":0,"width":20,"height":400},"prerequisites":[{"kind":"receipt","id":"t-passage-gate"}]}],
         "recovery":[{"anchor":"gate-passage-start","bounds":{"x":20,"y":0,"width":380,"height":120},"methods":["retrieve","regenerate","reset"]}]
       }
@@ -39,6 +39,8 @@
       {"id":"gate-boss","section":"gate-arena","role":"ACTOR","position":{"x":760,"y":0},"bounds":{"x":740,"y":0,"width":40,"height":80},"presentation":"TXT-COUNTING-HOUSE-GATE-ROOK"},
       {"id":"gate-relay","section":"gate-arena","role":"PADDLE","position":{"x":580,"y":0},"bounds":{"x":570,"y":0,"width":20,"height":40},"presentation":"TXT-COUNTING-HOUSE-GATE-RELAY"},
       {"id":"gate-arena-exit","section":"gate-arena","role":"GATE","position":{"x":900,"y":0},"bounds":{"x":900,"y":0,"width":20,"height":400},"presentation":"TXT-COUNTING-HOUSE-GATE-ARENA-EXIT"},
+      {"id":"gate-rook-winded","section":"gate-passage","role":"ACTOR","position":{"x":250,"y":0},"bounds":{"x":228,"y":0,"width":44,"height":48},"presentation":"TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"},
+      {"id":"gate-rook-hook-resting","section":"gate-passage","role":"PAD","position":{"x":40,"y":0},"bounds":{"x":26,"y":0,"width":28,"height":12},"presentation":"TXT-COUNTING-HOUSE-GATE-HOOK-RESTING"},
       {"id":"gate-ansel","section":"gate-passage","role":"ACTOR","position":{"x":450,"y":0},"bounds":{"x":440,"y":0,"width":20,"height":60},"presentation":"TXT-COUNTING-HOUSE-GATE-ANSEL"},
       {"id":"gate-wren","section":"gate-passage","role":"ACTOR","position":{"x":900,"y":0},"bounds":{"x":886,"y":0,"width":28,"height":64},"presentation":"TXT-COUNTING-HOUSE-GATE-WREN"},
       {"id":"gate-block","section":"gate-passage","role":"CRATE","position":{"x":200,"y":0},"bounds":{"x":180,"y":0,"width":40,"height":40},"presentation":"TXT-COUNTING-HOUSE-GATE-BLOCK"},

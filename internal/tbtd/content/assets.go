@@ -332,6 +332,7 @@ func (assets *VisualAssets) RequireFinalMedia(ctx context.Context) (err error) {
 // Its zero value and a nil receiver resolve no assets. It owns no media handles.
 type AssetBindings struct {
 	entries map[assetLookupKey]assetResolution
+	parts   map[assetLookupKey][]PresentationID
 	groups  map[string]bool
 }
 
@@ -352,6 +353,8 @@ type assetResolution struct {
 
 // NewAssetBindings snapshots the manifest's visual scopes, keys and statuses.
 // Shared bindings are fallbacks, not overrides; a level may not shadow them.
+// The presentation composition table associates independently bound art keys in
+// one scope, primary asset first. Every part must resolve independently.
 // No filename, presentation identity or gameplay rule is inferred from text.
 func NewAssetBindings(ctx context.Context, manifest *Manifest) (_ *AssetBindings, err error) {
 	defer mon.Task()(&ctx)(&err)
@@ -363,7 +366,11 @@ func NewAssetBindings(ctx context.Context, manifest *Manifest) (_ *AssetBindings
 	for _, level := range CanonicalRegistry(ctx).Levels {
 		groups[string(level.ID)] = string(level.LoadGroup)
 	}
-	table := &AssetBindings{entries: make(map[assetLookupKey]assetResolution), groups: make(map[string]bool)}
+	table := &AssetBindings{
+		entries: make(map[assetLookupKey]assetResolution),
+		parts:   make(map[assetLookupKey][]PresentationID),
+		groups:  make(map[string]bool),
+	}
 	for _, group := range groups {
 		table.groups[group] = true
 	}
@@ -439,7 +446,49 @@ func NewAssetBindings(ctx context.Context, manifest *Manifest) (_ *AssetBindings
 		}
 	}
 
+	// Composition membership is an explicit presentation contract, independent
+	// of the serialized visual schema and the separate objects' positioning.
+	for _, composition := range []struct {
+		lookup assetLookupKey
+		parts  []PresentationID
+	}{
+		{
+			lookup: assetLookupKey{group: "level-counting-house-gate", key: "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"},
+			parts:  []PresentationID{"ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING"},
+		},
+	} {
+		lookup := composition.lookup
+		if _, exists := table.entries[lookup]; !exists {
+			continue
+		}
+		for i, part := range composition.parts {
+			id, _, exists := table.ResolveAsset(lookup.group, part)
+			if !exists {
+				return nil, ErrInvalid.New("invalid visual composition %s/%s: %s", lookup.group, lookup.key, part)
+			}
+			if i == 0 && id != table.entries[lookup].id {
+				return nil, ErrInvalid.New("visual composition %s/%s must begin with its primary asset", lookup.group, lookup.key)
+			}
+		}
+		table.parts[lookup] = slices.Clone(composition.parts)
+	}
+
 	return table, nil
+}
+
+// ResolveAssetParts returns the explicit art identities associated with a scoped
+// presentation, primary asset first. Parts describe membership, not positioning;
+// separately authored objects retain their own bounds. Unknown compositions have
+// no parts. The returned slice is independent of the binding table.
+func (bindings *AssetBindings) ResolveAssetParts(group string, key PresentationID) []PresentationID {
+	if bindings == nil || !bindings.groups[group] {
+		return nil
+	}
+	parts, exists := bindings.parts[assetLookupKey{group: group, key: key}]
+	if !exists {
+		parts = bindings.parts[assetLookupKey{group: string(SharedLoadGroup), key: key}]
+	}
+	return slices.Clone(parts)
 }
 
 // ResolveAsset resolves a typed object or state key within an explicit group,
@@ -502,20 +551,21 @@ func validateVisualInventory(ctx context.Context, records []VisualRecord) (err e
 		}
 	}
 	// These are required compositions, not extra image jobs. Marker and document
-	// text is drawn at runtime over the bound actor or prop.
+	// text is drawn at runtime over the bound actor or prop. The tutorial strap
+	// and dotted refuge boundaries are code-drawn geometry, not image bindings.
 	for _, scene := range []struct {
 		group string
 		keys  []PresentationID
 	}{
 		{group: "level-lantern-quay", keys: []PresentationID{
 			"ART-WORLD-DROPTHROUGH", "ART-OBJECT-WORKER", "ART-OBJECT-CLERK", "ART-OBJECT-BAILIFF-CORE", "ART-OBJECT-ROOK-CORE", "ART-OBJECT-CRATE", "ART-OBJECT-TOLL-OPEN",
-			"TXT-LANTERN-QUAY-WORKER", "TXT-LANTERN-QUAY-STEADY-CRATE", "TXT-LANTERN-QUAY-STRAP", "TXT-LANTERN-QUAY-GUARD", "TXT-LANTERN-QUAY-CLERK",
+			"TXT-LANTERN-QUAY-WORKER", "TXT-LANTERN-QUAY-STEADY-CRATE", "TXT-LANTERN-QUAY-GUARD", "TXT-LANTERN-QUAY-CLERK",
 			"TXT-LANTERN-QUAY-CRATE", "TXT-LANTERN-QUAY-PAD", "TXT-LANTERN-QUAY-TERMINAL", "TXT-LANTERN-QUAY-TOLL", "TXT-LANTERN-QUAY-ROOK",
 			PresentationID(StateTelegraph), PresentationID(StateActive),
 		}},
 		{group: "level-brass-stairs", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP", "ART-WORLD-HALL-TERRAIN", "ART-OBJECT-ROOK-CORE", "ART-OBJECT-BAILIFF-CORE", "ART-OBJECT-RECEIVER", "ART-OBJECT-SWITCH", "ART-OBJECT-CART-RELEASED", PresentationID(RejectionRegenEvidence)}},
 		{group: "level-tally-loft", keys: []PresentationID{"ART-OBJECT-WREN", "ART-OBJECT-ANSEL-CORE", "ART-OBJECT-TALLY-CHEST", "ART-OBJECT-TARGET", "ART-OBJECT-BLOCK", "ART-OBJECT-PLATE", PresentationID(StateDeparting)}},
-		{group: "level-pier-nine", keys: []PresentationID{"ART-OBJECT-HISTORICAL-GATE-CLOSED", "ART-OBJECT-LOG-PLATE", "ART-OBJECT-EMERGENCY-HOUSING-EMPTY", "ART-OBJECT-SERVICE-GATE-OPEN", "ART-OBJECT-PLATE-HELD", "ART-OBJECT-ANSEL-DOWN", PresentationID(StateFollowing), PresentationID(StateRefuge), PresentationID(RejectionRegenEvidence)}},
+		{group: "level-pier-nine", keys: []PresentationID{"ART-OBJECT-HISTORICAL-GATE-CLOSED", "ART-OBJECT-LOG-PLATE", "ART-OBJECT-EMERGENCY-HOUSING-EMPTY", "ART-OBJECT-SERVICE-GATE-OPEN", "ART-OBJECT-PLATE-HELD", "ART-OBJECT-ANSEL-DOWN", "TXT-PIER-NINE-ANSEL", PresentationID(StateFollowing), PresentationID(RejectionRegenEvidence)}},
 		{group: "level-counting-house-gate", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP", "ART-WORLD-HALL-TERRAIN", "ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING", "ART-OBJECT-RELAY", "ART-OBJECT-MEDICAL", "ART-OBJECT-TALLY-CHEST", "ART-OBJECT-SERVICE-GATE-OPEN", PresentationID(StateProtected), PresentationID(StateExposed), PresentationID(StateRecovery), PresentationID(StateDefeated), PresentationID(StateFollowing)}},
 		{group: "level-suture-annex", keys: []PresentationID{"ART-OBJECT-THESSALY", "ART-OBJECT-BLOCK", "ART-OBJECT-PLATE", "ART-OBJECT-MEDICAL", "ART-OBJECT-COUNTER"}},
 		{group: "level-drowned-pumps", keys: []PresentationID{"ART-OBJECT-WREN", "ART-OBJECT-ANSEL-CORE", "ART-OBJECT-BLOCK", "ART-OBJECT-SWITCH"}},

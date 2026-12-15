@@ -224,6 +224,7 @@ func TestCountingHouseGateVictoryPassageAndCheckpoint(t *testing.T) {
 	if gateMarker(t, route.view, "gate-ansel").Key != content.StateWaiting || route.view.Boss.ID != "" {
 		t.Fatal("Ansel followed before acceptance or another encounter was inserted")
 	}
+	checkGateAftermath(t, route)
 	gateAccept(t, route)
 	gateEscort(t, route)
 	gateReturnToTerminal(t, route)
@@ -278,6 +279,65 @@ func TestCountingHouseGateVictoryPassageAndCheckpoint(t *testing.T) {
 	if view.Progress.Level != content.LevelSutureAnnex || len(view.Progress.Receipts) != 5 || len(view.Progress.Checkpoints) != 5 {
 		t.Fatal("Act I checkpoint or receipt was lost on title inspection")
 	}
+}
+
+func TestCountingHouseGateAftermathRequiresCommittedVictory(t *testing.T) {
+	ctx := t.Context()
+	fixture := newGateFixture(t)
+	set, err := fixture.manifest.LevelData(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	document := gateDocument(t, set)
+	defeated, err := fixture.owner.DefeatBoss(ctx, fixture.before, content.BossRook)
+	if err != nil {
+		t.Fatal(err)
+	}
+	atPassage, err := fixture.owner.Checkpoint(ctx, defeated, "gate-passage-start")
+	if err != nil {
+		t.Fatal(err)
+	}
+	route := fixture.route(t, atPassage)
+
+	route.Start(ctx)
+	route.ReadScenes(ctx)
+	restored := route.Restart(ctx)
+	restored.ReadScenes(ctx)
+
+	incoming := 0
+	for _, link := range document.Level.Links {
+		if link.To != "gate-passage" {
+			continue
+		}
+		incoming++
+		checkRoute(t, slices.Contains(link.Prerequisites, content.Prerequisite{Kind: content.PrerequisiteBoss, ID: "b-rook"}), "post-fight section has an ungated entry")
+		before, checkErr := fixture.owner.RequirementsMet(ctx, fixture.before, link.Prerequisites)
+		if checkErr != nil {
+			t.Fatal(checkErr)
+		}
+		after, checkErr := fixture.owner.RequirementsMet(ctx, defeated, link.Prerequisites)
+		if checkErr != nil {
+			t.Fatal(checkErr)
+		}
+		checkRoute(t, !before && after, "Passage entry does not distinguish unsaved and committed victory")
+	}
+	checkRoute(t, incoming > 0, "post-fight section has no incoming route")
+	placementIndex := slices.IndexFunc(document.Level.Sections[2].Placements, func(placement content.ActorPlacement) bool { return placement.Actor == "gate-rook-winded" })
+	checkRoute(t, placementIndex >= 0 && document.Level.Sections[2].Placements[placementIndex].State == content.PlacementPlaced, "post-fight Rook is not an ordinary placed actor")
+	checkGateAftermath(t, route)
+	checkGateAftermath(t, restored)
+}
+
+func checkGateAftermath(t *testing.T, route *Harness) {
+	t.Helper()
+	ctx := t.Context()
+	checkRoute(t, slices.Contains(route.store.Snapshot().Data(ctx).Defeated, content.BossRook), "post-fight presentation appeared without saved victory")
+	actor := route.Entity(ctx, "gate-rook-winded")
+	checkRoute(t, actor.Kind != "enemy" && actor.X == 250 && actor.Y == 0, "winded Rook is missing from the Passage landing")
+	marker := gateMarker(t, route.view, "gate-rook-winded:object")
+	checkRoute(t, marker.TextID == "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED" && marker.Bounds.Height == 48, "winded actor lacks its dedicated seated presentation")
+	hook := gateMarker(t, route.view, "gate-rook-hook-resting:object")
+	checkRoute(t, hook.TextID == "TXT-COUNTING-HOUSE-GATE-HOOK-RESTING" && hook.Bounds.X+hook.Bounds.Width+48 < marker.Bounds.X && hook.Bounds.Y == 0, "resting hook is not separately placed out of Rook's reach")
 }
 
 func TestCountingHouseGateFollowingEndsWithAttempt(t *testing.T) {
