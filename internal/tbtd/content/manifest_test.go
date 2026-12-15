@@ -80,8 +80,8 @@ func TestGenerateManifestArtifact(t *testing.T) {
 	if !bytes.Equal(inputs["content/manifest.json"].Data, data) {
 		t.Fatal("verification changed the isolated artifact")
 	}
-	if manifest.SchemaVersion != 2 || manifest.ContentVersion != "the-last-receipt-1" || len(manifest.Campaign) != 0 || len(manifest.Records) != 0 {
-		t.Fatalf("empty registers synthesized content: %+v", manifest)
+	if manifest.SchemaVersion != 2 || manifest.ContentVersion != "the-last-receipt-1" || len(manifest.Campaign) != 0 || len(manifest.Records) != 59 {
+		t.Fatalf("visual inventory differs from the authored campaign: %+v", manifest)
 	}
 	for _, component := range manifest.Components {
 		if component.Kind == "font" {
@@ -499,6 +499,9 @@ func finalManifestFixture(t *testing.T) (overlayFS, *Manifest, provenanceSource)
 		delivery := deliveryEntry{AssetID: record.ID, SourcePath: "content/fixture/source", ExportPath: "content/fixture/one", AdditionalExports: []string{}}
 		switch record.Kind {
 		case "visual":
+			entry.Model = "synthetic-fixture-model"
+			entry.Prompt = "Synthetic codec test, not delivered artwork."
+			delivery.Inspection = []VisualInspection{{Result: InspectionPass, InspectedBy: "test fixture", Notes: "Synthetic inspection data, not human approval."}}
 			delivery.ExportPath = "content/fixture/image"
 			delivery.VisualHandoff = []VisualHandoff{{LogicalWidth: 1, LogicalHeight: 1, Pivot: "fixture", Sockets: []HandoffSocket{}}}
 		case "font":
@@ -572,7 +575,7 @@ func TestManifestDeliveryRequirements(t *testing.T) {
 				}
 			}
 		}},
-		{name: "missing evidence", mutate: func(rights *provenanceSource) {
+		{name: "missing evidence", generation: true, mutate: func(rights *provenanceSource) {
 			for i := range rights.Sources {
 				rights.Sources[i].Evidence = []string{"content/missing"}
 			}

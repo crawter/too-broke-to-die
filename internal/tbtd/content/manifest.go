@@ -17,6 +17,7 @@ import (
 	"io/fs"
 	"math"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -122,24 +123,26 @@ type VisualHandoff struct {
 
 // ManifestRecord is an independent presentation identity with explicit delivery state.
 type ManifestRecord struct {
-	ID                string            `json:"id"`
-	Kind              string            `json:"kind"`
-	Bindings          []string          `json:"bindings"`
-	LoadGroup         string            `json:"load_group"`
-	Format            string            `json:"format"`
-	SourcePath        string            `json:"source_path"`
-	SourceFile        *FileMetadata     `json:"source_file,omitempty"`
-	ExportPath        string            `json:"export_path"`
-	File              *FileMetadata     `json:"file,omitempty"`
-	AdditionalExports []string          `json:"additional_exports,omitempty"`
-	AdditionalFiles   []*FileMetadata   `json:"additional_files,omitempty"`
-	Status            AssetStatus       `json:"status"`
-	Final             bool              `json:"final"`
-	Provenance        *Provenance       `json:"provenance,omitempty"`
-	Visual            *VisualRecord     `json:"visual,omitempty"`
-	VisualHandoff     *VisualHandoff    `json:"visual_handoff,omitempty"`
-	Audio             *AudioRequirement `json:"audio,omitempty"`
-	Font              *FontRequirement  `json:"font,omitempty"`
+	ID                string             `json:"id"`
+	Kind              string             `json:"kind"`
+	Bindings          []string           `json:"bindings"`
+	LoadGroup         string             `json:"load_group"`
+	Format            string             `json:"format"`
+	SourcePath        string             `json:"source_path"`
+	SourceFile        *FileMetadata      `json:"source_file,omitempty"`
+	ExportPath        string             `json:"export_path"`
+	File              *FileMetadata      `json:"file,omitempty"`
+	AdditionalExports []string           `json:"additional_exports,omitempty"`
+	AdditionalFiles   []*FileMetadata    `json:"additional_files,omitempty"`
+	Status            AssetStatus        `json:"status"`
+	Final             bool               `json:"final"`
+	Provenance        *Provenance        `json:"provenance,omitempty"`
+	Visual            *VisualRecord      `json:"visual,omitempty"`
+	VisualHandoff     *VisualHandoff     `json:"visual_handoff,omitempty"`
+	Measurements      *ImageMeasurements `json:"measurements,omitempty"`
+	Inspection        *VisualInspection  `json:"inspection,omitempty"`
+	Audio             *AudioRequirement  `json:"audio,omitempty"`
+	Font              *FontRequirement   `json:"font,omitempty"`
 }
 
 // ValidateStatus checks delivery-state invariants without reading media. Release
@@ -163,7 +166,10 @@ func (record ManifestRecord) ValidateStatus(mode VerifyMode) error {
 	}
 	if record.Status == AssetProxy {
 		p := record.Provenance
-		if p != nil && (p.Authorship != "" || p.License != "" || p.Permission != "" || p.PerformerConsent != "" || p.Attribution != "" || len(p.Evidence) != 0 || len(p.Notices) != 0 || len(p.NoticeFiles) != 0 || p.ReviewStatus == "reviewed") {
+		if record.SourcePath != "" || record.SourceFile != nil || record.Measurements != nil || record.VisualHandoff != nil || record.Inspection != nil {
+			return ErrInvalid.New("%s: proxy has delivery or inspection claims", record.ID)
+		}
+		if p != nil && (p.Model != "" || p.Prompt != "" || len(p.ReferenceIDs) != 0 || p.Authorship != "" || p.SourceMaterial != "" || p.Review != "" || p.License != "" || p.Permission != "" || p.PerformerConsent != "" || p.Attribution != "" || len(p.Evidence) != 0 || len(p.Notices) != 0 || len(p.NoticeFiles) != 0 || p.ReviewStatus == "reviewed") {
 			return ErrInvalid.New("%s: proxy has accepted provenance", record.ID)
 		}
 		if mode == VerifyRelease {
@@ -234,7 +240,7 @@ func GenerateManifest(ctx context.Context, filesystem fs.FS) (_ *Manifest, err e
 	}
 	for _, item := range visual.Records(ctx) {
 		itemCopy := item
-		manifest.Records = append(manifest.Records, ManifestRecord{ID: item.ID, Kind: "visual", Bindings: item.Bindings, LoadGroup: loadGroup(ctx, item.Bindings), Format: item.Technical.ExportFormat, Status: AssetProxy, Visual: &itemCopy})
+		manifest.Records = append(manifest.Records, ManifestRecord{ID: item.ID, Kind: "visual", Bindings: item.Bindings, LoadGroup: loadGroup(ctx, item.Bindings), Format: item.Technical.ExportFormat, Status: item.Status, Visual: &itemCopy})
 	}
 	for _, name := range []string{"audio", "fonts"} {
 		var register mediaRegister
@@ -250,6 +256,10 @@ func GenerateManifest(ctx context.Context, filesystem fs.FS) (_ *Manifest, err e
 			}
 			if (name == "fonts" && (record.Kind != "font" || record.Font == nil || record.Audio != nil)) || (name == "audio" && (record.Audio == nil || record.Font != nil || !audioKind(record.Kind))) || record.Visual != nil {
 				return nil, ErrInvalid.New("%s: invalid %s record", record.ID, name)
+			}
+			record.LoadGroup = loadGroup(ctx, record.Bindings)
+			if record.Font != nil {
+				record.LoadGroup = string(SharedLoadGroup)
 			}
 			manifest.Records = append(manifest.Records, record)
 		}
@@ -281,6 +291,9 @@ func audioKind(kind string) bool {
 func loadGroup(ctx context.Context, bindings []string) string {
 	defer mon.Task()(&ctx)(nil)
 
+	if slices.Contains(bindings, string(SharedLoadGroup)) {
+		return string(SharedLoadGroup)
+	}
 	group := string(SharedLoadGroup)
 	for _, level := range CanonicalRegistry(ctx).Levels {
 		for _, binding := range bindings {
@@ -1100,7 +1113,7 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 	}
 	seen := make(map[string]bool, len(manifest.Records))
 	for _, record := range manifest.Records {
-		if !validPresentationID(record.ID) || seen[record.ID] || !allText(record.Kind, record.LoadGroup, record.Format) {
+		if (!validPresentationID(record.ID) && !ValidCampaignID(record.ID)) || seen[record.ID] || !allText(record.Kind, record.LoadGroup, record.Format) {
 			return ErrInvalid.New("invalid or duplicate manifest identity %s", record.ID)
 		}
 		seen[record.ID] = true
@@ -1158,6 +1171,9 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			if (actual == nil) != (record.AdditionalFiles[i] == nil) || (actual != nil && *actual != *record.AdditionalFiles[i]) || (strict && actual == nil) {
 				return ErrInvalid.New("%s: inconsistent or missing additional file", record.ID)
 			}
+		}
+		if err = validateImageDelivery(ctx, filesystem, record); err != nil {
+			return err
 		}
 		if err = validateVisualHandoff(record, strict); err != nil {
 			return ErrInvalid.Wrap(err)
@@ -1228,6 +1244,9 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			}
 		}
 	}
+	if _, err = NewAssetBindings(ctx, manifest); err != nil {
+		return err
+	}
 	for _, item := range manifest.Campaign {
 		for _, binding := range item.Bindings {
 			if !seen[binding] && !campaignIDs[binding] {
@@ -1241,11 +1260,15 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 				return ErrInvalid.New("%s: empty binding", record.ID)
 			}
 			if validPresentationID(binding) && !seen[binding] {
-				return ErrInvalid.New("%s: dangling binding %s", record.ID, binding)
+				if err = validateCatalogueBinding(ctx, filesystem, binding); err != nil {
+					return fmt.Errorf("%s: %w", record.ID, err)
+				}
 			}
 		}
 		if record.Audio != nil && record.Audio.Caption != "" && !seen[record.Audio.Caption] {
-			return ErrInvalid.New("%s: dangling caption", record.ID)
+			if err = validateCatalogueBinding(ctx, filesystem, record.Audio.Caption); err != nil {
+				return fmt.Errorf("%s: %w", record.ID, err)
+			}
 		}
 	}
 	return nil
