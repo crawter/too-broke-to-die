@@ -13,6 +13,30 @@ import (
 	"too-broke-to-die/internal/tbtd/simulation"
 )
 
+type progressOwner string
+
+const (
+	ownerDeath progressOwner = "death"
+
+	ownerClosure progressOwner = "closure"
+
+	ownerService progressOwner = "service"
+
+	ownerBoss progressOwner = "boss"
+
+	ownerEmergency progressOwner = "emergency"
+
+	ownerStory progressOwner = "story"
+
+	ownerCheckpoint progressOwner = "checkpoint"
+
+	ownerLevelProgress progressOwner = "level-progress"
+
+	ownerLevelExit progressOwner = "level-exit"
+
+	ownerClosing progressOwner = "closing"
+)
+
 // collect examines the just-completed tick before another can run. Simulation
 // owns the evidence and prepares the proposal; the session never invents it.
 func (service *Service) collect(ctx context.Context, isBay bool) (err error) {
@@ -61,7 +85,7 @@ func (service *Service) collect(ctx context.Context, isBay bool) (err error) {
 	if dead {
 		transition.Death, transition.DeathDetail = campaign.DeathGameplay, "gameplay"
 	}
-	owner, label := "death", "temporary death"
+	owner, label := ownerDeath, "temporary death"
 	var proposal campaign.Snapshot
 	switch {
 	case closure != nil:
@@ -72,7 +96,7 @@ func (service *Service) collect(ctx context.Context, isBay bool) (err error) {
 		}
 		closure.SceneUnit = definition.Units[0].ID
 		transition.Closure = closure
-		owner, label = "closure", string(closure.Deed)
+		owner, label = ownerClosure, string(closure.Deed)
 		proposal, err = service.campaign.Prepare(ctx, service.committed, transition)
 	case servicePending:
 		owner, label = "service", string(view.Deed)
@@ -84,7 +108,7 @@ func (service *Service) collect(ctx context.Context, isBay bool) (err error) {
 		owner, label = "boss", string(boss.Pending.Encounter)
 		proposal, err = service.world.PrepareBoss(ctx, service.campaign, service.committed, transition)
 	case emergencyPending:
-		owner, label = "emergency", emergency.EventID
+		owner, label = ownerEmergency, emergency.EventID
 		proposal, err = service.world.PrepareEmergency(ctx, service.campaign, service.committed, transition)
 	case waste != nil:
 		owner, label = "service", "waste: "+string(waste.Attempt.Deed)
@@ -105,14 +129,14 @@ func (service *Service) collect(ctx context.Context, isBay bool) (err error) {
 	return service.beginCommit(ctx, proposal, OperationID{Event: event, Sequence: transition.Sequence}, owner, label, destination)
 }
 
-func candidateIdentity(id CampaignID, sequence uint64, owner, label string, status simulation.ServiceStatus, waste bool) string {
+func candidateIdentity(id CampaignID, sequence uint64, owner progressOwner, label string, status simulation.ServiceStatus, waste bool) string {
 	if owner == "death" || owner == "boss" || waste || (owner == "service" && status == simulation.ServiceFailed) {
 		return fmt.Sprintf("%s/%d/%s", id, sequence, label)
 	}
 	return label
 }
 
-func (service *Service) beginCommit(ctx context.Context, proposal campaign.Snapshot, operation OperationID, owner, label string, destination AppState) (err error) {
+func (service *Service) beginCommit(ctx context.Context, proposal campaign.Snapshot, operation OperationID, owner progressOwner, label string, destination AppState) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	if service.pending != nil || service.id == "" || service.revision == math.MaxUint64 || !validPayloadDigest(service.digest) {
 		return fmt.Errorf("%w: no writable acknowledged revision", StorageConflict)
@@ -304,6 +328,9 @@ func (service *Service) acknowledge(ctx context.Context, data ProgressResultData
 	pending := service.pending
 	input := pending.request.Data()
 	ack := simulation.ServiceAcknowledgment{Succeeded: true, CampaignID: string(service.id), Sequence: input.Operation.Sequence, Snapshot: input.Proposal}
+	if service.levels != nil {
+		return service.acknowledgeLevel(ctx, data, ack)
+	}
 	switch pending.owner {
 	case "service":
 		if err = service.world.AcknowledgeEncounterService(ctx, service.campaign, service.manifest, service.bays, ack); err != nil {

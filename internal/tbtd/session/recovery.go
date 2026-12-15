@@ -115,7 +115,7 @@ func (service *Service) loadResult(ctx context.Context, data ProgressResultData)
 		return nil
 	}
 	// Build first: a failed location load must not publish the candidate.
-	world, err := simulation.NewWorld(ctx, service.campaign, service.manifest, data.Snapshot, service.bays, nil)
+	world, err := service.newWorld(ctx, data.Snapshot)
 	if err != nil {
 		service.fail(ctx, ContentInvalid)
 		return nil
@@ -148,6 +148,9 @@ func (service *Service) restore(ctx context.Context, event StateEvent) (err erro
 
 func (service *Service) finishRestore(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
+	if service.levels != nil {
+		return service.restoreLevel(ctx)
+	}
 	restored, err := service.campaign.ClearWork(ctx, service.committed)
 	if err != nil {
 		service.fail(ctx, SaveCorrupt)

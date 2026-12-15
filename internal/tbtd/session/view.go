@@ -91,6 +91,10 @@ const (
 
 // ReceiptView is presentation data derived from a committed receipt.
 type ReceiptView struct {
+	TextID content.PresentationID
+
+	Text string
+
 	Deed content.DeedID
 
 	Title string
@@ -151,6 +155,14 @@ type ProgressView struct {
 	Consent bool
 
 	Completed bool
+
+	Level content.LocationID
+
+	Observations []campaign.ObservationRecord
+
+	Checkpoints []campaign.CheckpointRecord
+
+	SealedEnding content.EndingID
 }
 
 // VisualPart is a renderer-facing attachment or animation selection.
@@ -238,6 +250,12 @@ type SemanticEvent struct {
 
 // PlayerView is permitted transient status, never a durable combat snapshot.
 type PlayerView struct {
+	ObjectiveKey content.ObjectiveKey
+
+	RejectionKey content.RejectionKey
+
+	StateKeys []content.StateKey
+
 	Health int
 
 	Limbs [4]bool
@@ -322,8 +340,13 @@ type WorldRect struct {
 
 // WorldMarker describes an authoritative, non-decorative world indication.
 type WorldMarker struct {
+	Key content.StateKey
+
+	TextID content.PresentationID
+
 	ID, Kind, State, Label string
-	Bounds                 WorldRect
+
+	Bounds WorldRect
 }
 
 // EffectEvent records a transient simulation event, not gameplay state.
@@ -375,6 +398,12 @@ type WorldView struct {
 
 // TextView presents a semantic dialogue, objective, notice or sound caption.
 type TextView struct {
+	Kind content.SceneUnitKind
+
+	Perceiver string
+
+	Evidence content.EvidenceID
+
 	ID content.PresentationID
 
 	Speaker string
@@ -410,6 +439,18 @@ type PendingEvent struct {
 
 // SceneView identifies the current authored unit and its fixed-clock time.
 type SceneView struct {
+	Observation content.ObservationID
+
+	Kind content.SceneUnitKind
+
+	Evidence content.EvidenceID
+
+	Perceiver string
+
+	CanSkip bool
+
+	Paused bool
+
 	ID string
 
 	Unit string
@@ -429,6 +470,8 @@ type SceneView struct {
 
 // TicketView contains authoritative eligibility and the current attempt status.
 type TicketView struct {
+	StateKey content.StateKey
+
 	Deed      content.DeedID
 	Status    string
 	Missing   []string
@@ -493,6 +536,10 @@ type FrameViewData struct {
 	// ObjectiveID is the validated catalogue identity for the live next action.
 	ObjectiveID content.PresentationID
 
+	ObjectiveKey content.ObjectiveKey
+
+	StateKeys []content.StateKey
+
 	// ServiceStatus is the authoritative transient attempt state.
 	ServiceStatus string
 
@@ -546,6 +593,10 @@ func NewFrameView(ctx context.Context, data FrameViewData, committed campaign.Sn
 	progress.Permit = state.Permit
 	progress.Consent = state.Consent
 	progress.Completed = state.Completed
+	progress.Level = state.Level
+	progress.Observations = state.Observations
+	progress.Checkpoints = state.Checkpoints
+	progress.SealedEnding = state.SealedEnding
 	for _, incident := range state.Incidents {
 		progress.Incidents = append(progress.Incidents, IncidentView{ID: incident.ID, Kind: incident.Kind, Deed: incident.Deed, Victim: incident.Victim, Detail: incident.Detail, Cents: incident.Cents})
 	}
@@ -561,6 +612,14 @@ func (view FrameView) Data(ctx context.Context) FrameViewData {
 }
 
 func cloneFrameView(data FrameViewData) FrameViewData {
+	data.StateKeys = slices.Clone(data.StateKeys)
+	data.Player.StateKeys = slices.Clone(data.Player.StateKeys)
+	data.Progress.Checkpoints = slices.Clone(data.Progress.Checkpoints)
+	data.Progress.Observations = slices.Clone(data.Progress.Observations)
+	for i := range data.Progress.Observations {
+		data.Progress.Observations[i].Evidence = slices.Clone(data.Progress.Observations[i].Evidence)
+		data.Progress.Observations[i].Scenes = slices.Clone(data.Progress.Observations[i].Scenes)
+	}
 	data.Progress.Receipts = slices.Clone(data.Progress.Receipts)
 	data.Progress.Consequences = slices.Clone(data.Progress.Consequences)
 	data.Progress.Emergencies = slices.Clone(data.Progress.Emergencies)

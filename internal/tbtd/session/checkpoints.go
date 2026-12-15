@@ -50,7 +50,7 @@ func (service *Service) checkpointCandidate(ctx context.Context) (err error) {
 					return prepareErr
 				}
 			}
-			return service.beginCommit(ctx, proposal, OperationID{Event: fmt.Sprintf("%s/%d/checkpoint/%s", service.id, transition.Sequence, state.Anchor), Sequence: transition.Sequence}, "checkpoint", string(state.Anchor), StateActive)
+			return service.beginCommit(ctx, proposal, OperationID{Event: fmt.Sprintf("%s/%d/checkpoint/%s", service.id, transition.Sequence, state.Anchor), Sequence: transition.Sequence}, ownerCheckpoint, string(state.Anchor), StateActive)
 		}
 	}
 	return nil
@@ -77,6 +77,9 @@ func (service *Service) pauseAtConsole(ctx context.Context) (err error) {
 
 func (service *Service) requestService(ctx context.Context, action campaign.AttemptAction, deed content.DeedID) (err error) {
 	defer mon.Task()(&ctx)(&err)
+	if service.levels != nil {
+		return service.requestLevelService(ctx, action, deed)
+	}
 	if service.world == nil || service.pending != nil || (service.policy.State() != StateActive && service.policy.State() != StatePause) {
 		return fmt.Errorf("%w: request unavailable", InvalidAction)
 	}
@@ -146,6 +149,11 @@ func (service *Service) selectAction(ctx context.Context, selection MenuSelectio
 		// Storage and restoration keep processing window events but do not
 		// accept a second gameplay or storage operation.
 		return nil
+	}
+	if service.levels != nil {
+		if handled, actionErr := service.selectLevelAction(ctx, selection); handled {
+			return actionErr
+		}
 	}
 	switch selection.Action {
 	case "exit_game":
@@ -301,6 +309,9 @@ func (service *Service) confirmAction(ctx context.Context) (err error) {
 		service.notice = "Live position and uncertified work reset; certified services and penalties remain."
 		service.scene = scenePlayback{}
 		service.replay = false
+		if service.levels != nil {
+			service.resetLevelPlayback(ctx)
+		}
 		return service.policy.Transition(ctx, ReturnTitle, "")
 	case "reload_saved", "exit_unsaved":
 		if service.blocked != "" {

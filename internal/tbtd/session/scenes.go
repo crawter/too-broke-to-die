@@ -190,7 +190,7 @@ func (service *Service) commitStory(ctx context.Context, change campaign.StoryCh
 	if _, err = simulation.NewWorld(ctx, service.campaign, service.manifest, proposal, service.bays, nil); err != nil {
 		return fmt.Errorf("%w: story restoration: %w", ContentInvalid, err)
 	}
-	return service.beginCommit(ctx, proposal, OperationID{Event: label, Sequence: transition.Sequence}, "story", label, destination)
+	return service.beginCommit(ctx, proposal, OperationID{Event: label, Sequence: transition.Sequence}, ownerStory, label, destination)
 }
 
 // restoreStoryView reconstructs a world and the saved scene only after the
@@ -218,6 +218,9 @@ func (service *Service) restoreStoryView(ctx context.Context) (err error) {
 
 func (service *Service) advanceScene(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
+	if service.levels != nil {
+		return service.advanceLevelScene(ctx, levelSceneAdvance)
+	}
 	playback := &service.scene
 	if service.policy.State() != StateScene || len(playback.definition.Units) == 0 {
 		return fmt.Errorf("%w: no current scene", InvalidAction)
@@ -237,6 +240,9 @@ func (service *Service) advanceScene(ctx context.Context) (err error) {
 
 func (service *Service) finishCurrentScene(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
+	if service.levels != nil {
+		return service.advanceLevelScene(ctx, levelSceneSkip)
+	}
 	definition := service.scene.definition
 	if service.policy.State() != StateScene || len(definition.Units) == 0 {
 		return fmt.Errorf("%w: no current scene", InvalidAction)
@@ -264,6 +270,9 @@ func (service *Service) finishCurrentScene(ctx context.Context) (err error) {
 
 func (service *Service) sceneInput(ctx context.Context, input FrameInput, wasHeld bool) (err error) {
 	defer mon.Task()(&ctx)(&err)
+	if service.levels != nil {
+		return service.levelSceneInput(ctx, input, wasHeld)
+	}
 	if service.policy.State() != StateScene || service.confirmation != "" || len(service.scene.definition.Units) == 0 {
 		service.scene.pressed, service.scene.hold = false, 0
 		return nil

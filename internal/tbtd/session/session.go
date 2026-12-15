@@ -79,6 +79,8 @@ type Service struct {
 
 	scenes map[string]content.Scene
 
+	levels *levelSession
+
 	scene scenePlayback
 
 	failureHandled bool
@@ -106,7 +108,7 @@ type pendingProgress struct {
 
 	destination AppState
 
-	owner string
+	owner progressOwner
 
 	label string
 
@@ -239,9 +241,17 @@ func (service *Service) HandleFrame(ctx context.Context, command FrameCommand) (
 		}
 	} else if beforeState == StateScene && decision.State != StateScene {
 		service.scene.pressed, service.scene.hold = false, 0
+		if service.levels != nil {
+			service.levels.pressed = false
+		}
 	}
 	if service.confirmation != "" && service.policy.State() == StateScene {
 		service.policy.scene.Freeze()
+	}
+	if service.levels != nil && service.policy.State() == StateActive {
+		if err = service.openNextLevelScene(ctx); err != nil {
+			return FrameView{}, err
+		}
 	}
 	var stepErr error
 	for {
@@ -308,6 +318,9 @@ func (service *Service) step(ctx context.Context, input simulation.PlayerCommand
 	if service.world == nil {
 		return fmt.Errorf("%w: no restored world", Internal)
 	}
+	if service.levels != nil {
+		return service.stepLevel(ctx, input)
+	}
 	if err = service.bindBossArena(ctx); err != nil {
 		return err
 	}
@@ -340,6 +353,9 @@ func (service *Service) step(ctx context.Context, input simulation.PlayerCommand
 
 func (service *Service) view(ctx context.Context) (_ FrameView, err error) {
 	defer mon.Task()(&ctx)(&err)
+	if service.levels != nil {
+		return service.levelFrameView(ctx)
+	}
 	data := FrameViewData{State: service.policy.State(), Save: service.save, Error: service.failure, Candidates: slices.Clone(service.candidates), BothRevisionsInvalid: service.bothRevisionsInvalid, RestorationReady: service.restorationReady, Confirmation: service.confirmation, Notice: service.notice, ExitRequested: service.exit, Events: service.events}
 	if data.State == StateTitle {
 		data.TitleLoading = !service.titleInspected || (service.pending != nil && service.pending.label == string(InspectActive))
