@@ -402,6 +402,8 @@ func (service *Service) selectLevelAction(ctx context.Context, selection MenuSel
 	defer mon.Task()(&ctx)(&err)
 
 	switch selection.Action {
+	case ReplayLevelEnding:
+		return true, service.replayLevelEnding(ctx)
 	case SkipLevelScene:
 		return true, service.advanceLevelScene(ctx, levelSceneSkip)
 	case EnterLevelSection, RecordObservation, RereadObservation, ExitLevel, CertifyRequest, SaveCheckpoint, RecoverLimbs, RecoveryReset, CompleteDeparture:

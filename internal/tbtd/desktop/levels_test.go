@@ -366,7 +366,7 @@ func (route *desktopRoute) frame(frame session.FrameInput) session.FrameViewData
 	if err != nil {
 		route.t.Fatal(err)
 	}
-	route.view, err = route.program.session.HandleFrame(ctx, command)
+	route.view, err = route.program.handleFrame(ctx, command)
 	if err != nil {
 		route.t.Fatal(err)
 	}

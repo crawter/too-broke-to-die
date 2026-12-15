@@ -259,5 +259,5 @@ func proxyFontText(text string, proxy bool) string {
 	if !proxy {
 		return text
 	}
-	return strings.NewReplacer("—", "-", "–", "-", "…", "...", "‘", "'", "’", "'", "“", "\"", "”", "\"", "→", "->", "←", "<-").Replace(text)
+	return ProxyText(text)
 }

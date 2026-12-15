@@ -24,11 +24,14 @@ type Point struct{ X, Y float64 }
 
 // Snapshot is a single device poll. Buttons contains digital controls only;
 // sticks use raylib's screen-space axes, in [-1,1]. Wheel is a per-frame pulse.
-// A disconnected controller contributes no controls.
+// Events preserves key and mouse transitions in native delivery order, even
+// when a press and release both occur before this sample. Buttons is the final
+// down state, not an event log. A disconnected controller contributes no controls.
 type Snapshot struct {
 	Focused    bool
 	Connected  bool
 	Buttons    map[Control]bool
+	Events     []ButtonEvent
 	Pointer    Point
 	Wheel      float64
 	LeftStick  Point

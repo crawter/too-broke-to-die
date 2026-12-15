@@ -23,6 +23,7 @@ import (
 // or chooses a storage outcome. The owner supplies validated content and the
 // same input sampler used for frame commands.
 type Interface struct {
+	nativeRecovery    NativeRecovery
 	texts             *content.Text
 	levels            *content.LevelSet
 	campaign          *content.Campaign
@@ -129,6 +130,9 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		return Screen{}, content.ErrInvalid.New("missing interface")
 	}
 	data := view.Data(ctx)
+	if ui.nativeRecovery.Kind != RecoveryNone {
+		return ui.nativeRecoveryScreen(ctx)
+	}
 	if data.State != session.StateTitle && data.State != session.StatePause && data.State != session.StateEnd {
 		ui.section, ui.returnSection = "", ""
 	}
@@ -308,6 +312,9 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			}
 		case session.StateEnd:
 			if err = line("TXT-MENU-END"); err != nil {
+				return Screen{}, err
+			}
+			if err = add("TXT-MENU-REPLAY", session.ReplayLevelEnding, ""); err != nil {
 				return Screen{}, err
 			}
 			screen.Items = append(screen.Items, Item{Label: "Recorded evidence", Action: "ui_evidence"})
@@ -857,7 +864,7 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 	if err != nil {
 		return session.FrameCommand{}, err
 	}
-	modal := ui.section != "" || view.Data(ctx).Confirmation != "" || (view.Data(ctx).State == session.StateTitle && !ui.adultSeen)
+	modal := ui.nativeRecovery.Kind != RecoveryNone || ui.section != "" || view.Data(ctx).Confirmation != "" || (view.Data(ctx).State == session.StateTitle && !ui.adultSeen)
 	if frame.Focus == session.FocusLost {
 		ui.armedKey = ""
 		return command, nil
@@ -1289,6 +1296,9 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 		return content.ErrInvalid.New("FONT-NOTO-REGULAR: invalid font")
 	}
 	data := view.Data(ctx)
+	if ui.nativeRecovery.Kind != RecoveryNone {
+		data.State = session.StateError
+	}
 	scale := float32(viewport.Width / LogicalWidth)
 	size := float32(24) * float32(ui.values.Interface.TextSize) / 100 * scale
 	spacing := scale
