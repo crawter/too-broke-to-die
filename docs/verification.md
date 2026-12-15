@@ -2,6 +2,10 @@
 
 This record distinguishes source checks from native startup, campaign qualification, production assets and human review. The accepted Revision 4 digest governs; its PDD is unavailable in this checkout and this record does not claim to have read it. See [G0 baseline](g0-baseline.md) for candidate identities, attributed upstream evidence, unexecuted commands and deviations.
 
+## Check prerequisites
+
+Before running `scripts/check.sh`, install Go 1.26.0 (including `gofmt`) and **golangci-lint v2.16.0**, with both `go` and `golangci-lint` available on `PATH`. Check availability with `go version` and `golangci-lint version`. Installing Go alone does not install golangci-lint. The script invokes `golangci-lint run ./...` directly; lint is required, not an optional check or a substitute for vet. The native Linux build dependencies are listed in the README's Build from source section. Prepare the module cache before offline checks; the script runs `go mod tidy`.
+
 ## Manifest commands
 
 From the repository root:
@@ -12,7 +16,9 @@ go run ./cmd/tbtdcontent verify -mode development-proxy
 go run ./cmd/tbtdcontent verify -mode release
 ```
 
-There are exactly two subcommands. Only `generate` writes `content/manifest.json`, using an exclusive staging file and atomic rename. It loads and validates current authored inputs, fingerprints actual files and encodes deterministic bytes. Generation is not final-media acceptance. A failed generation preserves the installed manifest; a staging-file collision fails without deleting another generator's file.
+There are exactly two subcommands. Only `generate` writes `content/manifest.json`, using a uniquely named, exclusively created `content/.manifest-<random>.tmp` staging file and atomic rename in the same directory. It loads and validates current authored inputs, fingerprints actual files and encodes deterministic bytes. Generation is not final-media acceptance. A failed generation preserves the installed manifest and attempts cleanup only of its own staging file if it acquired one; cleanup failures are returned alongside the generation error. A creation collision fails without deleting another generator's file. Concurrent generators use separate staging files and each installs complete bytes atomically; the last successful rename wins. Keep authored inputs stable during generation.
+
+After an interrupted attempt, retry `generate` normally. An abandoned `.manifest-<random>.tmp` or the fixed `.manifest.tmp` does not block the retry and is neither read nor removed. No age or PID heuristic is used to decide whether another file is abandoned. Optional housekeeping must wait until all generators have stopped and ownership of each abandoned file has been confirmed; recovery does not require deleting any staging file. Never remove another active generator's staging file. Verification does not perform staging cleanup either.
 
 `verify` defaults to **release** when `-mode` is omitted. It reads the committed artifact, regenerates in memory, compares bytes exactly (including whitespace), and validates the selected delivery mode. It never writes or repairs the artifact. Missing files, stale/malformed bytes, invalid mode values, missing flag values and invalid final exports fail with a nonzero exit. An absent or unknown subcommand prints usage and fails without writing. `generate` accepts no arguments and `verify` accepts no positional arguments.
 

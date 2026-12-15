@@ -1,4 +1,5 @@
 #!/bin/sh
+# Prerequisites, including golangci-lint on PATH: docs/verification.md#check-prerequisites
 set -eu
 
 cd "$(dirname "$0")/.."
