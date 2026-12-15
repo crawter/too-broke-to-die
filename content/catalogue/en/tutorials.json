@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {"id":"TUT-MOV","text":"Move: {move}. Jump: {jump}. Release jump early for a lower jump. Hold {down} and press {jump} to drop through a platform."},
+    {"id":"TUT-INT","text":"Interact: {interact}. Hold at a marked object to finish its action."},
+    {"id":"TUT-LED","text":"Open the ledger: {ledger}. Track a ticket for its next action. Only one ticket can be active. Saved receipts and recorded evidence can be reread."},
+    {"id":"TUT-CBT","text":"Strike: {melee}. Watch the enemy's windup and evade: {evade}. A defeated body does not block the route."},
+    {"id":"TUT-CRD","text":"Deliver the sealed load intact and hold the terminal: {interact}. Ready evidence is not a receipt. Wait for the saved confirmation."},
+    {"id":"TUT-LIM","text":"Select a limb: {select}. On the ground, hold {remove} to remove it for 8 health; you need more than 8. Retrieve and replace it: {interact}. Regenerate missing limbs: {regenerate}. Unsaved limb evidence must be saved first."},
+    {"id":"TUT-LIM-PLATE","text":"Place a block or settled limb on the plate, then latch the gate: {interact}. An evidence limb stays protected until its proof is saved."},
+    {"id":"TUT-UTL","text":"Aim: {aim}. Throw a detached graft: {throw}. Seat its collar in the receiver, then operate the switch: {interact}. Save the proof before regenerating."},
+    {"id":"TUT-FEC","text":"Select tally weights: {select}. Aim: {aim}. Throw: {throw}. You carry five; hold {interact} at a refill chest. A hit distracts a guard, who is then briefly immune to distraction."},
+    {"id":"TUT-FEC-PRACTICE","text":"A practice hit does not certify a ticket. Use the active ticket's marked target and equipment timer."},
+    {"id":"TUT-REC","text":"A checkpoint restores health, limbs and five tally weights. Saved receipts and checkpoints remain; unsaved attempt work is reset."},
+    {"id":"TUT-REC-DEATH","text":"Retry from the saved checkpoint. Saved receipts remain; the unsaved attempt can be tried again."},
+    {"id":"TUT-BOSS","text":"Protected targets take no damage. Avoid the marked attack and strike during exposed recovery. Disable any required relay with a physical hit; distraction alone cannot disable it. Victory still needs a saved confirmation."}
+  ]
+}

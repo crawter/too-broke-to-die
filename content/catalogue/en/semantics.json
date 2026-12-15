@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {"id":"TXT-OBJECTIVE-DELIVER-FREIGHT","text":"Deliver the sealed freight and save the receipt."},
+    {"id":"TXT-OBJECTIVE-DEPOSIT-GRAFT","text":"Complete the graft-contact test and save the receipt."},
+    {"id":"TXT-OBJECTIVE-GUIDE-PASSAGE","text":"Guide the person through the latched passage to refuge."},
+    {"id":"TXT-OBJECTIVE-WITNESS-ACT","text":"Record the equipment interval and certify within tolerance."},
+    {"id":"TXT-OBJECTIVE-INSPECT","text":"Inspect the marked documents."},
+    {"id":"TXT-OBJECTIVE-EXIT","text":"Reach the exit and save the checkpoint."},
+    {"id":"TXT-OBJECTIVE-CLOSING","text":"File the copies and declaration at the witness desk."},
+    {"id":"TXT-REASON-PREREQUISITE","text":"The required record has not been saved."},
+    {"id":"TXT-REASON-ACTIVE-TICKET","text":"Complete or abandon the active ticket first."},
+    {"id":"TXT-REASON-SEALED","text":"This campaign is sealed. Its saved record cannot be changed."},
+    {"id":"TXT-STATE-PENDING","text":"Awaiting save"},
+    {"id":"TXT-STATE-FAILED","text":"Failed"},
+    {"id":"TXT-STATE-SAVED","text":"Saved"},
+    {"id":"TXT-STATE-PROTECTED","text":"Protected"},
+    {"id":"TXT-STATE-EXPOSED","text":"Exposed"},
+    {"id":"TXT-STATE-REFUGE","text":"Refuge"},
+    {"id":"TXT-STATE-EVIDENCE-READY","text":"Evidence ready — not yet saved"},
+    {"id":"TXT-STATE-WAITING","text":"Waiting"},
+    {"id":"TXT-STATE-FOLLOWING","text":"Following"},
+    {"id":"TXT-STATE-DEPARTING","text":"Departing"},
+    {"id":"TXT-STATE-TELEGRAPH","text":"Attack preparing"},
+    {"id":"TXT-STATE-ACTIVE","text":"Active"},
+    {"id":"TXT-STATE-RECOVERY","text":"Recovery"},
+    {"id":"TXT-STATE-DEFEATED","text":"Defeated"},
+    {"id":"TXT-STATE-SEALED","text":"Sealed"}
+  ]
+}
