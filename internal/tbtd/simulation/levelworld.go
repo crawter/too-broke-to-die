@@ -72,7 +72,13 @@ func NewLevelWorld(ctx context.Context, owner *campaign.Campaign, manifest *cont
 		}
 		level := &levelState{owner: owner, manifest: manifest, document: document, committed: committed, rooms: make(map[content.EncounterID]*World), departed: recordedSceneDepartures(ctx, document, committed)}
 		level.restoreDepartures(ctx, anchor)
-		return buildLevelSection(ctx, level, anchor)
+		world, buildErr := buildLevelSection(ctx, level, anchor)
+		if buildErr != nil {
+			return nil, buildErr
+		}
+
+		world.limbs.regrown = LimbMask(plan.Regrown)
+		return world, nil
 	}
 	return nil, fmt.Errorf("level %s is not installed", plan.Location)
 }

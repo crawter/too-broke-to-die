@@ -197,14 +197,10 @@ func (world *World) syncAuthoredBarrier() {
 		return platform.Collider.ID == bossBarrierColliderID
 	})
 	bounds, active := world.boss.barrierBounds()
-	// Never materialize a solid around a body or a recoverable loose limb.
+	// Do not enclose the player. Loose limbs remain recoverable through the
+	// section's declared safe retrieval without disabling the live restraint.
 	if !active || overlaps(bounds, world.state.Player.Bounds) {
 		return
-	}
-	for _, limb := range world.limbs.objects {
-		if limb.Position.X >= bounds.X && limb.Position.X <= bounds.X+bounds.Width && limb.Position.Y >= bounds.Y && limb.Position.Y <= bounds.Y+bounds.Height {
-			return
-		}
 	}
 	world.state.Platforms = append(world.state.Platforms, Platform{Collider: Collider{ID: bossBarrierColliderID, Kind: Solid, Bounds: bounds}})
 }

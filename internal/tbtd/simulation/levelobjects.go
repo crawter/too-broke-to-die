@@ -231,7 +231,7 @@ func (world *World) CompleteDeparture(ctx context.Context, actor content.ObjectI
 		if world.service.following && world.service.roles[content.RoleActor] == actor {
 			return fmt.Errorf("passage actor cannot depart")
 		}
-		if err = world.departureLatchOpen(placement); err != nil {
+		if err = world.departureLatchOpen(ctx, placement); err != nil {
 			return err
 		}
 		if !slices.Contains(world.level.departed, actor) {

@@ -38,7 +38,9 @@ func (world *World) completeLatchedDepartures(ctx context.Context) (err error) {
 
 // checkDepartures keeps a weighted but unlatched gate from bypassing the
 // off-screen placement required before entering its destination section.
-func (world *World) checkDepartures(destination content.EncounterID) error {
+func (world *World) checkDepartures(ctx context.Context, destination content.EncounterID) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	for _, section := range world.level.document.Level.Sections {
 		for _, placement := range section.Placements {
 			if placement.DepartureLatch == "" || slices.Contains(world.level.departed, placement.Actor) {
@@ -82,7 +84,9 @@ func (level *levelState) restoreDepartures(ctx context.Context, checkpoint conte
 
 // departureLatchOpen also guards the explicit semantic departure action, so a
 // caller cannot bypass a bound physical hold through a menu selection.
-func (world *World) departureLatchOpen(placement content.ActorPlacement) error {
+func (world *World) departureLatchOpen(ctx context.Context, placement content.ActorPlacement) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	if placement.DepartureLatch == "" {
 		return nil
 	}

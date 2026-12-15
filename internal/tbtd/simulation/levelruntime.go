@@ -168,7 +168,7 @@ func (world *World) EnterSection(ctx context.Context, destination content.Encoun
 		if !met {
 			return fmt.Errorf("section link prerequisites are not committed")
 		}
-		if err = world.checkDepartures(link.To); err != nil {
+		if err = world.checkDepartures(ctx, link.To); err != nil {
 			return err
 		}
 		return world.enterLevelSection(ctx, link.Anchor)

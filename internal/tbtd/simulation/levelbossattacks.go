@@ -23,6 +23,13 @@ type bossShot struct {
 	gravity    float64
 }
 
+// step is the fixed-tick trajectory used by both warning geometry and flight.
+func (shot *bossShot) step() Vector {
+	delta := Vector{X: shot.projectile.Velocity.X * TickSeconds, Y: shot.projectile.Velocity.Y*TickSeconds - shot.gravity*TickSeconds*TickSeconds/2}
+	shot.projectile.Velocity.Y -= shot.gravity * TickSeconds
+	return delta
+}
+
 // authoredMarkers samples one target for the entire release sequence. These
 // small geometry helpers are measured by the enclosing boss tick and view.
 func (boss *bossState) authoredMarkers(player Rect) []Vector {
@@ -71,6 +78,7 @@ func (boss *bossState) markedBounds() (Rect, bool) {
 	return bounds, true
 }
 
+// authoredDanger is per-tick geometry measured by the enclosing boss tick/view.
 func (boss *bossState) authoredDanger() []Rect {
 	if boss.stage != BossTelegraph && boss.stage != BossActive {
 		return nil
@@ -85,12 +93,21 @@ func (boss *bossState) authoredDanger() []Rect {
 		if boss.stage == BossTelegraph {
 			markers = boss.markers
 		}
-		origin := Vector{X: centerX(boss.bounds), Y: centerY(boss.bounds)}
-		target := markers[0]
-		// The corridor and impact envelope warn without relying on audio.
-		left, bottom := min(origin.X, target.X), min(origin.Y, target.Y)
+		shot := boss.authoredShot(markers[0])
+		position := shot.projectile.Position
+		left, right, bottom, top := position.X, position.X, position.Y, position.Y
+		// Bound the entire possible flight, including overshoot. Terrain and
+		// player impacts can shorten it, never extend it beyond this envelope.
+		// The shared step also bounds each swept segment between samples.
+		for range shot.projectile.Remaining {
+			delta := shot.step()
+			position.X += delta.X
+			position.Y += delta.Y
+			left, right = min(left, position.X), max(right, position.X)
+			bottom, top = min(bottom, position.Y), max(top, position.Y)
+		}
 		return []Rect{bounds, {X: left - bossTrajectoryWidth/2, Y: bottom - bossTrajectoryWidth/2,
-			Width: math.Abs(target.X-origin.X) + bossTrajectoryWidth, Height: math.Abs(target.Y-origin.Y) + bossTrajectoryWidth}}
+			Width: right - left + bossTrajectoryWidth, Height: top - bottom + bossTrajectoryWidth}}
 	}
 	if boss.stage == BossActive {
 		switch attack.Behavior {
@@ -186,10 +203,12 @@ func (world *World) authoredBossHits(ctx context.Context, from, to Rect) (_ []Da
 	return hits, nil
 }
 
-func (boss *bossState) releaseAuthoredShot() {
+// authoredShot is measured by the enclosing boss tick/view and supplies the
+// same initial trajectory to the warning and the physical projectile.
+func (boss *bossState) authoredShot(target Vector) bossShot {
 	attack := boss.authoredAttack()
 	origin := Vector{X: centerX(boss.bounds), Y: centerY(boss.bounds)}
-	dx, dy := boss.locked[0].X-origin.X, boss.locked[0].Y-origin.Y
+	dx, dy := target.X-origin.X, target.Y-origin.Y
 	length := math.Hypot(dx, dy)
 	if length < 1 {
 		dx, dy, length = -1, 0, 1
@@ -200,9 +219,13 @@ func (boss *bossState) releaseAuthoredShot() {
 		gravity = fecesGravity
 		velocity.Y += gravity * length / float64(attack.ProjectileSpeed) / 2
 	}
-	boss.shots = append(boss.shots, bossShot{projectile: ArenaProjectile{
+	return bossShot{projectile: ArenaProjectile{
 		ID: fmt.Sprintf("%s-%d-%d", attack.ID, boss.recovery, boss.elapsed), Attack: attack.ID,
-		Position: origin, Velocity: velocity, Remaining: bossShotLifetimeTicks}, damage: attack.Damage, gravity: gravity})
+		Position: origin, Velocity: velocity, Remaining: bossShotLifetimeTicks}, damage: attack.Damage, gravity: gravity}
+}
+
+func (boss *bossState) releaseAuthoredShot() {
+	boss.shots = append(boss.shots, boss.authoredShot(boss.locked[0]))
 }
 
 func (world *World) advanceAuthoredShots(ctx context.Context, from, to Rect) (_ []DamageHit, err error) {
@@ -212,8 +235,7 @@ func (world *World) advanceAuthoredShots(ctx context.Context, from, to Rect) (_ 
 	remaining := make([]bossShot, 0, len(world.boss.shots))
 	for _, shot := range world.boss.shots {
 		projectile := &shot.projectile
-		delta := Vector{X: projectile.Velocity.X * TickSeconds, Y: projectile.Velocity.Y*TickSeconds - shot.gravity*TickSeconds*TickSeconds/2}
-		projectile.Velocity.Y -= shot.gravity * TickSeconds
+		delta := shot.step()
 		dynamic := platformColliders(world.state.Platforms)
 		for index, area := range world.combat.protection {
 			dynamic = append(dynamic, Collider{ID: fmt.Sprintf("boss-protection-%d", index), Kind: ProjectileTarget, Bounds: area})

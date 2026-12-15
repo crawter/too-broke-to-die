@@ -252,14 +252,12 @@ type BossArena struct {
 	world *World
 }
 
-// NewBossArena binds an arena to a restored authored boss world.
+// NewBossArena binds an executor without changing the authored encounter state.
+// An arena may be rebound after section travel, including during combat.
 func NewBossArena(ctx context.Context, world *World) (_ *BossArena, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if world == nil || world.grid == nil || world.boss.spec == nil {
 		return nil, fmt.Errorf("boss world required")
-	}
-	if world.boss.stage != BossDormant && world.boss.stage != BossDefeated {
-		return nil, fmt.Errorf("boss arena must be bound at restoration")
 	}
 	return &BossArena{world: world}, nil
 }
