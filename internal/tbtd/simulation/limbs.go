@@ -10,6 +10,7 @@ import (
 	"slices"
 	"time"
 
+	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
@@ -66,7 +67,7 @@ type LimbView struct {
 	Channel     string
 	Remaining   uint64
 	ThrowPhase  CombatPhase
-	Invalid     string
+	Invalid     LimbRejectionCode
 }
 
 type limbChannel struct {
@@ -98,14 +99,20 @@ type limbState struct {
 	payloadHeld  bool
 	throwPending string
 	inTick       bool
-	invalid      string
+	invalid      LimbRejectionCode
 	targets      []Collider
+	evidence     []limbEvidence
+	proposal     EvidenceProposalID
+	savedAttempt campaign.Attempt
+	regenDue     bool
+	objectTick   bool
 }
 
 func cloneLimbs(state limbState) limbState {
 	state.objects = slices.Clone(state.objects)
 	state.events = slices.Clone(state.events)
 	state.targets = slices.Clone(state.targets)
+	state.evidence = slices.Clone(state.evidence)
 	return state
 }
 
@@ -155,6 +162,9 @@ func (world *World) LimbView(ctx context.Context) LimbView {
 	if state.throw.object != "" && state.throw.attack == world.combat.attack.ID {
 		phase = world.combat.attack.Phase
 	}
+	if len(state.evidence) != 0 {
+		state.invalid = RegenEvidenceUnsaved
+	}
 	return LimbView{Attached: world.motion.limbs, Selected: selected, Generation: generation, Carried: state.carried, LimbPayload: state.payload, Objects: state.objects, Events: state.events, Channel: state.channel.kind, Remaining: remaining, ThrowPhase: phase, Invalid: state.invalid}
 }
 
@@ -198,6 +208,7 @@ func (world *World) StepLimbs(ctx context.Context, command LimbCommand) (err err
 	world.initLimbs()
 	world.limbs.events = nil
 	world.limbs.invalid = ""
+	world.captureLimbEvidence(ctx)
 	world.limbs.targets = slices.Clone(command.Targets)
 	if world.motion.action != FreeAction && world.state.Tick >= world.motion.actionUntil {
 		world.motion.action = FreeAction
@@ -207,6 +218,12 @@ func (world *World) StepLimbs(ctx context.Context, command LimbCommand) (err err
 	world.limbs.inTick = true
 	if err = world.StepCombat(ctx, command.Combat); err != nil {
 		return err
+	}
+	world.captureLimbEvidence(ctx)
+	if !world.limbs.objectTick {
+		if err = world.finishRegeneration(ctx); err != nil {
+			return err
+		}
 	}
 	world.cancelInterruptedLimbAction(ctx, PlayerCommand{})
 	world.limbs.targets = nil
@@ -362,6 +379,11 @@ func (world *World) startLimbChannel(ctx context.Context, command PlayerCommand,
 		}
 		socket = state.objects[index].Socket
 	case "regenerate":
+		world.captureLimbEvidence(ctx)
+		if len(state.evidence) != 0 {
+			state.invalid = RegenEvidenceUnsaved
+			return
+		}
 		if world.motion.limbs == AllLimbs {
 			state.invalid = "no_missing_limbs"
 			return
@@ -435,7 +457,7 @@ func (world *World) interactLimb(ctx context.Context, command PlayerCommand) {
 	best, distance := -1, math.Inf(1)
 	body := world.state.Player.Bounds
 	for i, object := range state.objects {
-		if !world.limbReachable(object) || object.Generation != state.generation || world.motion.limbs&socketMask(object.Socket) != 0 {
+		if world.limbEvidenceProtected(object.ID) || !world.limbReachable(object) || object.Generation != state.generation || world.motion.limbs&socketMask(object.Socket) != 0 {
 			continue
 		}
 		d := world.limbDistance(object)
@@ -547,13 +569,13 @@ func (world *World) advanceLimbActions(ctx context.Context) (err error) {
 				state.events = append(state.events, LimbEvent{Kind: "replaced", Socket: channel.socket, Object: channel.object}, LimbEvent{Kind: "capability", Socket: channel.socket})
 			}
 		case "regenerate":
-			state.objects = nil
-			state.carried, state.payload = "", false
-			state.generation++
-			if err = world.SetPlayerLimbs(ctx, AllLimbs); err != nil {
-				return err
+			// Holder impacts settle later in the tick and must precede the guard.
+			state.regenDue = true
+			if !world.evidenceCanSettle() {
+				if err = world.finishRegeneration(ctx); err != nil {
+					return err
+				}
 			}
-			state.events = append(state.events, LimbEvent{Kind: "regenerated"}, LimbEvent{Kind: "capability"})
 		}
 		state.channel = limbChannel{}
 	}

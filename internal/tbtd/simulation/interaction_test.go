@@ -392,11 +392,13 @@ func TestAuthoredUtilityPaddleAndRegeneration(t *testing.T) {
 		objectTick(t, world, PlayerCommand{})
 	}
 	objectTick(t, world, PlayerCommand{Aim: Vector{X: 1, Y: 0.5}, Edges: []PlayerEdge{press(settings.Throw)}})
+	var receiver PuzzleObject
 	latched := false
 	for i := 0; i < 100; i++ {
 		objectTick(t, world, PlayerCommand{})
 		for _, object := range world.Objects(ctx) {
-			if object.Kind == ObjectPaddle && object.Latched {
+			if object.Kind == ObjectPaddle && object.Latched && object.ID == string(world.service.roles[content.RolePaddle]) {
+				receiver = object
 				latched = true
 			}
 		}
@@ -407,9 +409,13 @@ func TestAuthoredUtilityPaddleAndRegeneration(t *testing.T) {
 	if !latched {
 		t.Fatalf("authored paddle did not latch: %+v %+v", world.Objects(ctx), world.LimbView(ctx))
 	}
-	limb := world.LimbView(ctx).Objects[0]
-	if limb.Airborne || limb.Position.Y > 81 {
-		t.Fatalf("paddle did not release limb onto reachable support: %+v", limb)
+	before := world.LimbView(ctx)
+	if len(before.Objects) != 1 {
+		t.Fatalf("receiver did not retain exactly one limb: %+v", before)
+	}
+	limb := before.Objects[0]
+	if limb.Airborne || limb.Damaging || limb.Carried || limb.Velocity != (Vector{}) || limb.Position.X < receiver.Bounds.X || limb.Position.X > receiver.Bounds.X+receiver.Bounds.Width || limb.Position.Y < receiver.Bounds.Y || limb.Position.Y > receiver.Bounds.Y+receiver.Bounds.Height {
+		t.Fatalf("limb did not settle inside the bound receiver: %+v, receiver %+v", limb, receiver)
 	}
 	// Wait for the throw recovery before starting regeneration.
 	for world.state.Tick < world.motion.actionUntil {
@@ -419,13 +425,19 @@ func TestAuthoredUtilityPaddleAndRegeneration(t *testing.T) {
 	for i := 1; i < 180; i++ {
 		objectTick(t, world, PlayerCommand{})
 	}
-	if len(world.LimbView(ctx).Objects) != 0 {
-		t.Fatal("regeneration retained the detached limb")
+	after := world.LimbView(ctx)
+	if len(after.Objects) != 1 || after.Objects[0] != limb || after.Invalid != RegenEvidenceUnsaved || after.Attached != AllLimbs&^LeftArm || after.Generation != before.Generation || after.Channel != "" {
+		t.Fatalf("unsaved receiver evidence was not protected: %+v", after)
 	}
+	receiverPreserved := false
 	for _, object := range world.Objects(ctx) {
-		if object.Kind == ObjectPaddle && !object.Latched {
-			t.Fatal("regeneration erased authored paddle evidence")
+		if object.ID == receiver.ID {
+			receiverPreserved = object == receiver
+			break
 		}
+	}
+	if !receiverPreserved {
+		t.Fatalf("refused regeneration changed or removed the bound receiver: %+v", world.Objects(ctx))
 	}
 }
 

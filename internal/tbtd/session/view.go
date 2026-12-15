@@ -10,6 +10,7 @@ import (
 
 	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
+	"too-broke-to-die/internal/tbtd/simulation"
 )
 
 // AppState names an application state, not a renderer screen object.
@@ -255,6 +256,9 @@ type PlayerView struct {
 
 	// RejectionID is the catalogue identity for the last rejected action.
 	RejectionID content.PresentationID
+
+	// RejectionCode is the simulation reason, independent of visible text.
+	RejectionCode simulation.LimbRejectionCode
 
 	Action string
 

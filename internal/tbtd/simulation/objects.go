@@ -208,9 +208,14 @@ func (world *World) latchGate(ctx context.Context, plateID string) (err error) {
 
 // ResetObjects restores temporary puzzle state for an explicit attempt reset.
 // Durable certified openings remain open and campaign records are untouched.
+// Unsaved bound evidence requires the acknowledged service attempt transition.
 func (world *World) ResetObjects(ctx context.Context) {
 	defer mon.Task()(&ctx)(nil)
 	if world == nil {
+		return
+	}
+	world.captureLimbEvidence(ctx)
+	if len(world.limbs.evidence) != 0 {
 		return
 	}
 	for i := range world.objects.items {
@@ -677,7 +682,14 @@ func (world *World) resolveObjectImpacts(ctx context.Context, before limbState) 
 				limb := &world.limbs.objects[index]
 				object.Active, object.Latched = true, true
 				world.objects.events = append(world.objects.events, InteractionEvent{Kind: "paddle_latched", Target: object.ID, Position: limb.Position})
-				// The paddle is a projectile target, not a support surface.
+				if world.evidenceCanSettle() && object.ID == string(world.service.roles[content.RolePaddle]) {
+					limb.Position = Vector{X: centerX(object.Bounds), Y: centerY(object.Bounds)}
+					limb.Airborne, limb.Damaging = false, false
+					limb.Velocity = Vector{}
+					world.protectLimbEvidence(limb.ID, object.ID)
+					continue
+				}
+				// An unbound paddle is a projectile target, not a holder.
 				// Sweep a tiny body so only real supporting terrain catches it.
 				impact, found, sweepErr := world.Sweep(ctx, Rect{X: limb.Position.X, Y: limb.Position.Y, Width: Tolerance, Height: Tolerance}, Vector{Y: -10000}, SweepOptions{})
 				if sweepErr != nil {

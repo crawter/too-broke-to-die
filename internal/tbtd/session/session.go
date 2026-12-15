@@ -112,6 +112,10 @@ type pendingProgress struct {
 
 	digest string
 
+	evidenceAttempt campaign.Attempt
+
+	evidenceProposal simulation.EvidenceProposalID
+
 	elapsed time.Duration
 }
 
