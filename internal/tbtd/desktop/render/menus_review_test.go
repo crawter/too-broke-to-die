@@ -73,8 +73,8 @@ func TestActiveLayoutKeepsCaptionsAndPanelsInsideSafeArea(t *testing.T) {
 		if err := ui.SetSettings(ctx, values); err != nil {
 			t.Fatal(err)
 		}
-		screen := Screen{Emergency: "Опасность", Boss: []string{"Босс", "Здоровье"}, Captions: []string{"Первый звук", "Второй звук"}, Notice: "Последствия"}
-		rows, err := ui.ActiveLayout(ctx, screen, []string{"Здоровье", "Конечности"}, []string{"Зачтено", "Долг"}, measure)
+		screen := Screen{Warning: "Danger", Boss: []string{"Boss", "Health"}, Captions: []string{"First sound", "Second sound"}, Notice: "Saved"}
+		rows, err := ui.ActiveLayout(ctx, screen, []string{"Health", "Limbs"}, []string{"Saved", "Tickets"}, measure)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -91,7 +91,7 @@ func TestActiveLayoutKeepsCaptionsAndPanelsInsideSafeArea(t *testing.T) {
 				}
 			}
 		}
-		for _, text := range []string{"Первый звук", "Второй звук", "Опасность", "Босс", "Здоровье", "Зачтено", "Последствия"} {
+		for _, text := range []string{"First sound", "Second sound", "Danger", "Boss", "Health", "Saved"} {
 			if !seen[text] {
 				t.Fatalf("size %d missing %q", size, text)
 			}
@@ -109,14 +109,14 @@ func TestActiveCaptionWarningSurvivesFeedbackPaging(t *testing.T) {
 	}
 	ui.activePage = 2
 	measure := func(text string, size float64) float64 { return float64(utf8.RuneCountInString(text)) * size * .5 }
-	screen := Screen{CaptionPriority: 1, Captions: []string{"Опасность", "Звук один", "Звук два", "Звук три", "Звук четыре", "Звук пять"}}
+	screen := Screen{CaptionPriority: 1, Captions: []string{"Danger", "Sound one", "Sound two", "Sound three", "Sound four", "Sound five"}}
 	rows, err := ui.ActiveLayout(ctx, screen, nil, nil, measure)
 	if err != nil {
 		t.Fatal(err)
 	}
 	found := false
 	for _, row := range rows {
-		found = found || row.Text == "Опасность"
+		found = found || row.Text == "Danger"
 	}
 	if !found {
 		t.Fatal("feedback page displaced live warning")

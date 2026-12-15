@@ -22,7 +22,7 @@ func TestLostAcknowledgmentRecoveryWithUnavailablePredecessor(t *testing.T) {
 			store, files, service, path, initial := revisionStore(t)
 			_, _, manifest := fixture(t)
 			initialize(t, store, initial)
-			active := prepare(t, service, initial.Snapshot, campaign.Transition{Attempt: &campaign.AttemptChange{Action: campaign.AttemptAccept, Deed: "D-HOS-SUP-01"}})
+			active := prepare(t, service, initial.Snapshot, campaign.Transition{Attempt: &campaign.AttemptChange{Action: campaign.AttemptAccept, Deed: "t-freight-quay"}})
 			first, err := commitTest(t.Context(), store, 0, session.OperationID{Event: "accept", Sequence: 1}, active)
 			if err != nil {
 				t.Fatal(err)
@@ -43,9 +43,9 @@ func TestLostAcknowledgmentRecoveryWithUnavailablePredecessor(t *testing.T) {
 			if predecessor == "" {
 				t.Fatal("predecessor slot not found")
 			}
-			event := candidate(t, manifest, "D-HOS-SUP-01", 1)
-			proposal := prepare(t, service, active, campaign.Transition{Certification: &campaign.CertificationCandidate{Completed: true, Event: event}, Death: campaign.DeathGameplay, DeathDetail: "hazard"})
-			operation := session.OperationID{Event: "D-HOS-SUP-01", Sequence: 2}
+			event := candidate(t, manifest, "t-freight-quay", 1)
+			proposal := prepare(t, service, active, campaign.Transition{Certification: &campaign.CertificationCandidate{Completed: true, Event: event}})
+			operation := session.OperationID{Event: "t-freight-quay", Sequence: 2}
 			files.stage = "acknowledgment"
 			pending, err := store.Commit(t.Context(), 1, first.PayloadDigest, operation, proposal)
 			if !errors.Is(err, errInjected) || pending.Status != session.StorageAmbiguous {
@@ -67,7 +67,7 @@ func TestLostAcknowledgmentRecoveryWithUnavailablePredecessor(t *testing.T) {
 					t.Fatal(err)
 				}
 				if damage == "too-new" {
-					env.Schema = SchemaVersion + 1
+					env.Schema = ProductSchemaVersion + 1
 				} else {
 					env.Compatibility.ManifestDigest = strings.Repeat("b", 64)
 				}
@@ -141,7 +141,7 @@ func TestLostAcknowledgmentRecoveryWithUnavailablePredecessor(t *testing.T) {
 			if !errors.Is(err, session.StorageConflict) || result.Status != session.StorageConflicting {
 				t.Fatalf("changed identity accepted: %#v %v", result, err)
 			}
-			changed := prepare(t, service, active, campaign.Transition{Certification: &campaign.CertificationCandidate{Completed: true, Event: event}, Death: campaign.DeathGameplay, DeathDetail: "different hazard"})
+			changed := prepare(t, service, active, campaign.Transition{Attempt: &campaign.AttemptChange{Action: campaign.AttemptReset, Deed: "t-freight-quay"}})
 			result, err = restarted.Commit(t.Context(), 1, first.PayloadDigest, operation, changed)
 			if !errors.Is(err, session.StorageConflict) || result.Status != session.StorageConflicting {
 				t.Fatalf("changed payload accepted: %#v %v", result, err)
@@ -158,7 +158,7 @@ func TestLostAcknowledgmentRecoveryWithUnavailablePredecessor(t *testing.T) {
 				t.Fatalf("failed flush acknowledged: %#v %v", result, err)
 			}
 			result, err = restarted.Commit(t.Context(), 1, first.PayloadDigest, operation, proposal)
-			if err != nil || result.Status != session.StorageSucceeded || result.PayloadDigest != pending.PayloadDigest || result.Revision.Snapshot.Credits() != 1 || result.Revision.Snapshot.Data(t.Context()).DebtCents != 4999 || len(result.Revision.Snapshot.Data(t.Context()).Incidents) != 1 {
+			if err != nil || result.Status != session.StorageSucceeded || result.PayloadDigest != pending.PayloadDigest || result.Revision.Snapshot.Credits() != 1 || len(result.Revision.Snapshot.Data(t.Context()).Receipts) != 1 {
 				t.Fatalf("installed result not resolved exactly once: %#v %v", result, err)
 			}
 			repeated, err := restarted.Commit(t.Context(), 1, first.PayloadDigest, operation, proposal)
@@ -177,9 +177,10 @@ func TestLostAcknowledgmentRecoveryWithUnavailablePredecessor(t *testing.T) {
 			} else if err != nil || !bytes.Equal(actual, damaged) {
 				t.Fatalf("damaged predecessor changed: %v", err)
 			}
-			next, nextID := deathProposal(t, service, proposal, "next death")
+			next := prepare(t, service, proposal, campaign.Transition{Checkpoint: "quay-out"})
+			nextID := session.OperationID{Event: "next-checkpoint", Sequence: 3}
 			result, err = restarted.Commit(t.Context(), 2, pending.PayloadDigest, nextID, next)
-			if err != nil || result.Status != session.StorageSucceeded || result.Revision.Number != 3 || result.Revision.Snapshot.Credits() != 1 || result.Revision.Snapshot.Data(t.Context()).DebtCents != 9998 {
+			if err != nil || result.Status != session.StorageSucceeded || result.Revision.Number != 3 || result.Revision.Snapshot.Credits() != 1 || result.Revision.Snapshot.Data(t.Context()).OperationSequence != 3 {
 				t.Fatalf("next operation after recovery: %#v %v", result, err)
 			}
 			if damage == "corrupt" {

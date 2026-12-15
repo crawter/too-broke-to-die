@@ -70,10 +70,7 @@ func NewWithLevels(ctx context.Context, owner *campaign.Campaign, manifest *cont
 func (service *Service) newWorld(ctx context.Context, snapshot campaign.Snapshot) (_ *simulation.World, err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	if service.levels != nil {
-		return simulation.NewLevelWorld(ctx, service.campaign, service.manifest, snapshot)
-	}
-	return simulation.NewWorld(ctx, service.campaign, service.manifest, snapshot, service.bays, nil)
+	return simulation.NewLevelWorld(ctx, service.campaign, service.manifest, snapshot)
 }
 
 func (service *Service) restoreLevel(ctx context.Context) (err error) {
@@ -294,6 +291,9 @@ func (service *Service) acknowledgeLevel(ctx context.Context, data ProgressResul
 	service.committed, service.revision, service.digest = input.Proposal, data.Revision, data.PayloadDigest
 	service.pending, service.failure, service.save = nil, "", SaveConfirmed
 	service.events = []SemanticEvent{{Kind: "saved", Durable: true, Revision: data.Revision, Operation: input.Operation}}
+	if pending.choice != "" && pending.choice != RetrySave {
+		service.notice = "Already saved: " + pending.label
+	}
 	if service.policy.State() == StateError {
 		if err = service.policy.Transition(ctx, RetryOperation, ""); err != nil {
 			return err

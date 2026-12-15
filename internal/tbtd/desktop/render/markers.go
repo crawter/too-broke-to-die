@@ -8,6 +8,7 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
 )
@@ -33,22 +34,24 @@ const (
 
 func markerFor(marker session.WorldMarker) markerShape {
 	switch marker.Kind {
-	case "danger":
-		switch marker.State {
-		case "active":
+	case "danger", "hazard":
+		switch marker.Key {
+		case content.StateActive:
 			return shapeActive
-		case "dormant":
+		case content.StateWaiting:
 			return shapeDormant
-		case "inactive":
+		case content.StateRefuge:
 			return shapeSafe
-		default:
+		case content.StateTelegraph:
 			return shapeSerrated
+		default:
+			return ""
 		}
 	case "immune":
 		return shapeHatch
 	case "refuge":
 		return shapeDoorway
-	case "interaction", "limb":
+	case "interaction", "interact", "limb", "object", "actor":
 		return shapeCorners
 	case "receptor":
 		return shapeRing
@@ -56,11 +59,19 @@ func markerFor(marker session.WorldMarker) markerShape {
 		return shapeArrow
 	case "smear":
 		return shapeWave
-	case "boss":
-		if marker.Label == "ЗАЩИТА" {
+	case "boss", "evidence", "gate", "recovery":
+		switch marker.Key {
+		case content.StateProtected:
 			return shapeHatch
+		case content.StateExposed:
+			return shapeBroken
+		case content.StateRefuge, content.StateSaved, content.StateDefeated:
+			return shapeDoorway
+		case content.StatePending:
+			return shapeRing
+		default:
+			return shapeCorners
 		}
-		return shapeBroken
 	case "relay":
 		return shapeDiamond
 	}

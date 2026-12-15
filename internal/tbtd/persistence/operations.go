@@ -51,14 +51,11 @@ func (store *Revisions) Commit(ctx context.Context, expected uint64, expectedDig
 			err = fmt.Errorf("%w: another operation is unresolved", errConflict())
 			return resultForError(err), err
 		}
-		candidate := pending.revision
-		candidate.Compatibility = store.codec.current
-		candidate.Snapshot = proposal
-		_, checked, encodeErr := store.codec.Encode(ctx, candidate)
+		matches, encodeErr := store.codec.matchesProposal(ctx, pending.revision, proposal)
 		if encodeErr != nil && ctx.Err() != nil {
 			return CommitResult{Status: session.StorageAmbiguous, Code: storageCode(encodeErr), PayloadDigest: pending.revision.PayloadDigest}, encodeErr
 		}
-		if encodeErr != nil || checked.PayloadDigest != pending.revision.PayloadDigest {
+		if encodeErr != nil || !matches {
 			err = fmt.Errorf("%w: changed pending payload", errConflict())
 			return resultForError(err), err
 		}
@@ -79,8 +76,10 @@ func (store *Revisions) Commit(ctx context.Context, expected uint64, expectedDig
 		err = fmt.Errorf("%w: proposal identity", errConflict())
 		return conflictAt(base), err
 	}
-	// A lost acknowledgment can be retried after restarting the store. Build
-	// the same payload from the installed metadata and compare its exact digest.
+	// A lost acknowledgment can be retried after restarting the store. Compare
+	// canonical encodings of the exact snapshots, so optional empty schema-2
+	// fields do not change proposal identity. Confirm the original installed
+	// bytes and return their digest without rewriting the revision.
 	if base.Number == expected+1 && base.Operation == operation {
 		predecessor := inspection.Slots[1-selected]
 		if predecessor.Err == nil {
@@ -99,14 +98,11 @@ func (store *Revisions) Commit(ctx context.Context, expected uint64, expectedDig
 				return conflictAt(base), err
 			}
 		}
-		candidate := base
-		candidate.Compatibility = store.codec.current
-		candidate.Snapshot = proposal
-		_, checked, encodeErr := store.codec.Encode(ctx, candidate)
+		matches, encodeErr := store.codec.matchesProposal(ctx, base, proposal)
 		if encodeErr != nil && ctx.Err() != nil {
 			return resultForError(encodeErr), encodeErr
 		}
-		if encodeErr != nil || checked.PayloadDigest != base.PayloadDigest {
+		if encodeErr != nil || !matches {
 			err = fmt.Errorf("%w: changed committed payload", errConflict())
 			return conflictAt(base), err
 		}
@@ -260,42 +256,15 @@ func extendsHistory(ctx context.Context, before, after campaign.Snapshot) bool {
 		len(next.Progress) < len(old.Progress) || !slices.Equal(old.Progress, next.Progress[:len(old.Progress)]) {
 		return false
 	}
-	if len(next.Receipts) < len(old.Receipts) || !reflect.DeepEqual(old.Receipts, next.Receipts[:len(old.Receipts)]) ||
-		len(next.Incidents) < len(old.Incidents) || !slices.Equal(old.Incidents, next.Incidents[:len(old.Incidents)]) ||
-		len(next.Narratives) < len(old.Narratives) || !slices.Equal(old.Narratives, next.Narratives[:len(old.Narratives)]) ||
+	if len(next.Receipts) < len(old.Receipts) || !slices.EqualFunc(old.Receipts, next.Receipts[:len(old.Receipts)], func(left, right campaign.Receipt) bool { return reflect.DeepEqual(left, right) }) ||
 		len(next.Defeated) < len(old.Defeated) || !slices.Equal(old.Defeated, next.Defeated[:len(old.Defeated)]) ||
-		len(next.EncounterEvents) < len(old.EncounterEvents) || !slices.Equal(old.EncounterEvents, next.EncounterEvents[:len(old.EncounterEvents)]) ||
-		len(next.Consequences) < len(old.Consequences) || !slices.Equal(old.Consequences, next.Consequences[:len(old.Consequences)]) ||
-		(old.Permit && !next.Permit) || (old.Consent && !next.Consent) ||
-		(old.Completed && !next.Completed) || (old.TableauAcknowledged && !next.TableauAcknowledged) {
+		(old.Completed && !next.Completed) {
 		return false
 	}
 	for _, attempt := range old.Attempts {
 		found := false
 		for _, current := range next.Attempts {
 			if current.Deed == attempt.Deed && current.Number >= attempt.Number {
-				found = true
-			}
-		}
-		if !found {
-			return false
-		}
-	}
-	for _, emergency := range old.Emergencies {
-		found := false
-		for _, current := range next.Emergencies {
-			if current.ID == emergency.ID && (current.Stage == emergency.Stage || (emergency.Stage == campaign.EmergencyActive && current.Stage == campaign.EmergencyAftermath)) {
-				found = true
-			}
-		}
-		if !found {
-			return false
-		}
-	}
-	for _, item := range old.CriticalItems {
-		found := false
-		for _, current := range next.CriticalItems {
-			if current.Item == item.Item && current.Acquired == item.Acquired && (item.Consumed.Sequence == 0 || current.Consumed == item.Consumed) {
 				found = true
 			}
 		}

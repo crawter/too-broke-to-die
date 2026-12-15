@@ -65,7 +65,7 @@ type Frame struct {
 	Settings settings.Audio
 }
 
-// New validates the authored manifest and loads shared audio plus group.
+// New validates the manifest and creates an empty, device-owned mixer.
 // The filesystem must confine symlinks (for example, os.Root.FS). On device
 // failure a non-nil mixer and AudioUnavailable are returned so the caller can
 // offer explicit silent play or retry. Content failure never permits a fallback.
@@ -77,12 +77,12 @@ func New(ctx context.Context, filesystem fs.FS, manifest *content.Manifest, thre
 	if err = content.ValidateManifest(ctx, filesystem, manifest, content.VerifyDevelopmentProxy); err != nil {
 		return nil, fmt.Errorf("%w: %w", session.ContentInvalid, err)
 	}
-	return newMixer(ctx, filesystem, manifest.Records, thread, group, &raylibDevice{})
+	return newMixer(ctx, filesystem, nil, thread, group, &raylibDevice{})
 }
 
 func newMixer(ctx context.Context, filesystem fs.FS, records []content.ManifestRecord, thread assets.ThreadID, group string, native device) (_ *Mixer, err error) {
 	defer mon.Task()(&ctx)(&err)
-	if filesystem == nil || thread == nil || thread() == 0 || native == nil || !validGroup(group) || len(records) == 0 {
+	if filesystem == nil || thread == nil || thread() == 0 || native == nil || !validGroup(group) {
 		return nil, fmt.Errorf("%w: invalid audio dependencies", session.ContentInvalid)
 	}
 	owned := make([]content.ManifestRecord, len(records))
@@ -139,7 +139,7 @@ func newMixer(ctx context.Context, filesystem fs.FS, records []content.ManifestR
 
 func validGroup(group string) bool {
 	switch group {
-	case "shared", "location-hos", "location-chu", "location-min", "location-ins", "ending":
+	case "shared":
 		return true
 	default:
 		return strings.HasPrefix(group, "level-") && content.ValidCampaignID(strings.TrimPrefix(group, "level-"))
@@ -189,6 +189,9 @@ func (mixer *Mixer) Update(ctx context.Context, view session.FrameView, frame Fr
 		mixer.captureStreamResults()
 		mixer.failed = true
 		return session.AudioUnavailable
+	}
+	if len(mixer.records) == 0 {
+		return nil
 	}
 	paused := data.State == session.StatePause || data.State == session.StateLedger || data.State == session.StateSaving || data.State == session.StateRestoring || data.State == session.StateError
 	if frame.Focused && !paused {
@@ -374,7 +377,7 @@ func (mixer *Mixer) playEvent(ctx context.Context, event session.SemanticEvent, 
 		return fmt.Errorf("%w: %s: no audio export", session.ContentInvalid, id)
 	}
 	priority := priorityFor(id)
-	chant := strings.HasPrefix(id, "VOC-TRE-")
+	chant := item.record.Kind == "vocal"
 	if chant {
 		if (mixer.hadChant && mixer.clock-mixer.lastChant < 4*time.Second) || mixer.foregroundChant() {
 			return nil

@@ -148,7 +148,7 @@ func newCache(ctx context.Context, filesystem fs.FS, records []content.ManifestR
 	if err = cache.loadFonts(ctx); err != nil {
 		return nil, err
 	}
-	if err = cache.replaceGroup(ctx, "shared", false); err != nil {
+	if err = cache.replaceGroup(ctx, "shared"); err != nil {
 		return nil, err
 	}
 	return cache, nil

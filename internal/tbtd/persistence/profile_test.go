@@ -44,14 +44,14 @@ func newProfileCampaign(t *testing.T, store *Store) session.ProgressResultData {
 	return result
 }
 
-func storyCommit(t *testing.T, service *campaign.Campaign, initial session.ProgressResultData) session.ProgressInput {
+func ticketCommit(t *testing.T, service *campaign.Campaign, initial session.ProgressResultData) session.ProgressInput {
 	t.Helper()
 	ctx := t.Context()
-	proposal, err := service.Prepare(ctx, initial.Snapshot, campaign.Transition{CampaignID: string(initial.Campaign), Sequence: 1, Story: &campaign.StoryChange{Action: campaign.StoryNarrative, Narrative: "NAR-01"}})
+	proposal, err := service.Prepare(ctx, initial.Snapshot, campaign.Transition{CampaignID: string(initial.Campaign), Sequence: 1, Attempt: &campaign.AttemptChange{Action: campaign.AttemptAccept, Deed: "t-freight-quay"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	return session.ProgressInput{ID: "story", Kind: session.CommitProgress, Campaign: initial.Campaign, ExpectedRevision: initial.Revision, ExpectedDigest: initial.PayloadDigest, Operation: session.OperationID{Event: "NAR-01", Sequence: 1}, Proposal: proposal}
+	return session.ProgressInput{ID: "story", Kind: session.CommitProgress, Campaign: initial.Campaign, ExpectedRevision: initial.Revision, ExpectedDigest: initial.PayloadDigest, Operation: session.OperationID{Event: "t-freight-quay", Sequence: 1}, Proposal: proposal}
 }
 
 func TestNewCampaignAndExplicitSelectorRecovery(t *testing.T) {
@@ -79,7 +79,7 @@ func TestNewCampaignAndExplicitSelectorRecovery(t *testing.T) {
 		t.Fatalf("selectors silently selected a campaign: %+v", active)
 	}
 	for _, candidate := range active.Candidates {
-		if candidate.Credits != 0 || candidate.Revision != 0 || candidate.Anchor != "ANC-PRO-01" {
+		if candidate.Credits != 0 || candidate.Revision != 0 || candidate.Anchor != "quay-start" {
 			t.Fatalf("fabricated candidate: %+v", candidate)
 		}
 	}
@@ -182,7 +182,7 @@ func TestCorruptionAndCompatibilityRecovery(t *testing.T) {
 		t.Run(damage, func(t *testing.T) {
 			store, service, path := profileFixture(t)
 			initial := newProfileCampaign(t, store)
-			input := storyCommit(t, service, initial)
+			input := ticketCommit(t, service, initial)
 			committed := store.processProgress(t.Context(), input)
 			if committed.Status != session.StorageSucceeded {
 				t.Fatalf("commit: %+v", committed)
@@ -236,10 +236,10 @@ func TestCorruptionAndCompatibilityRecovery(t *testing.T) {
 					t.Fatalf("bad recovery candidate: %+v", result.Candidates)
 				}
 				recovered := store.processProgress(t.Context(), session.ProgressInput{ID: "choose", Kind: session.LoadRevision, Campaign: initial.Campaign, ExpectedRevision: 0})
-				if recovered.Status != session.StorageSucceeded || recovered.Snapshot.Credits() != 0 || recovered.Snapshot.Data(t.Context()).DebtCents != 0 {
+				if recovered.Status != session.StorageSucceeded || recovered.Snapshot.Credits() != 0 || recovered.Snapshot.Data(t.Context()).Active != "" {
 					t.Fatalf("explicit recovery: %+v", recovered)
 				}
-				commit := store.processProgress(t.Context(), storyCommit(t, service, recovered))
+				commit := store.processProgress(t.Context(), ticketCommit(t, service, recovered))
 				if commit.Status != session.StorageSucceeded {
 					t.Fatalf("recovery commit: %+v", commit)
 				}
@@ -342,7 +342,7 @@ func TestNotInstalledResolutionAllowsOnlyOriginalRetry(t *testing.T) {
 		t.Fatal(err)
 	}
 	revisions.files = &faultFiles{Root: store.root, stage: "replacement"}
-	input := storyCommit(t, service, initial)
+	input := ticketCommit(t, service, initial)
 	ambiguous := store.processProgress(t.Context(), input)
 	if ambiguous.Status != session.StorageAmbiguous || ambiguous.RevisionKnown {
 		t.Fatalf("replacement failure published progress: %+v", ambiguous)
@@ -360,7 +360,7 @@ func TestNotInstalledResolutionAllowsOnlyOriginalRetry(t *testing.T) {
 	}
 	input.Kind = session.CommitProgress
 	committed := store.processProgress(t.Context(), input)
-	if committed.Status != session.StorageSucceeded || committed.Revision != 1 || committed.PayloadDigest != resolved.PayloadDigest || len(committed.Snapshot.Data(t.Context()).Narratives) != 1 {
+	if committed.Status != session.StorageSucceeded || committed.Revision != 1 || committed.PayloadDigest != resolved.PayloadDigest || len(committed.Snapshot.Data(t.Context()).Attempts) != 1 {
 		t.Fatalf("retry did not use original proposal: %+v", committed)
 	}
 }
@@ -373,7 +373,7 @@ func TestConfirmedReloadResolvesNotInstalledOperation(t *testing.T) {
 		t.Fatal(err)
 	}
 	revisions.files = &faultFiles{Root: store.root, stage: "replacement"}
-	input := storyCommit(t, service, initial)
+	input := ticketCommit(t, service, initial)
 	if got := store.processProgress(t.Context(), input); got.Status != session.StorageAmbiguous {
 		t.Fatalf("commit: %+v", got)
 	}
@@ -382,7 +382,7 @@ func TestConfirmedReloadResolvesNotInstalledOperation(t *testing.T) {
 		t.Fatalf("resolution: %+v", got)
 	}
 	loaded := store.processProgress(t.Context(), session.ProgressInput{ID: "confirmed-reload", Kind: session.LoadActive})
-	if loaded.Status != session.StorageSucceeded || loaded.Revision != 0 || loaded.Snapshot.Credits() != 0 || len(loaded.Snapshot.Data(t.Context()).Narratives) != 0 {
+	if loaded.Status != session.StorageSucceeded || loaded.Revision != 0 || loaded.Snapshot.Credits() != 0 || len(loaded.Snapshot.Data(t.Context()).Attempts) != 0 {
 		t.Fatalf("confirmed reload fabricated progress: %+v", loaded)
 	}
 }
@@ -395,7 +395,7 @@ func TestConfirmedDiscardRechecksBeforeAllowingReload(t *testing.T) {
 		t.Fatal(err)
 	}
 	revisions.files = &faultFiles{Root: store.root, stage: "replacement"}
-	input := storyCommit(t, service, initial)
+	input := ticketCommit(t, service, initial)
 	request, err := session.NewProgressRequest(t.Context(), input)
 	if err != nil {
 		t.Fatal(err)
@@ -435,7 +435,7 @@ func TestConfirmedDiscardRechecksBeforeAllowingReload(t *testing.T) {
 	}
 }
 
-func TestResolveAfterRestartDoesNotDuplicateDeath(t *testing.T) {
+func TestResolveAfterRestartDoesNotDuplicateAcceptance(t *testing.T) {
 	codec, service, _ := fixture(t)
 	path := t.TempDir()
 	store, err := Open(t.Context(), path, codec, 4, time.Second)
@@ -443,7 +443,7 @@ func TestResolveAfterRestartDoesNotDuplicateDeath(t *testing.T) {
 		t.Fatal(err)
 	}
 	initial := newProfileCampaign(t, store)
-	proposal, err := service.Prepare(t.Context(), initial.Snapshot, campaign.Transition{CampaignID: string(initial.Campaign), Sequence: 1, Death: campaign.DeathGameplay, DeathDetail: "hazard"})
+	proposal, err := service.Prepare(t.Context(), initial.Snapshot, campaign.Transition{CampaignID: string(initial.Campaign), Sequence: 1, Attempt: &campaign.AttemptChange{Action: campaign.AttemptAccept, Deed: "t-freight-quay"}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -472,13 +472,13 @@ func TestResolveAfterRestartDoesNotDuplicateDeath(t *testing.T) {
 	input.Kind = session.ResolveProgress
 	resolved := store.processProgress(t.Context(), input)
 	state := resolved.Snapshot.Data(t.Context())
-	if resolved.Status != session.StorageSucceeded || resolved.Revision != 1 || state.DebtCents != 4999 || len(state.Incidents) != 1 || resolved.Snapshot.Credits() != 0 {
-		t.Fatalf("restart resolution: %+v debt=%d incidents=%d", resolved, state.DebtCents, len(state.Incidents))
+	if resolved.Status != session.StorageSucceeded || resolved.Revision != 1 || state.Active != "t-freight-quay" || len(state.Attempts) != 1 || resolved.Snapshot.Credits() != 0 {
+		t.Fatalf("restart resolution: %+v", resolved)
 	}
 	input.Kind = session.CommitProgress
 	repeated := store.processProgress(t.Context(), input)
 	state = repeated.Snapshot.Data(t.Context())
-	if repeated.Status != session.StorageSucceeded || repeated.PayloadDigest != resolved.PayloadDigest || state.DebtCents != 4999 || len(state.Incidents) != 1 {
+	if repeated.Status != session.StorageSucceeded || repeated.PayloadDigest != resolved.PayloadDigest || state.Active != "t-freight-quay" || len(state.Attempts) != 1 {
 		t.Fatalf("retry duplicated death: %+v", repeated)
 	}
 }
@@ -491,7 +491,7 @@ func TestCommitConflictAndLostAcknowledgment(t *testing.T) {
 		t.Fatal(err)
 	}
 	revisions.ack = func() error { return errInjected }
-	input := storyCommit(t, service, initial)
+	input := ticketCommit(t, service, initial)
 	result := store.processProgress(t.Context(), input)
 	if result.Status != session.StorageAmbiguous || result.Snapshot.Credits() != 0 || result.RevisionKnown {
 		t.Fatalf("published unacknowledged revision: %+v", result)
@@ -502,7 +502,7 @@ func TestCommitConflictAndLostAcknowledgment(t *testing.T) {
 	}
 	changed := input
 	var prepareErr error
-	changed.Proposal, prepareErr = service.Prepare(t.Context(), initial.Snapshot, campaign.Transition{CampaignID: string(initial.Campaign), Sequence: 1, Death: campaign.DeathHeartAttack})
+	changed.Proposal, prepareErr = service.Prepare(t.Context(), initial.Snapshot, campaign.Transition{CampaignID: string(initial.Campaign), Sequence: 1, Checkpoint: "quay-out"})
 	if prepareErr != nil {
 		t.Fatal(prepareErr)
 	}
@@ -516,7 +516,7 @@ func TestCommitConflictAndLostAcknowledgment(t *testing.T) {
 	}
 	input.Kind = session.ResolveProgress
 	result = store.processProgress(t.Context(), input)
-	if result.Status != session.StorageSucceeded || result.Revision != 1 || len(result.Snapshot.Data(t.Context()).Narratives) != 1 {
+	if result.Status != session.StorageSucceeded || result.Revision != 1 || len(result.Snapshot.Data(t.Context()).Attempts) != 1 {
 		t.Fatalf("lost acknowledgment: %+v", result)
 	}
 	revisions.ack = nil
@@ -595,7 +595,7 @@ func TestSelectorFenceSurvivesFailedSettlementAndBothRearms(t *testing.T) {
 				}
 			}
 			selected := reopened.processProgress(t.Context(), session.ProgressInput{ID: "choose", Kind: session.SelectCampaign, Campaign: first.Campaign})
-			if selected.Status != session.StorageSucceeded || selected.Campaign != first.Campaign || selected.Snapshot.Credits() != 0 || selected.Snapshot.Data(t.Context()).DebtCents != 0 {
+			if selected.Status != session.StorageSucceeded || selected.Campaign != first.Campaign || selected.Snapshot.Credits() != 0 || selected.Snapshot.Data(t.Context()).Active != "" {
 				t.Fatalf("explicit recovery: %+v", selected)
 			}
 		})

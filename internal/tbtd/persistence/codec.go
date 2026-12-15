@@ -59,7 +59,7 @@ func (codec *Codec) Encode(ctx context.Context, revision Revision) (_ []byte, _ 
 	guidance := revision.Guidance
 	guidance.Tutorials = slices.Clone(guidance.Tutorials)
 	slices.Sort(guidance.Tutorials)
-	value := payload{State: state, Operation: operation{Event: revision.Operation.Event, Sequence: revision.Operation.Sequence}, Recovery: recovery{Location: plan.Location, Anchor: plan.Anchor, Mode: plan.State, SceneEntry: plan.SceneEntry}, Guidance: guidance, Metadata: revision.Metadata}
+	value := payload{State: state, Operation: operation{Event: revision.Operation.Event, Sequence: revision.Operation.Sequence}, Recovery: recovery{Location: plan.Location, Anchor: plan.Anchor, Mode: plan.State}, Guidance: guidance, Metadata: revision.Metadata}
 	for _, id := range revision.Operations {
 		value.Operations = append(value.Operations, operation{Event: id.Event, Sequence: id.Sequence})
 	}
@@ -87,6 +87,28 @@ func (codec *Codec) Encode(ctx context.Context, revision Revision) (_ []byte, _ 
 		return nil, Revision{}, err
 	}
 	return encoded, checked, nil
+}
+
+// matchesProposal compares complete revisions in the current canonical format.
+// Optional empty wire fields do not change snapshot identity; the installed
+// revision retains its original bytes and digest for acknowledgment.
+func (codec *Codec) matchesProposal(ctx context.Context, saved Revision, proposal campaign.Snapshot) (_ bool, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	candidate := saved
+	candidate.Compatibility = codec.current
+	candidate.Snapshot = proposal
+	_, checked, err := codec.Encode(ctx, candidate)
+	if err != nil {
+		return false, err
+	}
+
+	saved.Compatibility = codec.current
+	_, normalized, err := codec.Encode(ctx, saved)
+	if err != nil {
+		return false, err
+	}
+	return checked.PayloadDigest == normalized.PayloadDigest, nil
 }
 
 // Decode checks exactly one bounded revision. It never consults another slot,
@@ -179,7 +201,7 @@ func (codec *Codec) Decode(ctx context.Context, encoded []byte) (_ Revision, err
 	if err = restoreOrder(ctx, &value.State, value.Order); err != nil {
 		return fail(err)
 	}
-	// Failed work is transient; a stored failure incident remains durable.
+	// Partial attempt evidence is transient and cannot be restored as saved work.
 	for _, attempt := range value.State.Attempts {
 		if attempt.Failed != "" {
 			return fail(fmt.Errorf("transient attempt work in revision"))
@@ -202,7 +224,7 @@ func (codec *Codec) Decode(ctx context.Context, encoded []byte) (_ Revision, err
 	if err != nil {
 		return fail(err)
 	}
-	if value.Recovery != (recovery{Location: plan.Location, Anchor: plan.Anchor, Mode: plan.State, SceneEntry: plan.SceneEntry}) {
+	if value.Recovery != (recovery{Location: plan.Location, Anchor: plan.Anchor, Mode: plan.State}) {
 		return fail(fmt.Errorf("recovery does not match campaign"))
 	}
 	return Revision{CampaignID: env.CampaignID, Number: env.Revision, Compatibility: env.Compatibility, Snapshot: snapshot, Operation: operationID, Operations: operations, Guidance: value.Guidance, Metadata: value.Metadata, PayloadDigest: env.PayloadDigest, PayloadLength: env.PayloadLength}, nil
@@ -298,16 +320,6 @@ func sorted[T any](ctx context.Context, items []T, less func(T, T) bool, preserv
 	return indexes
 }
 
-func occurrenceLess(left, right campaign.OccurrenceID) bool {
-	if left.CampaignID != right.CampaignID {
-		return left.CampaignID < right.CampaignID
-	}
-	if left.Sequence != right.Sequence {
-		return left.Sequence < right.Sequence
-	}
-	return left.Ordinal < right.Ordinal
-}
-
 func sortState(ctx context.Context, state *campaign.State, preserve bool) ordering {
 	defer mon.Task()(&ctx)(nil)
 	// Receipt ordinals are the authoritative certification chronology. Other
@@ -316,13 +328,8 @@ func sortState(ctx context.Context, state *campaign.State, preserve bool) orderi
 		return state.Receipts[i].Certification.Deed < state.Receipts[j].Certification.Deed
 	})
 	return ordering{
-		Consequences:    sorted(ctx, state.Consequences, func(a, b content.ConsequenceID) bool { return a < b }, true),
-		Emergencies:     sorted(ctx, state.Emergencies, func(a, b campaign.Emergency) bool { return a.ID < b.ID }, true),
-		Attempts:        sorted(ctx, state.Attempts, func(a, b campaign.Attempt) bool { return a.Deed < b.Deed }, preserve),
-		Defeated:        sorted(ctx, state.Defeated, func(a, b content.EncounterID) bool { return a < b }, preserve),
-		EncounterEvents: sorted(ctx, state.EncounterEvents, func(a, b campaign.EncounterEvent) bool { return a.Encounter < b.Encounter }, preserve),
-		Incidents:       sorted(ctx, state.Incidents, func(a, b campaign.Incident) bool { return occurrenceLess(a.ID, b.ID) }, preserve),
-		CriticalItems:   sorted(ctx, state.CriticalItems, func(a, b campaign.CriticalItemRecord) bool { return a.Item < b.Item }, preserve),
+		Attempts: sorted(ctx, state.Attempts, func(a, b campaign.Attempt) bool { return a.Deed < b.Deed }, preserve),
+		Defeated: sorted(ctx, state.Defeated, func(a, b content.EncounterID) bool { return a < b }, preserve),
 	}
 }
 
@@ -351,13 +358,11 @@ func restoreSlice[T any](ctx context.Context, items []T, indexes []int, required
 
 func restoreOrder(ctx context.Context, state *campaign.State, order ordering) (err error) {
 	defer mon.Task()(&ctx)(&err)
+	if len(order.ReservedConsequences) != 0 || len(order.ReservedEmergencies) != 0 || len(order.ReservedEncounterEvents) != 0 || len(order.ReservedIncidents) != 0 || len(order.ReservedCriticalItems) != 0 {
+		return fmt.Errorf("nonempty reserved ordering metadata")
+	}
+
 	sort.Slice(state.Receipts, func(i, j int) bool { return state.Receipts[i].Ordinal < state.Receipts[j].Ordinal })
-	if err = restoreSlice(ctx, state.Consequences, order.Consequences, true); err != nil {
-		return err
-	}
-	if err = restoreSlice(ctx, state.Emergencies, order.Emergencies, true); err != nil {
-		return err
-	}
 	required := state.LatestOperation != nil
 	if err = restoreSlice(ctx, state.Attempts, order.Attempts, required); err != nil {
 		return err
@@ -365,13 +370,7 @@ func restoreOrder(ctx context.Context, state *campaign.State, order ordering) (e
 	if err = restoreSlice(ctx, state.Defeated, order.Defeated, required); err != nil {
 		return err
 	}
-	if err = restoreSlice(ctx, state.EncounterEvents, order.EncounterEvents, required); err != nil {
-		return err
-	}
-	if err = restoreSlice(ctx, state.Incidents, order.Incidents, required); err != nil {
-		return err
-	}
-	return restoreSlice(ctx, state.CriticalItems, order.CriticalItems, required)
+	return nil
 }
 
 var rawType = reflect.TypeOf(json.RawMessage{})

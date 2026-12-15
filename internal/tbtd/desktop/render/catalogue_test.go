@@ -182,7 +182,6 @@ func TestInterfaceRejectsTypedNilCatalogues(t *testing.T) {
 		func() (*Interface, error) {
 			return NewLevelInterface(t.Context(), nil, ui.campaign, ui.sampler, ui.values)
 		},
-		func() (*Interface, error) { return NewInterface(t.Context(), nil, ui.campaign, ui.sampler, ui.values) },
 	} {
 		_, err := construct()
 		if err == nil {

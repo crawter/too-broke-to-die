@@ -21,6 +21,8 @@ import (
 )
 
 // renderStore is a storage-boundary fixture; session and world remain real.
+var _ session.ProgressStore = (*renderStore)(nil)
+
 type renderStore struct {
 	request session.ProgressRequest
 }
@@ -37,7 +39,15 @@ func (store *renderStore) Poll(ctx context.Context, id session.RequestID) (sessi
 func TestLiveSessionPreparationAndMissingHandoff(t *testing.T) {
 	ctx := context.Background()
 	fsys := os.DirFS("../../../..")
-	catalogue, err := content.LoadCampaign(ctx, fsys, "content/data/campaign.json", "content/data/ru-services.json")
+	set, err := content.LoadLevels(ctx, fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text, err := content.LoadEnglish(ctx, fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalogue, err := content.NewLevelCampaign(ctx, set)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -45,11 +55,7 @@ func TestLiveSessionPreparationAndMissingHandoff(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bays, err := content.LoadServiceBays(ctx, fsys, "content/data/encounters/templates.json", "content/data/encounters/variants.json", catalogue)
-	if err != nil {
-		t.Fatal(err)
-	}
-	service, err := session.New(ctx, owner, catalogue, bays, &renderStore{})
+	service, err := session.NewWithLevels(ctx, owner, catalogue, &renderStore{}, text)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,27 +79,14 @@ func TestLiveSessionPreparationAndMissingHandoff(t *testing.T) {
 	frame(session.FrameInput{})
 	selectAction("resume")
 	view := frame(session.FrameInput{Elapsed: 25 * time.Millisecond, Values: []session.ActionValue{{Action: settings.MoveRight, X: 1}}})
-	items, err := planWorld(ctx, view)
-	if err != nil || view.World.Background != "ART-PRO-01" || len(items) < 2 {
-		t.Fatalf("live world plan: %+v %v", view.World, err)
-	}
-	if err := validateScenery(view.World.Background, 1, view.World.Scenery); err == nil {
-		t.Fatal("missing authored room layout was accepted")
+	if _, err := planWorld(ctx, view); err == nil || !content.ErrInvalid.Has(err) {
+		t.Fatalf("missing asset handoff was accepted: %v", err)
 	}
 	if len(view.Entities) == 0 || len(view.Entities[0].Parts) != 0 {
 		t.Fatal("unexpected authored animation handoff on a media-free checkout")
 	}
-	foundPlayer := false
-	for _, item := range items {
-		if item.entity == "player" {
-			foundPlayer = true
-			if handoffErr := validateActorHandoff(ctx, item.asset, &view.Entities[0]); handoffErr == nil || !content.ErrInvalid.Has(handoffErr) {
-				t.Fatalf("missing player frame was accepted: %v", handoffErr)
-			}
-		}
-	}
-	if !foundPlayer {
-		t.Fatal("live player not planned")
+	for view.State == session.StateScene {
+		view = selectAction("scene_advance")
 	}
 	generation := view.World.Generation
 	view = frame(session.FrameInput{Focus: session.FocusLost, Elapsed: time.Second})
@@ -106,8 +99,8 @@ func TestLiveSessionPreparationAndMissingHandoff(t *testing.T) {
 	if view.State != session.StatePause || view.World.Generation == generation || view.World.Tick != 0 {
 		t.Fatalf("same-room recovery: %+v", view.World)
 	}
-	if _, err := planWorld(ctx, view); err != nil {
-		t.Fatal(err)
+	if _, err := planWorld(ctx, view); err == nil {
+		t.Fatal("recovery invented missing asset bindings")
 	}
 }
 
@@ -175,101 +168,6 @@ func TestCameraFramesAllLandingBounds(t *testing.T) {
 	}
 }
 
-func TestAuthoredBayLandingBoundsFit(t *testing.T) {
-	ctx := context.Background()
-	fsys := os.DirFS("../../../..")
-	campaign, err := content.LoadCampaign(ctx, fsys, "content/data/campaign.json", "content/data/ru-services.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	bays, err := content.LoadServiceBays(ctx, fsys, "content/data/encounters/templates.json", "content/data/encounters/variants.json", campaign)
-	if err != nil {
-		t.Fatal(err)
-	}
-	seen := make(map[string]bool)
-	for _, bay := range bays {
-		if seen[bay.Template.ID] {
-			continue
-		}
-		seen[bay.Template.ID] = true
-		for _, jump := range bay.Template.Jumps {
-			for _, terrain := range bay.Template.Terrain {
-				if terrain.ID != jump.Landing {
-					continue
-				}
-				area := terrain.Bounds
-				var camera Camera
-				if err := camera.FollowBounds(ctx, session.Point{X: jump.TakeoffX}, 0, 0, false, 0, []session.WorldRect{{X: area.X, Y: area.Y, Width: area.Width, Height: area.Height}}); err != nil {
-					t.Fatalf("%s/%s: %v", bay.Template.ID, jump.ID, err)
-				}
-			}
-		}
-		for _, jump := range bay.Safety.Jumps {
-			if jump.Target < 0 || jump.Target >= len(bay.Safety.Platforms) {
-				t.Fatal("invalid bypass target")
-			}
-			area := bay.Safety.Platforms[jump.Target]
-			var camera Camera
-			if err := camera.FollowBounds(ctx, session.Point{X: jump.Jump.TakeoffX}, 0, 0, false, 0, []session.WorldRect{{X: area.X, Y: area.Y, Width: area.Width, Height: area.Height}}); err != nil {
-				t.Fatalf("%s/%s: %v", bay.Template.ID, jump.Jump.ID, err)
-			}
-		}
-	}
-	if len(seen) != 4 {
-		t.Fatalf("expected four bay families, got %d", len(seen))
-	}
-}
-
-func TestBossAndPrologueLandingBounds(t *testing.T) {
-	ctx := context.Background()
-	fsys := os.DirFS("../../../..")
-	manifest, err := content.LoadCampaign(ctx, fsys, "content/data/campaign.json", "content/data/ru-services.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	bays, err := content.LoadServiceBays(ctx, fsys, "content/data/encounters/templates.json", "content/data/encounters/variants.json", manifest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	seen := make(map[content.LocationID]bool)
-	check := func(name string, platforms []content.Rect, jumps []content.BossJump) {
-		t.Helper()
-		for _, jump := range jumps {
-			if jump.Target < 0 || jump.Target >= len(platforms) {
-				t.Fatalf("%s: invalid target", name)
-			}
-			platform := platforms[jump.Target]
-			width := math.Min(160, platform.Width)
-			x := platform.X
-			if jump.Jump.Direction == -1 {
-				x += platform.Width - width
-			}
-			landing := session.WorldRect{X: x, Y: platform.Y + platform.Height, Width: width, Height: platform.Height}
-			var camera Camera
-			if err := camera.FollowBounds(ctx, session.Point{X: jump.Jump.TakeoffX}, 0, 0, false, 0, []session.WorldRect{landing}); err != nil {
-				t.Fatalf("%s/%s: %v", name, jump.Jump.ID, err)
-			}
-			if landing.X < camera.X-640 || landing.X+landing.Width > camera.X+640 {
-				t.Fatalf("%s/%s: clipped landing", name, jump.Jump.ID)
-			}
-		}
-	}
-	for _, bay := range bays {
-		if seen[bay.Institution.Location] {
-			continue
-		}
-		seen[bay.Institution.Location] = true
-		boss := bay.Institution.Boss
-		check(string(boss.Encounter), boss.Platforms, boss.Jumps)
-		for _, room := range bay.Institution.Prologue {
-			check(string(room.Encounter), room.Platforms, room.Jumps)
-		}
-	}
-	if len(seen) != 4 {
-		t.Fatalf("expected four institutions, got %d", len(seen))
-	}
-}
-
 func TestAnimationAndInterpolationUseCurrentState(t *testing.T) {
 	entity := session.EntityView{PreviousX: 0, X: 100, PreviousY: 2, Y: 10}
 	if got := interpolate(entity, 0.5); got.X != 50 || got.Y != 6 {
@@ -279,37 +177,37 @@ func TestAnimationAndInterpolationUseCurrentState(t *testing.T) {
 		t.Fatalf("clamped interpolation: %+v", got)
 	}
 	player := session.PlayerView{Grounded: true, Velocity: session.Point{X: 1}, Limbs: [4]bool{true, true, true, true}}
-	if got := playerClip(player); got != "AN-GRI-RUN" {
+	if got := playerClip(player); got != "AN-PLAYER-RUN" {
 		t.Fatal(got)
 	}
 	player.Limbs[2] = false
-	if got := playerClip(player); got != "AN-GRI-HOP" {
+	if got := playerClip(player); got != "AN-PLAYER-HOP" {
 		t.Fatal(got)
 	}
 	player.Limbs[3] = false
-	if got := playerClip(player); got != "AN-GRI-CRAWL" {
+	if got := playerClip(player); got != "AN-PLAYER-CRAWL" {
 		t.Fatal(got)
 	}
 	player.Action = "throw"
-	if got := playerClip(player); got != "AN-GRI-THROW" {
+	if got := playerClip(player); got != "AN-PLAYER-THROW" {
 		t.Fatal(got)
 	}
 	player.Action = "hurt"
-	if got := playerClip(player); got != "AN-GRI-HURT" {
+	if got := playerClip(player); got != "AN-PLAYER-HURT" {
 		t.Fatalf("interruption: %s", got)
 	}
 	player.Action = "interact"
 	player.Channel = "regenerate"
-	if got := playerClip(player); got != "AN-GRI-REGEN" {
+	if got := playerClip(player); got != "AN-PLAYER-REGEN" {
 		t.Fatal(got)
 	}
 	player.Action, player.SelectedSocket = "remove", "LIM-LL"
 	player.Limbs[0] = false
-	if got := playerClip(player); got != "AN-GRI-REMOVE" {
+	if got := playerClip(player); got != "AN-PLAYER-REMOVE" {
 		t.Fatalf("leg removal misidentified as teeth: %s", got)
 	}
 	player.SelectedSocket = "LIM-RA"
-	if got := playerClip(player); got != "AN-GRI-TEETH" {
+	if got := playerClip(player); got != "AN-PLAYER-TEETH" {
 		t.Fatalf("second arm removal: %s", got)
 	}
 }
@@ -317,7 +215,7 @@ func TestAnimationAndInterpolationUseCurrentState(t *testing.T) {
 func TestPlanUsesPreviewAndEssentialOrder(t *testing.T) {
 	ctx := context.Background()
 	data := session.FrameViewData{
-		World:    session.WorldView{Background: "ART-PRO-01", Fraction: 0.5, Terrain: []session.WorldRect{{Width: 20, Height: 10}}, Markers: []session.WorldMarker{{ID: "hazard", Kind: "danger"}, {ID: "safe", Kind: "refuge"}, {ID: "target", Kind: "interaction"}}},
+		World:    session.WorldView{Background: "bg-quay-back", Fraction: 0.5, Terrain: []session.WorldRect{{Width: 20, Height: 10}}, Markers: []session.WorldMarker{{ID: "hazard", Kind: "danger", Key: content.StateTelegraph}, {ID: "safe", Kind: "refuge"}, {ID: "target", Kind: "interaction"}}},
 		Player:   session.PlayerView{Action: "throw", AttackPhase: "windup"},
 		Entities: []session.EntityView{{ID: "player", Kind: "player", X: 100}},
 		Aim:      session.AimView{Visible: true, Trajectory: []session.Point{{X: 1, Y: 2}, {X: 3, Y: 4}}, HasImpact: true, Impact: session.Point{X: 3, Y: 4}, ImpactKind: "receptor"},
@@ -331,7 +229,7 @@ func TestPlanUsesPreviewAndEssentialOrder(t *testing.T) {
 			t.Fatal("essential feedback was buried under world layers")
 		}
 	}
-	if items[2].asset != "AN-GRI-THROW" || items[2].point.X != 50 || items[len(items)-1].shape != shapeRing {
+	if items[2].asset != "AN-PLAYER-THROW" || items[2].point.X != 50 || items[len(items)-1].shape != shapeRing {
 		t.Fatalf("wrong action, interpolation or impact: %+v", items)
 	}
 	data.Aim.Trajectory[0].X = 99
@@ -350,13 +248,13 @@ func TestPlanUsesPreviewAndEssentialOrder(t *testing.T) {
 
 func TestSceneryExportsAndCameraAlignment(t *testing.T) {
 	layers := []session.SceneryLayer{
-		{Asset: "ART-BAY-HOS-SUP", Export: 0, Depth: 0, Source: session.WorldRect{Width: 512, Height: 512}, Bounds: session.WorldRect{X: 0, Y: 0, Width: 256, Height: 256}},
-		{Asset: "ART-BAY-HOS-SUP", Export: 1, Depth: 2, Source: session.WorldRect{Width: 512, Height: 64}, Bounds: session.WorldRect{X: 256, Y: 0, Width: 256, Height: 32}},
+		{Asset: "terrain-quay", Export: 0, Depth: 0, Source: session.WorldRect{Width: 512, Height: 512}, Bounds: session.WorldRect{X: 0, Y: 0, Width: 256, Height: 256}},
+		{Asset: "terrain-quay", Export: 1, Depth: 2, Source: session.WorldRect{Width: 512, Height: 64}, Bounds: session.WorldRect{X: 256, Y: 0, Width: 256, Height: 32}},
 	}
-	if err := validateScenery("ART-BAY-HOS-SUP", 2, layers); err != nil {
+	if err := validateScenery("terrain-quay", 2, layers); err != nil {
 		t.Fatal(err)
 	}
-	if err := validateScenery("ART-BAY-HOS-SUP", 3, layers); err == nil {
+	if err := validateScenery("terrain-quay", 3, layers); err == nil {
 		t.Fatal("missing scenery export accepted")
 	}
 	var camera Camera
@@ -404,18 +302,27 @@ func TestTerrainEdgeUsesWorldTransform(t *testing.T) {
 
 func TestPlanIncludesDynamicBoundEntities(t *testing.T) {
 	ctx := context.Background()
-	data := session.FrameViewData{World: session.WorldView{Background: "ART-BAY-HOS-SUP", Fraction: 0.5}, Entities: []session.EntityView{
-		{ID: "trolley", Kind: "object", Asset: "ART-OBJ-HOS-SUP-TROLLEY", PreviousX: 100, X: 120, State: "broken"},
-		{ID: "adult", Kind: "rescue", Asset: "AN-RES-HOS-01-FOLLOW", PreviousX: 10, X: 30},
-		{ID: "boss", Kind: "boss", Asset: "AN-BOSS-HOS-A-PREP", X: 100},
+	data := session.FrameViewData{World: session.WorldView{Background: "terrain-quay", Fraction: 0.5}, Entities: []session.EntityView{
+		{ID: "trolley", Kind: "object", Asset: "item-crate-sealed", PreviousX: 100, X: 120, State: "broken"},
+		{ID: "adult", Kind: "rescue", Asset: "actor-following", PreviousX: 10, X: 30},
+		{ID: "boss", Kind: "boss", Asset: "boss-telegraph", X: 100},
 		{ID: "projectile", Kind: "projectile", Asset: "FX-FEC", X: 40},
+		{ID: "guard", Kind: "enemy", Asset: "char-bailiff-core", State: "telegraph", X: 200},
 	}}
 	items, err := planWorld(ctx, data)
-	if err != nil || len(items) != 5 {
+	if err != nil || len(items) != 6 {
 		t.Fatalf("dynamic plan: %+v %v", items, err)
 	}
-	if items[1].point.X != 110 || items[1].state != "broken" || items[2].point.X != 20 || items[3].asset != "AN-BOSS-HOS-A-PREP" || items[4].asset != "FX-FEC" {
+	if items[1].point.X != 110 || items[1].state != "broken" || items[2].point.X != 20 || items[3].asset != "boss-telegraph" || items[4].asset != "FX-FEC" {
 		t.Fatalf("wrong dynamic assets or positions: %+v", items)
+	}
+	data.Entities[4].State = "defeated"
+	changed, err := planWorld(ctx, data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if items[5].asset != "char-bailiff-core" || changed[5].asset != "char-bailiff-core" || changed[5].state != "defeated" {
+		t.Fatal("renderer assembled an asset identity instead of consuming its binding")
 	}
 	data.Entities[0].Asset = ""
 	if _, err = planWorld(ctx, data); err == nil {
@@ -426,11 +333,12 @@ func TestPlanIncludesDynamicBoundEntities(t *testing.T) {
 func TestMissingProjectileAndLimbBindingsNameTheirVariants(t *testing.T) {
 	ctx := context.Background()
 	for _, entity := range []session.EntityView{
-		{ID: "shot", Kind: "projectile", Variant: "enemy:HOS:RNG"},
-		{ID: "arena-shot", Kind: "projectile", Variant: "arena:CHU-C"},
+		{ID: "guard", Kind: "enemy", Variant: "ranged"},
+		{ID: "shot", Kind: "projectile", Variant: "enemy:ranged"},
+		{ID: "arena-shot", Kind: "projectile", Variant: "arena:thrown-weight"},
 		{ID: "limb", Kind: "limb", Variant: "LIM-LA", State: "settled"},
 	} {
-		data := session.FrameViewData{World: session.WorldView{Background: "ART-PRO-01"}, Entities: []session.EntityView{entity}}
+		data := session.FrameViewData{World: session.WorldView{Background: "bg-quay-back"}, Entities: []session.EntityView{entity}}
 		_, err := planWorld(ctx, data)
 		if err == nil || !content.ErrInvalid.Has(err) || !strings.Contains(err.Error(), entity.Variant) || !strings.Contains(err.Error(), entity.ID) {
 			t.Fatalf("missing binding was not identified for %+v: %v", entity, err)
@@ -441,18 +349,18 @@ func TestMissingProjectileAndLimbBindingsNameTheirVariants(t *testing.T) {
 func TestMarkerShapesAndEffectLimits(t *testing.T) {
 	seen := make(map[markerShape]bool)
 	for _, kind := range []string{"danger", "refuge", "interaction", "receptor"} {
-		shape := markerFor(session.WorldMarker{Kind: kind})
+		shape := markerFor(session.WorldMarker{Kind: kind, Key: content.StateTelegraph})
 		if shape == "" || seen[shape] {
 			t.Fatalf("ambiguous marker %s: %s", kind, shape)
 		}
 		seen[shape] = true
 	}
-	if markerFor(session.WorldMarker{Kind: "boss", Label: "ЗАЩИТА"}) == markerFor(session.WorldMarker{Kind: "boss", Label: "УЯЗВИМ"}) || impactShape("terrain") == impactShape("receptor") || impactShape("invalid") == impactShape("receptor") {
+	if markerFor(session.WorldMarker{Kind: "boss", Key: content.StateProtected}) == markerFor(session.WorldMarker{Kind: "boss", Key: content.StateExposed}) || impactShape("terrain") == impactShape("receptor") || impactShape("invalid") == impactShape("receptor") {
 		t.Fatal("protection or impact distinctions lost")
 	}
 	phases := make(map[markerShape]bool)
-	for _, state := range []string{"dormant", "warning", "active", "inactive"} {
-		shape := markerFor(session.WorldMarker{Kind: "danger", State: state})
+	for _, state := range []content.StateKey{content.StateWaiting, content.StateTelegraph, content.StateActive, content.StateRefuge} {
+		shape := markerFor(session.WorldMarker{Kind: "danger", Key: state})
 		if phases[shape] {
 			t.Fatalf("danger phase %q shares %q", state, shape)
 		}
@@ -644,13 +552,13 @@ func TestAuthoredEffectsPlanReductionAndStains(t *testing.T) {
 	if err != nil || len(items) != 6 || !items[2].visible || items[3].visible || !items[4].visible || !items[5].visible {
 		t.Fatalf("monolithic spray reduction or feces affected: %+v %v", items, err)
 	}
-	renderer := Renderer{room: "ENC-PRO-01", generation: 1, effects: pool}
+	renderer := Renderer{room: "quay-dock", generation: 1, effects: pool}
 	renderer.camera.X = 500
-	renderer.enterWorld(ctx, session.WorldView{Encounter: "ENC-PRO-01", Generation: 1})
+	renderer.enterWorld(ctx, session.WorldView{Encounter: "quay-dock", Generation: 1})
 	if renderer.camera.X != 500 || len(renderer.effects.stains) == 0 {
 		t.Fatal("ordinary frame reset presentation state")
 	}
-	renderer.enterWorld(ctx, session.WorldView{Encounter: "ENC-PRO-01", Generation: 2})
+	renderer.enterWorld(ctx, session.WorldView{Encounter: "quay-dock", Generation: 2})
 	if renderer.camera.X != 0 || len(renderer.effects.stains) != 0 || len(renderer.effects.active) != 0 {
 		t.Fatal("same-room recovery retained old effects or camera")
 	}
@@ -709,8 +617,8 @@ func TestReducedMonolithicSprayCadence(t *testing.T) {
 	}
 	// Three accepted sprays leave the next one hidden. A restored world must
 	// reset the sequence even when the encounter identity is unchanged.
-	renderer := Renderer{room: "ENC-PRO-01", generation: 1, effects: pool}
-	renderer.enterWorld(ctx, session.WorldView{Encounter: "ENC-PRO-01", Generation: 2})
+	renderer := Renderer{room: "quay-dock", generation: 1, effects: pool}
+	renderer.enterWorld(ctx, session.WorldView{Encounter: "quay-dock", Generation: 2})
 	pool = renderer.effects
 	restored := session.EffectEvent{Tick: 400, Entity: "player", Kind: "hit", Asset: "FX-BODY", Part: part, Stain: part}
 	if err := pool.update(ctx, 400, []session.EffectEvent{restored}, reduced); err != nil || !visibleSpray(reduced) {
@@ -754,12 +662,12 @@ func TestReducedMonolithicCadenceIgnoresOtherEffects(t *testing.T) {
 }
 
 func TestLayerGeometryAndThreadFailures(t *testing.T) {
-	part := session.VisualPart{Asset: "AN-GRI-IDLE", Animation: "AN-GRI-IDLE", Source: session.WorldRect{X: 4, Y: 5, Width: 10, Height: 12}, Size: session.Point{X: 10, Y: 12}}
+	part := session.VisualPart{Asset: "AN-PLAYER-IDLE", Animation: "AN-PLAYER-IDLE", Source: session.WorldRect{X: 4, Y: 5, Width: 10, Height: 12}, Size: session.Point{X: 10, Y: 12}}
 	entity := session.EntityView{Parts: []session.VisualPart{part}}
-	if err := validateActorHandoff(context.Background(), "AN-GRI-IDLE", &entity); err != nil {
+	if err := validateActorHandoff(context.Background(), "AN-PLAYER-IDLE", &entity); err != nil {
 		t.Fatal(err)
 	}
-	if err := validateActorHandoff(context.Background(), "AN-GRI-HURT", &entity); err == nil || !content.ErrInvalid.Has(err) {
+	if err := validateActorHandoff(context.Background(), "AN-PLAYER-HURT", &entity); err == nil || !content.ErrInvalid.Has(err) {
 		t.Fatal("stale animation frame survived interruption")
 	}
 	texture := rl.Texture2D{ID: 1, Width: 32, Height: 32}

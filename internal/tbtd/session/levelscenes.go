@@ -397,8 +397,6 @@ func (service *Service) selectLevelAction(ctx context.Context, selection MenuSel
 		if service.pending != nil || service.world == nil || (service.policy.State() != StateActive && service.policy.State() != StatePause && (selection.Action != RereadObservation || service.policy.State() != StateEnd)) {
 			return true, fmt.Errorf("%w: level action unavailable", InvalidAction)
 		}
-	case "consent", "replay_ending":
-		return true, fmt.Errorf("%w: not a level operation", InvalidAction)
 	default:
 		return false, nil
 	}

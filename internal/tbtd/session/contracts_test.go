@@ -7,22 +7,28 @@ import (
 	"context"
 	"errors"
 	"math"
-	"os"
 	"reflect"
 	"testing"
 	"time"
 
 	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
+	"too-broke-to-die/internal/tbtd/contenttest"
 	"too-broke-to-die/internal/tbtd/settings"
 )
+
+var _ ProgressStore = (*fakeProgress)(nil)
 
 const testID CampaignID = "01234567-89ab-4cde-8fab-0123456789ab"
 
 func preparedCertification(t *testing.T) (campaign.Snapshot, campaign.Snapshot) {
 	t.Helper()
 	ctx := context.Background()
-	manifest, err := content.LoadCampaign(ctx, os.DirFS("../../.."), "content/data/campaign.json", "content/data/ru-services.json")
+	set, err := contenttest.Complete(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := content.NewLevelCampaign(ctx, set)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,17 +36,13 @@ func preparedCertification(t *testing.T) (campaign.Snapshot, campaign.Snapshot) 
 	if err != nil {
 		t.Fatal(err)
 	}
-	started, err := service.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	committed, err := service.Accept(ctx, started, "D-HOS-SUP-01")
+	committed, err := service.Accept(ctx, campaign.Snapshot{}, "t-freight-quay")
 	if err != nil {
 		t.Fatal(err)
 	}
 	var deed content.CampaignDeed
 	for _, candidate := range manifest.Deeds(ctx) {
-		if candidate.Deed.ID == "D-HOS-SUP-01" {
+		if candidate.Deed.ID == "t-freight-quay" {
 			deed = candidate
 			break
 		}
@@ -52,7 +54,7 @@ func preparedCertification(t *testing.T) (campaign.Snapshot, campaign.Snapshot) 
 	}
 	for _, id := range deed.Deed.Objects {
 		object := objects[id]
-		if object.Deed == deed.Deed.ID {
+		if object.Role != content.RoleTerminal {
 			event.EvidenceObjects = append(event.EvidenceObjects, id)
 		}
 		if object.Role == content.RoleTerminal {
@@ -143,7 +145,7 @@ func (store *fakeProgress) Poll(_ context.Context, id RequestID) (ProgressResult
 func TestProgressIdentityConflictAndAmbiguity(t *testing.T) {
 	ctx := context.Background()
 	_, proposal := preparedCertification(t)
-	identity := OperationID{Event: "D-HOS-SUP-01", Sequence: 1}
+	identity := OperationID{Event: "t-freight-quay", Sequence: 1}
 	input := ProgressInput{ID: "write-1", Kind: CommitProgress, Campaign: testID, ExpectedRevision: 7, Operation: identity, Proposal: proposal}
 	request, err := NewProgressRequest(ctx, input)
 	if err != nil {
@@ -306,7 +308,7 @@ func TestFrameViewCommittedPendingAndNestedCopies(t *testing.T) {
 
 		Progress: ProgressView{Credits: 100},
 
-		Pending: PendingEvent{Operation: OperationID{Event: "D-HOS-SUP-01", Sequence: 1}, Label: "service"},
+		Pending: PendingEvent{Operation: OperationID{Event: "t-freight-quay", Sequence: 1}, Label: "service"},
 
 		Error: StorageFull,
 
@@ -331,7 +333,7 @@ func TestFrameViewCommittedPendingAndNestedCopies(t *testing.T) {
 	input.Events[0].Parameters[0].Value = "changed"
 	input.Choices[0] = ExitGame
 	got := view.Data(ctx)
-	if got.Progress.Credits != 0 || len(got.Progress.Receipts) != 0 || got.Pending.Operation.Event != "D-HOS-SUP-01" || got.Save != SaveError || got.Error != StorageFull || got.Choices[0] != RetrySave || got.Entities[0].Parts[0].Slot != "arm" || got.Events[0].Parameters[0].Value != "left" {
+	if got.Progress.Credits != 0 || len(got.Progress.Receipts) != 0 || got.Pending.Operation.Event != "t-freight-quay" || got.Save != SaveError || got.Error != StorageFull || got.Choices[0] != RetrySave || got.Entities[0].Parts[0].Slot != "arm" || got.Events[0].Parameters[0].Value != "left" {
 		t.Fatalf("pending view leaked proposal or aliases: %+v", got)
 	}
 	got.Entities[0].Parts[0].Slot = "again"
@@ -349,12 +351,11 @@ func TestFrameViewCommittedPendingAndNestedCopies(t *testing.T) {
 		t.Fatal(err)
 	}
 	progress := confirmed.Data(ctx).Progress
-	if progress.Credits != 1 || len(progress.Receipts) != 1 || progress.Receipts[0].Deed != "D-HOS-SUP-01" || progress.Revision != 8 || len(progress.Consequences) != 1 {
+	if progress.Credits != 1 || len(progress.Receipts) != 1 || progress.Receipts[0].Deed != "t-freight-quay" || progress.Revision != 8 {
 		t.Fatalf("acknowledged progress: %+v", progress)
 	}
 	progress.Receipts[0].Title = "changed"
-	progress.Consequences[0] = "changed"
-	if confirmed.Data(ctx).Progress.Receipts[0].Title == "changed" || confirmed.Data(ctx).Progress.Consequences[0] == "changed" {
+	if confirmed.Data(ctx).Progress.Receipts[0].Title == "changed" {
 		t.Fatal("committed presentation data is mutable")
 	}
 }
@@ -362,7 +363,7 @@ func TestFrameViewCommittedPendingAndNestedCopies(t *testing.T) {
 func TestDurableCuesRequireAcknowledgedProgress(t *testing.T) {
 	ctx := context.Background()
 	committed, proposal := preparedCertification(t)
-	cue := SemanticEvent{Kind: "receipt", Durable: true, Revision: 8, Operation: OperationID{Event: "D-HOS-SUP-01", Sequence: 1}}
+	cue := SemanticEvent{Kind: "receipt", Durable: true, Revision: 8, Operation: OperationID{Event: "t-freight-quay", Sequence: 1}}
 	data := FrameViewData{State: StateSaving, Save: SavePending, Events: []SemanticEvent{cue}}
 	if _, err := NewFrameView(ctx, data, committed, testID, 7); !errors.Is(err, InvalidAction) {
 		t.Fatalf("accepted a future reward cue: %v", err)

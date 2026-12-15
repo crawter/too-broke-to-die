@@ -268,7 +268,7 @@ func TestRecoverySelectsCampaignBeforePublishing(t *testing.T) {
 	if loaded.Status != session.StorageSucceeded || loaded.Campaign != historical.Campaign || loaded.PayloadDigest != recovered.PayloadDigest {
 		t.Fatalf("named load disagrees with recovery: %+v", loaded)
 	}
-	committed := store.processProgress(t.Context(), storyCommit(t, service, recovered))
+	committed := store.processProgress(t.Context(), ticketCommit(t, service, recovered))
 	if committed.Status != session.StorageSucceeded || committed.Campaign != historical.Campaign || committed.Revision != 1 {
 		t.Fatalf("commit after recovery: %+v", committed)
 	}
@@ -297,7 +297,7 @@ func TestRecoverySelectionWithInvalidSelectors(t *testing.T) {
 	if recovered.Status != session.StorageSucceeded || recovered.Campaign != initial.Campaign {
 		t.Fatalf("candidate selection: %+v", recovered)
 	}
-	committed := store.processProgress(t.Context(), storyCommit(t, service, recovered))
+	committed := store.processProgress(t.Context(), ticketCommit(t, service, recovered))
 	if committed.Status != session.StorageSucceeded || committed.Campaign != initial.Campaign || committed.Revision != 1 {
 		t.Fatalf("commit after selector recovery: %+v", committed)
 	}
@@ -345,7 +345,7 @@ func TestRecoverySelectorAmbiguitySurvivesReopen(t *testing.T) {
 	if result.Status != session.StorageSucceeded || result.Campaign != historical.Campaign || result.Revision != 0 {
 		t.Fatalf("explicit recovery after reopen: %+v", result)
 	}
-	committed := store.processProgress(t.Context(), storyCommit(t, service, result))
+	committed := store.processProgress(t.Context(), ticketCommit(t, service, result))
 	loaded = store.processProgress(t.Context(), session.ProgressInput{ID: "after", Kind: session.LoadActive})
 	if committed.Status != session.StorageSucceeded || loaded.Status != session.StorageSucceeded || loaded.Campaign != historical.Campaign || loaded.Revision != committed.Revision {
 		t.Fatalf("post-recovery selection or commit mismatch: commit=%+v load=%+v", committed, loaded)
@@ -666,7 +666,7 @@ func TestCampaignCommitDrainsOnCancellationAndClose(t *testing.T) {
 				t.Fatal(err)
 			}
 			initial := newProfileCampaign(t, store)
-			proposal, err := service.Prepare(t.Context(), initial.Snapshot, campaign.Transition{CampaignID: string(initial.Campaign), Sequence: 1, Death: campaign.DeathGameplay, DeathDetail: "hazard"})
+			proposal, err := service.Prepare(t.Context(), initial.Snapshot, campaign.Transition{CampaignID: string(initial.Campaign), Sequence: 1, Attempt: &campaign.AttemptChange{Action: campaign.AttemptAccept, Deed: "t-freight-quay"}})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -722,7 +722,7 @@ func TestCampaignCommitDrainsOnCancellationAndClose(t *testing.T) {
 			got := result.Data(t.Context())
 			state := got.Snapshot.Data(t.Context())
 			want := proposal.Data(t.Context())
-			if err != nil || got.Status != session.StorageSucceeded || got.Campaign != initial.Campaign || got.Operation != input.Operation || got.Revision != 1 || state.DebtCents != 4999 || len(state.Incidents) != 1 || state.Incidents[0].ID != want.Incidents[0].ID || got.Snapshot.Credits() != 0 {
+			if err != nil || got.Status != session.StorageSucceeded || got.Campaign != initial.Campaign || got.Operation != input.Operation || got.Revision != 1 || state.Active != want.Active || len(state.Attempts) != 1 || state.Attempts[0].Number != 1 || got.Snapshot.Credits() != 0 {
 				t.Fatalf("accepted death was lost or duplicated: %+v %v", got, err)
 			}
 			reopened, err := Open(t.Context(), path, codec, 4, 5*time.Second)
@@ -736,7 +736,7 @@ func TestCampaignCommitDrainsOnCancellationAndClose(t *testing.T) {
 			})
 			loaded := reopened.processProgress(t.Context(), session.ProgressInput{ID: "load", Kind: session.LoadActive})
 			loadedState := loaded.Snapshot.Data(t.Context())
-			if loaded.Status != session.StorageSucceeded || loaded.Campaign != initial.Campaign || loaded.Revision != 1 || loaded.PayloadDigest != got.PayloadDigest || loadedState.DebtCents != 4999 || len(loadedState.Incidents) != 1 || loadedState.Incidents[0].ID != want.Incidents[0].ID {
+			if loaded.Status != session.StorageSucceeded || loaded.Campaign != initial.Campaign || loaded.Revision != 1 || loaded.PayloadDigest != got.PayloadDigest || loadedState.Active != want.Active || len(loadedState.Attempts) != 1 || loadedState.Attempts[0].Number != 1 {
 				t.Fatalf("reopened campaign differs: %+v", loaded)
 			}
 			if err := reopened.Submit(t.Context(), request); err != nil {
@@ -748,7 +748,7 @@ func TestCampaignCommitDrainsOnCancellationAndClose(t *testing.T) {
 			retry, err := reopened.Poll(t.Context(), input.ID)
 			retried := retry.Data(t.Context())
 			retriedState := retried.Snapshot.Data(t.Context())
-			if err != nil || retried.Status != session.StorageSucceeded || retried.PayloadDigest != got.PayloadDigest || retriedState.DebtCents != 4999 || len(retriedState.Incidents) != 1 || retriedState.Incidents[0].ID != want.Incidents[0].ID {
+			if err != nil || retried.Status != session.StorageSucceeded || retried.PayloadDigest != got.PayloadDigest || retriedState.Active != want.Active || len(retriedState.Attempts) != 1 || retriedState.Attempts[0].Number != 1 {
 				t.Fatalf("retry duplicated incident: %+v %v", retried, err)
 			}
 		})

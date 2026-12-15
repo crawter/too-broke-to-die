@@ -86,18 +86,13 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 		}
 		left = append(left, strconv.Itoa(int(data.Player.ChannelProgress*100))+"%")
 	}
-	if data.Player.RejectionID != "" {
-		if err = add(&left, string(data.Player.RejectionID), nil); err != nil {
+	if data.Player.RejectionKey != "" {
+		if err = add(&left, string(data.Player.RejectionKey), nil); err != nil {
 			return nil, nil, err
 		}
 	}
 	if err = add(&right, "TXT-HUD-CREDIT", map[string]string{"count": strconv.Itoa(data.Progress.Credits)}); err != nil {
 		return nil, nil, err
-	}
-	if ui.levels == nil {
-		if err = add(&right, "TXT-HUD-DEBT", map[string]string{"amount": content.FormatDollars(data.Progress.DebtCents)}); err != nil {
-			return nil, nil, err
-		}
 	}
 	saveID := map[session.SaveIndicator]string{session.SavePending: "TXT-SAVE-PENDING", session.SaveConfirmed: "TXT-SAVE-OK", session.SaveError: "TXT-SAVE-ERROR"}[data.Save]
 	if saveID != "" {
@@ -130,7 +125,12 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 func (ui *Interface) hudExtras(ctx context.Context, data session.FrameViewData) (boss, captions []string, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if data.Boss.ID != "" {
-		id := map[content.EncounterID]string{"ENC-HOS-05": "TXT-CHR-POT", "ENC-CHU-05": "TXT-CHR-SAV", "ENC-MIN-05": "TXT-CHR-BLA", "ENC-INS-05": "TXT-CHR-LEV"}[data.Boss.ID]
+		var id string
+		for _, spec := range ui.levels.Bosses {
+			if spec.ID == data.Boss.ID {
+				id = string(spec.Name)
+			}
+		}
 		if id == "" || data.Boss.MaximumHealth <= 0 || data.Boss.Health < 0 || data.Boss.Health > data.Boss.MaximumHealth {
 			return nil, nil, content.ErrInvalid.New("invalid boss status")
 		}

@@ -147,7 +147,7 @@ func TestMenuNavigationAcrossDevices(t *testing.T) {
 	}
 	found := false
 	for _, item := range screen.Items {
-		if strings.Contains(item.Label, "Взаимодействие") && strings.Contains(item.Label, "E") && item.DisabledReason != "" {
+		if strings.Contains(item.Label, "Interact") && strings.Contains(item.Label, "E") && item.DisabledReason != "" {
 			found = true
 		}
 	}
@@ -166,7 +166,7 @@ func TestMenuLayoutKeepsWarningAndFocusedChoiceInsideSafeArea(t *testing.T) {
 		if err := ui.SetSettings(ctx, values); err != nil {
 			t.Fatal(err)
 		}
-		screen := Screen{Emergency: "Осторожно: опасная зона отмечена", Lines: []string{strings.Repeat("Сохранённая информация о восстановлении. ", 30)}, Items: []Item{{Label: strings.Repeat("Загрузить предыдущее сохранение. ", 30), Action: "choose_older"}}, Focus: 0}
+		screen := Screen{Warning: "Warning: marked hazard ahead", Lines: []string{strings.Repeat("Saved recovery information. ", 30)}, Items: []Item{{Label: strings.Repeat("Load an earlier save. ", 30), Action: "choose_older"}}, Focus: 0}
 		for page := 0; page < 10; page++ {
 			ui.detailPage = page
 			rows, err := ui.MenuLayout(ctx, screen, measure)
@@ -178,7 +178,7 @@ func TestMenuLayoutKeepsWarningAndFocusedChoiceInsideSafeArea(t *testing.T) {
 				if row.X < 24 || row.X+row.Width > 1256 || row.Y < 24 || row.Y+24*float64(size)/100*1.2 > 696 {
 					t.Fatalf("size %d page %d out of bounds: %+v", size, page, row)
 				}
-				warning = warning || strings.Contains(row.Text, "Осторожно")
+				warning = warning || strings.Contains(row.Text, "Warning")
 				focus = focus || (row.Focused && row.ItemIndex == 0)
 			}
 			if !warning || !focus {

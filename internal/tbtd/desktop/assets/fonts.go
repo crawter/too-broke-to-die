@@ -32,10 +32,6 @@ func glyphInventory(ctx context.Context, filesystem fs.FS, manifest *content.Man
 	for r := rune(32); r <= 126; r++ {
 		set[r] = true
 	}
-	for r := 'А'; r <= 'я'; r++ {
-		set[r] = true
-	}
-	add("Ёё«»№₽$")
 	for _, text := range extra {
 		add(text)
 	}
@@ -77,20 +73,6 @@ func glyphInventory(ctx context.Context, filesystem fs.FS, manifest *content.Man
 				return nil, err
 			}
 		}
-	}
-	requiresServiceText := false
-	for _, identity := range manifest.Campaign {
-		requiresServiceText = requiresServiceText || strings.HasPrefix(identity.ID, "D-")
-		for _, file := range identity.SourceFiles {
-			if file != nil && file.Path == "content/data/ru-services.json" {
-				if err = readText(identity.ID, file.Path, file); err != nil {
-					return nil, err
-				}
-			}
-		}
-	}
-	if requiresServiceText && !seen["content/data/ru-services.json"] {
-		return nil, content.ErrInvalid.New("missing service text glyph source")
 	}
 	glyphs := make([]rune, 0, len(set))
 	for r := range set {
@@ -154,7 +136,7 @@ func (cache *Cache) loadFonts(ctx context.Context) (err error) {
 	return nil
 }
 
-// checkFontName rejects a different face even if it happens to cover Cyrillic.
+// checkFontName rejects a different face even when its glyph coverage matches.
 func checkFontName(data []byte, weight string) error {
 	if len(data) < 12 {
 		return errors.New("missing font name table")

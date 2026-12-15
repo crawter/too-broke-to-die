@@ -23,7 +23,7 @@ import (
 // or chooses a storage outcome. The owner supplies validated content and the
 // same input sampler used for frame commands.
 type Interface struct {
-	texts             catalogue
+	texts             *content.Text
 	levels            *content.LevelSet
 	campaign          *content.Campaign
 	sampler           *input.Sampler
@@ -36,8 +36,6 @@ type Interface struct {
 	activePage        int
 	activeElapsed     time.Duration
 	key               string
-	ledgerTab         int
-	institution       int
 	tracked           content.DeedID
 	section           string
 	returnSection     string
@@ -57,18 +55,7 @@ type Interface struct {
 	captionState      session.AppState
 }
 
-// NewInterface constructs a display-free interface using the supplied catalogue
-// and campaign. The settings value is copied and may later be replaced.
-func NewInterface(ctx context.Context, texts *content.RussianText, campaign *content.Campaign, sampler *input.Sampler, values settings.Values) (_ *Interface, err error) {
-	defer mon.Task()(&ctx)(&err)
-
-	if texts == nil {
-		return nil, content.ErrInvalid.New("missing retained catalogue")
-	}
-	return newInterface(ctx, retainedCatalogue{text: texts}, campaign, sampler, values)
-}
-
-func newInterface(ctx context.Context, texts catalogue, campaign *content.Campaign, sampler *input.Sampler, values settings.Values) (_ *Interface, err error) {
+func newInterface(ctx context.Context, texts *content.Text, campaign *content.Campaign, sampler *input.Sampler, values settings.Values) (_ *Interface, err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	if texts == nil || campaign == nil || sampler == nil {
@@ -80,6 +67,9 @@ func newInterface(ctx context.Context, texts catalogue, campaign *content.Campai
 	levels, err := campaign.LevelData(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if levels == nil {
+		return nil, content.ErrInvalid.New("missing level campaign")
 	}
 	return &Interface{texts: texts, levels: levels, campaign: campaign, sampler: sampler, values: values.Clone(ctx), draft: values.Clone(ctx)}, nil
 }
@@ -112,13 +102,13 @@ type Item struct {
 // Screen is an immutable presentation plan derived from a frame's committed
 // view. Focus indexes Items and always starts on Cancel for confirmations.
 type Screen struct {
-	Lines     []string
-	Items     []Item
-	Focus     int
-	Emergency string
-	Notice    string
-	Boss      []string
-	Captions  []string
+	Lines    []string
+	Items    []Item
+	Focus    int
+	Warning  string
+	Notice   string
+	Boss     []string
+	Captions []string
 	// CaptionPriority is the number of leading live warning captions.
 	CaptionPriority int
 	captionKeys     []session.TextView
@@ -156,7 +146,7 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 					}
 					text := caption.text
 					if caption.warning && !live {
-						text = "Ранее: " + text
+						text = "Earlier: " + text
 					}
 					screen.Captions = append(screen.Captions, text)
 					screen.captionKeys = append(screen.captionKeys, caption.key)
@@ -169,15 +159,6 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 	}
 	if len(ui.notices) > 0 {
 		screen.Notice = ui.notices[0].text
-	}
-	if data.Emergency != "" {
-		if !strings.HasPrefix(string(data.Emergency), "EM-") {
-			return Screen{}, content.ErrInvalid.New("invalid emergency identity")
-		}
-		screen.Emergency, err = ui.text(ctx, "TXT-DANGER-"+strings.TrimPrefix(string(data.Emergency), "EM-"), nil)
-		if err != nil {
-			return Screen{}, err
-		}
 	}
 	add := func(id string, action session.MenuAction, target string) error {
 		item, itemErr := ui.item(ctx, id, action, target)
@@ -246,19 +227,19 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 				}
 			}
 			if data.TitleUnavailable {
-				screen.Lines = append(screen.Lines, "Сведения о сохранении недоступны. Выберите продолжение для восстановления.")
+				screen.Lines = append(screen.Lines, "Save information is unavailable. Choose Continue for recovery.")
 			}
 			if err = add("TXT-MENU-CONTINUE", "continue", ""); err != nil {
 				return Screen{}, err
 			}
 			if data.TitleLoading {
-				screen.Items[len(screen.Items)-1].DisabledReason = "Проверка сохранения"
+				screen.Items[len(screen.Items)-1].DisabledReason = "Checking save"
 			}
 			if err = add("TXT-MENU-NEW", "new_game", ""); err != nil {
 				return Screen{}, err
 			}
 			if data.TitleLoading {
-				screen.Items[len(screen.Items)-1].DisabledReason = "Проверка сохранения"
+				screen.Items[len(screen.Items)-1].DisabledReason = "Checking save"
 			}
 			if err = add("TXT-MENU-SETTINGS", "ui_settings", "0"); err != nil {
 				return Screen{}, err
@@ -315,8 +296,10 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			if err = line("TXT-MENU-END"); err != nil {
 				return Screen{}, err
 			}
-			if err = add("TXT-MENU-REPLAY", "replay_ending", ""); err != nil {
-				return Screen{}, err
+			for _, observation := range data.Progress.Observations {
+				if err = add("TXT-MENU-REPLAY", session.RereadObservation, string(observation.ID)); err != nil {
+					return Screen{}, err
+				}
 			}
 			if err = add("TXT-MENU-NEW", "new_game", ""); err != nil {
 				return Screen{}, err
@@ -349,7 +332,7 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			}
 		}
 	}
-	key := fmt.Sprintf("%s/%s/%d/%d/%s/%d/%t", data.State, data.Confirmation, ui.ledgerTab, ui.institution, ui.section, ui.settingsTab, ui.adultSeen)
+	key := fmt.Sprintf("%s/%s/%s/%d/%t", data.State, data.Confirmation, ui.section, ui.settingsTab, ui.adultSeen)
 	for _, action := range data.Menu {
 		key += fmt.Sprintf("/%s/%s", action.Action, action.Target)
 	}
@@ -389,7 +372,7 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 		item := Item{Label: label + ": " + value, Action: "ui_setting", Target: id}
 		if ui.settingsTab == 0 || ui.settingsTab == 4 {
 			item.Action = "ui_noop"
-			item.DisabledReason = "Изменение пока недоступно"
+			item.DisabledReason = "Setting unavailable"
 			if ui.levels != nil {
 				item.DisabledReason, textErr = ui.text(ctx, "TXT-SET-UNAVAILABLE", nil)
 				if textErr != nil {
@@ -491,7 +474,7 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 		return err
 	}
 	if !ui.settingsDirty {
-		apply.DisabledReason = "Нет изменений"
+		apply.DisabledReason = "No changes"
 		if ui.levels != nil {
 			apply.DisabledReason, err = ui.text(ctx, "TXT-SET-UNCHANGED", nil)
 			if err != nil {
@@ -646,12 +629,6 @@ func (ui *Interface) Activate(screen Screen) (session.MenuSelection, bool) {
 			ui.section = ""
 		}
 		return session.MenuSelection{}, false
-	case "ui_tab":
-		ui.ledgerTab = (ui.ledgerTab + 1) % 3
-		return session.MenuSelection{}, false
-	case "ui_institution":
-		ui.institution = (ui.institution + 1) % 4
-		return session.MenuSelection{}, false
 	case "ui_track":
 		ui.tracked = content.DeedID(item.Target)
 		return session.MenuSelection{}, false
@@ -683,7 +660,7 @@ type queuedCaption struct {
 }
 
 func warningCaption(id string) bool {
-	return strings.HasPrefix(id, "CAP-WARN-") || strings.HasPrefix(id, "CAP-BOSS-") || id == "CAP-SOURCE-QUEUE" || id == "CAP-RELAY-PROTECT"
+	return strings.HasPrefix(id, "CAP-WARN-") || strings.HasPrefix(id, "CAP-BOSS-") || id == "CAP-RELAY-PROTECT"
 }
 
 // advanceCaptions copies cues out of the session's short-lived view. Timers
@@ -818,14 +795,12 @@ func (ui *Interface) Advance(ctx context.Context, view session.FrameView, elapse
 		text := ""
 		switch {
 		case strings.HasPrefix(data.Notice, "Discarded: "):
-			text = "Отброшено несохранённое событие: " + ui.eventName(ctx, strings.TrimPrefix(data.Notice, "Discarded: "))
+			text = "Discarded unsaved event: " + ui.eventName(ctx, strings.TrimPrefix(data.Notice, "Discarded: "))
 		case strings.HasPrefix(data.Notice, "Already saved: "):
-			text = "Сохранено: " + ui.eventName(ctx, strings.TrimPrefix(data.Notice, "Already saved: "))
-		case data.Notice == "Выберите запрос":
-			text = data.Notice
-		case data.Notice == "Uncertified attempt work resets; certified services and penalties remain.":
+			text = "Saved: " + ui.eventName(ctx, strings.TrimPrefix(data.Notice, "Already saved: "))
+		case data.Notice == "Uncertified attempt work resets; saved receipts and checkpoints remain.":
 			text, err = ui.text(ctx, "TXT-REC-RESET", nil)
-		case data.Notice == "Live position and uncertified work reset; certified services and penalties remain.":
+		case data.Notice == "Live position and uncertified work reset; saved receipts and checkpoints remain.":
 			text, err = ui.text(ctx, "TXT-MENU-QUIT-WARN", nil)
 		}
 		if err != nil {
@@ -858,35 +833,6 @@ func (ui *Interface) enqueueProgress(ctx context.Context, before, after session.
 			return err
 		}
 		ui.notices = append(ui.notices, notice{text: heading + "\n" + detail, remaining: 6 * time.Second})
-	}
-	old := make(map[content.ConsequenceID]bool, len(before.Consequences))
-	for _, id := range before.Consequences {
-		old[id] = true
-	}
-	for _, id := range after.Consequences {
-		if old[id] {
-			continue
-		}
-		for _, deed := range ui.campaign.Deeds(ctx) {
-			if deed.Deed.Consequence != id {
-				continue
-			}
-			heading, err := ui.text(ctx, "TXT-CONSEQUENCE-HEADING", nil)
-			if err != nil {
-				return err
-			}
-			textID := "TXT-AFTER-" + strings.TrimPrefix(string(deed.Location), "LOC-") + "-" + deed.Family
-			var fields map[string]string
-			if deed.Family != "END" {
-				fields = map[string]string{"service": deed.Title}
-			}
-			detail, err := ui.text(ctx, textID, fields)
-			if err != nil {
-				return err
-			}
-			ui.notices = append(ui.notices, notice{text: heading + "\n" + detail, remaining: 6 * time.Second})
-			break
-		}
 	}
 	return nil
 }
@@ -1022,7 +968,7 @@ func (ui *Interface) ScrollDetails(delta int) {
 	}
 }
 
-// MenuLayout paginates vertically after reserving the emergency warning and
+// MenuLayout paginates vertically after reserving the hazard warning and
 // space for the focused choice. The callback measures at the given text size.
 func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func(string, float64) float64) (_ []LayoutRow, err error) {
 	defer mon.Task()(&ctx)(&err)
@@ -1036,8 +982,8 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 	}
 	var rows []LayoutRow
 	y := 24.0
-	if screen.Emergency != "" {
-		lines, wrapErr := wrap(screen.Emergency, 560)
+	if screen.Warning != "" {
+		lines, wrapErr := wrap(screen.Warning, 560)
 		if wrapErr != nil {
 			return nil, wrapErr
 		}
@@ -1119,8 +1065,8 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 	}
 	if otherCap > 0 {
 		rows = append(rows,
-			LayoutRow{Text: "Назад по списку", X: 280, Y: y, Width: 350, ItemIndex: -3},
-			LayoutRow{Text: "Далее по списку", X: 650, Y: y, Width: 350, ItemIndex: -4},
+			LayoutRow{Text: "Previous item", X: 280, Y: y, Width: 350, ItemIndex: -3},
+			LayoutRow{Text: "Next item", X: 650, Y: y, Width: 350, ItemIndex: -4},
 		)
 		y += step
 		next := (screen.Focus + 1) % len(screen.Items)
@@ -1140,7 +1086,7 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 		}
 	}
 	if pages > 1 {
-		rows = append(rows, LayoutRow{Text: fmt.Sprintf("Страница %d/%d — далее", page+1, pages), X: 280, Y: y, Width: 720, ItemIndex: -2, LastPage: page == pages-1})
+		rows = append(rows, LayoutRow{Text: fmt.Sprintf("Page %d/%d — next", page+1, pages), X: 280, Y: y, Width: 720, ItemIndex: -2, LastPage: page == pages-1})
 	}
 	return rows, nil
 }
@@ -1247,11 +1193,11 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 	for i, line := range captionLines {
 		rows = append(rows, LayoutRow{Text: line, X: 360, Y: captionY + float64(i)*step, Width: 560, ItemIndex: -1})
 	}
-	warning, err := wrap([]string{screen.Emergency}, 560)
+	warning, err := wrap([]string{screen.Warning}, 560)
 	if err != nil {
 		return nil, err
 	}
-	if screen.Emergency == "" {
+	if screen.Warning == "" {
 		warning = nil
 	}
 	centerEnd := 696.0
@@ -1259,7 +1205,7 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 		centerEnd = captionY - 8
 	}
 	if 24+float64(len(warning))*step > centerEnd {
-		return nil, content.ErrInvalid.New("emergency warning exceeds active panel")
+		return nil, content.ErrInvalid.New("hazard warning exceeds active panel")
 	}
 	for i, line := range warning {
 		rows = append(rows, LayoutRow{Text: line, X: 360, Y: 24 + float64(i)*step, Width: 560, ItemIndex: -1})

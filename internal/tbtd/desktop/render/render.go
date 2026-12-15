@@ -92,7 +92,7 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 		return input.Viewport{}, err
 	}
 	// Recovery must remain usable even when the world or an asset failed to
-	// load. It needs only the already validated emergency UI font.
+	// load. It needs only the already validated recovery UI font.
 	if data.State == session.StateActive && data.World.Background == "" {
 		return input.Viewport{}, content.ErrInvalid.New("world: missing background")
 	}
@@ -284,7 +284,7 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 
 // interfaceOnly keeps recovery independent of damaged or unavailable world art.
 func interfaceOnly(data session.FrameViewData) bool {
-	return data.State == session.StateError || data.World.Background == ""
+	return data.State == session.StateError || (data.State != session.StateActive && data.World.Background == "")
 }
 
 // enterWorld drops camera and decorative state after any reconstruction, even

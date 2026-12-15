@@ -59,7 +59,7 @@ func (ui *Interface) levelActionHint(ctx context.Context, data session.FrameView
 	return prompt + " " + item.Label, nil
 }
 
-func (ui *Interface) trackedLevelObjective(ctx context.Context, data session.FrameViewData) (_ string, _ string, err error) {
+func (ui *Interface) trackedObjective(ctx context.Context, data session.FrameViewData) (_ string, _ string, err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	id := ui.tracked
@@ -76,6 +76,9 @@ func (ui *Interface) trackedLevelObjective(ctx context.Context, data session.Fra
 				return "", "", textErr
 			}
 			objective := content.PresentationID(task.Objective)
+			if task.ID == data.Tracked && data.Player.ObjectiveKey != "" {
+				objective = content.PresentationID(data.Player.ObjectiveKey)
+			}
 			for _, receipt := range data.Progress.Receipts {
 				if receipt.Deed == task.ID {
 					objective = "TXT-EVD-EXISTING"
@@ -91,7 +94,7 @@ func (ui *Interface) trackedLevelObjective(ctx context.Context, data session.Fra
 	return "", "", nil
 }
 
-func (ui *Interface) levelLedger(ctx context.Context, screen *Screen, data session.FrameViewData) (err error) {
+func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.FrameViewData) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	heading, err := ui.text(ctx, "TXT-LED-SERVICES", nil)
@@ -124,7 +127,7 @@ func (ui *Interface) levelLedger(ctx context.Context, screen *Screen, data sessi
 			screen.Items = append(screen.Items, Item{Label: row, Action: "ui_track", Target: string(task.ID)})
 		}
 	}
-	title, objective, err := ui.trackedLevelObjective(ctx, data)
+	title, objective, err := ui.trackedObjective(ctx, data)
 	if err != nil {
 		return err
 	}

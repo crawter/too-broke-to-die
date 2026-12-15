@@ -108,21 +108,6 @@ type ReceiptView struct {
 	Ordinal int
 }
 
-// IncidentView is an acknowledged penalty or failed-attempt record.
-type IncidentView struct {
-	ID campaign.OccurrenceID
-
-	Kind campaign.IncidentKind
-
-	Deed content.DeedID
-
-	Victim string
-
-	Detail string
-
-	Cents int64
-}
-
 // ProgressView contains no mutable campaign state or independent credit
 // balance. Credits is derived from the acknowledged snapshot's receipt set.
 type ProgressView struct {
@@ -132,27 +117,11 @@ type ProgressView struct {
 
 	Credits int
 
-	DebtCents int64
-
 	Anchor content.AnchorID
 
 	Receipts []ReceiptView
 
-	Consequences []content.ConsequenceID
-
-	Emergencies []campaign.Emergency
-
-	Incidents []IncidentView
-
 	Active content.DeedID
-
-	Narratives []content.NarrativeID
-
-	Ending campaign.EndingStage
-
-	Permit bool
-
-	Consent bool
 
 	Completed bool
 
@@ -435,11 +404,6 @@ type PendingEvent struct {
 	Operation OperationID
 
 	Label string
-
-	// SceneName and UnitText are taken from the validated authored scene for a
-	// pending scene-unit transition, not from storage diagnostics.
-	SceneName string
-	UnitText  string
 }
 
 // SceneView identifies the current authored unit and its fixed-clock time.
@@ -459,10 +423,6 @@ type SceneView struct {
 	ID string
 
 	Unit string
-
-	Narrative content.NarrativeID
-
-	Ending content.EndingID
 
 	Ticks uint64
 
@@ -548,11 +508,6 @@ type FrameViewData struct {
 	// ServiceStatus is the authoritative transient attempt state.
 	ServiceStatus string
 
-	// Emergency identifies the current live danger, including its warning interval.
-	Emergency content.EmergencyID
-
-	EmergencyWarning bool
-
 	Tickets []TicketView
 
 	Texts []TextView
@@ -579,32 +534,19 @@ func NewFrameView(ctx context.Context, data FrameViewData, committed campaign.Sn
 			return FrameView{}, fmt.Errorf("%w: unacknowledged durable event", InvalidAction)
 		}
 	}
-	debt, err := committed.Debt(ctx)
-	if err != nil {
-		return FrameView{}, err
-	}
-	progress := ProgressView{Campaign: id, Revision: revision, Credits: committed.Credits(), DebtCents: debt, Anchor: state.Anchor}
+	progress := ProgressView{Campaign: id, Revision: revision, Credits: committed.Credits(), Anchor: state.Anchor}
 	for _, receipt := range state.Receipts {
 		progress.Receipts = append(progress.Receipts, ReceiptView{
 			Deed: receipt.Certification.Deed, Title: receipt.Title, Institution: receipt.Institution,
 			InstitutionName: receipt.InstitutionName, Evidence: receipt.Certification.Evidence, Ordinal: receipt.Ordinal,
 		})
 	}
-	progress.Consequences = slices.Clone(state.Consequences)
-	progress.Emergencies = slices.Clone(state.Emergencies)
 	progress.Active = state.Active
-	progress.Narratives = slices.Clone(state.Narratives)
-	progress.Ending = state.Ending
-	progress.Permit = state.Permit
-	progress.Consent = state.Consent
 	progress.Completed = state.Completed
 	progress.Level = state.Level
 	progress.Observations = state.Observations
 	progress.Checkpoints = state.Checkpoints
 	progress.SealedEnding = state.SealedEnding
-	for _, incident := range state.Incidents {
-		progress.Incidents = append(progress.Incidents, IncidentView{ID: incident.ID, Kind: incident.Kind, Deed: incident.Deed, Victim: incident.Victim, Detail: incident.Detail, Cents: incident.Cents})
-	}
 	data.Progress = progress
 	return FrameView{data: cloneFrameView(data)}, nil
 }
@@ -626,10 +568,6 @@ func cloneFrameView(data FrameViewData) FrameViewData {
 		data.Progress.Observations[i].Scenes = slices.Clone(data.Progress.Observations[i].Scenes)
 	}
 	data.Progress.Receipts = slices.Clone(data.Progress.Receipts)
-	data.Progress.Consequences = slices.Clone(data.Progress.Consequences)
-	data.Progress.Emergencies = slices.Clone(data.Progress.Emergencies)
-	data.Progress.Incidents = slices.Clone(data.Progress.Incidents)
-	data.Progress.Narratives = slices.Clone(data.Progress.Narratives)
 	data.Aim.Trajectory = slices.Clone(data.Aim.Trajectory)
 	data.World.Terrain = slices.Clone(data.World.Terrain)
 	data.World.Scenery = slices.Clone(data.World.Scenery)

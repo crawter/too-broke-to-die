@@ -42,9 +42,8 @@ func installedContent(t *testing.T) fstest.MapFS {
 	// Manifest generation fingerprints source files as well as authored content.
 	for _, source := range []string{
 		"content",
-		"internal/tbtd/content/campaign.go",
-		"internal/tbtd/campaign/story.go",
-		"internal/tbtd/campaign/validation.go",
+		"internal/tbtd/content",
+		"internal/tbtd/campaign",
 	} {
 		if err := fs.WalkDir(filesystem, source, func(name string, entry fs.DirEntry, walkErr error) error {
 			if walkErr != nil {

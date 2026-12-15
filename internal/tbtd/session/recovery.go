@@ -9,7 +9,6 @@ import (
 	"strconv"
 
 	"too-broke-to-die/internal/tbtd/campaign"
-	"too-broke-to-die/internal/tbtd/simulation"
 )
 
 // The profile store allocates the actual UUID. Its create request contract
@@ -129,7 +128,6 @@ func (service *Service) loadResult(ctx context.Context, data ProgressResultData)
 	service.failure, service.save = "", SaveConfirmed
 	service.candidates = nil
 	service.bothRevisionsInvalid = false
-	service.failureHandled, service.replay = false, false
 	if service.policy.State() == StateSaving {
 		if err = service.policy.Transition(ctx, SaveSuccess, StateRestoring); err != nil {
 			return err
@@ -148,49 +146,7 @@ func (service *Service) restore(ctx context.Context, event StateEvent) (err erro
 
 func (service *Service) finishRestore(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
-	if service.levels != nil {
-		return service.restoreLevel(ctx)
-	}
-	restored, err := service.campaign.ClearWork(ctx, service.committed)
-	if err != nil {
-		service.fail(ctx, SaveCorrupt)
-		return nil
-	}
-	world, err := simulation.NewWorld(ctx, service.campaign, service.manifest, restored, service.bays, nil)
-	if err != nil {
-		service.fail(ctx, ContentInvalid)
-		return nil
-	}
-	plan, err := service.campaign.RestorePlan(ctx, restored)
-	if err != nil {
-		service.fail(ctx, SaveCorrupt)
-		return nil
-	}
-	if err = service.policy.BindWorld(ctx, world); err != nil {
-		return err
-	}
-	service.world, service.committed = world, restored
-	service.failureHandled, service.replay = false, false
-	switch AppState(plan.State) {
-	case StatePause:
-		if err = service.policy.Transition(ctx, RestoreActive, ""); err != nil {
-			return err
-		}
-		service.restorationReady = true
-		return nil
-	case StateScene:
-		if len(service.scenes) != 0 {
-			if err = service.loadScene(ctx, plan.SceneEntry, restored.Data(ctx).SceneUnit); err != nil {
-				service.fail(ctx, ContentInvalid)
-				return nil
-			}
-		}
-		return service.policy.Transition(ctx, RestoreScene, "")
-	case StateEnd:
-		return service.policy.Transition(ctx, RestoreCompleted, "")
-	default:
-		return fmt.Errorf("%w: invalid restoration destination", ContentInvalid)
-	}
+	return service.restoreLevel(ctx)
 }
 
 func (service *Service) recoverCommit(ctx context.Context, choice RecoveryChoice) (err error) {

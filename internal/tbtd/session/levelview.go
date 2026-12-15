@@ -27,6 +27,17 @@ func (service *Service) levelFrameView(ctx context.Context) (_ FrameView, err er
 	defer mon.Task()(&ctx)(&err)
 
 	data := FrameViewData{State: service.policy.State(), Save: service.save, Error: service.failure, Candidates: slices.Clone(service.candidates), BothRevisionsInvalid: service.bothRevisionsInvalid, RestorationReady: service.restorationReady, Confirmation: service.confirmation, Notice: service.notice, ExitRequested: service.exit, Events: service.events}
+	switch service.confirmation {
+	case "return_checkpoint", "reset_request", "abandon_request":
+		data.Warning = "Uncertified attempt work will reset. Saved receipts and checkpoints remain."
+	case "quit_to_title":
+		data.Warning = "Live position and uncertified work will reset. Saved receipts and checkpoints remain."
+	case "new_game":
+		data.Warning = fmt.Sprintf("Start a separate campaign? Saved receipts: %d.", service.committed.Credits())
+		if service.confirmationTarget == "unknown_campaign" {
+			data.Warning = "Start a separate campaign? Existing saved progress is unknown."
+		}
+	}
 	if data.State == StateTitle {
 		data.TitleLoading = !service.titleInspected || (service.pending != nil && service.pending.label == string(InspectActive))
 		data.TitleUnavailable = service.titleUnavailable
@@ -312,11 +323,6 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		box := enemy.Body.Bounds
 		data.Entities = append(data.Entities, EntityView{ID: enemy.ID, Kind: "enemy", X: box.X + box.Width/2, Y: box.Y, PreviousX: box.X + box.Width/2, PreviousY: box.Y, Width: box.Width, Height: box.Height, Facing: enemy.Facing})
 		if marker, visible := enemyWarning(enemy, state.Tick); visible {
-			marker.Label, marker.State = "", ""
-			marker.Key = content.StateTelegraph
-			if enemy.AttackID != 0 && enemy.StrikeTick == state.Tick {
-				marker.Key = content.StateActive
-			}
 			data.World.Markers = append(data.World.Markers, marker)
 		}
 	}
@@ -341,9 +347,18 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 			key = content.StateDefeated
 		}
 		data.Boss = BossView{ID: view.BossRoom.ID, Health: boss.Health, Phase: boss.Phase, Protected: key == content.StateProtected}
+		set, setErr := service.manifest.LevelData(ctx)
+		if setErr != nil {
+			return setErr
+		}
+		for _, spec := range set.Bosses {
+			if spec.ID == view.BossRoom.ID {
+				data.Boss.MaximumHealth = spec.Health
+			}
+		}
 		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(view.BossRoom.ID), Kind: "boss", Key: key, Bounds: worldRect(view.BossRoom.Bounds)})
 	}
-	return nil
+	return service.levelAim(ctx, data)
 }
 
 func (service *Service) levelTickets(ctx context.Context, data *FrameViewData) (err error) {

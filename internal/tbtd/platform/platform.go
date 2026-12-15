@@ -389,7 +389,7 @@ type FatalSinks struct {
 	MessageBox func(string) error
 }
 
-// ShowFatal sends a safe Russian message to all destinations even if one
+// ShowFatal sends a safe English message to all destinations even if one
 // fails. Only predefined classes and a root-relative log location are printed.
 func ShowFatal(ctx context.Context, class FatalClass, sinks FatalSinks) (err error) {
 	defer mon.Task()(&ctx)(&err)
@@ -398,7 +398,7 @@ func ShowFatal(ctx context.Context, class FatalClass, sinks FatalSinks) (err err
 	default:
 		class = FatalInternal
 	}
-	message := fmt.Sprintf("Не удалось запустить игру. Класс ошибки: %s. Журнал диагностики: папка logs в каталоге данных игры.", class)
+	message := fmt.Sprintf("Could not start The Last Receipt. Error class: %s. Diagnostics: the logs folder in the game's data directory.", class)
 	stderr := sinks.Stderr
 	if stderr == nil {
 		stderr = os.Stderr

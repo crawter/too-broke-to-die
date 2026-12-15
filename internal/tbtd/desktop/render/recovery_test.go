@@ -5,14 +5,14 @@ package render
 
 import (
 	"context"
-	"os"
 	"strings"
 	"testing"
 
 	"too-broke-to-die/internal/tbtd/campaign"
-	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/session"
 )
+
+var _ session.ProgressStore = (*corruptStore)(nil)
 
 type corruptStore struct {
 	request session.ProgressRequest
@@ -34,19 +34,19 @@ func TestRecoveryMetadataAndSettingsReset(t *testing.T) {
 	ui, _ := interfaceFixture(t)
 	data := session.FrameViewData{State: session.StateError, Error: session.SaveCorrupt, BothRevisionsInvalid: true, Choices: []session.RecoveryChoice{session.NewCampaign, session.ExitGame}}
 	screen, err := ui.Plan(ctx, frameView(t, data))
-	if err != nil || !strings.Contains(strings.Join(screen.Lines, " "), "Обе версии кампании повреждены") {
+	if err != nil || !strings.Contains(strings.Join(screen.Lines, " "), "Both campaign copies are damaged") {
 		t.Fatalf("both invalid: %+v %v", screen, err)
 	}
 	result := session.NewSettingsResult(ctx, session.SettingsResultData{ID: "settings-load", Status: session.StorageSucceeded, DefaultsRestored: true})
 	if err = ui.NotifySettingsResult(ctx, result); err != nil {
 		t.Fatal(err)
 	}
-	if err = ui.NotifySettingsResult(ctx, result); err != nil || len(ui.notices) != 1 || !strings.Contains(ui.notices[0].text, "Прогресс кампании не изменён") {
+	if err = ui.NotifySettingsResult(ctx, result); err != nil || len(ui.notices) != 1 || !strings.Contains(ui.notices[0].text, "Campaign progress is unchanged") {
 		t.Fatalf("settings reset: %+v %v", ui.notices, err)
 	}
 	data = session.FrameViewData{State: session.StatePause, RestorationReady: true}
 	screen, err = ui.Plan(ctx, frameView(t, data))
-	if err != nil || !strings.Contains(strings.Join(screen.Lines, " "), "Восстановление завершено") {
+	if err != nil || !strings.Contains(strings.Join(screen.Lines, " "), "Recovery complete") {
 		t.Fatalf("restoration: %+v %v", screen, err)
 	}
 }
@@ -58,10 +58,9 @@ func TestDiscardConfirmationNamesEventFamilies(t *testing.T) {
 		label string
 		want  string
 	}{
-		{"ENC-HOS-05", "Потрошин"},
-		{"NAR-04 entry", "больницу"},
-		{"EM-HOS-SUP-aftermath", "трубу"},
-		{"SCN-NAR-01/UNIT-NAR-01-2", "Событие прогресса"},
+		{"t-freight-quay", "Freight"},
+		{"cp-lantern-quay-exit", "Level checkpoint"},
+		{"private/../../data", "Progress event"},
 	} {
 		data := session.FrameViewData{State: session.StateError, Confirmation: "reload_saved", Pending: session.PendingEvent{Label: test.label}}
 		screen, err := ui.Plan(ctx, frameView(t, data))
@@ -81,12 +80,8 @@ func TestNewCampaignRecoverySelectionReachesSessionConfirmation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bays, err := content.LoadServiceBays(ctx, os.DirFS("../../../.."), "content/data/encounters/templates.json", "content/data/encounters/variants.json", ui.campaign)
-	if err != nil {
-		t.Fatal(err)
-	}
 	store := &corruptStore{}
-	service, err := session.New(ctx, owner, ui.campaign, bays, store)
+	service, err := session.NewWithLevels(ctx, owner, ui.campaign, store, ui.texts)
 	if err != nil {
 		t.Fatal(err)
 	}

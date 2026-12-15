@@ -11,7 +11,7 @@ import (
 var mon = monkit.Package()
 
 // ErrorCode is a stable, comparable error identity. Presentation translates it
-// to safe Russian text; it must not expose an underlying operating-system error.
+// to safe English text; it must not expose an underlying operating-system error.
 type ErrorCode string
 
 const (

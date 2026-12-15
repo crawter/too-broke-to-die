@@ -29,14 +29,6 @@ type Codec struct {
 	format     saveFormat
 }
 
-// NewCodec constructs a codec. Compatible identities are explicit declarations
-// of unchanged domain rules, not automatic migrations or replacement IDs.
-func NewCodec(ctx context.Context, service *campaign.Campaign, manifest *content.Campaign, current Compatibility, compatible []ContentIdentity) (_ *Codec, err error) {
-	defer mon.Task()(&ctx)(&err)
-
-	return newCodec(ctx, service, manifest, current, compatible, saveFormat{magic: magic, schema: SchemaVersion})
-}
-
 func newCodec(ctx context.Context, service *campaign.Campaign, manifest *content.Campaign, current Compatibility, compatible []ContentIdentity, format saveFormat) (_ *Codec, err error) {
 	defer mon.Task()(&ctx)(&err)
 
@@ -88,7 +80,7 @@ func (codec *Codec) validateGuidance(ctx context.Context, guidance Guidance) (er
 	seen := make(map[content.PresentationID]bool)
 	for _, id := range guidance.Tutorials {
 		switch id {
-		case "TUT-MOV", "TUT-INT", "TUT-LED", "TUT-CBT", "TUT-CRD", "TUT-LIM", "TUT-UTL", "TUT-FEC", "TUT-REC", "TUT-BOSS", "TUT-SOURCE":
+		case "TUT-MOV", "TUT-INT", "TUT-LED", "TUT-CBT", "TUT-CRD", "TUT-LIM", "TUT-UTL", "TUT-FEC", "TUT-REC", "TUT-BOSS":
 		default:
 			return fmt.Errorf("unknown tutorial identity")
 		}

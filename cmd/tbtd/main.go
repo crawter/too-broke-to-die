@@ -77,7 +77,7 @@ func main() {
 		}
 		reportErr := reportStartup(context.Background(), err)
 		if reportErr != nil {
-			fmt.Fprintln(os.Stderr, "Не удалось полностью записать сообщение диагностики.")
+			fmt.Fprintln(os.Stderr, "Could not finish writing the diagnostic message.")
 		}
 		if errs.Combine(err, reportErr) != nil {
 			os.Exit(1)

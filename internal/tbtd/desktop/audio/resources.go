@@ -22,6 +22,8 @@ import (
 	"too-broke-to-die/internal/tbtd/session"
 )
 
+var _ device = (*raylibDevice)(nil)
+
 const (
 	maxAudioBytes      = 64 << 20
 	streamBufferFrames = 32768
@@ -593,7 +595,7 @@ func (mixer *Mixer) readGroup(ctx context.Context, group string) (_ map[string][
 		if long && (len(record.AdditionalExports) != 0 || record.Audio.SampleRate != 48000) {
 			return nil, contentFailure(record.ID, errors.New("invalid stream metadata"))
 		}
-		if long && record.ID != "MUS-PRO" && record.ID != "MUS-CEREMONY" && (record.Audio.LoopStartSample == nil || record.Audio.LoopEndSample == nil || *record.Audio.LoopStartSample < 0 || *record.Audio.LoopEndSample <= *record.Audio.LoopStartSample) {
+		if long && (record.Audio.LoopStartSample != nil || record.Audio.LoopEndSample != nil) && (record.Audio.LoopStartSample == nil || record.Audio.LoopEndSample == nil || *record.Audio.LoopStartSample < 0 || *record.Audio.LoopEndSample <= *record.Audio.LoopStartSample) {
 			return nil, contentFailure(record.ID, errors.New("unresolved loop points"))
 		}
 		for _, marker := range record.Audio.Markers {

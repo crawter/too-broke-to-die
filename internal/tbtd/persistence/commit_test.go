@@ -140,11 +140,7 @@ func revisionStore(t *testing.T) (*Revisions, *faultFiles, *campaign.Campaign, s
 	if err != nil {
 		t.Fatal(err)
 	}
-	snapshot, err := service.Start(t.Context(), campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	initial := revision(codec, snapshot)
+	initial := revision(codec, campaign.Snapshot{})
 	initial.Number = 0
 	return store, files, service, path, initial
 }
@@ -175,10 +171,21 @@ func commitTest(ctx context.Context, store *Revisions, expected uint64, operatio
 	return store.Commit(ctx, expected, digest, operation, proposal)
 }
 
-func deathProposal(t *testing.T, service *campaign.Campaign, snapshot campaign.Snapshot, detail string) (campaign.Snapshot, session.OperationID) {
+func attemptProposal(t *testing.T, service *campaign.Campaign, snapshot campaign.Snapshot, detail string) (campaign.Snapshot, session.OperationID) {
 	t.Helper()
-	proposal := prepare(t, service, snapshot, campaign.Transition{Death: campaign.DeathGameplay, DeathDetail: detail})
-	return proposal, session.OperationID{Event: fmt.Sprintf("death-%d", proposal.Data(t.Context()).OperationSequence), Sequence: proposal.Data(t.Context()).OperationSequence}
+	action := campaign.AttemptAccept
+	if snapshot.Data(t.Context()).Active != "" {
+		action = campaign.AttemptReset
+	}
+	transition := campaign.Transition{Attempt: &campaign.AttemptChange{Action: action, Deed: "t-freight-quay"}}
+	proposal := prepare(t, service, snapshot, transition)
+	return proposal, session.OperationID{Event: fmt.Sprintf("attempt-%s-%d", detail, proposal.Data(t.Context()).OperationSequence), Sequence: proposal.Data(t.Context()).OperationSequence}
+}
+
+func checkpointProposal(t *testing.T, service *campaign.Campaign, snapshot campaign.Snapshot, detail string) (campaign.Snapshot, session.OperationID) {
+	t.Helper()
+	proposal := prepare(t, service, snapshot, campaign.Transition{Checkpoint: "quay-out"})
+	return proposal, session.OperationID{Event: fmt.Sprintf("checkpoint-%s-%d", detail, proposal.Data(t.Context()).OperationSequence), Sequence: proposal.Data(t.Context()).OperationSequence}
 }
 
 func TestInitialSlotsAndAlternatingCommits(t *testing.T) {
@@ -190,9 +197,9 @@ func TestInitialSlotsAndAlternatingCommits(t *testing.T) {
 	}
 	snapshot := initial.Snapshot
 	for number := uint64(1); number <= 3; number++ {
-		proposal, operation := deathProposal(t, service, snapshot, "hazard")
+		proposal, operation := attemptProposal(t, service, snapshot, "hazard")
 		result, err := commitTest(t.Context(), store, number-1, operation, proposal)
-		if err != nil || result.Status != session.StorageSucceeded || result.Revision.Number != number || result.Revision.Snapshot.Data(t.Context()).DebtCents != int64(number)*4999 {
+		if err != nil || result.Status != session.StorageSucceeded || result.Revision.Number != number || result.Revision.Snapshot.Data(t.Context()).OperationSequence != number {
 			t.Fatalf("commit %d: %#v %v", number, result, err)
 		}
 		inspection, _ = store.Inspect(t.Context())
@@ -204,10 +211,10 @@ func TestInitialSlotsAndAlternatingCommits(t *testing.T) {
 			t.Fatalf("missing predecessor: %d, %d", a, b)
 		}
 		repeated, err := commitTest(t.Context(), store, number-1, operation, proposal)
-		if err != nil || repeated.PayloadDigest != result.PayloadDigest || repeated.Revision.Snapshot.Data(t.Context()).DebtCents != int64(number)*4999 {
+		if err != nil || repeated.PayloadDigest != result.PayloadDigest || repeated.Revision.Snapshot.Data(t.Context()).OperationSequence != number {
 			t.Fatalf("duplicate: %#v %v", repeated, err)
 		}
-		changed, _ := deathProposal(t, service, snapshot, "different hazard")
+		changed, _ := checkpointProposal(t, service, snapshot, "different hazard")
 		conflict, err := commitTest(t.Context(), store, number-1, operation, changed)
 		if !errors.Is(err, session.StorageConflict) || conflict.Status != session.StorageConflicting {
 			t.Fatalf("changed digest: %#v %v", conflict, err)
@@ -220,19 +227,19 @@ func TestInitialSlotsAndAlternatingCommits(t *testing.T) {
 	}
 }
 
-func TestFaultsResolveWithoutDuplicateDeath(t *testing.T) {
+func TestFaultsResolveWithoutDuplicateAttempt(t *testing.T) {
 	for _, stage := range []string{"create", "disk full", "denied", "partial", "short", "sync", "close", "temporary validation", "replacement", "rename flush", "installed sync", "directory flush", "installed validation", "acknowledgment"} {
 		t.Run(stage, func(t *testing.T) {
 			store, files, service, _, initial := revisionStore(t)
 			initialize(t, store, initial)
 			// Exercise the actual older-slot replacement, not just equal initial slots.
-			first, firstID := deathProposal(t, service, initial.Snapshot, "first")
+			first, firstID := attemptProposal(t, service, initial.Snapshot, "first")
 			if _, err := commitTest(t.Context(), store, 0, firstID, first); err != nil {
 				t.Fatal(err)
 			}
 			for iteration := 0; iteration < 20; iteration++ {
 				expected := uint64(iteration + 1)
-				proposal, operation := deathProposal(t, service, first, "second")
+				proposal, operation := attemptProposal(t, service, first, "second")
 				files.installed = false
 				files.stage = stage
 				result, err := commitTest(t.Context(), store, expected, operation, proposal)
@@ -242,7 +249,7 @@ func TestFaultsResolveWithoutDuplicateDeath(t *testing.T) {
 				if (stage == "disk full" && result.Code != session.StorageFull) || (stage == "denied" && result.Code != session.StorageDenied) {
 					t.Fatalf("fault classification: %#v %v", result, err)
 				}
-				other, otherID := deathProposal(t, service, first, "other")
+				other, otherID := checkpointProposal(t, service, first, "other")
 				blocked, err := commitTest(t.Context(), store, expected, otherID, other)
 				if !errors.Is(err, session.StorageConflict) || blocked.Status != session.StorageConflicting {
 					t.Fatalf("overtook pending: %#v %v", blocked, err)
@@ -254,7 +261,7 @@ func TestFaultsResolveWithoutDuplicateDeath(t *testing.T) {
 				if resolved.Status == session.StorageNotInstalled {
 					resolved, err = commitTest(t.Context(), store, expected, operation, proposal)
 				}
-				if err != nil || resolved.Status != session.StorageSucceeded || resolved.PayloadDigest != result.PayloadDigest || resolved.Revision.Snapshot.Data(t.Context()).DebtCents != int64(iteration+2)*4999 || len(resolved.Revision.Snapshot.Data(t.Context()).Incidents) != iteration+2 {
+				if err != nil || resolved.Status != session.StorageSucceeded || resolved.PayloadDigest != result.PayloadDigest || resolved.Revision.Snapshot.Data(t.Context()).OperationSequence != uint64(iteration+2) {
 					t.Fatalf("retry: %#v %v", resolved, err)
 				}
 				first = proposal
@@ -266,7 +273,7 @@ func TestFaultsResolveWithoutDuplicateDeath(t *testing.T) {
 func TestDiscardAndLostAcknowledgment(t *testing.T) {
 	store, files, service, _, initial := revisionStore(t)
 	initialize(t, store, initial)
-	proposal, operation := deathProposal(t, service, initial.Snapshot, "first")
+	proposal, operation := attemptProposal(t, service, initial.Snapshot, "first")
 	files.stage = "create"
 	if _, err := commitTest(t.Context(), store, 0, operation, proposal); err == nil {
 		t.Fatal("expected failure")
@@ -280,7 +287,7 @@ func TestDiscardAndLostAcknowledgment(t *testing.T) {
 		t.Fatal("expected lost acknowledgment")
 	}
 	result, err = store.Discard(t.Context())
-	if err != nil || result.Status != session.StorageSucceeded || result.Revision.Snapshot.Data(t.Context()).DebtCents != 4999 {
+	if err != nil || result.Status != session.StorageSucceeded || result.Revision.Snapshot.Data(t.Context()).OperationSequence != operation.Sequence {
 		t.Fatalf("discard must discover installed success: %#v %v", result, err)
 	}
 }
@@ -290,11 +297,11 @@ func TestRecoveryPreservesDamagedAndTooNew(t *testing.T) {
 		t.Run(kind, func(t *testing.T) {
 			store, _, service, path, initial := revisionStore(t)
 			initialize(t, store, initial)
-			proposal, operation := deathProposal(t, service, initial.Snapshot, "first")
+			proposal, operation := attemptProposal(t, service, initial.Snapshot, "first")
 			if _, err := commitTest(t.Context(), store, 0, operation, proposal); err != nil {
 				t.Fatal(err)
 			}
-			second, secondID := deathProposal(t, service, proposal, "second")
+			second, secondID := attemptProposal(t, service, proposal, "second")
 			if _, err := commitTest(t.Context(), store, 1, secondID, second); err != nil {
 				t.Fatal(err)
 			}
@@ -312,13 +319,13 @@ func TestRecoveryPreservesDamagedAndTooNew(t *testing.T) {
 			case "truncated":
 				data = data[:len(data)/2]
 			case "semantic":
-				data = rewrap(t, data, func(value *payload) { value.State.DebtCents++ })
+				data = rewrap(t, data, func(value *payload) { value.State.Active = "unknown-ticket" })
 			case "newer":
 				var env map[string]any
 				if err := json.Unmarshal(data, &env); err != nil {
 					t.Fatal(err)
 				}
-				env["schema_version"] = 2
+				env["schema_version"] = 3
 				data, err = json.Marshal(env)
 				if err != nil {
 					t.Fatal(err)
@@ -337,7 +344,7 @@ func TestRecoveryPreservesDamagedAndTooNew(t *testing.T) {
 			if _, err = store.AcceptRecovery(t.Context(), 1); err != nil {
 				t.Fatal(err)
 			}
-			newProposal, newID := deathProposal(t, service, proposal, "recovered")
+			newProposal, newID := attemptProposal(t, service, proposal, "recovered")
 			if _, err = commitTest(t.Context(), store, 1, newID, newProposal); err != nil {
 				t.Fatal(err)
 			}
@@ -373,40 +380,16 @@ func TestInitializationInterruptionAndExistingData(t *testing.T) {
 	initialize(t, store, initial)
 }
 
-func TestDivergentProposalCannotEraseCommittedFee(t *testing.T) {
-	store, _, service, _, initial := revisionStore(t)
-	initialize(t, store, initial)
-	first, firstID := deathProposal(t, service, initial.Snapshot, "first")
-	if _, err := commitTest(t.Context(), store, 0, firstID, first); err != nil {
-		t.Fatal(err)
-	}
-	branch, _ := deathProposal(t, service, initial.Snapshot, "alternate")
-	proposal, operation := deathProposal(t, service, branch, "second")
-	result, err := commitTest(t.Context(), store, 1, operation, proposal)
-	if !errors.Is(err, session.StorageConflict) || result.Status != session.StorageConflicting {
-		t.Fatalf("different history accepted: %#v %v", result, err)
-	}
-	inspection, _ := store.Inspect(t.Context())
-	for _, slot := range inspection.Slots {
-		if slot.Err != nil {
-			t.Fatal(slot.Err)
-		}
-		if slot.Revision.Number == 1 && slot.Revision.Snapshot.Data(t.Context()).Incidents[0].Detail != "first" {
-			t.Fatal("committed fee was overwritten")
-		}
-	}
-}
-
 func TestPreparedPredecessorDigestRejectsDivergentBranch(t *testing.T) {
 	store, _, service, _, initial := revisionStore(t)
 	initialize(t, store, initial)
-	active := prepare(t, service, initial.Snapshot, campaign.Transition{Attempt: &campaign.AttemptChange{Action: campaign.AttemptAccept, Deed: "D-HOS-SUP-01"}})
+	active := prepare(t, service, initial.Snapshot, campaign.Transition{Attempt: &campaign.AttemptChange{Action: campaign.AttemptAccept, Deed: "t-freight-quay"}})
 	first, err := commitTest(t.Context(), store, 0, session.OperationID{Event: "accept", Sequence: 1}, active)
 	if err != nil {
 		t.Fatal(err)
 	}
-	abandoned := prepare(t, service, active, campaign.Transition{Attempt: &campaign.AttemptChange{Action: campaign.AttemptAbandon, Deed: "D-HOS-SUP-01"}})
-	checkpoint := prepare(t, service, active, campaign.Transition{Checkpoint: "ANC-PRO-03"})
+	abandoned := prepare(t, service, active, campaign.Transition{Attempt: &campaign.AttemptChange{Action: campaign.AttemptAbandon, Deed: "t-freight-quay"}})
+	checkpoint := prepare(t, service, active, campaign.Transition{Checkpoint: "quay-out"})
 	op := session.OperationID{Event: "branch", Sequence: 2}
 	committed, err := store.Commit(t.Context(), 1, first.PayloadDigest, op, abandoned)
 	if err != nil {
@@ -418,10 +401,10 @@ func TestPreparedPredecessorDigestRejectsDivergentBranch(t *testing.T) {
 	alternate.Operation = op
 	alternate.Operations = append(append([]session.OperationID(nil), first.Revision.Operations...), op)
 	_, alternate = encode(t, store.codec, alternate)
-	if alternate.PayloadDigest == committed.PayloadDigest || !reflect.DeepEqual(abandoned.Data(t.Context()).Attempts, checkpoint.Data(t.Context()).Attempts) || !reflect.DeepEqual(abandoned.Data(t.Context()).Narratives, checkpoint.Data(t.Context()).Narratives) {
+	if alternate.PayloadDigest == committed.PayloadDigest || !reflect.DeepEqual(abandoned.Data(t.Context()).Attempts, checkpoint.Data(t.Context()).Attempts) {
 		t.Fatal("fixture must have distinct branches with identical durable collections")
 	}
-	proposal, operation := deathProposal(t, service, checkpoint, "branch death")
+	proposal, operation := attemptProposal(t, service, checkpoint, "branch death")
 	if !extendsHistory(t.Context(), abandoned, proposal) {
 		t.Fatal("fixture no longer exercises the history-only check")
 	}
@@ -447,7 +430,7 @@ func TestPreparedPredecessorDigestRejectsDivergentBranch(t *testing.T) {
 			t.Fatal("conflicting branch overwrote committed state")
 		}
 	}
-	valid, validID := deathProposal(t, service, abandoned, "real death")
+	valid, validID := attemptProposal(t, service, abandoned, "real death")
 	result, err = store.Commit(t.Context(), 2, "", validID, valid)
 	if !errors.Is(err, session.StorageConflict) || result.Status != session.StorageConflicting {
 		t.Fatalf("missing predecessor accepted: %#v %v", result, err)
@@ -468,7 +451,7 @@ func TestPendingRetryAcrossCompatibleUpdate(t *testing.T) {
 	initialize(t, store, initial)
 	inspection, _ := store.Inspect(t.Context())
 	predecessor := inspection.Slots[0].Revision.PayloadDigest
-	proposal, operation := deathProposal(t, service, initial.Snapshot, "death")
+	proposal, operation := attemptProposal(t, service, initial.Snapshot, "death")
 	written, err := store.Commit(t.Context(), 0, predecessor, operation, proposal)
 	if err != nil {
 		t.Fatal(err)
@@ -485,9 +468,9 @@ func TestPendingRetryAcrossCompatibleUpdate(t *testing.T) {
 		t.Fatal(err)
 	}
 	current := store.codec.current
-	current.ContentVersion = "campaign-2"
+	current.ProductVersion = "updated-build"
 	current.ManifestDigest = strings.Repeat("b", 64)
-	codec, err := NewCodec(t.Context(), service, manifest, current, []ContentIdentity{contentIdentity(store.codec.current)})
+	codec, err := NewLevelCodec(t.Context(), service, manifest, current, []ContentIdentity{contentIdentity(store.codec.current)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -500,7 +483,7 @@ func TestPendingRetryAcrossCompatibleUpdate(t *testing.T) {
 	if err == nil || failed.Status != session.StorageAmbiguous {
 		t.Fatalf("expected failed confirmation: %#v %v", failed, err)
 	}
-	changed, _ := deathProposal(t, service, initial.Snapshot, "different")
+	changed, _ := checkpointProposal(t, service, initial.Snapshot, "different")
 	conflict, err := updated.Commit(t.Context(), 0, predecessor, operation, changed)
 	if !errors.Is(err, session.StorageConflict) || conflict.Status != session.StorageConflicting {
 		t.Fatalf("changed compatible retry accepted: %#v %v", conflict, err)
@@ -519,14 +502,14 @@ func TestLostAcknowledgmentWithReceiptAndRestart(t *testing.T) {
 	store, files, service, _, initial := revisionStore(t)
 	_, _, manifest := fixture(t)
 	initialize(t, store, initial)
-	active := prepare(t, service, initial.Snapshot, campaign.Transition{Attempt: &campaign.AttemptChange{Action: campaign.AttemptAccept, Deed: "D-HOS-SUP-01"}})
+	active := prepare(t, service, initial.Snapshot, campaign.Transition{Attempt: &campaign.AttemptChange{Action: campaign.AttemptAccept, Deed: "t-freight-quay"}})
 	activeID := session.OperationID{Event: "accept-1", Sequence: 1}
 	if _, err := commitTest(t.Context(), store, 0, activeID, active); err != nil {
 		t.Fatal(err)
 	}
-	event := candidate(t, manifest, "D-HOS-SUP-01", 1)
-	proposal := prepare(t, service, active, campaign.Transition{Certification: &campaign.CertificationCandidate{Completed: true, Event: event}, Death: campaign.DeathGameplay, DeathDetail: "hazard"})
-	operation := session.OperationID{Event: "D-HOS-SUP-01", Sequence: 2}
+	event := candidate(t, manifest, "t-freight-quay", 1)
+	proposal := prepare(t, service, active, campaign.Transition{Certification: &campaign.CertificationCandidate{Completed: true, Event: event}})
+	operation := session.OperationID{Event: "t-freight-quay", Sequence: 2}
 	files.stage = "acknowledgment"
 	pending, err := commitTest(t.Context(), store, 1, operation, proposal)
 	if err == nil || pending.Status != session.StorageAmbiguous {
@@ -542,11 +525,11 @@ func TestLostAcknowledgmentWithReceiptAndRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	result, err := commitTest(t.Context(), restarted, 1, operation, proposal)
-	if err != nil || result.Status != session.StorageSucceeded || result.PayloadDigest != pending.PayloadDigest || result.Revision.Snapshot.Credits() != 1 || result.Revision.Snapshot.Data(t.Context()).DebtCents != 4999 {
+	if err != nil || result.Status != session.StorageSucceeded || result.PayloadDigest != pending.PayloadDigest || result.Revision.Snapshot.Credits() != 1 || result.Revision.Snapshot.Data(t.Context()).OperationSequence != operation.Sequence {
 		t.Fatalf("restart resolution: %#v %v", result, err)
 	}
-	if len(result.Revision.Snapshot.Data(t.Context()).Incidents) != 1 {
-		t.Fatal("death was duplicated")
+	if len(result.Revision.Snapshot.Data(t.Context()).Receipts) != 1 {
+		t.Fatal("receipt was duplicated")
 	}
 }
 
@@ -600,8 +583,8 @@ func TestBothCorruptAndIncompatibleAreNotOverwritten(t *testing.T) {
 func TestConcurrentWritersDoNotOvertake(t *testing.T) {
 	store, _, service, _, initial := revisionStore(t)
 	initialize(t, store, initial)
-	left, leftID := deathProposal(t, service, initial.Snapshot, "left")
-	right, rightID := deathProposal(t, service, initial.Snapshot, "right")
+	left, leftID := attemptProposal(t, service, initial.Snapshot, "left")
+	right, rightID := checkpointProposal(t, service, initial.Snapshot, "right")
 	type outcome struct {
 		result CommitResult
 		err    error
@@ -639,8 +622,8 @@ func TestConcurrentWritersDoNotOvertake(t *testing.T) {
 		if slot.Err != nil {
 			t.Fatal(slot.Err)
 		}
-		if slot.Revision.Number == 1 && (slot.Revision.Snapshot.Data(ctx).DebtCents != 4999 || len(slot.Revision.Snapshot.Data(ctx).Incidents) != 1) {
-			t.Fatal("concurrent commit duplicated a fee")
+		if slot.Revision.Number == 1 && slot.Revision.Snapshot.Data(ctx).OperationSequence != 1 {
+			t.Fatal("concurrent commit duplicated an operation")
 		}
 	}
 }
@@ -648,7 +631,7 @@ func TestConcurrentWritersDoNotOvertake(t *testing.T) {
 func TestDuplicateConfirmationFailureCanRetryExactBytes(t *testing.T) {
 	store, files, service, path, initial := revisionStore(t)
 	initialize(t, store, initial)
-	proposal, operation := deathProposal(t, service, initial.Snapshot, "death")
+	proposal, operation := attemptProposal(t, service, initial.Snapshot, "death")
 	first, err := commitTest(t.Context(), store, 0, operation, proposal)
 	if err != nil {
 		t.Fatal(err)
@@ -669,7 +652,7 @@ func TestDuplicateConfirmationFailureCanRetryExactBytes(t *testing.T) {
 		t.Fatal(err)
 	}
 	result, err = store.Resolve(t.Context(), true)
-	if err != nil || result.Status != session.StorageSucceeded || result.PayloadDigest != first.PayloadDigest || result.Revision.Snapshot.Data(t.Context()).DebtCents != 4999 {
+	if err != nil || result.Status != session.StorageSucceeded || result.PayloadDigest != first.PayloadDigest || result.Revision.Snapshot.Data(t.Context()).OperationSequence != operation.Sequence {
 		t.Fatalf("exact retry: %#v %v", result, err)
 	}
 }
@@ -681,14 +664,14 @@ func TestRestartRecoveryAtCommitBoundaries(t *testing.T) {
 			store, files, service, path, initial := revisionStore(t)
 			_, _, manifest := fixture(t)
 			initialize(t, store, initial)
-			active := prepare(t, service, initial.Snapshot, campaign.Transition{Attempt: &campaign.AttemptChange{Action: campaign.AttemptAccept, Deed: "D-HOS-SUP-01"}})
+			active := prepare(t, service, initial.Snapshot, campaign.Transition{Attempt: &campaign.AttemptChange{Action: campaign.AttemptAccept, Deed: "t-freight-quay"}})
 			base, err := commitTest(t.Context(), store, 0, session.OperationID{Event: "accept", Sequence: 1}, active)
 			if err != nil {
 				t.Fatal(err)
 			}
-			event := candidate(t, manifest, "D-HOS-SUP-01", 1)
-			proposal := prepare(t, service, active, campaign.Transition{Certification: &campaign.CertificationCandidate{Completed: true, Event: event}, Death: campaign.DeathGameplay, DeathDetail: "hazard"})
-			operation := session.OperationID{Event: "D-HOS-SUP-01", Sequence: 2}
+			event := candidate(t, manifest, "t-freight-quay", 1)
+			proposal := prepare(t, service, active, campaign.Transition{Certification: &campaign.CertificationCandidate{Completed: true, Event: event}})
+			operation := session.OperationID{Event: "t-freight-quay", Sequence: 2}
 			files.installed = false
 			files.stage = stage
 			pending, err := store.Commit(t.Context(), 1, base.PayloadDigest, operation, proposal)
@@ -759,7 +742,7 @@ func TestRestartRecoveryAtCommitBoundaries(t *testing.T) {
 				}
 			}
 			result, err := restarted.Commit(t.Context(), 1, base.PayloadDigest, operation, proposal)
-			if err != nil || result.Status != session.StorageSucceeded || result.PayloadDigest != pending.PayloadDigest || result.Revision.Snapshot.Credits() != 1 || result.Revision.Snapshot.Data(t.Context()).DebtCents != 4999 || len(result.Revision.Snapshot.Data(t.Context()).Incidents) != 1 {
+			if err != nil || result.Status != session.StorageSucceeded || result.PayloadDigest != pending.PayloadDigest || result.Revision.Snapshot.Credits() != 1 || result.Revision.Snapshot.Data(t.Context()).OperationSequence != operation.Sequence || len(result.Revision.Snapshot.Data(t.Context()).Receipts) != 1 {
 				t.Fatalf("restart retry duplicated or lost progress: %#v %v", result, err)
 			}
 			inspection, _ = restarted.Inspect(t.Context())
@@ -817,7 +800,7 @@ func TestRestartRecoveryAtInitializationBoundaries(t *testing.T) {
 func TestCancellationKeepsPendingUntilResolution(t *testing.T) {
 	store, files, service, _, initial := revisionStore(t)
 	initialize(t, store, initial)
-	proposal, operation := deathProposal(t, service, initial.Snapshot, "death")
+	proposal, operation := attemptProposal(t, service, initial.Snapshot, "death")
 	files.stage = "create"
 	if _, err := commitTest(t.Context(), store, 0, operation, proposal); err == nil {
 		t.Fatal("expected injected failure")
@@ -847,7 +830,7 @@ func TestDivergentInitialSlotsConflict(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(path, store.slotName(0)), data, 0600); err != nil {
 		t.Fatal(err)
 	}
-	proposal, operation := deathProposal(t, service, initial.Snapshot, "death")
+	proposal, operation := attemptProposal(t, service, initial.Snapshot, "death")
 	result, err := commitTest(t.Context(), store, 0, operation, proposal)
 	if !errors.Is(err, session.StorageConflict) || result.Status != session.StorageConflicting {
 		t.Fatalf("divergent slots: %#v %v", result, err)

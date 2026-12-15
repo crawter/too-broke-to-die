@@ -61,7 +61,7 @@ func TestStartupFatalPresentation(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, text := range []string{stderr.String(), log.String(), box} {
-			if !strings.Contains(text, string(tc.class)) || strings.Contains(text, "private") || !strings.Contains(text, "Не удалось") {
+			if !strings.Contains(text, string(tc.class)) || strings.Contains(text, "private") || !strings.Contains(text, "Could not") {
 				t.Fatalf("unsafe or missing fatal message: %q", text)
 			}
 		}

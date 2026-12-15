@@ -457,7 +457,7 @@ func (program *Program) runFrames(ctx context.Context) (err error) {
 		}
 		if nextGroup != group {
 			if data.World.Location == "" {
-				err = program.cache.LoadLocation(ctx, "shared")
+				err = program.cache.LoadShared(ctx)
 			} else {
 				err = program.cache.LoadLevel(ctx, data.World.Location)
 			}

@@ -172,6 +172,187 @@ func levelSaveRevision(codec *Codec, snapshot campaign.Snapshot, operations []se
 	return value
 }
 
+// schemaTwoProductSave supplies the empty wire fields emitted by the product's
+// schema-2 writer. Its fields are specified independently of persistence DTOs.
+func schemaTwoProductSave(t *testing.T, encoded []byte) []byte {
+	t.Helper()
+	var env envelope
+	if err := json.Unmarshal(encoded, &env); err != nil {
+		t.Fatal(err)
+	}
+	var body map[string]json.RawMessage
+	if err := json.Unmarshal(env.Payload, &body); err != nil {
+		t.Fatal(err)
+	}
+	for object, fields := range map[string]map[string]json.RawMessage{
+		"recovery": {"scene_entry": json.RawMessage(`""`)},
+		"order": {
+			"consequences":     json.RawMessage(`null`),
+			"emergencies":      json.RawMessage(`null`),
+			"encounter_events": json.RawMessage(`null`),
+			"incidents":        json.RawMessage(`null`),
+			"critical_items":   json.RawMessage(`null`),
+		},
+	} {
+		var record map[string]json.RawMessage
+		if err := json.Unmarshal(body[object], &record); err != nil {
+			t.Fatal(err)
+		}
+		for key, value := range fields {
+			record[key] = value
+		}
+		data, err := json.Marshal(record)
+		if err != nil {
+			t.Fatal(err)
+		}
+		body[object] = data
+	}
+	data, err := json.Marshal(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rawEnvelope(t, encoded, data)
+}
+
+func TestLevelSaveSchemaTwoRestartAndAcknowledgment(t *testing.T) {
+	codec, service, _, set := levelSaveFixture(t)
+	steps := levelSaveRoute(t, service, set)
+	revisions := []Revision{levelSaveRevision(codec, campaign.Snapshot{}, nil)}
+	var operations []session.OperationID
+	for _, step := range steps {
+		operations = append(operations, step.operation)
+		revisions = append(revisions, levelSaveRevision(codec, step.snapshot, operations))
+		if step.transition.LevelExit != nil {
+			break
+		}
+	}
+
+	for index, revision := range revisions {
+		t.Run(fmt.Sprintf("revision-%d", revision.Number), func(t *testing.T) {
+			store, files, _ := levelRevisionStore(t, codec)
+			encoded, _ := encode(t, codec, revision)
+			installed := schemaTwoProductSave(t, encoded)
+			previous := revision
+			if index > 0 {
+				previous = revisions[index-1]
+			}
+			previousBytes, _ := encode(t, codec, previous)
+			previousBytes = schemaTwoProductSave(t, previousBytes)
+			var previousEnvelope envelope
+			if err := json.Unmarshal(previousBytes, &previousEnvelope); err != nil {
+				t.Fatal(err)
+			}
+			slots := [][]byte{previousBytes, installed}
+			for slot, data := range slots {
+				temp, err := files.WriteTemp(t.Context(), store.dir, data, MaxRevisionBytes)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err = files.ReplaceFile(t.Context(), temp, store.slotName(slot)); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			restarted, loaded := restartLevelRevisions(t, files, codec)
+			plan, err := service.RestorePlan(t.Context(), loaded.Snapshot)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if loaded.Number != revision.Number || loaded.Operation != revision.Operation || !slices.Equal(loaded.Operations, revision.Operations) || !reflect.DeepEqual(loaded.Snapshot.Data(t.Context()), revision.Snapshot.Data(t.Context())) {
+				t.Fatal("restart changed committed progress or operation history")
+			}
+			if index == len(revisions)-1 && (plan.Location != "brass-stairs" || plan.Anchor != "stairs-start" || len(plan.Receipts) != 1 || len(plan.Observations) != 1 || len(plan.Checkpoints) != 1) {
+				t.Fatalf("exit proof and recovery destination were not restored together: %+v", plan)
+			}
+			if index > 0 {
+				other := levelSaveProposal(t, service, previous.Snapshot, campaign.Transition{Checkpoint: "quay-out"})
+				conflict, conflictErr := restarted.Commit(t.Context(), previous.Number, previousEnvelope.PayloadDigest, revision.Operation, other.snapshot)
+				if !errors.Is(conflictErr, session.StorageConflict) || conflict.Status != session.StorageConflicting || conflict.Revision.CampaignID != "" {
+					t.Fatalf("different proposal acknowledged after restart: %+v, %v", conflict, conflictErr)
+				}
+				files.stage = "installed sync"
+				failed, failedErr := restarted.Commit(t.Context(), previous.Number, previousEnvelope.PayloadDigest, revision.Operation, revision.Snapshot)
+				if !errors.Is(failedErr, errInjected) || failed.Status != session.StorageAmbiguous || failed.PayloadDigest != loaded.PayloadDigest || failed.Revision.CampaignID != "" {
+					t.Fatalf("failed acknowledgment published progress: %+v, %v", failed, failedErr)
+				}
+				conflict, conflictErr = restarted.Commit(t.Context(), previous.Number, previousEnvelope.PayloadDigest, revision.Operation, other.snapshot)
+				if !errors.Is(conflictErr, session.StorageConflict) || conflict.Status != session.StorageConflicting || conflict.Revision.CampaignID != "" {
+					t.Fatalf("different pending proposal acknowledged: %+v, %v", conflict, conflictErr)
+				}
+				replayed, replayErr := restarted.Commit(t.Context(), previous.Number, previousEnvelope.PayloadDigest, revision.Operation, revision.Snapshot)
+				if replayErr != nil || replayed.Status != session.StorageSucceeded || !sameRevision(loaded, replayed.Revision) {
+					t.Fatalf("exact saved proposal could not be acknowledged: %+v, %v", replayed, replayErr)
+				}
+			}
+			for slot, expected := range slots {
+				data, readErr := files.ReadFile(t.Context(), store.slotName(slot), MaxRevisionBytes)
+				if readErr != nil || !bytes.Equal(data, expected) {
+					t.Fatalf("restart or acknowledgment rewrote saved bytes: %v", readErr)
+				}
+			}
+			var nextAnchor content.AnchorID
+			switch plan.Location {
+			case content.LevelLanternQuay:
+				nextAnchor = "quay-out"
+			case content.LevelBrassStairs:
+				nextAnchor = "stairs-out"
+			default:
+				t.Fatalf("unexpected recovery level %s", plan.Location)
+			}
+			next := levelSaveProposal(t, service, loaded.Snapshot, campaign.Transition{Checkpoint: nextAnchor})
+			if next.snapshot.Data(t.Context()).OperationSequence != loaded.Snapshot.Data(t.Context()).OperationSequence+1 {
+				t.Fatal("continuation did not prepare a new checkpoint operation")
+			}
+			committed := commitLevelStep(t, restarted, loaded, next)
+			_, restored := restartLevelRevisions(t, files, codec)
+			if !sameRevision(committed, restored) || restored.Snapshot.Data(t.Context()).Anchor != nextAnchor {
+				t.Fatal("could not continue from the schema-2 save")
+			}
+		})
+	}
+}
+
+func TestLevelSaveSchemaTwoReservedOrdering(t *testing.T) {
+	codec, _, _, _ := levelSaveFixture(t)
+	encoded, _ := encode(t, codec, levelSaveRevision(codec, campaign.Snapshot{}, nil))
+	encoded = schemaTwoProductSave(t, encoded)
+	var env envelope
+	if err := json.Unmarshal(encoded, &env); err != nil {
+		t.Fatal(err)
+	}
+	for _, field := range []string{"consequences", "emergencies", "encounter_events", "incidents", "critical_items"} {
+		for _, test := range []struct {
+			name  string
+			value string
+			valid bool
+		}{
+			{name: "empty array", value: `[]`, valid: true},
+			{name: "populated array", value: `[0]`, valid: false},
+			{name: "wrong type", value: `"invalid"`, valid: false},
+			{name: "fractional index", value: `[0.5]`, valid: false},
+		} {
+			t.Run(field+"/"+test.name, func(t *testing.T) {
+				body := bytes.Replace(env.Payload, []byte(`"`+field+`":null`), []byte(`"`+field+`":`+test.value), 1)
+				if bytes.Equal(body, env.Payload) {
+					t.Fatal("fixture did not change the reserved field")
+				}
+				data := rawEnvelope(t, encoded, body)
+
+				decoded, err := codec.Decode(t.Context(), data)
+
+				if test.valid {
+					if err != nil || decoded.CampaignID != testCampaignID {
+						t.Fatalf("empty compatibility field rejected: %v", err)
+					}
+				} else if !errors.Is(err, session.SaveCorrupt) || decoded.CampaignID != "" {
+					t.Fatalf("invalid reserved field accepted: %+v, %v", decoded, err)
+				}
+			})
+		}
+	}
+}
+
 func TestLevelSaveRoundTripAndExactReplay(t *testing.T) {
 	codec, service, _, set := levelSaveFixture(t)
 	steps := levelSaveRoute(t, service, set)
@@ -313,17 +494,6 @@ func TestLevelSaveProductCompatibility(t *testing.T) {
 	}
 	if _, err := NewLevelCodec(t.Context(), service, manifest, codec.current, []ContentIdentity{contentIdentity(old)}); err == nil {
 		t.Fatal("enabled old content through a compatibility alias")
-	}
-	if _, err := NewCodec(t.Context(), service, manifest, codec.current, nil); err == nil {
-		t.Fatal("level campaign enabled with retained save identity")
-	}
-	legacy, legacyService, legacyManifest := fixture(t)
-	if _, err := NewLevelCodec(t.Context(), legacyService, legacyManifest, codec.current, nil); err == nil {
-		t.Fatal("retained campaign enabled with product save identity")
-	}
-	legacyBytes, _ := encode(t, legacy, revision(legacy, campaign.Snapshot{}))
-	if _, err := codec.Decode(t.Context(), legacyBytes); !errors.Is(err, session.ContentIncompatible) {
-		t.Fatalf("actual retained save accepted: %v", err)
 	}
 	alias := codec.current
 	alias.ManifestDigest = strings.Repeat("b", 64)
@@ -605,16 +775,16 @@ func TestLevelCommitSealsEndingAcrossRestart(t *testing.T) {
 }
 
 func TestLevelSaveRefusalNeverReplacesForeignSlots(t *testing.T) {
-	legacy, _, _ := fixture(t)
-	oldBytes, _ := encode(t, legacy, revision(legacy, campaign.Snapshot{}))
 	codec, service, _, _ := levelSaveFixture(t)
 	productBytes, _ := encode(t, codec, levelSaveRevision(codec, campaign.Snapshot{}, nil))
+	productBytes = schemaTwoProductSave(t, productBytes)
+	oldBytes := bytes.Replace(productBytes, []byte(`"magic":"THE-LAST-RECEIPT-SAVE"`), []byte(`"magic":"TBTD-SAVE"`), 1)
 	cases := []struct {
 		name     string
 		data     []byte
 		revision uint64
 	}{
-		{name: "old product", data: oldBytes, revision: 7},
+		{name: "old product", data: oldBytes},
 		{name: "old schema", data: bytes.Replace(productBytes, []byte(`"schema_version":2`), []byte(`"schema_version":1`), 1)},
 		{name: "old content", data: bytes.Replace(productBytes, []byte(`"content_version":"the-last-receipt-1"`), []byte(`"content_version":"campaign-1"`), 1)},
 	}

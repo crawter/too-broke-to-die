@@ -1080,3 +1080,40 @@ func TestStickThresholdsAndWheelPulses(t *testing.T) {
 		}
 	}
 }
+
+func TestEnglishPromptsPreservePortableBindings(t *testing.T) {
+	sampler := newSampler(t)
+	sampler.bindings = []settings.Binding{
+		{Device: settings.Keyboard, Control: "Space", Action: settings.Jump},
+		{Device: settings.Keyboard, Control: "LeftShift", Action: settings.Evade},
+		{Device: settings.Mouse, Control: "Left", Action: settings.Melee},
+		{Device: settings.Controller, Control: "A", Action: settings.Jump},
+	}
+	expected := []Token{
+		{Device: settings.Keyboard, Control: "Space", Label: "Space"},
+		{Device: settings.Keyboard, Control: "LeftShift", Label: "Left Shift"},
+		{Device: settings.Mouse, Control: "Left", Label: "Left mouse"},
+		{Device: settings.Controller, Control: "A", Label: "A"},
+	}
+	var got []Token
+
+	for _, request := range []struct {
+		action settings.Action
+		device settings.Device
+	}{
+		{action: settings.Jump, device: settings.Keyboard},
+		{action: settings.Evade, device: settings.Keyboard},
+		{action: settings.Melee, device: settings.Mouse},
+		{action: settings.Jump, device: settings.Controller},
+	} {
+		got = append(got, sampler.Tokens(t.Context(), request.action, request.device)...)
+	}
+
+	if !slices.Equal(expected, got) {
+		t.Fatalf("English prompts changed portable control identities: %+v", got)
+	}
+	got[0].Label = "changed"
+	if fresh := sampler.Tokens(t.Context(), settings.Jump, settings.Keyboard); len(fresh) != 1 || fresh[0] != expected[0] {
+		t.Fatal("prompt caller changed the stored binding")
+	}
+}
