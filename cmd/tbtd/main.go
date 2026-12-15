@@ -46,7 +46,7 @@ func parseFlags(ctx context.Context, args []string, output io.Writer) (_ flags, 
 	defer mon.Task()(&ctx)(&err)
 
 	var result flags
-	parser := flag.NewFlagSet("tbtd", flag.ContinueOnError)
+	parser := flag.NewFlagSet("the-last-receipt", flag.ContinueOnError)
 	parser.SetOutput(output)
 	parser.BoolVar(&result.windowed, "windowed", false, "start in recovery window")
 	parser.BoolVar(&result.resetSettings, "reset-settings", false, "reset settings without deleting campaign progress")

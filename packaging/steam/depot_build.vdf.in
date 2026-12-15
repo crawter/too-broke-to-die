@@ -1,0 +1,10 @@
+"DepotBuild"
+{
+    "DepotID" "@DEPOT_ID@"
+    "FileMapping"
+    {
+        "LocalPath" "*"
+        "DepotPath" "."
+        "Recursive" "1"
+    }
+}

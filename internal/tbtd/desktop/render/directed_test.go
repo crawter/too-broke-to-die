@@ -620,10 +620,12 @@ func TestPausedSceneCardsDialogueAndEvidenceList(t *testing.T) {
 		{ID: "o-vault-documents", Evidence: []content.EvidenceID{"k15", "k16"}},
 		{ID: "o-vault-declaration", Evidence: []content.EvidenceID{"k17"}},
 	}
-	ui.levels.Levels[0].Observations = nil
+	document := ui.levels.Levels[0]
+	document.Observations = nil
 	for _, record := range records {
-		ui.levels.Levels[0].Observations = append(ui.levels.Levels[0].Observations, content.ObservationSpec{ID: record.ID})
+		document.Observations = append(document.Observations, content.ObservationSpec{ID: record.ID})
 	}
+	ui.levels = &content.LevelSet{Levels: []content.LevelDocument{document}}
 	progress.Progress.Observations = records
 	screen = Screen{}
 	if err = ui.evidenceScreen(t.Context(), &screen, progress); err != nil {
