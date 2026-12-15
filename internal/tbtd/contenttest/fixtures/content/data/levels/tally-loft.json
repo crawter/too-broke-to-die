@@ -1,0 +1,17 @@
+{
+ "schema_version":1,
+ "level":{"id":"tally-loft","order":3,"name":"TXT-FIXTURE-NAME","goal":"TXT-FIXTURE-GOAL","load_group":"level-tally-loft","prerequisites":[{"kind":"checkpoint","id":"cp-brass-stairs-exit"}],
+ "sections":[
+ {"id":"loft-work","name":"TXT-FIXTURE-NAME","risk":"TXT-FIXTURE-RISK","geometry":{"bounds":{"x":0,"y":-20,"width":1200,"height":520},"floor":{"x":0,"y":-20,"width":1200,"height":20},"solids":[],"one_way":[],"lethal":[],"hazards":[],"features":[],"colliders":[],"routes":[]},"placements":[{"actor":"loft-adult","position":{"x":300,"y":0},"state":"departing","destination":"loft-out"}],"gates":[],"recovery":[]},
+ {"id":"loft-exit","name":"TXT-FIXTURE-NAME","risk":"TXT-FIXTURE-RISK","geometry":{"bounds":{"x":0,"y":-20,"width":1200,"height":520},"floor":{"x":0,"y":-20,"width":1200,"height":20},"solids":[],"one_way":[],"lethal":[],"hazards":[],"features":[],"colliders":[],"routes":[]},"placements":[],"gates":[],"recovery":[]}],
+ "objects":[
+ {"id":"loft-recorder","section":"loft-work","role":"RECORDER","position":{"x":200,"y":0},"bounds":{"x":190,"y":0,"width":20,"height":40},"presentation":"TXT-FIXTURE-OBJECT"},
+ {"id":"loft-target","section":"loft-work","role":"CAMERA","position":{"x":600,"y":0},"bounds":{"x":590,"y":0,"width":20,"height":40},"presentation":"TXT-FIXTURE-OBJECT"},
+ {"id":"loft-terminal","section":"loft-work","role":"TERMINAL","position":{"x":800,"y":0},"bounds":{"x":790,"y":0,"width":20,"height":40},"presentation":"TXT-FIXTURE-OBJECT"},
+ {"id":"loft-adult","section":"loft-work","role":"ACTOR","position":{"x":300,"y":0},"bounds":{"x":290,"y":0,"width":20,"height":60},"presentation":"TXT-FIXTURE-OBJECT"}],
+ "safe_anchors":[{"id":"loft-start","encounter":"loft-work","x":40,"y":0},{"id":"loft-out","encounter":"loft-exit","x":40,"y":0}],"links":[{"from":"loft-work","to":"loft-exit","region":{"x":1100,"y":0,"width":100,"height":120},"anchor":"loft-out","prerequisites":[]}],"task_ids":["t-witness-loft"],
+ "exit":{"section":"loft-exit","region":{"x":1100,"y":0,"width":100,"height":120},"next_level":"pier-nine","next_anchor":"pier-start","checkpoint":"cp-tally-loft-exit","prerequisites":[{"kind":"receipt","id":"t-witness-loft"}],"observations":["o-tally-loft-evidence"]}},
+ "tasks":[{"id":"t-witness-loft","kind":"ordinary","family":"PRV","section":"loft-work","anchor":"loft-start","title":"TXT-FIXTURE-TITLE","objective":"TXT-FIXTURE-GOAL","bindings":[{"role":"RECORDER","object":"loft-recorder"},{"role":"CAMERA","object":"loft-target"},{"role":"TERMINAL","object":"loft-terminal"}],"prerequisites":[],"evidence":"timed-act","receipt_key":"t-witness-loft","receipt_text":"TXT-FIXTURE-RECEIPT","timed":{"stamped_ticks":120,"tolerance_ticks":12}}],
+ "observations":[{"id":"o-tally-loft-evidence","key":"o-tally-loft-evidence","section":"loft-exit","title":"TXT-FIXTURE-TITLE","evidence":["k05","k06"],"scenes":["loft-proof"],"prerequisites":[]}],
+ "scenes":[{"id":"loft-proof","trigger":{"kind":"section-entered","section":"loft-exit"},"observation":"o-tally-loft-evidence","units":[{"id":"loft-first","kind":"evidence","text":"TXT-FIXTURE-EVIDENCE","evidence":"k05"},{"id":"loft-second","kind":"evidence","text":"TXT-FIXTURE-EVIDENCE","evidence":"k06"}]}]
+}
