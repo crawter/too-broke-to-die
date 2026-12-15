@@ -13,6 +13,8 @@ import (
 	"too-broke-to-die/internal/tbtd/session"
 )
 
+const maxMarkerSegments = 128
+
 // markerShape keeps essential distinctions independent of color and audio.
 type markerShape string
 
@@ -24,12 +26,19 @@ const (
 	shapeDoorway  markerShape = "doorway"
 	shapeCorners  markerShape = "corners"
 	shapeRing     markerShape = "ring"
+	shapeHold     markerShape = "hold-ring"
 	shapeCross    markerShape = "cross"
 	shapeDiamond  markerShape = "diamond"
 	shapeHatch    markerShape = "hatch"
 	shapeBroken   markerShape = "broken"
 	shapeArrow    markerShape = "arrow"
 	shapeWave     markerShape = "wave"
+	shapeRelay    markerShape = "relay"
+	shapeBracket  markerShape = "closed-bracket"
+	shapeHexagon  markerShape = "hexagon"
+	shapeDotted   markerShape = "dotted"
+	shapePending  markerShape = "pending"
+	shapeSaved    markerShape = "saved"
 )
 
 func markerFor(marker session.WorldMarker) markerShape {
@@ -48,10 +57,15 @@ func markerFor(marker session.WorldMarker) markerShape {
 			return ""
 		}
 	case "immune":
-		return shapeHatch
+		return shapeHexagon
 	case "refuge":
-		return shapeDoorway
-	case "interaction", "interact", "limb", "object", "actor":
+		return shapeDotted
+	case "interaction", "interact", "limb":
+		if marker.Key == content.StateProtected {
+			return shapeCross
+		}
+		return shapeHold
+	case "object", "actor":
 		return shapeCorners
 	case "receptor":
 		return shapeRing
@@ -62,18 +76,22 @@ func markerFor(marker session.WorldMarker) markerShape {
 	case "boss", "evidence", "gate", "recovery":
 		switch marker.Key {
 		case content.StateProtected:
-			return shapeHatch
+			return shapeBracket
 		case content.StateExposed:
 			return shapeBroken
-		case content.StateRefuge, content.StateSaved, content.StateDefeated:
-			return shapeDoorway
+		case content.StateRefuge:
+			return shapeDotted
+		case content.StateSaved, content.StateDefeated, content.StateSealed:
+			return shapeSaved
+		case content.StateFailed:
+			return shapeCross
 		case content.StatePending:
-			return shapeRing
+			return shapePending
 		default:
 			return shapeCorners
 		}
 	case "relay":
-		return shapeDiamond
+		return shapeRelay
 	}
 	return ""
 }
@@ -133,7 +151,10 @@ func drawReticle(point rl.Vector2, scale float32) {
 // Its shapes and labels sit above actors and decorations, with no world shake.
 func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast bool) {
 	scale := float32(view.Width / LogicalWidth)
-	color := rl.White
+	color := paper
+	if item.shape == shapeActive || item.shape == shapeSerrated {
+		color = danger
+	}
 	thickness := 2 * scale
 	if highContrast {
 		thickness = 4 * scale
@@ -160,25 +181,42 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 	w, h := float32(bounds.Width)*scale, float32(bounds.Height)*scale
 	left, right, upper, lower := top.X, top.X+w, top.Y, top.Y+h
 	line := func(x1, y1, x2, y2 float32) {
-		rl.DrawLineEx(rl.Vector2{X: x1, Y: y1}, rl.Vector2{X: x2, Y: y2}, thickness, color)
+		start, end := rl.Vector2{X: x1, Y: y1}, rl.Vector2{X: x2, Y: y2}
+		rl.DrawLineEx(start, end, thickness+2*scale, ink)
+		rl.DrawLineEx(start, end, thickness, color)
 	}
 	switch item.shape {
-	case shapeSerrated, shapeActive:
+	case shapeSerrated:
+		drawMarker(view, font, drawItem{bounds: bounds, shape: shapeDormant}, highContrast)
+		for i := 0; i < 4; i++ {
+			x := left + float32(i+1)*w/5
+			staff := float32(i+1) * 5 * scale
+			line(x, lower, x, lower-staff)
+		}
+		if item.pulse {
+			line(left, lower+4*scale, right, lower+4*scale)
+		}
+	case shapeActive:
 		rl.DrawRectangleLinesEx(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
-		count := min(128, max(1, int(math.Ceil(float64(w/(24*scale))))))
+		count := min(maxMarkerSegments, max(1, int(math.Ceil(float64(w/(24*scale))))))
 		for i := 0; i < count; i++ {
 			x := left + float32(i)*w/float32(count)
 			next := left + float32(i+1)*w/float32(count)
 			line(x, upper, (x+next)/2, upper+8*scale)
 			line((x+next)/2, upper+8*scale, next, upper)
 		}
-		if item.shape == shapeActive {
-			line(left, lower, right, upper)
-			line(left, upper, right, lower)
+		stripes := min(maxMarkerSegments, max(1, int(math.Ceil(float64((w+h)/(12*scale))))))
+		for i := 0; i < stripes; i++ {
+			offset := float32(i) * (w + h) / float32(stripes)
+			x1 := left + max(0, offset-h)
+			y1 := lower - min(h, offset)
+			x2 := left + min(w, offset)
+			y2 := lower - max(0, offset-w)
+			line(x1, y1, x2, y2)
 		}
 	case shapeDormant:
-		xCount := min(128, max(1, int(math.Ceil(float64(w/(16*scale))))))
-		yCount := min(128, max(1, int(math.Ceil(float64(h/(16*scale))))))
+		xCount := min(maxMarkerSegments, max(1, int(math.Ceil(float64(w/(16*scale))))))
+		yCount := min(maxMarkerSegments, max(1, int(math.Ceil(float64(h/(16*scale))))))
 		for i := 0; i < xCount; i += 2 {
 			x1, x2 := left+float32(i)*w/float32(xCount), left+float32(i+1)*w/float32(xCount)
 			line(x1, upper, x2, upper)
@@ -205,8 +243,62 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 		line(left, lower, left, lower-corner)
 		line(right, lower, right-corner, lower)
 		line(right, lower, right, lower-corner)
-	case shapeRing:
-		rl.DrawCircleLinesV(rl.Vector2{X: left + w/2, Y: upper + h/2}, max(w, h)/2, color)
+	case shapeRing, shapeHold:
+		center := rl.Vector2{X: left + w/2, Y: upper + h/2}
+		radius := max(w, h) / 2
+		rl.DrawCircleLinesV(center, radius+2*scale, ink)
+		rl.DrawCircleLinesV(center, radius, color)
+		if item.shape == shapeHold {
+			line(center.X, center.Y-radius-4*scale, center.X, center.Y-radius+4*scale)
+		}
+		if item.progress > 0 {
+			segments := 32
+			end := max(0, min(1, item.progress)) * 2 * math.Pi
+			for i := 0; i < segments; i++ {
+				a := float64(i) * end / float64(segments)
+				b := float64(i+1) * end / float64(segments)
+				line(center.X+float32(math.Sin(a))*(radius+4*scale), center.Y-float32(math.Cos(a))*(radius+4*scale), center.X+float32(math.Sin(b))*(radius+4*scale), center.Y-float32(math.Cos(b))*(radius+4*scale))
+			}
+		}
+	case shapeBracket:
+		line(left+8*scale, upper, left, upper)
+		line(left, upper, left, lower)
+		line(left, lower, left+8*scale, lower)
+		line(right-8*scale, upper, right, upper)
+		line(right, upper, right, lower)
+		line(right, lower, right-8*scale, lower)
+	case shapeRelay:
+		rl.DrawRectangleLinesEx(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
+		rl.DrawCircleLinesV(rl.Vector2{X: left + w/2, Y: upper + h/2}, min(w, h)/3, color)
+	case shapeHexagon:
+		for i := 0; i < 6; i++ {
+			a, b := float64(i)*math.Pi/3, float64(i+1)*math.Pi/3
+			line(left+w/2+float32(math.Cos(a))*w/2, upper+h/2+float32(math.Sin(a))*h/2, left+w/2+float32(math.Cos(b))*w/2, upper+h/2+float32(math.Sin(b))*h/2)
+		}
+	case shapeDotted:
+		xCount := min(maxMarkerSegments, max(1, int(math.Ceil(float64(w/(8*scale))))))
+		yCount := min(maxMarkerSegments, max(1, int(math.Ceil(float64(h/(8*scale))))))
+		for i := 0; i <= xCount; i++ {
+			x := left + float32(i)*w/float32(xCount)
+			rl.DrawCircleV(rl.Vector2{X: x, Y: upper}, thickness+scale, ink)
+			rl.DrawCircleV(rl.Vector2{X: x, Y: lower}, thickness+scale, ink)
+			rl.DrawCircleV(rl.Vector2{X: x, Y: upper}, thickness, color)
+			rl.DrawCircleV(rl.Vector2{X: x, Y: lower}, thickness, color)
+		}
+		for i := 0; i <= yCount; i++ {
+			y := upper + float32(i)*h/float32(yCount)
+			rl.DrawCircleV(rl.Vector2{X: left, Y: y}, thickness+scale, ink)
+			rl.DrawCircleV(rl.Vector2{X: right, Y: y}, thickness+scale, ink)
+			rl.DrawCircleV(rl.Vector2{X: left, Y: y}, thickness, color)
+			rl.DrawCircleV(rl.Vector2{X: right, Y: y}, thickness, color)
+		}
+	case shapePending:
+		rl.DrawRectangleLinesEx(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
+		line(left+w/3, upper+h/4, left+w/3, lower-h/4)
+		line(left+2*w/3, upper+h/4, left+2*w/3, lower-h/4)
+	case shapeSaved:
+		line(left, upper+h/2, left+w/3, lower)
+		line(left+w/3, lower, right, upper)
 	case shapeDiamond:
 		line(left+w/2, upper, right, upper+h/2)
 		line(right, upper+h/2, left+w/2, lower)

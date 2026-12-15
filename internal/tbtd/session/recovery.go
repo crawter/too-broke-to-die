@@ -172,7 +172,7 @@ func (service *Service) notInstalled(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	pending := service.pending
 	if pending.discarding {
-		service.notice = "Discarded: " + pending.label
+		service.setNotice(NoticeDiscarded, pending.label, "Discarded: "+pending.label)
 		service.pending = nil
 		service.save, service.failure = SaveNone, ""
 		if err = service.policy.Transition(ctx, SaveFailure, ""); err != nil {

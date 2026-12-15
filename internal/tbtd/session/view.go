@@ -229,6 +229,12 @@ type PlayerView struct {
 
 	Limbs [4]bool
 
+	// LimbGeneration identifies the loose-limb generation, not individual tint.
+	LimbGeneration uint64
+
+	// RegrownLimbs preserves anatomical socket tint independently of facing.
+	RegrownLimbs [4]bool
+
 	SelectedPayload string
 
 	SelectedSocket string
@@ -443,6 +449,15 @@ type TicketView struct {
 	FailureID content.PresentationID
 }
 
+// NoticeKind identifies a recovery outcome independently of display text.
+type NoticeKind string
+
+const (
+	NoticeNone         NoticeKind = ""
+	NoticeDiscarded    NoticeKind = "discarded"
+	NoticeAlreadySaved NoticeKind = "already-saved"
+)
+
 // FrameViewData contains application, recovery, world and cue data. Progress
 // passed in this structure is ignored by NewFrameView: the constructor derives
 // it from the supplied acknowledged snapshot. Slices are copied on both sides.
@@ -469,7 +484,10 @@ type FrameViewData struct {
 	Slow bool
 
 	// Notice describes a resolved recovery or rollback without claiming unsaved success.
-	Notice string
+	// A structured outcome carries an opaque event label that presentation must resolve.
+	Notice      string
+	NoticeKind  NoticeKind
+	NoticeEvent string
 
 	// ExitRequested becomes true only after a confirmed safe exit.
 	ExitRequested bool

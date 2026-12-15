@@ -323,6 +323,53 @@ func TestLevelSessionTransientScenesAndSafeInspection(t *testing.T) {
 	if view.State != StateActive || len(store.requests) != 2 {
 		t.Fatal("recorded reread was not transient and skippable")
 	}
+	if err = service.policy.Transition(t.Context(), OpenPause, ""); err != nil {
+		t.Fatal(err)
+	}
+	beforeReread := service.committed.Data(t.Context())
+	_, pausedWorld := service.world.Snapshot(t.Context()).Data(t.Context())
+	for range 2 {
+		view = choose(t, service, RereadObservation, "o-lantern-quay-evidence")
+		if view.State != StateScene || !view.Scene.Paused || !view.Scene.CanSkip || view.Scene.Evidence != "k01" {
+			t.Fatal("paused reread was queued without opening the document")
+		}
+		for range 40 {
+			view = frame(t, service, FrameInput{Elapsed: 25 * time.Millisecond})
+			if view.State != StateScene {
+				t.Fatal("reread did not keep gameplay paused")
+			}
+		}
+		view = choose(t, service, SkipLevelScene, "")
+		if view.State != StatePause || len(service.levels.queue) != 0 || service.levels.current != nil {
+			t.Fatal("reread did not return to an empty, reusable pause menu")
+		}
+	}
+	_, rereadWorld := service.world.Snapshot(t.Context()).Data(t.Context())
+	if len(store.requests) != 2 || !reflect.DeepEqual(beforeReread, service.committed.Data(t.Context())) || pausedWorld.Tick != rereadWorld.Tick {
+		t.Fatal("paused rereading mutated progress or advanced hazards")
+	}
+}
+
+func TestLevelSessionPublishesPerSocketBrassAge(t *testing.T) {
+	service, store, _ := levelSessionFixture(t, nil)
+	loadFixture(t, service, store, campaign.Snapshot{})
+	if err := service.world.SetPlayerLimbs(t.Context(), simulation.AllLimbs&^simulation.LeftLeg); err != nil {
+		t.Fatal(err)
+	}
+
+	levelSessionTick(t, service, simulation.PlayerCommand{Edges: []simulation.PlayerEdge{{Action: settings.Regenerate, Pressed: true}}})
+	for range 179 {
+		levelSessionTick(t, service, simulation.PlayerCommand{})
+	}
+	view, err := service.view(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	player := view.Data(t.Context()).Player
+	if player.RegrownLimbs != [4]bool{false, false, true, false} || player.LimbGeneration != 2 || player.Limbs != [4]bool{true, true, true, true} {
+		t.Fatalf("session did not preserve anatomical brass age: %+v", player)
+	}
 }
 
 func mustLevelView(t *testing.T, service *Service) simulation.LevelView {
