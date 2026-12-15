@@ -180,6 +180,14 @@ Astra comparison remain unverified without the corresponding evidence/build.
 
 ## Release verification status
 
+**Verification is pending; this is not a release-ready candidate.** The person
+will regenerate the manifest and run the remaining checks separately. At their
+explicit direction, the existing implementation, tests and maintenance tooling
+are retained without another command-execution retry or any hand-edited generated
+artifact. No new command results are claimed by this documentation update.
+Completing the pending commands does not itself supply final media, human
+approvals or representative performance evidence.
+
 No explicit candidate release-command execution, produced archive, native
 playthrough or release pass is evidenced here. The prior attempt's lane fast
 check was reported as passing with six cached packages; its exact logs and skips

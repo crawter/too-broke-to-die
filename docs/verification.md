@@ -28,6 +28,14 @@ The content contract is `VerifyMode`, `VerifyDevelopmentProxy`, `VerifyRelease`,
 
 ## Generated-artifact ownership
 
+For this handoff, the person will regenerate the combined manifest and run the
+remaining checks separately. The current implementation and tests are retained;
+command execution is unavailable to this writer and is not being retried.
+`content/manifest.json` is left untouched, not manually reconstructed. Generation,
+read-only verification and byte comparisons remain pending, with no fabricated
+exit codes or results. The procedures below are available for that separate run,
+not evidence that it occurred. Release readiness remains unestablished.
+
 Upstream lint-fix's generation and independent match check were not executed by this writer; its handoff reported only the fast-check result. That omission remains a baseline deviation. For the combined release candidate there is one final manifest owner: release verification, after all reconciled inputs are final. Level authors and ordinary fast-check tests do not regenerate the checkout artifact. Its empty inventory is still stale until explicit generation executes. Read-only verification must report that, not repair it.
 
 `go test` does not require a fresh repository manifest and must never refresh it as a side effect. Content tests snapshot inputs independently of `content/manifest.json`; command tests write only in `t.TempDir()`. Complete synthetic final-media fixtures prove release success and failures independently of stale bytes; they do not ship or claim production media. Source startup derives its content digest from generated in-memory bytes. An installation missing an editable visual canvas may use only the canonical, validated `LoadInstalledManifest` result after the omitted-source error; that result retains the source provenance and exact packaged bytes for its digest. This is not a general fallback for malformed or missing runtime inputs.
