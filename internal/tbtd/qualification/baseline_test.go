@@ -8,7 +8,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"os/exec"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -28,11 +28,9 @@ func TestBaselineCandidateProbes(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 			defer cancel()
-			revisionBytes, err := exec.CommandContext(ctx, "git", "rev-parse", "HEAD").Output()
-			if err != nil {
-				t.Fatal(err)
-			}
-			revision := strings.TrimSpace(string(revisionBytes)) + " (working tree under test; not a designated-base checkout)"
+			metadata, identity := ResolveRevision(ctx, "../../..", os.Getenv("TBTD_QUALIFICATION_REVISION"))
+			t.Logf("revision metadata: %+v; Git probe: %s", metadata, identity.Status())
+			revision := metadata.CandidateLabel()
 
 			result, runErr := Run(ctx, revision, test.track, "../../..", test.command)
 			var evidence bytes.Buffer
@@ -54,11 +52,9 @@ func TestBaselineCandidateProbes(t *testing.T) {
 func TestBaselineFormatting(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
 	defer cancel()
-	revisionBytes, err := exec.CommandContext(ctx, "git", "rev-parse", "HEAD").Output()
-	if err != nil {
-		t.Fatal(err)
-	}
-	revision := strings.TrimSpace(string(revisionBytes)) + " (working tree under test)"
+	metadata, identity := ResolveRevision(ctx, "../../..", os.Getenv("TBTD_QUALIFICATION_REVISION"))
+	t.Logf("revision metadata: %+v; Git probe: %s", metadata, identity.Status())
+	revision := metadata.CandidateLabel()
 	command := []string{
 		"gofmt", "-l",
 		"cmd/tbtdcontent/main.go",
@@ -87,6 +83,57 @@ func TestBaselineFormatting(t *testing.T) {
 	t.Log(evidence.String())
 	if runErr != nil {
 		t.Fatal(runErr)
+	}
+}
+
+func TestArchiveRevisionDoesNotBlockCandidateProbes(t *testing.T) {
+	for _, test := range []struct {
+		name     string
+		explicit string
+		revision string
+		source   RevisionSource
+	}{
+		{name: "explicit revision", explicit: " archive-candidate ", revision: "archive-candidate", source: RevisionExplicit},
+		{name: "unavailable metadata", source: RevisionUnavailable},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			archive := t.TempDir()
+			metadata, _ := ResolveRevision(t.Context(), archive, test.explicit)
+			var output bytes.Buffer
+
+			result, err := Run(t.Context(), metadata.CandidateLabel(), Checks, archive, []string{"go", "version"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = result.Write(t.Context(), &output); err != nil {
+				t.Fatal(err)
+			}
+
+			if metadata.Revision != test.revision || metadata.Source != test.source || metadata.Detail == "" || result.Status() != Pass {
+				t.Fatalf("archive metadata blocked or misidentified evidence: %+v; %s", metadata, output.String())
+			}
+			var record struct {
+				Revision string `json:"revision"`
+				Status   Status `json:"status"`
+			}
+			if err = json.Unmarshal(output.Bytes(), &record); err != nil {
+				t.Fatal(err)
+			}
+			if record.Status != Pass || !strings.Contains(record.Revision, "working tree under test; not a designated-base checkout") {
+				t.Fatalf("archive evidence was attributed to the designated base: %s", output.String())
+			}
+		})
+	}
+}
+
+func TestRevisionWithoutGitExecutable(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	archive := t.TempDir()
+
+	metadata, result := ResolveRevision(t.Context(), archive, "")
+
+	if metadata.Source != RevisionUnavailable || metadata.Revision != "" || metadata.Detail == "" || result.Status() != Unexecuted {
+		t.Fatalf("missing Git executable became candidate identity: %+v, %+v", metadata, result)
 	}
 }
 

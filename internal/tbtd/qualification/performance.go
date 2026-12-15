@@ -44,27 +44,41 @@ type GameplayMeasurement struct {
 	FrameNanoseconds []int64   `json:"frame_nanoseconds"`
 }
 
-// PerformanceReport retains the original observation and computed timing. Pass
-// or fail refers only to mean presented FPS against TargetFPS, never G5 approval.
+// CandidateIdentity identifies independently recorded working-tree artifacts.
+// Empty fields mean identity is unavailable; captures must never populate them.
+// ContentSHA256 fingerprints the canonical runtime inventory generated from
+// current content inputs, not a potentially stale committed manifest.
+type CandidateIdentity struct {
+	Revision         string `json:"revision"`
+	ExecutableSHA256 string `json:"executable_sha256"`
+	ContentSHA256    string `json:"content_sha256"`
+}
+
+// PerformanceReport retains the candidate, original observation and timing.
+// Status attributes the target comparison only when all candidate identities
+// match. TargetComparison retains the observed comparison even on a mismatch.
+// Neither a match nor a passing comparison establishes provenance or G5 approval.
 type PerformanceReport struct {
-	Status      Status               `json:"status"`
-	Reason      string               `json:"reason"`
-	TargetFPS   int                  `json:"target_fps"`
-	Observation *GameplayMeasurement `json:"observation"`
-	Frames      int                  `json:"frames"`
-	ElapsedNS   int64                `json:"elapsed_nanoseconds"`
-	MeanMS      float64              `json:"mean_frame_ms"`
-	P95MS       float64              `json:"p95_frame_ms"`
-	WorstMS     float64              `json:"worst_frame_ms"`
-	FPS         float64              `json:"observed_fps"`
+	Candidate        CandidateIdentity    `json:"candidate"`
+	TargetComparison Status               `json:"target_comparison"`
+	Status           Status               `json:"status"`
+	Reason           string               `json:"reason"`
+	TargetFPS        int                  `json:"target_fps"`
+	Observation      *GameplayMeasurement `json:"observation"`
+	Frames           int                  `json:"frames"`
+	ElapsedNS        int64                `json:"elapsed_nanoseconds"`
+	MeanMS           float64              `json:"mean_frame_ms"`
+	P95MS            float64              `json:"p95_frame_ms"`
+	WorstMS          float64              `json:"worst_frame_ms"`
+	FPS              float64              `json:"observed_fps"`
 }
 
 // MeasureGameplay summarizes actual submitted intervals without replacing absent
 // data with simulation ticks, process duration or the 60 FPS target.
-func MeasureGameplay(ctx context.Context, measurement *GameplayMeasurement) (_ PerformanceReport, err error) {
+func MeasureGameplay(ctx context.Context, candidate CandidateIdentity, measurement *GameplayMeasurement) (_ PerformanceReport, err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	report := PerformanceReport{Status: Unverified, TargetFPS: TargetFPS, Reason: "No representative gameplay capture supplied; reference-hardware performance is unverified."}
+	report := PerformanceReport{Candidate: candidate, Status: Unverified, TargetComparison: Unverified, TargetFPS: TargetFPS, Reason: "No representative gameplay capture supplied; reference-hardware performance is unverified."}
 	if measurement == nil {
 		return report, nil
 	}
@@ -93,11 +107,30 @@ func MeasureGameplay(ctx context.Context, measurement *GameplayMeasurement) (_ P
 	report.P95MS = float64(ordered[(len(ordered)*95+99)/100-1]) / float64(time.Millisecond)
 	report.WorstMS = float64(ordered[len(ordered)-1]) / float64(time.Millisecond)
 	report.FPS = float64(report.Frames) * float64(time.Second) / float64(total)
-	report.Status = Fail
+	report.TargetComparison = Fail
 	if report.FPS >= TargetFPS {
-		report.Status = Pass
+		report.TargetComparison = Pass
 	}
-	report.Reason = "Supplied representative capture: mean presented FPS compared with the provisional target. Frame distribution and capture provenance require review; this is not full release qualification."
+	if strings.TrimSpace(candidate.Revision) == "" || !validSHA256(candidate.ExecutableSHA256) || !validSHA256(candidate.ContentSHA256) {
+		report.Reason = "Candidate identity unavailable; observed timings cannot be attributed to this candidate."
+		return report, nil
+	}
+	var mismatched []string
+	if copyOf.Revision != candidate.Revision {
+		mismatched = append(mismatched, "revision")
+	}
+	if copyOf.ExecutableSHA256 != candidate.ExecutableSHA256 {
+		mismatched = append(mismatched, "executable SHA-256")
+	}
+	if copyOf.ContentSHA256 != candidate.ContentSHA256 {
+		mismatched = append(mismatched, "content SHA-256")
+	}
+	if len(mismatched) > 0 {
+		report.Reason = "Capture does not match candidate: " + strings.Join(mismatched, ", ") + ". Observed timings are not attributed to this candidate."
+		return report, nil
+	}
+	report.Status = report.TargetComparison
+	report.Reason = "Capture identities match the recorded candidate: mean presented FPS compared with the provisional target. Frame distribution and capture provenance require review; this is not full release qualification."
 	return report, nil
 }
 

@@ -27,9 +27,30 @@ import (
 	"too-broke-to-die/internal/tbtd/content"
 )
 
-var _ io.Writer = (*rejectArchive)(nil)
+var (
+	_ io.Writer = (*rejectArchive)(nil)
+	_ fs.FS     = (*revisedManifestFS)(nil)
+)
 
 var errArchiveWrite = errors.New("archive output unavailable")
+
+// revisedManifestFS models a source manifest replaced after its first read.
+type revisedManifestFS struct {
+	files         fs.FS
+	replacement   []byte
+	manifestReads int
+}
+
+func (filesystem *revisedManifestFS) Open(name string) (fs.File, error) {
+	if name == "content/manifest.json" {
+		filesystem.manifestReads++
+		if filesystem.manifestReads > 1 {
+			replacement := fstest.MapFS{name: &fstest.MapFile{Data: filesystem.replacement}}
+			return replacement.Open(name)
+		}
+	}
+	return filesystem.files.Open(name)
+}
 
 type rejectArchive struct{}
 
@@ -228,17 +249,229 @@ func TestPackageRejectsWrongArchitectureAndUnsafeNotice(t *testing.T) {
 	}
 }
 
-func TestPackageRejectsSourceCanvasDependency(t *testing.T) {
+func TestPackageRetainsVisualSourceProvenance(t *testing.T) {
+	for _, mode := range []content.VerifyMode{content.VerifyRelease, content.VerifyDevelopmentProxy} {
+		for _, canvas := range []string{"content/candidates/source.xcf", "content/catalogue/canvas.json"} {
+			t.Run(string(mode)+"/"+canvas, func(t *testing.T) {
+				files, options := distributionFixture(t, mode)
+				setVisualSource(t, files, canvas)
+				before := bytes.Clone(files["content/manifest.json"].Data)
+				provenance := bytes.Clone(files["content/catalogue/provenance.json"].Data)
+
+				bundle, err := New(t.Context(), files, options)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				entries := unpackArchive(t, archiveBytes(t, bundle))
+				if !bytes.Equal(before, entries["content/manifest.json"].data) || !bytes.Equal(before, files["content/manifest.json"].Data) {
+					t.Fatal("packaging changed the verified manifest")
+				}
+				if !bytes.Equal(provenance, entries["content/catalogue/provenance.json"].data) {
+					t.Error("packaging changed the provenance register")
+				}
+				for _, name := range []string{canvas, "content/candidates/reference.png", "content/candidates/rejected.png", "content/candidates/proxy.png"} {
+					if _, ok := entries[name]; ok {
+						t.Errorf("production-only input shipped: %s", name)
+					}
+				}
+				if !bytes.Equal(entries["content/runtime/accepted.png"].data, files["content/runtime/accepted.png"].Data) {
+					t.Error("runtime export was omitted or changed")
+				}
+				var manifest content.Manifest
+				if err = json.Unmarshal(entries["content/manifest.json"].data, &manifest); err != nil {
+					t.Fatal(err)
+				}
+				found := false
+				for _, record := range manifest.Records {
+					if record.ID != "ART-FIXTURE" {
+						continue
+					}
+					found = true
+					sourceHash := sha256.Sum256(files[canvas].Data)
+					exportHash := sha256.Sum256(files["content/runtime/accepted.png"].Data)
+					wantSource := content.FileMetadata{Path: canvas, Size: int64(len(files[canvas].Data)), SHA256: hex.EncodeToString(sourceHash[:])}
+					wantExport := content.FileMetadata{Path: "content/runtime/accepted.png", Size: int64(len(files["content/runtime/accepted.png"].Data)), SHA256: hex.EncodeToString(exportHash[:])}
+					if record.SourcePath != canvas || record.SourceFile == nil || *record.SourceFile != wantSource || record.ExportPath != wantExport.Path || record.File == nil || *record.File != wantExport {
+						t.Error("source or export fingerprint was not retained")
+					}
+					if record.Status != content.AssetAccepted || !record.Final || record.Measurements == nil || record.Measurements.Width != 2 || record.Measurements.Height != 2 {
+						t.Error("accepted identity or measured dimensions were not retained")
+					}
+					if record.Provenance == nil || record.Provenance.License != "fixture" || record.Provenance.Permission != "fixture" || record.Provenance.Model != "synthetic-test-model" || record.Provenance.Prompt != "Synthetic codec pixels, not delivered artwork." {
+						t.Error("synthetic test provenance was not retained")
+					}
+					if record.Inspection == nil || record.Inspection.Result != content.InspectionPass || record.Inspection.InspectedBy != "synthetic fixture" || record.Inspection.Notes != "Test data, not actual visual approval" {
+						t.Error("synthetic inspection record was not retained")
+					}
+				}
+				if !found {
+					t.Error("accepted visual record missing")
+				}
+			})
+		}
+	}
+}
+
+func TestPackageShipsVerifiedManifestSnapshot(t *testing.T) {
 	files, options := distributionFixture(t, content.VerifyRelease)
-	data := strings.ReplaceAll(string(files["content/catalogue/provenance.json"].Data), `"source_path":"content/runtime/accepted.png"`, `"source_path":"content/candidates/source.xcf"`)
-	files["content/catalogue/provenance.json"].Data = []byte(data)
-	commitFixture(t, files)
+	committed := bytes.Clone(files["content/manifest.json"].Data)
+	source := &revisedManifestFS{files: files, replacement: []byte("{}\n")}
+
+	bundle, err := New(t.Context(), source, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	entries := unpackArchive(t, archiveBytes(t, bundle))
+	if !bytes.Equal(committed, entries["content/manifest.json"].data) {
+		t.Error("archive contains a different manifest than the verified source snapshot")
+	}
+}
+
+func TestPackageRejectsCanvasAsLicenceNotice(t *testing.T) {
+	files, options := distributionFixture(t, content.VerifyRelease)
+	setVisualSource(t, files, "licenses/fixture.txt")
+	before := bytes.Clone(files["content/manifest.json"].Data)
 
 	_, err := New(t.Context(), files, options)
 
-	if err == nil || !strings.Contains(err.Error(), "source canvases") {
-		t.Fatalf("source canvas was shipped instead of refused: %v", err)
+	if err == nil {
+		t.Error("editable canvas shipped as a licence notice")
 	}
+	if !bytes.Equal(before, files["content/manifest.json"].Data) {
+		t.Error("rejection changed the manifest")
+	}
+}
+
+func TestPackageChecksSeparateCanvasAndExportReadOnly(t *testing.T) {
+	cases := []struct {
+		name   string
+		mutate func(fstest.MapFS)
+	}{
+		{name: "missing canvas", mutate: func(files fstest.MapFS) { delete(files, "content/candidates/source.xcf") }},
+		{name: "altered canvas", mutate: func(files fstest.MapFS) {
+			files["content/candidates/source.xcf"].Data = []byte("Changed synthetic canvas")
+		}},
+		{name: "missing export", mutate: func(files fstest.MapFS) { delete(files, "content/runtime/accepted.png") }},
+		{name: "invalid export", mutate: func(files fstest.MapFS) { files["content/runtime/accepted.png"].Data = []byte("Not PNG") }},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			files, options := distributionFixture(t, content.VerifyRelease)
+			setVisualSource(t, files, "content/candidates/source.xcf")
+			before := bytes.Clone(files["content/manifest.json"].Data)
+			test.mutate(files)
+
+			err := content.VerifyManifest(t.Context(), files, before, content.VerifyRelease)
+			_, packageErr := New(t.Context(), files, options)
+
+			if err == nil || packageErr == nil {
+				t.Errorf("invalid source delivery accepted: verification=%v packaging=%v", err, packageErr)
+			}
+			if !bytes.Equal(before, files["content/manifest.json"].Data) {
+				t.Error("verification repaired the manifest")
+			}
+		})
+	}
+}
+
+func TestSelectedInstallationDoesNotBorrowRuntimeFiles(t *testing.T) {
+	cases := []struct {
+		name   string
+		mutate func(map[string]entry)
+	}{
+		{name: "missing export", mutate: func(files map[string]entry) { delete(files, "content/runtime/accepted.png") }},
+		{name: "invalid export", mutate: func(files map[string]entry) {
+			files["content/runtime/accepted.png"] = entry{data: []byte("Not PNG"), mode: 0644}
+		}},
+		{name: "missing licence", mutate: func(files map[string]entry) { delete(files, "licenses/fixture.txt") }},
+		{name: "missing evidence", mutate: func(files map[string]entry) { delete(files, "content/fixture/evidence.txt") }},
+		{name: "missing register", mutate: func(files map[string]entry) { delete(files, "content/catalogue/visuals.json") }},
+		{name: "missing additional export", mutate: func(files map[string]entry) { delete(files, "content/fonts/OFL.txt") }},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			files, options := distributionFixture(t, content.VerifyRelease)
+			setVisualSource(t, files, "content/candidates/source.xcf")
+			bundle, err := New(t.Context(), files, options)
+			if err != nil {
+				t.Fatal(err)
+			}
+			manifest, err := content.GenerateManifest(t.Context(), files)
+			if err != nil {
+				t.Fatal(err)
+			}
+			overlay := &sourceCanvasFS{installed: &bundleFS{files: bundle.files}, source: files, canvases: omittedVisualSources(t.Context(), manifest)}
+			test.mutate(bundle.files)
+
+			err = content.VerifyManifest(t.Context(), overlay, files["content/manifest.json"].Data, content.VerifyRelease)
+
+			if err == nil {
+				t.Fatal("source-tree copy concealed missing or invalid installed runtime input")
+			}
+		})
+	}
+}
+
+func TestSelectedInstallationRefingerprintsCanvas(t *testing.T) {
+	files, options := distributionFixture(t, content.VerifyRelease)
+	setVisualSource(t, files, "content/candidates/source.xcf")
+	bundle, err := New(t.Context(), files, options)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := content.GenerateManifest(t.Context(), files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	overlay := &sourceCanvasFS{installed: &bundleFS{files: bundle.files}, source: files, canvases: omittedVisualSources(t.Context(), manifest)}
+	files["content/candidates/source.xcf"].Data = []byte("Changed after selection")
+
+	err = content.VerifyManifest(t.Context(), overlay, files["content/manifest.json"].Data, content.VerifyRelease)
+
+	if err == nil {
+		t.Fatal("post-copy verification ignored the changed source fingerprint")
+	}
+}
+
+func TestCanvasOverlayNeverBorrowsSharedExportPath(t *testing.T) {
+	cases := []struct {
+		name       string
+		additional bool
+	}{
+		{name: "primary export", additional: false},
+		{name: "additional export", additional: true},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			const shared = "content/runtime/shared.png"
+			visual := content.ManifestRecord{Status: content.AssetAccepted, SourcePath: shared, ExportPath: "content/runtime/visual.png", Visual: &content.VisualRecord{}}
+			other := content.ManifestRecord{Status: content.AssetAccepted, ExportPath: shared}
+			if test.additional {
+				other.ExportPath = "content/runtime/other.png"
+				other.AdditionalExports = []string{shared}
+			}
+			manifest := &content.Manifest{Records: []content.ManifestRecord{visual, other}}
+			source := fstest.MapFS{shared: &fstest.MapFile{Data: []byte("Source-tree copy must not conceal an omitted export")}}
+			overlay := &sourceCanvasFS{installed: &bundleFS{files: map[string]entry{}}, source: source, canvases: omittedVisualSources(t.Context(), manifest)}
+
+			_, err := fs.ReadFile(overlay, shared)
+
+			if !errors.Is(err, fs.ErrNotExist) {
+				t.Fatalf("shared export borrowed from source: %v", err)
+			}
+		})
+	}
+}
+
+func setVisualSource(t *testing.T, files fstest.MapFS, name string) {
+	t.Helper()
+	data := strings.ReplaceAll(string(files["content/catalogue/provenance.json"].Data), `"source_path":"content/runtime/accepted.png"`, `"source_path":"`+name+`"`)
+	data = strings.ReplaceAll(data, `"evidence":["content/fixture/evidence.txt"]`, `"evidence":["content/fixture/evidence.txt","`+name+`"]`)
+	files["content/catalogue/provenance.json"].Data = []byte(data)
+	files[name] = &fstest.MapFile{Data: []byte(`{"purpose":"Synthetic editable canvas, not delivered artwork"}`)}
+	commitFixture(t, files)
 }
 
 func TestPackageRejectsEscapingSymlink(t *testing.T) {

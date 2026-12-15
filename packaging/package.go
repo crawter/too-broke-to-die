@@ -82,6 +82,8 @@ func New(ctx context.Context, filesystem fs.FS, options Options) (_ *Bundle, err
 	if err = bundle.selectContent(ctx, filesystem, manifest); err != nil {
 		return nil, err
 	}
+	// Ship the verified snapshot, not a later read of a mutable source file.
+	bundle.files["content/manifest.json"] = entry{data: bytes.Clone(committed), mode: 0644}
 	for _, name := range []string{"README.md", "docs/release.md", "docs/steam.md", "packaging/steam/app_build.vdf.in", "packaging/steam/depot_build.vdf.in", "packaging/licenses/product.txt"} {
 		target := name
 		if name == "packaging/licenses/product.txt" {
@@ -110,10 +112,11 @@ func New(ctx context.Context, filesystem fs.FS, options Options) (_ *Bundle, err
 	if err = bundle.scan(ctx); err != nil {
 		return nil, err
 	}
-	// Validate the exact selected installation, not just the source tree. This
-	// catches missing evidence, notices and decoder inputs before any archive is written.
+	// Runtime files must come from the selected installation. Editable visual
+	// sources remain in the source tree and are fingerprinted through the overlay.
 	installed := &bundleFS{files: bundle.files}
-	if err = content.VerifyManifest(ctx, installed, committed, options.Mode); err != nil {
+	verification := &sourceCanvasFS{installed: installed, source: filesystem, canvases: omittedVisualSources(ctx, manifest)}
+	if err = content.VerifyManifest(ctx, verification, committed, options.Mode); err != nil {
 		return nil, fmt.Errorf("selected installation: %w", err)
 	}
 	if _, _, err = content.LoadCompleteCampaign(ctx, installed); err != nil {

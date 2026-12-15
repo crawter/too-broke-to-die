@@ -600,7 +600,10 @@ func TestPausedSceneCardsDialogueAndEvidenceList(t *testing.T) {
 	if err = ui.sceneScreen(t.Context(), &screen, data); err == nil {
 		t.Fatal("document was drawn over running hazard timing")
 	}
-	progress := session.FrameViewData{Progress: session.ProgressView{Observations: []campaign.ObservationRecord{{ID: "o-lantern-quay-evidence", Evidence: []content.EvidenceID{"k01", "k02"}}}}}
+	progress := session.FrameViewData{
+		Menu:     []session.MenuItem{{Action: session.RereadObservation, Target: "o-lantern-quay-evidence"}},
+		Progress: session.ProgressView{Observations: []campaign.ObservationRecord{{ID: "o-lantern-quay-evidence", Evidence: []content.EvidenceID{"k01", "k02"}}}},
+	}
 	screen = Screen{}
 	if err = ui.evidenceScreen(t.Context(), &screen, progress); err != nil {
 		t.Fatal(err)
@@ -627,6 +630,10 @@ func TestPausedSceneCardsDialogueAndEvidenceList(t *testing.T) {
 	}
 	ui.levels = &content.LevelSet{Levels: []content.LevelDocument{document}}
 	progress.Progress.Observations = records
+	progress.Menu = nil
+	for _, record := range records {
+		progress.Menu = append(progress.Menu, session.MenuItem{Action: session.RereadObservation, Target: string(record.ID)})
+	}
 	screen = Screen{}
 	if err = ui.evidenceScreen(t.Context(), &screen, progress); err != nil {
 		t.Fatal(err)
@@ -686,7 +693,10 @@ func TestPausedEvidenceSelectionAndReturn(t *testing.T) {
 		}
 		return view
 	}
-	data := session.FrameViewData{State: session.StatePause}
+	data := session.FrameViewData{
+		State: session.StatePause,
+		Menu:  []session.MenuItem{{Action: session.RereadObservation, Target: "o-lantern-quay-evidence", Label: "Quay papers"}},
+	}
 	ui.section = "evidence"
 
 	for range 2 {

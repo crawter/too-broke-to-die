@@ -177,6 +177,25 @@ func (codec *Codec) Decode(ctx context.Context, encoded []byte) (_ Revision, err
 		failure.Code = session.ContentIncompatible
 		return fail(fmt.Errorf("content requires an explicit mapping"))
 	}
+	// Schema-2 development revisions can carry campaign fields whose rules
+	// are not part of this campaign. Refuse them as incompatible, not damaged:
+	// recovery must never replace such a file, even beside a valid slot.
+	var development struct {
+		State map[string]json.RawMessage `json:"state"`
+	}
+	if err = json.Unmarshal(env.Payload, &development); err != nil {
+		return fail(fmt.Errorf("invalid payload: %w", err))
+	}
+	for _, field := range []string{
+		"narratives", "encounter_events", "consequences", "emergencies",
+		"incidents", "debt_cents", "critical_items", "permit", "consent",
+		"ending", "donation_theft", "scene_entry", "scene_unit", "tableau_acknowledged",
+	} {
+		if _, exists := development.State[field]; exists {
+			failure.Code = session.ContentIncompatible
+			return fail(fmt.Errorf("unsupported schema-2 development campaign state field %q", field))
+		}
+	}
 	if err = checkJSON(env.Payload, reflect.TypeOf(payload{})); err != nil {
 		return fail(err)
 	}

@@ -6,6 +6,7 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"flag"
 	"fmt"
@@ -83,13 +84,16 @@ func generate(ctx context.Context, root *os.Root) (err error) {
 	if err != nil {
 		return err
 	}
-	// Exclusive creation prevents concurrent generators from sharing a staging file.
-	name := filepath.Join("content", ".manifest.tmp")
+	// Unique, exclusive staging leaves abandoned and active writers' files alone.
+	name := filepath.Join("content", ".manifest-"+rand.Text()+".tmp")
 	file, err := root.OpenFile(name, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
 	if err != nil {
 		return fmt.Errorf("create manifest: %w", err)
 	}
 	defer func() {
+		if err == nil {
+			return // A successful rename already consumed this staging file.
+		}
 		if removeErr := root.Remove(name); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
 			err = errors.Join(err, removeErr)
 		}

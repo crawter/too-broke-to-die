@@ -4,6 +4,7 @@
 package persistence
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -11,10 +12,13 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"time"
 
 	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/session"
 )
+
+const revisionRollbackTimeout = 5 * time.Second
 
 type preparedCommit struct {
 	expected       uint64
@@ -143,17 +147,65 @@ func (store *Revisions) Commit(ctx context.Context, expected uint64, expectedDig
 func (store *Revisions) writePending(ctx context.Context) (_ CommitResult, err error) {
 	defer mon.Task()(&ctx)(&err)
 	pending := store.pending
-	if err = store.install(ctx, pending.target, pending.data, pending.revision); err != nil {
-		return CommitResult{Status: session.StorageAmbiguous, Code: storageCode(err), PayloadDigest: pending.revision.PayloadDigest}, err
+	err = store.install(ctx, pending.target, pending.data, pending.revision)
+	if err == nil && store.ack != nil {
+		err = store.ack()
 	}
-	if store.ack != nil {
-		if err = store.ack(); err != nil {
-			return CommitResult{Status: session.StorageAmbiguous, Code: storageCode(err), PayloadDigest: pending.revision.PayloadDigest}, err
-		}
+	if err != nil {
+		err = errors.Join(err, store.restoreAcknowledged(ctx))
+		return CommitResult{Status: session.StorageAmbiguous, Code: storageCode(err), PayloadDigest: pending.revision.PayloadDigest}, err
 	}
 	store.pending = nil
 	store.recovery = nil
 	return confirmed(pending.revision), nil
+}
+
+// restoreAcknowledged compensates a failed tint-changing installation as a
+// whole snapshot, never by changing a mask inside a digest-bound proposal.
+// Only the exact bytes this writer installed may be replaced. The private
+// pending proposal remains available for exact retry. Successful compensation
+// makes restart select the acknowledged progress; compensation errors remain
+// part of the failed result. Already acknowledged revisions are not rolled back
+// when a later confirmation of the same operation fails.
+func (store *Revisions) restoreAcknowledged(ctx context.Context) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	pending := store.pending
+	if pending.previous.Snapshot.Data(ctx).Regrown == pending.revision.Snapshot.Data(ctx).Regrown {
+		return nil
+	}
+	rollbackCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), revisionRollbackTimeout)
+	defer cancel()
+
+	data, err := store.files.ReadFile(rollbackCtx, pending.target, MaxRevisionBytes)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("inspect failed tint installation: %w", err)
+	}
+	if !bytes.Equal(data, pending.data) {
+		return nil
+	}
+	replacement := pending.oldTarget
+	if replacement.Err != nil || len(replacement.data) == 0 {
+		for _, slot := range store.inspect(rollbackCtx).Slots {
+			if slot.Err == nil && sameRevision(slot.Revision, pending.previous) {
+				replacement = slot
+				break
+			}
+		}
+	}
+	if replacement.Err != nil {
+		return fmt.Errorf("acknowledged revision unavailable for tint rollback: %w", replacement.Err)
+	}
+	if len(replacement.data) == 0 {
+		return fmt.Errorf("acknowledged revision bytes unavailable for tint rollback")
+	}
+	if err = store.install(rollbackCtx, pending.target, replacement.data, replacement.Revision); err != nil {
+		return fmt.Errorf("restore acknowledged tint revision: %w", err)
+	}
+	return nil
 }
 
 // Resolve inspects both slots before retry, reload, or discard. With retry

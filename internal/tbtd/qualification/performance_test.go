@@ -11,6 +11,10 @@ import (
 	"time"
 )
 
+func performanceCandidate() CandidateIdentity {
+	return CandidateIdentity{Revision: "candidate", ExecutableSHA256: strings.Repeat("a", 64), ContentSHA256: strings.Repeat("b", 64)}
+}
+
 func gameplayCapture() *GameplayMeasurement {
 	return &GameplayMeasurement{
 		Revision: "candidate", ExecutableSHA256: strings.Repeat("a", 64), ContentSHA256: strings.Repeat("b", 64),
@@ -27,7 +31,7 @@ func gameplayCapture() *GameplayMeasurement {
 func TestPerformanceUsesObservedFramesNotTargetsOrProcessDuration(t *testing.T) {
 	capture := gameplayCapture()
 
-	report, err := MeasureGameplay(t.Context(), capture)
+	report, err := MeasureGameplay(t.Context(), performanceCandidate(), capture)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,7 +71,7 @@ func TestPerformanceThresholdAndDistribution(t *testing.T) {
 			capture := gameplayCapture()
 			capture.FrameNanoseconds = test.frames
 
-			report, err := MeasureGameplay(t.Context(), capture)
+			report, err := MeasureGameplay(t.Context(), performanceCandidate(), capture)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -87,7 +91,7 @@ func TestPerformanceRetainsStutterWhenMeanMeetsTarget(t *testing.T) {
 	}
 	capture.FrameNanoseconds[19] = 100_000_000
 
-	report, err := MeasureGameplay(t.Context(), capture)
+	report, err := MeasureGameplay(t.Context(), performanceCandidate(), capture)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,13 +102,58 @@ func TestPerformanceRetainsStutterWhenMeanMeetsTarget(t *testing.T) {
 }
 
 func TestAbsentPerformanceIsUnverified(t *testing.T) {
-	report, err := MeasureGameplay(t.Context(), nil)
+	report, err := MeasureGameplay(t.Context(), performanceCandidate(), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if report.Status != Unverified || report.FPS != 0 || report.Frames != 0 || report.Observation != nil || report.Reason == "" {
+	if report.Status != Unverified || report.TargetComparison != Unverified || report.FPS != 0 || report.Frames != 0 || report.Observation != nil || report.Reason == "" {
 		t.Fatalf("absent representative run promoted to a measurement: %+v", report)
+	}
+}
+
+func TestPerformanceRequiresIndependentCandidateIdentity(t *testing.T) {
+	for _, test := range []struct {
+		name      string
+		candidate CandidateIdentity
+		status    Status
+		reason    string
+	}{
+		{name: "matching", candidate: performanceCandidate(), status: Fail, reason: "identities match"},
+		{name: "different revision", candidate: CandidateIdentity{Revision: "other", ExecutableSHA256: strings.Repeat("a", 64), ContentSHA256: strings.Repeat("b", 64)}, status: Unverified, reason: "revision"},
+		{name: "different executable", candidate: CandidateIdentity{Revision: "candidate", ExecutableSHA256: strings.Repeat("c", 64), ContentSHA256: strings.Repeat("b", 64)}, status: Unverified, reason: "executable SHA-256"},
+		{name: "different content", candidate: CandidateIdentity{Revision: "candidate", ExecutableSHA256: strings.Repeat("a", 64), ContentSHA256: strings.Repeat("c", 64)}, status: Unverified, reason: "content SHA-256"},
+		{name: "unavailable candidate", status: Unverified, reason: "identity unavailable"},
+		{name: "unavailable revision", candidate: CandidateIdentity{ExecutableSHA256: strings.Repeat("a", 64), ContentSHA256: strings.Repeat("b", 64)}, status: Unverified, reason: "identity unavailable"},
+		{name: "unavailable executable", candidate: CandidateIdentity{Revision: "candidate", ContentSHA256: strings.Repeat("b", 64)}, status: Unverified, reason: "identity unavailable"},
+		{name: "unavailable content", candidate: CandidateIdentity{Revision: "candidate", ExecutableSHA256: strings.Repeat("a", 64)}, status: Unverified, reason: "identity unavailable"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			capture := gameplayCapture()
+
+			report, err := MeasureGameplay(t.Context(), test.candidate, capture)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if report.Status != test.status || report.Candidate != test.candidate || !strings.Contains(report.Reason, test.reason) {
+				t.Fatalf("capture attributed without matching candidate identity: %+v", report)
+			}
+			if report.TargetComparison != Fail || report.FPS != 50 || report.Frames != 3 || report.MeanMS != 20 || report.P95MS != 30 || report.WorstMS != 30 {
+				t.Fatalf("unattributed capture lost its actual statistics: %+v", report)
+			}
+		})
+	}
+}
+
+func TestUnavailableCandidateDoesNotBypassCaptureValidation(t *testing.T) {
+	capture := gameplayCapture()
+	capture.FrameNanoseconds[0] = 0
+
+	report, err := MeasureGameplay(t.Context(), CandidateIdentity{}, capture)
+
+	if err == nil || report.Status != Unverified || report.TargetComparison != Unverified || report.Frames != 0 {
+		t.Fatalf("unavailable identity bypassed interval validation: %+v, %v", report, err)
 	}
 }
 
@@ -113,6 +162,9 @@ func TestPerformanceRejectsIncompleteAndInvalidCaptures(t *testing.T) {
 		name   string
 		mutate func(*GameplayMeasurement)
 	}{
+		{name: "no revision", mutate: func(capture *GameplayMeasurement) { capture.Revision = "" }},
+		{name: "no build", mutate: func(capture *GameplayMeasurement) { capture.Build = "" }},
+		{name: "no content hash", mutate: func(capture *GameplayMeasurement) { capture.ContentSHA256 = "invalid" }},
 		{name: "no hardware", mutate: func(capture *GameplayMeasurement) { capture.Hardware = "" }},
 		{name: "no reference identity", mutate: func(capture *GameplayMeasurement) { capture.ReferenceMachine = "" }},
 		{name: "no software", mutate: func(capture *GameplayMeasurement) { capture.Software = "" }},
@@ -133,7 +185,7 @@ func TestPerformanceRejectsIncompleteAndInvalidCaptures(t *testing.T) {
 			capture := gameplayCapture()
 			test.mutate(capture)
 
-			report, err := MeasureGameplay(t.Context(), capture)
+			report, err := MeasureGameplay(t.Context(), performanceCandidate(), capture)
 
 			if err == nil || report.Status != Unverified || report.Frames != 0 || report.FPS != 0 {
 				t.Fatalf("invalid capture became measured evidence: %+v, %v", report, err)

@@ -19,11 +19,14 @@ import (
 	"too-broke-to-die/internal/tbtd/content"
 )
 
+var _ fs.FS = (*sourceCanvasFS)(nil)
+
 var previousIdentity = regexp.MustCompile(`(?i:\b(too[ -]broke[ -]to[ -]die|morrow[m]olt|iven|tern|vaska|marl intake|hem house|counterweight orchard|unfolding engine)\b)|\b(?:HO[S]|CH[U]|MI[N]|IN[S]|NAR|END)-[A-Z0-9]`)
 
 func (bundle *Bundle) selectContent(ctx context.Context, filesystem fs.FS, manifest *content.Manifest) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
+	canvases := omittedVisualSources(ctx, manifest)
 	for _, directory := range []string{"content/data", "content/catalogue"} {
 		if err = fs.WalkDir(filesystem, directory, func(name string, item fs.DirEntry, walkErr error) error {
 			if walkErr != nil {
@@ -32,16 +35,13 @@ func (bundle *Bundle) selectContent(ctx context.Context, filesystem fs.FS, manif
 			if item.IsDir() {
 				return nil
 			}
-			if path.Ext(name) != ".json" {
+			if path.Ext(name) != ".json" || canvases[name] {
 				return nil
 			}
 			return bundle.read(ctx, filesystem, name, name)
 		}); err != nil {
 			return err
 		}
-	}
-	if err = bundle.read(ctx, filesystem, "content/manifest.json", "content/manifest.json"); err != nil {
-		return err
 	}
 	// The allowlist comes from accepted exports, never a recursive media copy.
 	exports := make(map[string]bool)
@@ -63,9 +63,8 @@ func (bundle *Bundle) selectContent(ctx context.Context, filesystem fs.FS, manif
 				return err
 			}
 		}
-		if record.SourcePath != "" && !exports[record.SourcePath] {
-			// The desktop regenerates the inventory at startup. Preserve audio
-			// masters and non-image handoffs, but never editable visual canvases.
+		if record.SourcePath != "" && !exports[record.SourcePath] && !canvases[record.SourcePath] {
+			// Audio masters and non-image handoffs remain decoder inputs.
 			if record.Audio != nil && path.Ext(record.SourcePath) == ".wav" {
 				err = bundle.read(ctx, filesystem, record.SourcePath, record.SourcePath)
 			} else {
@@ -75,31 +74,34 @@ func (bundle *Bundle) selectContent(ctx context.Context, filesystem fs.FS, manif
 				return err
 			}
 		}
-		if err = bundle.readProvenance(ctx, filesystem, record.Provenance, exports); err != nil {
+		if err = bundle.readProvenance(ctx, filesystem, record.Provenance, exports, canvases); err != nil {
 			return err
 		}
 	}
 	for _, component := range manifest.Components {
-		if err = bundle.readProvenance(ctx, filesystem, component.Provenance, exports); err != nil {
+		if err = bundle.readProvenance(ctx, filesystem, component.Provenance, exports, canvases); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (bundle *Bundle) readProvenance(ctx context.Context, filesystem fs.FS, provenance *content.Provenance, exports map[string]bool) (err error) {
+func (bundle *Bundle) readProvenance(ctx context.Context, filesystem fs.FS, provenance *content.Provenance, exports, canvases map[string]bool) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	if provenance == nil {
 		return errors.New("missing provenance")
 	}
 	for _, name := range provenance.Notices {
+		if canvases[name] {
+			return fmt.Errorf("%s: editable canvas cannot serve as a runtime licence notice", name)
+		}
 		if err = bundle.read(ctx, filesystem, name, name); err != nil {
 			return err
 		}
 	}
 	for _, name := range provenance.Evidence {
-		if exports[name] {
+		if exports[name] || canvases[name] {
 			continue
 		}
 		if err = bundle.readEvidence(ctx, filesystem, name); err != nil {
@@ -107,6 +109,50 @@ func (bundle *Bundle) readProvenance(ctx context.Context, filesystem fs.FS, prov
 		}
 	}
 	return nil
+}
+
+// sourceCanvasFS is a verification-only overlay. Only omitted visual sources
+// may be borrowed; exports, registers, notices and other runtime files must be
+// read from the selected installation, including their read and decode errors.
+type sourceCanvasFS struct {
+	installed fs.FS
+	source    fs.FS
+	canvases  map[string]bool
+}
+
+func (filesystem *sourceCanvasFS) Open(name string) (fs.File, error) {
+	file, err := filesystem.installed.Open(name)
+	if errors.Is(err, fs.ErrNotExist) && filesystem.canvases[name] {
+		return filesystem.source.Open(name)
+	}
+	return file, err
+}
+
+func omittedVisualSources(ctx context.Context, manifest *content.Manifest) map[string]bool {
+	defer mon.Task()(&ctx)(nil)
+
+	runtimePaths := make(map[string]bool)
+	canvases := make(map[string]bool)
+	for _, record := range manifest.Records {
+		if record.Status != content.AssetAccepted {
+			continue
+		}
+		runtimePaths[record.ExportPath] = true
+		for _, name := range record.AdditionalExports {
+			runtimePaths[name] = true
+		}
+		if record.Visual != nil && record.SourcePath != "" {
+			canvases[record.SourcePath] = true
+		} else {
+			runtimePaths[record.SourcePath] = true
+		}
+	}
+	// A path used as any accepted export or non-visual source is never a
+	// fallback candidate, even if another record also calls it a visual source.
+	for name := range runtimePaths {
+		delete(canvases, name)
+	}
+	return canvases
 }
 
 func (bundle *Bundle) readEvidence(ctx context.Context, filesystem fs.FS, name string) (err error) {

@@ -286,7 +286,7 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			for _, entry := range []struct {
 				id     string
 				action session.MenuAction
-			}{{"TXT-MENU-RESUME", "resume"}, {"TXT-MENU-LEDGER", "open_ledger"}, {"TXT-OBJECTIVE-INSPECT", "ui_evidence"}, {"TXT-MENU-SETTINGS", "ui_settings"}, {"TXT-MENU-CONTROLS", "ui_controls"}, {"TXT-MENU-RETURN", "return_checkpoint"}, {"TXT-MENU-TITLE", "quit_to_title"}} {
+			}{{"TXT-MENU-RESUME", "resume"}, {"TXT-MENU-LEDGER", "open_ledger"}, {"TXT-MENU-EVIDENCE", "ui_evidence"}, {"TXT-MENU-SETTINGS", "ui_settings"}, {"TXT-MENU-CONTROLS", "ui_controls"}, {"TXT-MENU-RETURN", "return_checkpoint"}, {"TXT-MENU-TITLE", "quit_to_title"}} {
 				if err = add(entry.id, entry.action, ""); err != nil {
 					return Screen{}, err
 				}
@@ -317,7 +317,9 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			if err = add("TXT-MENU-REPLAY", session.ReplayLevelEnding, ""); err != nil {
 				return Screen{}, err
 			}
-			screen.Items = append(screen.Items, Item{Label: "Recorded evidence", Action: "ui_evidence"})
+			if err = add("TXT-MENU-EVIDENCE", "ui_evidence", ""); err != nil {
+				return Screen{}, err
+			}
 			if err = add("TXT-MENU-NEW", "new_game", ""); err != nil {
 				return Screen{}, err
 			}
