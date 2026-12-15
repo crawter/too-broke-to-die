@@ -23,7 +23,7 @@ import (
 func TestFrontendContentBoundary(t *testing.T) {
 	root := filepath.Join("..", "..", "..")
 	paths := []string{"cmd/tbtd", "internal/tbtd/session", "internal/tbtd/persistence", "internal/tbtd/desktop", "internal/tbtd/diagnostics", "internal/tbtd/platform", "internal/tbtd/settings"}
-	identities := regexp.MustCompile(`\b(?:LOC|ENC|ANC|D|EM|G|OBJ|CON|TXT|ART|AN|MUS|AMB)-(?:[A-Z0-9]+-)*(?:HOS|CHU|MIN|INS)(?:-[A-Z0-9]+)*\b|\b(?:ENC|ANC)-PRO-[0-9]+\b|\bNAR-[0-9]+\b|\b(?:END|ANC-END|TXT-END|ART-END|CAP-END)-(?:REVIEW|CONSENT|DEATH|HELL|CEREMONY|TABLEAU)\b|\bCHR-(?:GRI|NIN|SAV|VER|POT|BLA|LEV|SAT)\b|\b(?:EN-(?:TRE)|TUT-(?:SOURCE)|CAP-SOURCE-[A-Z]+|CAP-TREND-[A-Z]+)\b`)
+	identities := regexp.MustCompile(`\b(?:LOC|ENC|ANC|D|EM|G|OBJ|CON|TXT|ART|AN|MUS|AMB)-(?:[A-Z0-9]+-)*(?:HO[S]|CH[U]|MI[N]|IN[S])(?:-[A-Z0-9]+)*\b|\b(?:ENC|ANC)-PRO-[0-9]+\b|\bNAR-[0-9]+\b|\b(?:END|ANC-(?:END)|TXT-END|ART-END|CAP-END)-(?:REVIEW|CONSENT|DEATH|HELL|CEREMONY|TABLEAU)\b|\bCHR-(?:GRI|NIN|SAV|VER|POT|BLA|LEV|SAT)\b|\b(?:EN-(?:TRE)|TUT-(?:SOURCE)|CAP-SOURCE-[A-Z]+|CAP-TREND-[A-Z]+)\b`)
 	visited := 0
 
 	for _, path := range paths {

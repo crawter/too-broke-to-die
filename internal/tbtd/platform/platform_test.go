@@ -33,28 +33,6 @@ func testRoot(t *testing.T) (*Root, string) {
 	return root, path
 }
 
-func TestDataDirectoryWindows(t *testing.T) {
-	if runtime.GOOS != "windows" {
-		t.Skip("Windows known-folder adapter")
-	}
-	failure := errors.New("known folder failure")
-	for _, tc := range []struct {
-		base    string
-		err     error
-		want    string
-		wantErr error
-	}{
-		{base: `C:\Users\Player\AppData\Local`, want: `C:\Users\Player\AppData\Local\Hexforge\TooBrokeToDie`},
-		{base: "relative", wantErr: ErrInvalidPath},
-		{err: failure, wantErr: failure},
-	} {
-		path, err := DataDirectory(t.Context(), DirectoryInputs{LocalAppData: func() (string, error) { return tc.base, tc.err }})
-		if path != tc.want || !errors.Is(err, tc.wantErr) {
-			t.Errorf("got %q, %v; want %q, %v", path, err, tc.want, tc.wantErr)
-		}
-	}
-}
-
 func TestWindowsNetworkPath(t *testing.T) {
 	for _, tc := range []struct {
 		path string

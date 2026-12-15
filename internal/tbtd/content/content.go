@@ -33,69 +33,50 @@ var (
 
 const maxDocumentBytes = 8 << 20
 
-// Load reads one UTF-8 JSON document from the supplied read-only filesystem.
-// The path is only a source location; it never forms a gameplay identity.
-func Load(ctx context.Context, filesystem fs.FS, name string, mode Mode) (_ *Catalogue, err error) {
+// readCampaignDocument checks exact spelling and duplicate fields while allowing
+// omitted delivery metadata. Required level fields use readLevelDocument.
+func readCampaignDocument(ctx context.Context, filesystem fs.FS, name string, target any) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	if filesystem == nil || !fs.ValidPath(name) {
-		return nil, ErrInvalid.New("invalid content filesystem or path %q", name)
+		return ErrInvalid.New("invalid content filesystem or path %q", name)
 	}
 	if err = ctx.Err(); err != nil {
-		return nil, err
+		return err
 	}
 	file, err := filesystem.Open(name)
 	if err != nil {
-		return nil, Error.Wrap(fmt.Errorf("open content %q: %w", name, err))
+		return Error.Wrap(fmt.Errorf("open %q: %w", name, err))
 	}
 	data, readErr := io.ReadAll(io.LimitReader(file, maxDocumentBytes+1))
 	closeErr := file.Close()
 	if readErr != nil || closeErr != nil {
-		return nil, Error.Wrap(fmt.Errorf("read content %q: %w", name, errs.Combine(readErr, closeErr)))
+		return Error.Wrap(fmt.Errorf("read or close %q: %w", name, errors.Join(readErr, closeErr)))
 	}
-	if len(data) > maxDocumentBytes {
-		return nil, ErrInvalid.New("%s: content exceeds %d bytes", name, maxDocumentBytes)
+	if len(data) > maxDocumentBytes || !utf8.Valid(data) {
+		return ErrInvalid.New("%s: invalid UTF-8 or oversized document", name)
 	}
-	if !utf8.Valid(data) {
-		return nil, ErrInvalid.New("%s: invalid UTF-8", name)
-	}
-	if err = checkJSON(ctx, data); err != nil {
-		return nil, ErrInvalid.Wrap(fmt.Errorf("%s: %w", name, err))
-	}
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	var definitions Definitions
-	if err = decoder.Decode(&definitions); err != nil {
-		return nil, ErrInvalid.Wrap(fmt.Errorf("%s: invalid definitions: %w", name, err))
-	}
-	return Validate(ctx, definitions, mode)
-}
-
-// checkJSON checks exact field spelling and duplicate object keys at every depth.
-// Reflection is limited to the authored DTO schema; no runtime domain decisions
-// or unchecked conversion depend on it.
-func checkJSON(ctx context.Context, data []byte) (err error) {
-	defer mon.Task()(&ctx)(&err)
-
-	if err := checkSurrogates(data); err != nil {
-		return err
+	if err = checkSurrogates(data); err != nil {
+		return ErrInvalid.Wrap(fmt.Errorf("%s: %w", name, err))
 	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.UseNumber()
-	if err := checkValue(decoder, reflect.TypeOf(Definitions{}), "$", 0); err != nil {
-		return err
+	if err = checkValue(decoder, reflect.TypeOf(target).Elem(), "$", 0); err != nil {
+		return ErrInvalid.Wrap(fmt.Errorf("%s: %w", name, err))
 	}
-	if _, err := decoder.Token(); err != io.EOF {
-		if err == nil {
-			return fmt.Errorf("trailing JSON value")
-		}
-		return fmt.Errorf("trailing input: %w", err)
+	if _, err = decoder.Token(); err != io.EOF {
+		return ErrInvalid.New("%s: trailing or malformed JSON", name)
+	}
+	decoder = json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	if err = decoder.Decode(target); err != nil {
+		return ErrInvalid.Wrap(fmt.Errorf("%s: %w", name, err))
 	}
 	return nil
 }
 
 // checkSurrogates prevents encoding/json from silently replacing malformed
-// UTF-16 escape sequences with U+FFFD. Other syntax is checked by the decoder.
+// UTF-16 escape sequences with U+FFFD. The decoder checks other syntax.
 func checkSurrogates(data []byte) error {
 	inString := false
 	for i := 0; i < len(data); i++ {
@@ -159,6 +140,8 @@ func hexCodeUnit(data []byte) (uint16, bool) {
 	return value, true
 }
 
+// checkValue walks catalogue schemas. The enclosing reader measures this hot
+// per-token helper and the typed decoder checks scalar representations.
 func checkValue(decoder *json.Decoder, schema reflect.Type, path string, depth int) error {
 	if depth > 64 {
 		return fmt.Errorf("%s: nesting too deep", path)
@@ -172,7 +155,7 @@ func checkValue(decoder *json.Decoder, schema reflect.Type, path string, depth i
 	}
 	delimiter, ok := token.(json.Delim)
 	if !ok {
-		return nil // The typed decoder checks scalar types.
+		return nil
 	}
 	switch delimiter {
 	case '{':

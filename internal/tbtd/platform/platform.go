@@ -40,12 +40,6 @@ type DirectoryInputs struct {
 	LocalAppData func() (string, error)
 }
 
-// DataDirectory returns the per-user data directory without creating it.
-func DataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
-	defer mon.Task()(&ctx)(&err)
-	return dataDirectory(ctx, inputs)
-}
-
 // ProductDataDirectory returns The Last Receipt's isolated profile directory
 // without creating it, inspecting another product's profile, or migrating saves.
 func ProductDataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {

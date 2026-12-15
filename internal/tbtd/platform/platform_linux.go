@@ -16,16 +16,6 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-func dataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
-	defer mon.Task()(&ctx)(&err)
-
-	base, err := userDataDirectory(ctx, inputs)
-	if err != nil {
-		return "", err
-	}
-	return filepath.Join(base, "hexforge", "too-broke-to-die"), nil
-}
-
 func productDataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
 	defer mon.Task()(&ctx)(&err)
 

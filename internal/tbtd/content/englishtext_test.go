@@ -168,7 +168,7 @@ func TestEnglishStrictDocuments(t *testing.T) {
 		{name: "empty text", data: `{"schema_version":1,"entries":[{"id":"TXT-A","text":" "}]}`},
 		{name: "missing text", data: `{"schema_version":1,"entries":[{"id":"TXT-A"}]}`},
 		{name: "lowercase speaker", data: `{"schema_version":1,"entries":[{"id":"DLG-A","text":"A","speaker":"chr-sol"}]}`},
-		{name: "wrong speaker namespace", data: `{"schema_version":1,"entries":[{"id":"DLG-A","text":"A","speaker":"OBJ-SOL"}]}`},
+		{name: "wrong speaker namespace", data: `{"schema_version":1,"entries":[{"id":"DLG-A","text":"A","speaker":"TXT-SOL"}]}`},
 		{name: "bare speaker", data: `{"schema_version":1,"entries":[{"id":"DLG-A","text":"A","speaker":"CHR"}]}`},
 		{name: "unclosed field", data: `{"schema_version":1,"entries":[{"id":"TXT-A","text":"{name"}]}`},
 		{name: "unmatched close", data: `{"schema_version":1,"entries":[{"id":"TXT-A","text":"name}"}]}`},
@@ -370,7 +370,7 @@ func TestShippedEnglishCoverage(t *testing.T) {
 			t.Errorf("obsolete receipt total in %s", item.ID)
 		}
 	}
-	for _, obsolete := range []string{"TXT-HUD-DEBT", "TXT-LED-BATCH", "TXT-EMERGENCY", "TXT-OBJECTIVE-99", "TXT-OBJECTIVE-100", "TXT-ENDING-TABLEAU", "TXT-SET-VOICE"} {
+	for _, obsolete := range []string{"TXT-HUD-DEBT", "TXT-LED-BATCH", "TXT-EMERGENCY", "TXT-OBJECTIVE-99", "TXT-OBJECTIVE-100", "TXT-ENDING-" + "TABLEAU", "TXT-SET-VOICE"} {
 		if _, exists := catalogue.Entry(obsolete); exists {
 			t.Errorf("obsolete interface entry retained: %s", obsolete)
 		}

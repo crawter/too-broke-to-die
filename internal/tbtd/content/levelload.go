@@ -43,11 +43,6 @@ func LoadLevels(ctx context.Context, filesystem fs.FS) (_ *LevelSet, err error) 
 			if entry.IsDir() || path.Ext(entry.Name()) != ".json" {
 				continue
 			}
-			// These documents belong to the retained ServiceBays loader during
-			// coexistence. All other JSON files belong to the level boundary.
-			if directory == "content/data/bosses" && legacyBossDocument(entry.Name()) {
-				continue
-			}
 			name := path.Join(directory, entry.Name())
 			stem := strings.TrimSuffix(entry.Name(), ".json")
 			if directory == "content/data/levels" {
@@ -80,15 +75,6 @@ func LoadLevels(ctx context.Context, filesystem fs.FS) (_ *LevelSet, err error) 
 	sort.Slice(set.Bosses, func(i, j int) bool { return set.Bosses[i].ID < set.Bosses[j].ID })
 
 	return set, nil
-}
-
-func legacyBossDocument(name string) bool {
-	switch name {
-	case "church.json", "hospital.json", "institute.json", "ministry.json":
-		return true
-	default:
-		return false
-	}
 }
 
 func readLevelDocument(ctx context.Context, filesystem fs.FS, name string, target any) (err error) {

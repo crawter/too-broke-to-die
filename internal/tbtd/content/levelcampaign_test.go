@@ -30,8 +30,8 @@ func TestLevelCampaignTranslationAndIsolation(t *testing.T) {
 	}
 
 	deeds := manifest.Deeds(t.Context())
-	if len(deeds) != 8 || len(manifest.Batches(t.Context())) != 0 {
-		t.Fatal("level campaign inserted deeds or emergencies")
+	if len(deeds) != 8 {
+		t.Fatal("level campaign inserted tasks")
 	}
 	if deeds[0].Deed.ID != "t-freight-quay" || deeds[0].Family != "SUP" || deeds[7].Family != "END" {
 		t.Fatal("task order or retained family binding")
@@ -85,6 +85,90 @@ func TestLevelCampaignIncrementalExitAndInvalidInput(t *testing.T) {
 	set.Levels[0].Tasks[0].ReceiptKey = "wrong-key"
 	if _, err = content.NewLevelCampaign(t.Context(), set); err == nil {
 		t.Fatal("conflicting receipt identity accepted")
+	}
+}
+
+func TestLevelCampaignRouteGates(t *testing.T) {
+	set, err := contenttest.Complete(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	text, err := contenttest.Texts(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = set.Validate(content.Complete, text); err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := content.NewLevelCampaign(t.Context(), set)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		name     string
+		gate     content.GateID
+		progress content.CampaignProgress
+		open     bool
+		invalid  bool
+	}{
+		{name: "unsaved receipt", gate: "quay-toll"},
+		{name: "committed receipt", gate: "quay-toll", progress: content.CampaignProgress{Certified: []content.DeedID{"t-freight-quay"}}, open: true},
+		{name: "duplicate proof", gate: "quay-toll", progress: content.CampaignProgress{Certified: []content.DeedID{"t-freight-quay", "t-freight-quay"}}, invalid: true},
+		{name: "unknown proof", gate: "quay-toll", progress: content.CampaignProgress{Certified: []content.DeedID{"t-unknown"}}, invalid: true},
+		{name: "unknown gate", gate: "absent-gate", invalid: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			progress := test.progress
+
+			open, err := manifest.GateOpen(t.Context(), test.gate, progress)
+			if test.invalid {
+				if !content.ErrInvalid.Has(err) {
+					t.Fatalf("invalid progress or gate accepted: %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if open != test.open {
+				t.Fatalf("gate open = %v, want %v", open, test.open)
+			}
+		})
+	}
+}
+
+func TestLevelCampaignBindingCopies(t *testing.T) {
+	set, err := content.LoadLevels(t.Context(), contenttest.FS())
+	if err != nil {
+		t.Fatal(err)
+	}
+	text, err := contenttest.Texts(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = set.Validate(content.Incremental, text); err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := content.NewLevelCampaign(t.Context(), set)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gates := manifest.Gates(t.Context())
+	objects := manifest.Objects(t.Context())
+	if len(gates) == 0 || len(objects) == 0 || len(gates[0].Deeds) == 0 {
+		t.Fatal("fixture lacks gate and object bindings")
+	}
+	objects[0].ID = "changed-object"
+	gates[0].Deeds[0] = "t-changed-receipt"
+
+	open, err := manifest.GateOpen(t.Context(), "quay-toll", content.CampaignProgress{Certified: []content.DeedID{"t-freight-quay"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !open || manifest.Objects(t.Context())[0].ID == "changed-object" {
+		t.Fatal("exported bindings alias the campaign")
 	}
 }
 

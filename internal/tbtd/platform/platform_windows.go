@@ -14,16 +14,6 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-func dataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
-	defer mon.Task()(&ctx)(&err)
-
-	base, err := userDataDirectory(ctx, inputs)
-	if err != nil {
-		return "", err
-	}
-	return filepath.Join(base, "Hexforge", "TooBrokeToDie"), nil
-}
-
 func productDataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
 	defer mon.Task()(&ctx)(&err)
 
@@ -111,7 +101,7 @@ func showSystemMessage(ctx context.Context, message string) (err error) {
 	if err != nil {
 		return err
 	}
-	title, err := windows.UTF16PtrFromString("TOO BROKE TO DIE")
+	title, err := windows.UTF16PtrFromString("The Last Receipt")
 	if err != nil {
 		return err
 	}

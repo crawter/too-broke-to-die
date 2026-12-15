@@ -29,7 +29,7 @@ func TestLevelValidationModes(t *testing.T) {
 		{name: "incomplete installation", set: partial, mode: content.Complete},
 		{name: "complete synthetic campaign", set: complete, mode: content.Complete, pass: true},
 		{name: "complete in incremental mode", set: complete, mode: content.Incremental, pass: true},
-		{name: "legacy full is not complete", set: complete, mode: content.Full},
+		{name: "reserved mode", set: complete, mode: content.Mode(1)},
 		{name: "unknown mode", set: complete, mode: content.Mode(99)},
 		{name: "nil set", mode: content.Incremental},
 	}

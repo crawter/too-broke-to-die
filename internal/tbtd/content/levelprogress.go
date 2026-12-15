@@ -27,7 +27,7 @@ func validateLevelProgress(ctx context.Context, progress CampaignProgress) (err 
 	defer mon.Task()(&ctx)(&err)
 
 	registry := CanonicalRegistry(ctx)
-	if len(progress.Narratives) != 0 || progress.Permit || progress.Consent || (progress.SealedEnding != "" && progress.SealedEnding != registry.Ending) {
+	if progress.SealedEnding != "" && progress.SealedEnding != registry.Ending {
 		return ErrInvalid.New("incompatible level progress")
 	}
 	if progress.Level != "" && !slices.ContainsFunc(registry.Levels, func(level LevelRegistration) bool { return level.ID == progress.Level }) {

@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-// Complete requires the full level campaign; Full retains definition validation.
+// Complete requires the full level campaign and every reference to resolve.
 const Complete Mode = 2
 
 // PrerequisiteKind selects the durable namespace in which ID must be committed.

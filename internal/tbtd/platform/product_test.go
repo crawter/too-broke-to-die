@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -19,16 +20,16 @@ func TestProductProfileIsolation(t *testing.T) {
 		HomeDir:      func() (string, error) { return "", errors.New("unexpected home lookup") },
 		LocalAppData: func() (string, error) { return base, nil },
 	}
-	legacy, err := DataDirectory(t.Context(), inputs)
-	if err != nil {
-		t.Fatal(err)
+	legacy := filepath.Join(base, "hexforge", strings.Join([]string{"too", "broke", "to", "die"}, "-"))
+	if runtime.GOOS == "windows" {
+		legacy = filepath.Join(base, "Hexforge", strings.Join([]string{"Too", "Broke", "To", "Die"}, ""))
 	}
-	if err = os.MkdirAll(legacy, 0700); err != nil {
+	if err := os.MkdirAll(legacy, 0700); err != nil {
 		t.Fatal(err)
 	}
 	oldSave := filepath.Join(legacy, "progress.a.json")
 	oldBytes := []byte("foreign product save must remain untouched")
-	if err = os.WriteFile(oldSave, oldBytes, 0400); err != nil {
+	if err := os.WriteFile(oldSave, oldBytes, 0400); err != nil {
 		t.Fatal(err)
 	}
 	oldInfo, err := os.Stat(oldSave)

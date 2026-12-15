@@ -1,6 +1,6 @@
 # Level sessions and publication
 
-`session.NewWithLevels(ctx, owner, manifest, store, text)` constructs the level-bound path alongside `New` and `NewWithScenes`. Supply the concrete campaign owner, the frozen `content.NewLevelCampaign` manifest, the existing asynchronous `ProgressStore`, and `*content.Text` from `LoadEnglish`. The constructor revalidates installed levels in Incremental mode, level text ownership/speakers and the session's built-in semantic keys. It requires no retained narrative or ending identities. It does not open storage, start workers, acknowledge progress or select an asset mode.
+`session.NewWithLevels(ctx, owner, manifest, store, text)` constructs the scene-capable level session. Supply the concrete campaign owner, the frozen `content.NewLevelCampaign` manifest, the existing asynchronous `ProgressStore`, and `*content.Text` from `LoadEnglish`. The constructor revalidates installed levels in Incremental mode, level text ownership/speakers and the session's built-in semantic keys. It requires no retained narrative or ending identities. It does not open storage, start workers, acknowledge progress or select an asset mode.
 
 The accepted Revision 4 digest and predecessor data/world contracts govern this implementation. The PDD itself is unavailable and was not read. This is an interface contract, not another creative plan.
 

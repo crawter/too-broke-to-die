@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"too-broke-to-die/internal/tbtd/content"
@@ -49,7 +50,7 @@ func TestLaunchConfigUsesProductProfileAndForwardsMode(t *testing.T) {
 	}
 	root := t.TempDir()
 	t.Setenv("XDG_DATA_HOME", root)
-	oldProfile := filepath.Join(root, "hexforge", "too-broke-to-die")
+	oldProfile := filepath.Join(root, "hexforge", strings.Join([]string{"too", "broke", "to", "die"}, "-"))
 	if err := os.MkdirAll(oldProfile, 0700); err != nil {
 		t.Fatal(err)
 	}

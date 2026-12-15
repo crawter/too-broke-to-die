@@ -10,9 +10,47 @@ import (
 	"errors"
 	"image"
 	"image/png"
+	"reflect"
 	"testing"
 	"testing/fstest"
 )
+
+func TestManifestVerificationPreservesEveryInput(t *testing.T) {
+	filesystem, _, _ := finalManifestFixture(t)
+	manifest := generated(t, filesystem)
+	canonical, err := ManifestBytes(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	filesystem.files["content/manifest.json"] = &fstest.MapFile{Data: bytes.Clone(canonical), Mode: 0444}
+	before := make(fstest.MapFS, len(filesystem.files))
+	for name, file := range filesystem.files {
+		snapshot := *file
+		snapshot.Data = bytes.Clone(file.Data)
+		before[name] = &snapshot
+	}
+
+	regenerated, err := GenerateManifest(t.Context(), filesystem)
+	if err != nil {
+		t.Fatal(err)
+	}
+	repeated, err := ManifestBytes(t.Context(), regenerated)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = VerifyManifest(t.Context(), filesystem, canonical, VerifyRelease); err != nil {
+		t.Fatal(err)
+	}
+	staleErr := VerifyManifest(t.Context(), filesystem, append(bytes.Clone(canonical), '\n'), VerifyDevelopmentProxy)
+	invalidErr := VerifyManifest(t.Context(), filesystem, []byte("{"), VerifyDevelopmentProxy)
+
+	if !bytes.Equal(canonical, repeated) || !ErrInvalid.Has(staleErr) || !ErrInvalid.Has(invalidErr) {
+		t.Fatalf("generation/verification disagreement: stale %v, invalid %v", staleErr, invalidErr)
+	}
+	if !reflect.DeepEqual(before, filesystem.files) {
+		t.Fatal("generation or read-only verification changed an input, export or committed artifact")
+	}
+}
 
 func TestVerifyManifestModesAndBytes(t *testing.T) {
 	inputs := isolatedManifestInputs(t)

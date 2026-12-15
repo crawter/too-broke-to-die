@@ -178,19 +178,18 @@ func TestLoadLevelsIOFailuresPreserveCauses(t *testing.T) {
 	}
 }
 
-func TestLoadLevelsRetainedBossDocumentsStayWithTheirLoader(t *testing.T) {
-	filesystem := copyLevelFS(t)
-	for _, name := range []string{"church.json", "hospital.json", "institute.json", "ministry.json"} {
-		filesystem["content/data/bosses/"+name] = &fstest.MapFile{Data: []byte("retained format")}
-	}
+func TestLoadLevelsRejectsMalformedBossDocuments(t *testing.T) {
+	for _, name := range []string{"church.json", "hospital.json", "institute.json", "ministry.json", "unexpected.json"} {
+		t.Run(name, func(t *testing.T) {
+			filesystem := copyLevelFS(t)
+			filesystem["content/data/bosses/"+name] = &fstest.MapFile{Data: []byte("invalid format")}
 
-	set, err := content.LoadLevels(t.Context(), filesystem)
-	if err != nil {
-		t.Fatal(err)
-	}
+			_, err := content.LoadLevels(t.Context(), filesystem)
 
-	if len(set.Bosses) != 2 {
-		t.Fatal("retained bosses entered the level inventory")
+			if !content.ErrInvalid.Has(err) {
+				t.Fatalf("malformed boss document was ignored: %v", err)
+			}
+		})
 	}
 }
 

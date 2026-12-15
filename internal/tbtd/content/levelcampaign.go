@@ -15,7 +15,7 @@ const levelCertificationHoldMS int64 = 300
 // NewLevelCampaign freezes a LevelSet previously checked by Validate with its
 // text resolver. It translates service bindings, not geometry or locale text.
 // Structural validation is repeated here; locale validation belongs to the
-// caller's resolver. There are no batch emergencies or synthetic closure deeds.
+// caller's resolver. Tasks come only from the supplied level documents.
 func NewLevelCampaign(ctx context.Context, set *LevelSet) (_ *Campaign, err error) {
 	defer mon.Task()(&ctx)(&err)
 
@@ -66,7 +66,7 @@ func NewLevelCampaign(ctx context.Context, set *LevelSet) (_ *Campaign, err erro
 				deed.Objects = append(deed.Objects, binding.Object)
 			}
 			campaign.deeds = append(campaign.deeds, CampaignDeed{Deed: deed, Location: level.ID,
-				InstitutionName: string(level.Name), Family: string(task.Family), FamilyID: string(task.Family),
+				InstitutionName: string(level.Name), Family: string(task.Family),
 				Title: string(task.Title), Evidence: string(task.Evidence), Trigger: string(task.ReceiptText),
 				Failure: string(StateFailed)})
 		}
@@ -88,7 +88,7 @@ func NewLevelCampaign(ctx context.Context, set *LevelSet) (_ *Campaign, err erro
 	return campaign, nil
 }
 
-// LevelData returns isolated authored level data, or nil for a retained campaign.
+// LevelData returns isolated authored level data.
 func (campaign *Campaign) LevelData(ctx context.Context) (_ *LevelSet, err error) {
 	defer mon.Task()(&ctx)(&err)
 
