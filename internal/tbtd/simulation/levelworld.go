@@ -239,16 +239,11 @@ func (world *World) LevelContent(ctx context.Context) (_ content.LevelDocument, 
 	if world == nil || world.level == nil {
 		return content.LevelDocument{}, fmt.Errorf("not a level world")
 	}
-	set, err := world.level.manifest.LevelData(ctx)
-	if err != nil {
-		return content.LevelDocument{}, err
+	document, exists := world.level.manifest.LevelDocument(ctx, world.state.Location)
+	if !exists {
+		return content.LevelDocument{}, fmt.Errorf("missing level content")
 	}
-	for _, document := range set.Levels {
-		if document.Level.ID == world.state.Location {
-			return document, nil
-		}
-	}
-	return content.LevelDocument{}, fmt.Errorf("missing level content")
+	return document, nil
 }
 
 // LevelBoss returns an isolated authored encounter for the boss executor. A
@@ -259,14 +254,6 @@ func (world *World) LevelBoss(ctx context.Context) (_ content.BossSpec, _ bool, 
 	if world == nil || world.level == nil {
 		return content.BossSpec{}, false, fmt.Errorf("not a level world")
 	}
-	set, err := world.level.manifest.LevelData(ctx)
-	if err != nil {
-		return content.BossSpec{}, false, err
-	}
-	for _, boss := range set.Bosses {
-		if boss.Level == world.state.Location && boss.Section == world.state.Encounter {
-			return boss, true, nil
-		}
-	}
-	return content.BossSpec{}, false, nil
+	boss, exists := world.level.manifest.LevelBoss(ctx, world.state.Location, world.state.Encounter)
+	return boss, exists, nil
 }

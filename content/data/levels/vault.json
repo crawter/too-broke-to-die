@@ -84,8 +84,8 @@
   },
   "tasks": [{"id": "t-witness-vault", "kind": "ordinary", "family": "PRV", "section": "vault-records", "anchor": "vault-clock", "title": "TXT-VAULT-TICKET", "objective": "TXT-VAULT-CLOCK-GOAL", "bindings": [{"role": "RECORDER", "object": "vault-recorder"}, {"role": "CAMERA", "object": "vault-target"}, {"role": "TERMINAL", "object": "vault-terminal"}], "prerequisites": [], "evidence": "timed-act", "receipt_key": "t-witness-vault", "receipt_text": "TXT-VAULT-RECEIPT", "timed": {"stamped_ticks": 120, "tolerance_ticks": 12}}],
   "observations": [
-    {"id": "o-vault-documents", "key": "o-vault-documents", "section": "vault-compare", "title": "TXT-VAULT-DOCUMENTS", "evidence": ["k15", "k16"], "scenes": ["vault-inspect-documents"], "prerequisites": [{"kind": "receipt", "id": "t-witness-vault"}]},
-    {"id": "o-vault-declaration", "key": "o-vault-declaration", "section": "vault-declaration", "title": "TXT-VAULT-DECLARATION", "evidence": ["k17"], "scenes": ["vault-attach-declaration"], "prerequisites": [{"kind": "observation", "id": "o-vault-documents"}]}
+    {"id": "o-vault-documents", "recording": "after-inspection", "key": "o-vault-documents", "section": "vault-compare", "title": "TXT-VAULT-DOCUMENTS", "evidence": ["k15", "k16"], "scenes": ["vault-inspect-documents"], "prerequisites": [{"kind": "receipt", "id": "t-witness-vault"}]},
+    {"id": "o-vault-declaration", "recording": "after-inspection", "key": "o-vault-declaration", "section": "vault-declaration", "title": "TXT-VAULT-DECLARATION", "evidence": ["k17"], "scenes": ["vault-attach-declaration"], "prerequisites": [{"kind": "observation", "id": "o-vault-documents"}]}
   ],
   "scenes": [
     {"id": "vault-folio-notice", "trigger": {"kind": "section-entered", "section": "vault-records"}, "units": [

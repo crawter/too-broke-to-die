@@ -101,6 +101,11 @@ func (local *levelScope) observations() {
 		validator.check(observation.Key == observation.ID && len(observation.Scenes) > 0, "%s: invalid observation key or empty inspection", observation.ID)
 		validator.texts(observation.Title)
 		validator.prerequisites(observation.Prerequisites, nil)
+		validator.check(observation.Recording == ObservationRecordExplicit || observation.Recording == ObservationRecordAfterInspection, "%s: invalid observation recording policy", observation.ID)
+		if observation.Recording == ObservationRecordAfterInspection && len(observation.Scenes) > 0 {
+			last := local.scenes[observation.Scenes[len(observation.Scenes)-1]]
+			validator.check(last.Trigger.Kind == TriggerInteractionCompleted, "%s: automatic recording requires a completed safe interaction", observation.ID)
+		}
 		for _, registered := range validator.registry.Observations {
 			if registered.ID == observation.ID {
 				validator.check(slices.Equal(observation.Evidence, registered.Evidence), "%s: evidence differs from canonical order", observation.ID)

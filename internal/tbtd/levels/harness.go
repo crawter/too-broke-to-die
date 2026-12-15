@@ -165,6 +165,7 @@ type Harness struct {
 	service    *session.Service
 	store      *MemoryStore
 	view       session.FrameViewData
+	transcript []session.TextView
 }
 
 // NewHarness loads supplied authored content and English keys in Incremental mode.
@@ -396,6 +397,7 @@ func (route *Harness) ReadScenes(ctx context.Context) []session.TextView {
 		for _, text := range route.view.Texts {
 			if text.ID != "" {
 				units = append(units, text)
+				route.transcript = append(route.transcript, text)
 			}
 		}
 		route.Action(ctx, "scene_advance", "")

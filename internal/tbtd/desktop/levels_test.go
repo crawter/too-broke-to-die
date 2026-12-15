@@ -86,7 +86,11 @@ func TestInstalledLevelsAndEnglishValidation(t *testing.T) {
 		change func(*testing.T, fstest.MapFS)
 		fail   bool
 	}{
-		{name: "incremental quay without later levels"},
+		{name: "complete campaign"},
+		{name: "missing later level", fail: true, change: func(t *testing.T, files fstest.MapFS) {
+			t.Helper()
+			delete(files, "content/data/levels/closing-seal.json")
+		}},
 		{name: "missing shared key", fail: true, change: func(t *testing.T, files fstest.MapFS) {
 			t.Helper()
 			file := files["content/catalogue/en/interface.json"]
@@ -104,25 +108,6 @@ func TestInstalledLevelsAndEnglishValidation(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			files := installedContent(t)
-			// Exercise one installed level with registered, absent successors.
-			for _, scope := range []struct {
-				pattern string
-				keep    string
-			}{
-				{pattern: "content/data/levels/*.json", keep: "content/data/levels/lantern-quay.json"},
-				{pattern: "content/data/bosses/*.json"},
-				{pattern: "content/catalogue/en/levels/*.json", keep: "content/catalogue/en/levels/lantern-quay.json"},
-			} {
-				names, err := fs.Glob(files, scope.pattern)
-				if err != nil {
-					t.Fatal(err)
-				}
-				for _, name := range names {
-					if name != scope.keep {
-						delete(files, name)
-					}
-				}
-			}
 			if test.change != nil {
 				test.change(t, files)
 			}
@@ -142,11 +127,11 @@ func TestInstalledLevelsAndEnglishValidation(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(set.Levels) != 1 || set.Levels[0].Level.ID != "lantern-quay" {
+			if len(set.Levels) != 10 || len(set.Bosses) != 2 || set.Levels[0].Level.ID != "lantern-quay" {
 				t.Fatalf("unexpected installed inventory: %+v", set)
 			}
-			if err = set.Validate(content.Complete, text); err == nil {
-				t.Fatal("incremental installation passed complete validation")
+			if err = set.Validate(content.Complete, text); err != nil {
+				t.Fatal(err)
 			}
 			entry, ok := text.Entry("TXT-REASON-REGEN-EVIDENCE")
 			if !ok || entry.Text != "Save the proof before regenerating." {

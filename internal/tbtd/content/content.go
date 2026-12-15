@@ -33,6 +33,36 @@ var (
 
 const maxDocumentBytes = 8 << 20
 
+// LoadCompleteCampaign loads the shipped campaign and English catalogue. Partial
+// installations remain available through LoadLevels for isolated authoring, but
+// cannot pass this startup and packaging boundary.
+func LoadCompleteCampaign(ctx context.Context, filesystem fs.FS) (_ *Campaign, _ *Text, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	set, err := LoadLevels(ctx, filesystem)
+	if err != nil {
+		return nil, nil, err
+	}
+	text, err := LoadEnglish(ctx, filesystem)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err = set.Validate(Complete, text); err != nil {
+		return nil, nil, err
+	}
+	if err = text.ValidateSharedKeys(ctx); err != nil {
+		return nil, nil, err
+	}
+	if err = text.ValidateLevelKeys(ctx, set); err != nil {
+		return nil, nil, err
+	}
+	definitions, err := NewLevelCampaign(ctx, set)
+	if err != nil {
+		return nil, nil, err
+	}
+	return definitions, text, nil
+}
+
 // readCampaignDocument checks exact spelling and duplicate fields while allowing
 // omitted delivery metadata. Required level fields use readLevelDocument.
 func readCampaignDocument(ctx context.Context, filesystem fs.FS, name string, target any) (err error) {

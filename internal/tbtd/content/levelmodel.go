@@ -349,17 +349,27 @@ type LevelEnding struct {
 	Scene   string         `json:"scene"`
 }
 
+// ObservationRecording selects how a completed inspection is proposed for saving.
+// Explicit recording also permits an atomic level exit to carry the inspection.
+type ObservationRecording string
+
+const (
+	ObservationRecordExplicit        ObservationRecording = ""
+	ObservationRecordAfterInspection ObservationRecording = "after-inspection"
+)
+
 // ObservationSpec records ordered evidence after all its scenes are inspected.
 // Key equals ID. Inspection is safe, readable without sound, and rereadable;
 // a committed observation permits skipping its scenes on replay.
 type ObservationSpec struct {
-	ID            ObservationID  `json:"id"`
-	Key           ObservationID  `json:"key"`
-	Section       EncounterID    `json:"section"`
-	Title         PresentationID `json:"title"`
-	Evidence      []EvidenceID   `json:"evidence"`
-	Scenes        []string       `json:"scenes"`
-	Prerequisites []Prerequisite `json:"prerequisites"`
+	ID            ObservationID        `json:"id"`
+	Key           ObservationID        `json:"key"`
+	Section       EncounterID          `json:"section"`
+	Title         PresentationID       `json:"title"`
+	Evidence      []EvidenceID         `json:"evidence"`
+	Scenes        []string             `json:"scenes"`
+	Prerequisites []Prerequisite       `json:"prerequisites"`
+	Recording     ObservationRecording `json:"recording,omitempty"`
 }
 
 // SceneTriggerKind selects a level-world event, not a persisted dialogue unit.

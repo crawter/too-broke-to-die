@@ -254,15 +254,15 @@ func (service *Service) advanceLevelScene(ctx context.Context, action levelScene
 	if rereading {
 		return service.openNextLevelScene(ctx)
 	}
-	// A safe inspection hold is also the player's request to attach its proof.
-	// Reading must finish before preparing the ordinary progress transaction.
+	// Authored recording policy distinguishes an inspection that attaches its
+	// proof from one the player records explicitly or carries through an exit.
 	if scene.Observation != "" && scene.Trigger.Kind == content.TriggerInteractionCompleted && !service.observationRecorded(ctx, scene.Observation) {
 		document, contentErr := service.world.LevelContent(ctx)
 		if contentErr != nil {
 			return contentErr
 		}
 		for _, observation := range document.Observations {
-			if observation.ID == scene.Observation && len(observation.Scenes) > 0 && observation.Scenes[len(observation.Scenes)-1] == scene.ID {
+			if observation.ID == scene.Observation && observation.Recording == content.ObservationRecordAfterInspection && len(observation.Scenes) > 0 && observation.Scenes[len(observation.Scenes)-1] == scene.ID {
 				return service.recordLevelObservation(ctx, scene.Observation)
 			}
 		}

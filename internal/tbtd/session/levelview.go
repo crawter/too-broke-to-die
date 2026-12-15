@@ -361,14 +361,12 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 			key = content.StateDefeated
 		}
 		data.Boss = BossView{ID: view.BossRoom.ID, Health: boss.Health, Phase: boss.Phase, Protected: key == content.StateProtected}
-		set, setErr := service.manifest.LevelData(ctx)
-		if setErr != nil {
-			return setErr
+		spec, exists, specErr := service.world.LevelBoss(ctx)
+		if specErr != nil {
+			return specErr
 		}
-		for _, spec := range set.Bosses {
-			if spec.ID == view.BossRoom.ID {
-				data.Boss.MaximumHealth = spec.Health
-			}
+		if exists {
+			data.Boss.MaximumHealth = spec.Health
 		}
 		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(view.BossRoom.ID), Kind: "boss", Key: key, Bounds: worldRect(view.BossRoom.Bounds)})
 	}
