@@ -11,11 +11,14 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 )
 
+var _ nativeResources = raylibResources{}
+
 // nativeResources is the external graphics-device boundary, not an interface
 // between in-process components. Tests provide it without opening a window.
 type nativeResources interface {
 	texture([]byte) (rl.Texture2D, error)
 	font(string, []byte, []rune) (rl.Font, error)
+	defaultFont() (rl.Font, error)
 	target(int32, int32) (rl.RenderTexture2D, error)
 	unloadTexture(rl.Texture2D)
 	unloadFont(rl.Font)
@@ -53,6 +56,15 @@ type fontFunctions struct {
 	validTexture func(rl.Texture2D) bool
 	glyphInfo    func(rl.Font, rune) rl.GlyphInfo
 	unload       func(rl.Font)
+}
+
+// defaultFont borrows raylib's window-owned font; the cache never unloads it.
+func (raylibResources) defaultFont() (rl.Font, error) {
+	font := rl.GetFontDefault()
+	if !rl.IsFontValid(font) || !rl.IsTextureValid(font.Texture) {
+		return rl.Font{}, errors.New("default font is not initialized")
+	}
+	return font, nil
 }
 
 func (raylibResources) font(extension string, data []byte, glyphs []rune) (rl.Font, error) {

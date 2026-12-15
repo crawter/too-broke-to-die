@@ -164,6 +164,125 @@ func TestManifestInventoryAndDeterminism(t *testing.T) {
 	}
 }
 
+func TestManifestRejectsPreviousSchema(t *testing.T) {
+	manifest := generated(t, manifestFS())
+	manifest.SchemaVersion = 1
+
+	err := validateManifest(t.Context(), manifestFS(), manifest, false, nil)
+
+	if !ErrInvalid.Has(err) {
+		t.Fatalf("previous schema accepted: %v", err)
+	}
+}
+
+func TestManifestAssetStatuses(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		record ManifestRecord
+		strict bool
+		pass   bool
+	}{
+		{name: "proxy development", record: ManifestRecord{Status: AssetProxy}, pass: true},
+		{name: "proxy release", record: ManifestRecord{Status: AssetProxy}, strict: true},
+		{name: "reference development", record: ManifestRecord{Status: AssetReferenceOnly}, pass: true},
+		{name: "reference release", record: ManifestRecord{Status: AssetReferenceOnly}, strict: true, pass: true},
+		{name: "rejected development", record: ManifestRecord{Status: AssetRejected}, pass: true},
+		{name: "rejected release", record: ManifestRecord{Status: AssetRejected}, strict: true, pass: true},
+		{name: "missing status", record: ManifestRecord{}},
+		{name: "unknown status", record: ManifestRecord{Status: AssetStatus("candidate")}},
+		{name: "accepted not final", record: ManifestRecord{Status: AssetAccepted}},
+		{name: "final proxy", record: ManifestRecord{Status: AssetProxy, Final: true}},
+		{name: "final reference", record: ManifestRecord{Status: AssetReferenceOnly, Final: true}},
+		{name: "final rejected", record: ManifestRecord{Status: AssetRejected, Final: true}},
+		{name: "proxy path", record: ManifestRecord{Status: AssetProxy, ExportPath: "content/missing.png"}},
+		{name: "proxy file", record: ManifestRecord{Status: AssetProxy, File: &FileMetadata{Path: "content/missing.png"}}},
+		{name: "proxy additional export", record: ManifestRecord{Status: AssetProxy, AdditionalExports: []string{"content/missing.png"}}},
+		{name: "proxy additional metadata", record: ManifestRecord{Status: AssetProxy, AdditionalFiles: []*FileMetadata{nil}}},
+		{name: "proxy authorship", record: ManifestRecord{Status: AssetProxy, Provenance: &Provenance{Authorship: "claimed author"}}},
+		{name: "proxy rights", record: ManifestRecord{Status: AssetProxy, Provenance: &Provenance{License: "claimed terms"}}},
+		{name: "proxy evidence", record: ManifestRecord{Status: AssetProxy, Provenance: &Provenance{Evidence: []string{"content/evidence/claim"}}}},
+		{name: "proxy reviewed", record: ManifestRecord{Status: AssetProxy, Provenance: &Provenance{ReviewStatus: "reviewed"}}},
+		{name: "reference export", record: ManifestRecord{Status: AssetReferenceOnly, ExportPath: "content/missing.png"}},
+		{name: "rejected export", record: ManifestRecord{Status: AssetRejected, ExportPath: "content/missing.png"}},
+		{name: "reference additional export", record: ManifestRecord{Status: AssetReferenceOnly, AdditionalExports: []string{"content/missing.png"}}},
+		{name: "rejected metadata", record: ManifestRecord{Status: AssetRejected, File: &FileMetadata{Path: "content/missing.png"}}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			record := test.record
+			record.ID, record.Kind, record.LoadGroup, record.Format = "ART-TEST", "visual", "shared", "RGBA PNG"
+			if record.Provenance == nil {
+				record.Provenance = &Provenance{}
+			}
+			manifest := &Manifest{SchemaVersion: 2, ContentVersion: "fixture", Records: []ManifestRecord{record}}
+
+			err := validateManifest(t.Context(), fstest.MapFS{}, manifest, test.strict, nil)
+
+			if (err == nil) != test.pass {
+				t.Fatalf("validation = %v; want pass %v", err, test.pass)
+			}
+		})
+	}
+}
+
+func TestManifestAcceptedExport(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		data []byte
+		pass bool
+	}{
+		{name: "delivered", data: []byte(`{"text":"fixture"}`), pass: true},
+		{name: "missing"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			files := fstest.MapFS{"content/fixture/rights": &fstest.MapFile{Data: []byte("synthetic rights fixture")}}
+			if test.data != nil {
+				files["content/fixture/text.json"] = &fstest.MapFile{Data: test.data}
+			}
+			file, err := fingerprint(t.Context(), files, "content/fixture/text.json")
+			if err != nil {
+				t.Fatal(err)
+			}
+			record := ManifestRecord{ID: "TXT-TEST", Kind: "text", LoadGroup: "shared", Format: "UTF-8 JSON", Status: AssetAccepted, Final: true, SourcePath: "content/fixture/text.json", SourceFile: file, ExportPath: "content/fixture/text.json", File: file, Provenance: &Provenance{Authorship: "fixture", SourceMaterial: "fixture", License: "fixture", Permission: "fixture", PerformerConsent: "not applicable: no performer", Attribution: "fixture", Review: "fixture", ReviewStatus: "reviewed", Evidence: []string{"content/fixture/rights"}}}
+			manifest := &Manifest{SchemaVersion: 2, ContentVersion: "fixture", Records: []ManifestRecord{record}}
+
+			err = validateManifest(t.Context(), files, manifest, true, nil)
+
+			if (err == nil) != test.pass {
+				t.Fatalf("release validation = %v; want pass %v", err, test.pass)
+			}
+		})
+	}
+}
+
+func TestManifestStatusRegister(t *testing.T) {
+	for _, status := range []AssetStatus{AssetProxy, AssetReferenceOnly, AssetRejected, AssetStatus("unknown")} {
+		t.Run(string(status), func(t *testing.T) {
+			files := manifestFS()
+			rights := provenanceSource{SchemaVersion: 1, ReviewPolicy: "fixture", Deliveries: []deliveryEntry{}, Sources: []provenanceEntry{{AssetID: "ART-END-TABLEAU", Status: status, Evidence: []string{}}}}
+			data, err := json.Marshal(rights)
+			if err != nil {
+				t.Fatal(err)
+			}
+			files.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: data}
+
+			manifest, err := GenerateManifest(t.Context(), files)
+
+			if status == AssetStatus("unknown") {
+				if err == nil {
+					t.Fatal("unknown authored status accepted")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if record := manifestEntry(t, manifest, "ART-END-TABLEAU"); record.Status != status || record.Final || record.ExportPath != "" {
+				t.Fatalf("incorrect generated state: %+v", record)
+			}
+		})
+	}
+}
+
 func TestCampaignIdentityMappings(t *testing.T) {
 	ctx := context.Background()
 	filesystem := manifestFS()
@@ -215,7 +334,7 @@ func TestManifestDeliveredFileAndProvenance(t *testing.T) {
 	data := waveFixture(16) // Synthetic audio is a test fixture, not production media.
 	filesystem.files["content/audio/fixture.wav"] = &fstest.MapFile{Data: data}
 	filesystem.files["content/evidence/fixture.txt"] = &fstest.MapFile{Data: []byte("fixture evidence")}
-	rights := provenanceSource{SchemaVersion: 1, ReviewPolicy: "Evidence review only", Deliveries: []deliveryEntry{{AssetID: "SFX-MOVE-TILE", SourcePath: "content/source/fixture.wav", ExportPath: "content/audio/fixture.wav", AdditionalExports: []string{}}}, Sources: []provenanceEntry{{AssetID: "SFX-MOVE-TILE", Authorship: "fixture author", SourceMaterial: "fixture", License: "fixture terms", Permission: "fixture permission", PerformerConsent: "not applicable: no performer", Attribution: "fixture credit", Review: "fixture reviewed", Evidence: []string{"content/evidence/fixture.txt"}}}}
+	rights := provenanceSource{SchemaVersion: 1, ReviewPolicy: "Evidence review only", Deliveries: []deliveryEntry{{AssetID: "SFX-MOVE-TILE", SourcePath: "content/source/fixture.wav", ExportPath: "content/audio/fixture.wav", AdditionalExports: []string{}}}, Sources: []provenanceEntry{{AssetID: "SFX-MOVE-TILE", Final: true, Authorship: "fixture author", SourceMaterial: "fixture", License: "fixture terms", Permission: "fixture permission", PerformerConsent: "not applicable: no performer", Attribution: "fixture credit", Review: "fixture reviewed", Evidence: []string{"content/evidence/fixture.txt"}}}}
 	encoded, err := json.Marshal(rights)
 	if err != nil {
 		t.Fatal(err)
