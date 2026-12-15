@@ -46,6 +46,14 @@ func DataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err e
 	return dataDirectory(ctx, inputs)
 }
 
+// ProductDataDirectory returns The Last Receipt's isolated profile directory
+// without creating it, inspecting another product's profile, or migrating saves.
+func ProductDataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	return productDataDirectory(ctx, inputs)
+}
+
 // Root owns an open directory handle. All names accepted by its operations
 // are relative to it; os.Root also confines symlink traversal. The configured
 // root itself is trusted and may be a symlink. Close only after all users stop.

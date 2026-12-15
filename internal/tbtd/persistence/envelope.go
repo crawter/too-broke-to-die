@@ -19,8 +19,14 @@ import (
 var mon = monkit.Package()
 
 const (
-	// SchemaVersion is the only supported save schema.
+	// SchemaVersion is the retained campaign's save schema.
 	SchemaVersion = 1
+
+	// ProductSchemaVersion is The Last Receipt's isolated save schema.
+	ProductSchemaVersion = 2
+
+	// ProductSaveMagic identifies The Last Receipt revisions before payload decoding.
+	ProductSaveMagic = "THE-LAST-RECEIPT-SAVE"
 
 	// MaxRevisionBytes bounds a complete revision; it does not truncate history.
 	MaxRevisionBytes = 64 << 20

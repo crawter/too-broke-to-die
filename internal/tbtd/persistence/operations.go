@@ -252,6 +252,14 @@ func extendsHistory(ctx context.Context, before, after campaign.Snapshot) bool {
 	defer mon.Task()(&ctx)(nil)
 	old := before.Data(ctx)
 	next := after.Data(ctx)
+	if old.SealedEnding != "" {
+		return reflect.DeepEqual(old, next)
+	}
+	if len(next.Observations) < len(old.Observations) || !slices.EqualFunc(old.Observations, next.Observations[:len(old.Observations)], sameObservation) ||
+		len(next.Checkpoints) < len(old.Checkpoints) || !slices.Equal(old.Checkpoints, next.Checkpoints[:len(old.Checkpoints)]) ||
+		len(next.Progress) < len(old.Progress) || !slices.Equal(old.Progress, next.Progress[:len(old.Progress)]) {
+		return false
+	}
 	if len(next.Receipts) < len(old.Receipts) || !reflect.DeepEqual(old.Receipts, next.Receipts[:len(old.Receipts)]) ||
 		len(next.Incidents) < len(old.Incidents) || !slices.Equal(old.Incidents, next.Incidents[:len(old.Incidents)]) ||
 		len(next.Narratives) < len(old.Narratives) || !slices.Equal(old.Narratives, next.Narratives[:len(old.Narratives)]) ||
@@ -296,6 +304,11 @@ func extendsHistory(ctx context.Context, before, after campaign.Snapshot) bool {
 		}
 	}
 	return true
+}
+
+// sameObservation is a per-record comparison measured by extendsHistory.
+func sameObservation(left, right campaign.ObservationRecord) bool {
+	return left.ID == right.ID && slices.Equal(left.Evidence, right.Evidence) && slices.Equal(left.Scenes, right.Scenes)
 }
 
 // Discard clears a pending operation only after a fresh inspection proves that
