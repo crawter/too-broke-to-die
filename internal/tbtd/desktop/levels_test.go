@@ -86,7 +86,16 @@ func TestInstalledLevelsAndEnglishValidation(t *testing.T) {
 		change func(*testing.T, fstest.MapFS)
 		fail   bool
 	}{
-		{name: "incremental quay without later levels"},
+		{name: "incremental quay without later levels", change: func(t *testing.T, files fstest.MapFS) {
+			t.Helper()
+			for name := range files {
+				laterLevel := strings.HasPrefix(name, "content/data/levels/") && name != "content/data/levels/lantern-quay.json"
+				laterText := strings.HasPrefix(name, "content/catalogue/en/levels/") && name != "content/catalogue/en/levels/lantern-quay.json"
+				if laterLevel || laterText || strings.HasPrefix(name, "content/data/bosses/") {
+					delete(files, name)
+				}
+			}
+		}},
 		{name: "missing shared key", fail: true, change: func(t *testing.T, files fstest.MapFS) {
 			t.Helper()
 			file := files["content/catalogue/en/interface.json"]

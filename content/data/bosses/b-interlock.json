@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "id": "b-interlock", "level": "closing-seal", "section": "seal-arena", "anchor": "seal-arena-start",
+  "name": "TXT-CLOSING-SEAL-INTERLOCK", "body": "equipment", "target_object": "seal-housing",
+  "victory_key": "b-interlock", "victory": "exact-save",
+  "prerequisites": [
+    {"kind": "receipt", "id": "t-freight-quay"},
+    {"kind": "receipt", "id": "t-deposit-stairs"},
+    {"kind": "receipt", "id": "t-witness-loft"},
+    {"kind": "receipt", "id": "t-passage-pier"},
+    {"kind": "receipt", "id": "t-passage-gate"},
+    {"kind": "receipt", "id": "t-freight-pumps"},
+    {"kind": "receipt", "id": "t-witness-vault"},
+    {"kind": "observation", "id": "o-vault-documents"}
+  ],
+  "health": 150, "thresholds": [100, 50], "threshold_policy": "interrupt-attack",
+  "transition_ms": 500, "target_lock": "telegraph-end", "guard": "protected",
+  "attacks": [
+    {
+      "id": "powered-sweep", "behavior": "powered-sweep", "target": "area",
+      "marker": "TXT-CLOSING-SEAL-SWEEP",
+      "bounds": {"x": 300, "y": 0, "width": 700, "height": 100},
+      "telegraph_ms": 1000, "active_ms": 600, "damage": 12, "release_count": 1,
+      "recovery": {"duration_ms": 2400, "exposure": "exposed", "required_relays": []}
+    },
+    {
+      "id": "restraint-zone", "behavior": "zone", "target": "lane",
+      "marker": "TXT-CLOSING-SEAL-ZONE",
+      "bounds": {"x": 300, "y": 0, "width": 180, "height": 100},
+      "telegraph_ms": 1000, "active_ms": 400, "damage": 12, "release_count": 1,
+      "recovery": {"duration_ms": 2400, "exposure": "exposed", "required_relays": []}
+    }
+  ],
+  "relays": [{"object": "seal-relay", "health": 20, "marker": "TXT-CLOSING-SEAL-RELAY-MARKER", "actions": ["melee", "projectile", "thrown-limb"]}],
+  "phases": [
+    {"attacks": ["powered-sweep"], "order": "repeat", "required_relays": []},
+    {"attacks": ["restraint-zone"], "order": "repeat", "required_relays": ["seal-relay"]},
+    {"attacks": ["powered-sweep", "restraint-zone"], "order": "alternate", "required_relays": []}
+  ]
+}
