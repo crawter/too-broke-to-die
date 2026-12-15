@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -70,11 +71,7 @@ func run(ctx context.Context, args []string, diagnostics io.Writer) (err error) 
 	}
 	defer func() { err = errors.Join(err, root.Close()) }()
 	// Fail on a stale artifact or unavailable release media before building.
-	committed, err := root.ReadFile("content/manifest.json")
-	if err != nil {
-		return err
-	}
-	if err = content.VerifyManifest(ctx, root.FS(), committed, policy); err != nil {
+	if err = verifySource(ctx, root.FS(), policy); err != nil {
 		return err
 	}
 	if _, _, err = content.LoadCompleteCampaign(ctx, root.FS()); err != nil {
@@ -123,6 +120,18 @@ func run(ctx context.Context, args []string, diagnostics io.Writer) (err error) 
 	archivePath := filepath.Join(*output, bundle.Name()+".tar.gz")
 	// Linking the completed file publishes atomically and refuses replacement.
 	return os.Link(archive.Name(), archivePath)
+}
+
+// verifySource checks the committed asset inventory before any build work. It
+// deliberately has no installed-tree fallback for absent editable canvases.
+func verifySource(ctx context.Context, filesystem fs.FS, policy content.VerifyMode) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	committed, err := fs.ReadFile(filesystem, "content/manifest.json")
+	if err != nil {
+		return err
+	}
+	return content.VerifyManifest(ctx, filesystem, committed, policy)
 }
 
 func buildEnvironment(ctx context.Context) []string {
