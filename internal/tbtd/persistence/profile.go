@@ -167,11 +167,12 @@ func (store *Store) processProgress(ctx context.Context, input session.ProgressI
 					commit, err = store.resolveProgress(ctx, revisions, input)
 				}
 				result = asProgress(input, commit)
-				if commit.Status == session.StorageAmbiguous || commit.Status == session.StorageNotInstalled {
+				switch commit.Status {
+				case session.StorageAmbiguous, session.StorageNotInstalled:
 					copy := input
 					store.pending = &copy
 					store.pendingResolved = commit.Status == session.StorageNotInstalled
-				} else if commit.Status == session.StorageSucceeded {
+				case session.StorageSucceeded:
 					store.pending = nil
 					store.pendingResolved = false
 				}
@@ -262,10 +263,11 @@ func (store *Store) discardProgress(ctx context.Context, input session.ProgressI
 	if err != nil && resolved.Status == "" {
 		resolved = resultForError(err)
 	}
-	if resolved.Status == session.StorageSucceeded || resolved.Status == session.StorageNotInstalled {
+	switch resolved.Status {
+	case session.StorageSucceeded, session.StorageNotInstalled:
 		store.pending = nil
 		store.pendingResolved = false
-	} else if resolved.Status == session.StorageAmbiguous {
+	case session.StorageAmbiguous:
 		store.pendingResolved = false
 	}
 	return asProgress(input, resolved)

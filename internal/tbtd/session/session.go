@@ -418,9 +418,10 @@ func (service *Service) view(ctx context.Context) (_ FrameView, err error) {
 			}
 		}
 	}
-	if data.State == StateSaving {
+	switch data.State {
+	case StateSaving:
 		data.Texts = append(data.Texts, TextView{ID: "CAP-UI-PENDING"})
-	} else if data.State == StateError {
+	case StateError:
 		data.Texts = append(data.Texts, TextView{ID: "CAP-UI-ERROR"})
 	}
 	view, err := NewFrameView(ctx, data, service.committed, service.id, service.revision)

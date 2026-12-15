@@ -221,15 +221,17 @@ func TestCorruptionAndCompatibilityRecovery(t *testing.T) {
 			}
 			result := store.processProgress(t.Context(), session.ProgressInput{ID: "load", Kind: session.LoadActive})
 			want := session.StorageCorrupt
-			if damage == "too-new" {
+			switch damage {
+			case "too-new":
 				want = session.StorageTooNew
-			} else if damage == "incompatible" {
+			case "incompatible":
 				want = session.StorageIncompatible
 			}
 			if result.Status != want {
 				t.Fatalf("unexpected recovery: %+v", result)
 			}
-			if damage == "newest" {
+			switch damage {
+			case "newest":
 				if len(result.Candidates) != 1 || result.Candidates[0].Revision != 0 || !result.Candidates[0].UnknownDifference || result.Candidates[0].Credits != 0 {
 					t.Fatalf("bad recovery candidate: %+v", result.Candidates)
 				}
@@ -245,7 +247,7 @@ func TestCorruptionAndCompatibilityRecovery(t *testing.T) {
 				if err != nil || len(entries) != 1 {
 					t.Fatalf("damage not preserved: %v", err)
 				}
-			} else if damage == "both" {
+			case "both":
 				if len(result.Candidates) != 0 {
 					t.Fatal("invented recovery candidates")
 				}
