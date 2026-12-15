@@ -585,7 +585,8 @@ func (world *World) RequestService(ctx context.Context, owner *campaign.Campaign
 		}
 		return nil, fmt.Errorf("%w: ticket is not in this encounter", campaign.ErrBlocked)
 	}
-	if action == campaign.AttemptAccept {
+	switch action {
+	case campaign.AttemptAccept:
 		for _, receipt := range committed.Data(ctx).Receipts {
 			if receipt.Certification.Deed == id {
 				world.service.lastReceipt = &receipt
@@ -598,7 +599,7 @@ func (world *World) RequestService(ctx context.Context, owner *campaign.Campaign
 			return nil, nil
 		}
 		_, err = owner.Accept(ctx, committed, id)
-	} else if action == campaign.AttemptReset || action == campaign.AttemptAbandon {
+	case campaign.AttemptReset, campaign.AttemptAbandon:
 		attempt, ok := committed.ActiveAttempt()
 		if !ok || attempt.Deed != id {
 			return nil, fmt.Errorf("wrong active request")
@@ -608,7 +609,7 @@ func (world *World) RequestService(ctx context.Context, owner *campaign.Campaign
 		} else {
 			_, err = owner.Abandon(ctx, committed)
 		}
-	} else {
+	default:
 		return nil, fmt.Errorf("invalid request action")
 	}
 	if err != nil {

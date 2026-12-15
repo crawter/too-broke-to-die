@@ -848,9 +848,10 @@ func TestEmergencyAftermathActorsAndBoundedTurnstile(t *testing.T) {
 			// Attack toward the affected adults from a reachable side of their
 			// protection volume; neither their identity nor health is disposable.
 			attackX, facing := 1221.0, -1.0
-			if tc.id == "EM-CHU-RES" {
+			switch tc.id {
+			case "EM-CHU-RES":
 				attackX = 1320
-			} else if tc.id == "EM-MIN-RES" {
+			case "EM-MIN-RES":
 				attackX, facing = 940, 1
 			}
 			attackWorld.state.Player.Bounds.X = attackX

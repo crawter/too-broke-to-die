@@ -116,7 +116,7 @@ func (policy *StatePolicy) Transition(ctx context.Context, event StateEvent, des
 	state := policy.State()
 	next := *policy
 	next.state = state
-	valid := true
+	var valid bool
 	switch event {
 	case ContinueGame:
 		valid = state == StateTitle

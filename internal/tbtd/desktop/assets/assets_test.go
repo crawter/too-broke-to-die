@@ -685,7 +685,7 @@ func TestProductionMissingFontIsContentFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = root.Close() })
-	var filesystem fs.FS = root.FS()
+	filesystem := root.FS()
 	manifest, err := content.GenerateManifest(t.Context(), filesystem)
 	if err != nil {
 		t.Fatal(err)
