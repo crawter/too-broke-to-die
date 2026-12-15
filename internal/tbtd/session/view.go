@@ -415,7 +415,12 @@ type TextView struct {
 
 // MenuItem describes focus and a disabled reason without native UI objects.
 type MenuItem struct {
-	ID string
+	// Action and Target are offered by the session, never inferred from Label.
+	Action MenuAction
+
+	Target string
+
+	ID content.PresentationID
 
 	Label string
 

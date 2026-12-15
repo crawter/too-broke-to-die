@@ -22,6 +22,7 @@ import (
 	monkit "github.com/spacemonkeygo/monkit/v3"
 	"github.com/zeebo/errs"
 
+	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/desktop"
 	"too-broke-to-die/internal/tbtd/platform"
 	"too-broke-to-die/internal/tbtd/session"
@@ -38,20 +39,28 @@ type flags struct {
 	windowed      bool
 	resetSettings bool
 	diagnostics   bool
+	assetMode     content.VerifyMode
 }
 
-func parseFlags(args []string, output io.Writer) (flags, error) {
+func parseFlags(ctx context.Context, args []string, output io.Writer) (_ flags, err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	var result flags
 	parser := flag.NewFlagSet("tbtd", flag.ContinueOnError)
 	parser.SetOutput(output)
 	parser.BoolVar(&result.windowed, "windowed", false, "start in recovery window")
 	parser.BoolVar(&result.resetSettings, "reset-settings", false, "reset settings without deleting campaign progress")
 	parser.BoolVar(&result.diagnostics, "diagnostics", false, "record additional local diagnostics")
-	if err := parser.Parse(args); err != nil {
+	mode := parser.String("asset-mode", string(content.VerifyRelease), "asset policy: release or development-proxy")
+	if err = parser.Parse(args); err != nil {
 		return flags{}, err
 	}
 	if parser.NArg() != 0 {
 		return flags{}, fmt.Errorf("unexpected positional arguments")
+	}
+	result.assetMode = content.VerifyMode(*mode)
+	if err = result.assetMode.Validate(); err != nil {
+		return flags{}, err
 	}
 	return result, nil
 }
@@ -78,7 +87,7 @@ func main() {
 
 func run(ctx context.Context, args []string) (err error) {
 	defer mon.Task()(&ctx)(&err)
-	options, err := parseFlags(args, os.Stderr)
+	options, err := parseFlags(ctx, args, os.Stderr)
 	if err != nil {
 		return err
 	}
@@ -99,24 +108,15 @@ func run(ctx context.Context, args []string) (err error) {
 	if err != nil {
 		return fmt.Errorf("locate executable: %w", err)
 	}
-	dataDir, err := platform.DataDirectory(ctx, platform.DirectoryInputs{})
-	if err != nil {
-		return fmt.Errorf("locate profile: %w", err)
-	}
 	account, err := user.Current()
 	if err != nil {
 		return fmt.Errorf("identify diagnostic redaction term: %w", err)
 	}
-	program, err := desktop.New(ctx, desktop.Config{
-		ContentDir:     filepath.Dir(executable),
-		DataDir:        dataDir,
-		ProductVersion: version,
-		Sensitive:      []string{account.Username},
-		Windowed:       options.windowed,
-		ResetSettings:  options.resetSettings,
-		Diagnostics:    options.diagnostics,
-		DrainBudget:    shutdownBudget,
-	})
+	config, err := launchConfig(ctx, options, executable, account.Username)
+	if err != nil {
+		return err
+	}
+	program, err := desktop.New(ctx, config)
 	if err != nil {
 		return err
 	}
@@ -128,6 +128,32 @@ func run(ctx context.Context, args []string) (err error) {
 		runErr = nil
 	}
 	return errs.Combine(runErr, closeErr)
+}
+
+// launchConfig selects only the product profile, without inspecting or importing
+// another product's files. The asset policy is validated before acquisition.
+func launchConfig(ctx context.Context, options flags, executable, username string) (_ desktop.Config, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	dataDir, err := platform.ProductDataDirectory(ctx, platform.DirectoryInputs{})
+	if err != nil {
+		return desktop.Config{}, fmt.Errorf("locate profile: %w", err)
+	}
+	config := desktop.Config{
+		ContentDir:     filepath.Dir(executable),
+		DataDir:        dataDir,
+		ProductVersion: version,
+		Sensitive:      []string{username},
+		Windowed:       options.windowed,
+		ResetSettings:  options.resetSettings,
+		Diagnostics:    options.diagnostics,
+		AssetMode:      options.assetMode,
+		DrainBudget:    shutdownBudget,
+	}
+	if err = config.Validate(ctx); err != nil {
+		return desktop.Config{}, err
+	}
+	return config, nil
 }
 
 // reportStartup sends only a predefined class to the fatal boundary. The local
@@ -175,7 +201,7 @@ func presentStartup(ctx context.Context, cause error, sinks platform.FatalSinks)
 
 func openStartupLog(ctx context.Context) (_ *os.Root, _ *os.File, err error) {
 	defer mon.Task()(&ctx)(&err)
-	path, err := platform.DataDirectory(ctx, platform.DirectoryInputs{})
+	path, err := platform.ProductDataDirectory(ctx, platform.DirectoryInputs{})
 	if err != nil {
 		return nil, nil, err
 	}

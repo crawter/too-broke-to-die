@@ -16,6 +16,7 @@ import (
 	"testing"
 	"time"
 
+	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/qualification"
 )
 
@@ -88,7 +89,7 @@ func probeNativeStartup(ctx context.Context, profile string) error {
 	if err != nil {
 		return err
 	}
-	config := Config{ContentDir: directory, DataDir: profile, ProductVersion: "baseline-probe", Sensitive: []string{"qualification"}, Windowed: true, DrainBudget: 5 * time.Second}
+	config := Config{ContentDir: directory, DataDir: profile, ProductVersion: "baseline-probe", Sensitive: []string{"qualification"}, Windowed: true, AssetMode: content.VerifyRelease, DrainBudget: 5 * time.Second}
 
 	program, err := New(ctx, config)
 	if err != nil {

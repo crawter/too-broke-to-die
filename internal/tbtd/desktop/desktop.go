@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"sync"
 	"time"
@@ -30,6 +31,11 @@ import (
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
+var _ windowBoundary = raylibWindow{}
+
+// WindowTitle is the product identity used by the native window.
+const WindowTitle = "The Last Receipt"
+
 // ErrRuntimeUnavailable means the program has no initialized native renderer.
 var ErrRuntimeUnavailable = errors.New("native desktop runtime not yet wired")
 
@@ -43,6 +49,7 @@ type Program struct {
 	ownerThread      uint64
 	manifest         *content.Manifest
 	definitions      *content.Campaign
+	texts            *content.Text
 	cache            *assets.Cache
 	sampler          *input.Sampler
 	ui               *render.Interface
@@ -91,6 +98,18 @@ func New(ctx context.Context, config Config) (_ *Program, err error) {
 // The cache and mixer own their handles; the renderer only borrows the cache.
 func newWithNative(ctx context.Context, config Config, files filesystemBoundary, window windowBoundary) (_ *Program, err error) {
 	defer mon.Task()(&ctx)(&err)
+	return newWithAssetLoader(ctx, config, files, window, assets.NewWithMode)
+}
+
+// assetLoader is an external native-resource factory at the composition root.
+type assetLoader func(context.Context, fs.FS, *content.Manifest, assets.ThreadID, []string, content.VerifyMode) (*assets.Cache, error)
+
+func newWithAssetLoader(ctx context.Context, config Config, files filesystemBoundary, window windowBoundary, load assetLoader) (_ *Program, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if load == nil {
+		return nil, errors.New("missing asset loader")
+	}
 	program, err := newWithWindow(ctx, config, files, window)
 	if err != nil {
 		return nil, err
@@ -102,11 +121,7 @@ func newWithNative(ctx context.Context, config Config, files filesystemBoundary,
 		}
 	}()
 	filesystem := program.contentRoot.FS()
-	texts, err := content.LoadRussian(ctx, filesystem, program.definitions)
-	if err != nil {
-		return nil, err
-	}
-	program.cache, err = assets.New(ctx, filesystem, program.manifest, nativeThreadID, nil)
+	program.cache, err = load(ctx, filesystem, program.manifest, nativeThreadID, nil, config.AssetMode)
 	if err != nil {
 		return nil, err
 	}
@@ -115,7 +130,7 @@ func newWithNative(ctx context.Context, config Config, files filesystemBoundary,
 	if err != nil {
 		return nil, err
 	}
-	program.ui, err = render.NewInterface(ctx, texts, program.definitions, program.sampler, values)
+	program.ui, err = render.NewLevelInterface(ctx, program.texts, program.definitions, program.sampler, values)
 	if err != nil {
 		return nil, err
 	}
@@ -134,20 +149,20 @@ func newWithNative(ctx context.Context, config Config, files filesystemBoundary,
 // windowBoundary is the operating-system window boundary. Its owner calls all
 // methods on the locked initial thread. Open must clean up on failure.
 type windowBoundary interface {
-	Open(context.Context) error
+	Open(context.Context, string) error
 	Apply(context.Context, settings.Display) error
 	Close(context.Context) error
 }
 
 type raylibWindow struct{}
 
-func (raylibWindow) Open(ctx context.Context) (err error) {
+func (raylibWindow) Open(ctx context.Context, title string) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	if err = ctx.Err(); err != nil {
 		return err
 	}
 	rl.SetConfigFlags(rl.FlagWindowResizable | rl.FlagWindowHighdpi | rl.FlagVsyncHint)
-	rl.InitWindow(1280, 720, "TOO BROKE TO DIE")
+	rl.InitWindow(1280, 720, title)
 	if !rl.IsWindowReady() {
 		return session.GraphicsUnavailable
 	}
@@ -211,7 +226,7 @@ func newWithWindow(ctx context.Context, config Config, files filesystemBoundary,
 			err = errs.Combine(err, program.Close())
 		}
 	}()
-	if err = window.Open(ctx); err != nil {
+	if err = window.Open(ctx, WindowTitle); err != nil {
 		return nil, fmt.Errorf("open window: %w", err)
 	}
 	program.window = window
@@ -258,22 +273,18 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 	}
 	digest := sha256.Sum256(manifestBytes)
 	manifestDigest := hex.EncodeToString(digest[:])
-	definitions, err := content.LoadCampaign(ctx, filesystem, "content/data/campaign.json", "content/data/ru-services.json")
+	definitions, texts, err := loadLevelContent(ctx, filesystem)
 	if err != nil {
 		return nil, err
 	}
-	program.manifest, program.definitions = manifest, definitions
-	bays, err := content.LoadServiceBays(ctx, filesystem, "content/data/encounters/templates.json", "content/data/encounters/variants.json", definitions)
-	if err != nil {
-		return nil, err
-	}
+	program.manifest, program.definitions, program.texts = manifest, definitions, texts
 	owner, err := campaign.New(ctx, definitions)
 	if err != nil {
 		return nil, err
 	}
-	codec, err := persistence.NewCodec(ctx, owner, definitions, persistence.Compatibility{
+	codec, err := persistence.NewLevelCodec(ctx, owner, definitions, persistence.Compatibility{
 		ProductVersion: config.ProductVersion,
-		ContentVersion: manifest.ContentVersion,
+		ContentVersion: content.ProductContentVersion,
 		ManifestDigest: manifestDigest,
 	}, nil)
 	if err != nil {
@@ -309,7 +320,7 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 	if err != nil {
 		return nil, fmt.Errorf("open diagnostics: %w", err)
 	}
-	program.session, err = session.New(ctx, owner, definitions, bays, program.store)
+	program.session, err = session.NewWithLevels(ctx, owner, definitions, program.store, texts)
 	if err != nil {
 		return nil, err
 	}
@@ -440,19 +451,20 @@ func (program *Program) runFrames(ctx context.Context) (err error) {
 		if data.ExitRequested {
 			return nil
 		}
-		nextGroup := string(data.World.Location)
-		if data.Scene.Ending != "" || data.State == session.StateEnd {
-			nextGroup = "ending"
-		}
-		if nextGroup == "" {
-			nextGroup = "shared"
+		nextGroup, groupErr := program.levelLoadGroup(ctx, data.World.Location)
+		if groupErr != nil {
+			return groupErr
 		}
 		if nextGroup != group {
-			if err = program.cache.LoadLocation(ctx, nextGroup); err != nil {
+			if data.World.Location == "" {
+				err = program.cache.LoadLocation(ctx, "shared")
+			} else {
+				err = program.cache.LoadLevel(ctx, data.World.Location)
+			}
+			if err != nil {
 				return err
 			}
-			audioGroup := map[string]string{"shared": "shared", "ending": "ending", "LOC-HOS": "location-hos", "LOC-CHU": "location-chu", "LOC-MIN": "location-min", "LOC-INS": "location-ins"}[nextGroup]
-			if err = program.mixer.LoadGroup(ctx, audioGroup); err != nil {
+			if err = program.mixer.LoadGroup(ctx, nextGroup); err != nil {
 				return err
 			}
 			group = nextGroup

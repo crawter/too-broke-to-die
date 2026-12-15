@@ -9,6 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"too-broke-to-die/internal/tbtd/content"
 )
 
 // Config supplies process-boundary paths and player-requested launch options.
@@ -22,6 +24,7 @@ type Config struct {
 	Windowed       bool
 	ResetSettings  bool
 	Diagnostics    bool
+	AssetMode      content.VerifyMode
 	DrainBudget    time.Duration
 }
 
@@ -33,6 +36,9 @@ func (config Config) Validate(ctx context.Context) (err error) {
 	}
 	if !filepath.IsAbs(config.ContentDir) || !filepath.IsAbs(config.DataDir) || strings.TrimSpace(config.ProductVersion) == "" || config.DrainBudget <= 0 || config.DrainBudget > 10*time.Second {
 		return fmt.Errorf("invalid desktop configuration")
+	}
+	if err = config.AssetMode.Validate(); err != nil {
+		return err
 	}
 	if len(config.Sensitive) == 0 {
 		return fmt.Errorf("missing diagnostic redaction terms")

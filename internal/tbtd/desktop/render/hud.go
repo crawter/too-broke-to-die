@@ -94,8 +94,10 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 	if err = add(&right, "TXT-HUD-CREDIT", map[string]string{"count": strconv.Itoa(data.Progress.Credits)}); err != nil {
 		return nil, nil, err
 	}
-	if err = add(&right, "TXT-HUD-DEBT", map[string]string{"amount": content.FormatDollars(data.Progress.DebtCents)}); err != nil {
-		return nil, nil, err
+	if ui.levels == nil {
+		if err = add(&right, "TXT-HUD-DEBT", map[string]string{"amount": content.FormatDollars(data.Progress.DebtCents)}); err != nil {
+			return nil, nil, err
+		}
 	}
 	saveID := map[session.SaveIndicator]string{session.SavePending: "TXT-SAVE-PENDING", session.SaveConfirmed: "TXT-SAVE-OK", session.SaveError: "TXT-SAVE-ERROR"}[data.Save]
 	if saveID != "" {
@@ -110,6 +112,15 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 	if title != "" {
 		if err = add(&right, "TXT-HUD-OBJECTIVE", map[string]string{"service": title, "action": objective}); err != nil {
 			return nil, nil, err
+		}
+	}
+	if ui.levels != nil {
+		hint, hintErr := ui.levelActionHint(ctx, data)
+		if hintErr != nil {
+			return nil, nil, hintErr
+		}
+		if hint != "" {
+			right = append(right, hint)
 		}
 	}
 	return left, right, nil

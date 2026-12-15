@@ -101,7 +101,8 @@ func (service *Service) levelFrameView(ctx context.Context) (_ FrameView, err er
 			*target.value = entry.Text
 		}
 	}
-	if service.id != "" && view.data.Progress.Anchor == "" {
+	// The first level may be implicit even when a ticket has saved an anchor.
+	if service.id != "" && (view.data.Progress.Anchor == "" || view.data.Progress.Level == "") {
 		plan, planErr := service.campaign.RestorePlan(ctx, service.committed)
 		if planErr != nil {
 			return FrameView{}, planErr
@@ -323,6 +324,9 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		if err = service.levelTickets(ctx, data); err != nil {
 			return err
 		}
+	}
+	if err = service.levelControls(ctx, data, document, view); err != nil {
+		return err
 	}
 	if view.BossRoom.ID != "" {
 		boss := service.world.Boss(ctx)

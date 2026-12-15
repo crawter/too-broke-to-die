@@ -142,7 +142,7 @@ func validGroup(group string) bool {
 	case "shared", "location-hos", "location-chu", "location-min", "location-ins", "ending":
 		return true
 	default:
-		return false
+		return strings.HasPrefix(group, "level-") && content.ValidCampaignID(strings.TrimPrefix(group, "level-"))
 	}
 }
 

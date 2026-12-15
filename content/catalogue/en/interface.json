@@ -108,6 +108,14 @@
     {"id":"TXT-LED-TRACK","text":"Track ticket"},
     {"id":"TXT-LED-RESET","text":"Reset attempt"},
     {"id":"TXT-LED-RECOVERY","text":"Track checkpoint"},
-    {"id":"TXT-LED-RECEIPT","text":"Ticket: {service}. Evidence: {evidence}. Receipt number: {count}."}
+    {"id":"TXT-LED-RECEIPT","text":"Ticket: {service}. Evidence: {evidence}. Receipt number: {count}."},
+    {"id":"TXT-ACTION-ENTER","text":"Enter section: {target}"},
+    {"id":"TXT-ACTION-ACCEPT","text":"Accept ticket: {target}"},
+    {"id":"TXT-ACTION-CERTIFY","text":"Certify ticket: {target}"},
+    {"id":"TXT-ACTION-RESET","text":"Reset attempt: {target}"},
+    {"id":"TXT-ACTION-ABANDON","text":"Abandon attempt: {target}"},
+    {"id":"TXT-ACTION-PAUSE","text":"Pause ({pause}) to choose:"},
+    {"id":"TXT-SET-UNAVAILABLE","text":"Change unavailable"},
+    {"id":"TXT-SET-UNCHANGED","text":"No changes"}
   ]
 }

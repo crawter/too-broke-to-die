@@ -64,9 +64,28 @@ func PresentError(err error) ErrorPresentation {
 	return result
 }
 
-func (ui *Interface) anchor(ctx context.Context, id content.AnchorID) (string, error) {
+func (ui *Interface) anchor(ctx context.Context, id content.AnchorID) (_ string, err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	if id == "" {
 		return "", content.ErrInvalid.New("missing saved anchor")
+	}
+	if ui.levels != nil {
+		for _, document := range ui.levels.Levels {
+			for _, anchor := range document.Level.SafeAnchors {
+				if anchor.ID != id {
+					continue
+				}
+				for _, section := range document.Level.Sections {
+					if section.ID == anchor.Encounter {
+						return ui.text(ctx, string(section.Name), nil)
+					}
+				}
+			}
+		}
+		// Incremental installs may retain a registered destination whose level
+		// is absent. Show the saved identity without inventing a room name.
+		return ui.text(ctx, "TXT-CHECKPOINT", map[string]string{"anchor": string(id)})
 	}
 	return ui.text(ctx, "TXT-"+string(id), nil)
 }

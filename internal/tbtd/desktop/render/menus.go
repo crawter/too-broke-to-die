@@ -23,7 +23,8 @@ import (
 // or chooses a storage outcome. The owner supplies validated content and the
 // same input sampler used for frame commands.
 type Interface struct {
-	texts             *content.RussianText
+	texts             catalogue
+	levels            *content.LevelSet
 	campaign          *content.Campaign
 	sampler           *input.Sampler
 	values            settings.Values
@@ -56,17 +57,31 @@ type Interface struct {
 	captionState      session.AppState
 }
 
-// NewInterface constructs a display-free interface using concrete in-process
-// components. The settings value is copied and may later be replaced.
+// NewInterface constructs a display-free interface using the supplied catalogue
+// and campaign. The settings value is copied and may later be replaced.
 func NewInterface(ctx context.Context, texts *content.RussianText, campaign *content.Campaign, sampler *input.Sampler, values settings.Values) (_ *Interface, err error) {
 	defer mon.Task()(&ctx)(&err)
+
+	if texts == nil {
+		return nil, content.ErrInvalid.New("missing retained catalogue")
+	}
+	return newInterface(ctx, retainedCatalogue{text: texts}, campaign, sampler, values)
+}
+
+func newInterface(ctx context.Context, texts catalogue, campaign *content.Campaign, sampler *input.Sampler, values settings.Values) (_ *Interface, err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	if texts == nil || campaign == nil || sampler == nil {
 		return nil, content.ErrInvalid.New("missing interface dependencies")
 	}
 	if err = values.Validate(ctx); err != nil {
 		return nil, err
 	}
-	return &Interface{texts: texts, campaign: campaign, sampler: sampler, values: values.Clone(ctx), draft: values.Clone(ctx)}, nil
+	levels, err := campaign.LevelData(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &Interface{texts: texts, levels: levels, campaign: campaign, sampler: sampler, values: values.Clone(ctx), draft: values.Clone(ctx)}, nil
 }
 
 // SetSettings updates presentation preferences after the settings owner has
@@ -252,6 +267,15 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 				return Screen{}, err
 			}
 		case session.StatePause:
+			if ui.levels != nil {
+				for _, action := range data.Menu {
+					item, actionErr := ui.levelAction(ctx, action)
+					if actionErr != nil {
+						return Screen{}, actionErr
+					}
+					screen.Items = append(screen.Items, item)
+				}
+			}
 			if data.RestorationReady {
 				if err = line("TXT-REC-READY"); err != nil {
 					return Screen{}, err
@@ -326,6 +350,9 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		}
 	}
 	key := fmt.Sprintf("%s/%s/%d/%d/%s/%d/%t", data.State, data.Confirmation, ui.ledgerTab, ui.institution, ui.section, ui.settingsTab, ui.adultSeen)
+	for _, action := range data.Menu {
+		key += fmt.Sprintf("/%s/%s", action.Action, action.Target)
+	}
 	if key != ui.key {
 		ui.key, ui.focus, ui.detailPage = key, 0, 0
 	}
@@ -363,15 +390,29 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 		if ui.settingsTab == 0 || ui.settingsTab == 4 {
 			item.Action = "ui_noop"
 			item.DisabledReason = "Изменение пока недоступно"
+			if ui.levels != nil {
+				item.DisabledReason, textErr = ui.text(ctx, "TXT-SET-UNAVAILABLE", nil)
+				if textErr != nil {
+					return textErr
+				}
+			}
 		}
 		screen.Items = append(screen.Items, item)
 		return nil
 	}
+	on, err := ui.text(ctx, "TXT-SET-ON", nil)
+	if err != nil {
+		return err
+	}
+	off, err := ui.text(ctx, "TXT-SET-OFF", nil)
+	if err != nil {
+		return err
+	}
 	onOff := func(value bool) string {
 		if value {
-			return "Включено"
+			return on
 		}
-		return "Выключено"
+		return off
 	}
 	switch ui.settingsTab {
 	case 0:
@@ -392,6 +433,12 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 			id    string
 			value int
 		}{{"TXT-SET-MASTER", ui.draft.Audio.Master}, {"TXT-SET-MUSIC", ui.draft.Audio.Music}, {"TXT-SET-EFFECTS", ui.draft.Audio.Effects}, {"TXT-SET-AMBIENCE", ui.draft.Audio.Ambience}, {"TXT-SET-VOICE", ui.draft.Audio.Vocal}} {
+			// Voice controls exist only in catalogues that ship voiceover.
+			if entry.id == "TXT-SET-VOICE" {
+				if _, exists := ui.texts.Entry(entry.id); !exists {
+					continue
+				}
+			}
 			if err = addValue(entry.id, fmt.Sprintf("%d%%", entry.value)); err != nil {
 				return err
 			}
@@ -445,6 +492,12 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 	}
 	if !ui.settingsDirty {
 		apply.DisabledReason = "Нет изменений"
+		if ui.levels != nil {
+			apply.DisabledReason, err = ui.text(ctx, "TXT-SET-UNCHANGED", nil)
+			if err != nil {
+				return err
+			}
+		}
 	}
 	screen.Items = append(screen.Items, apply)
 	contentItem, err := ui.item(ctx, "TXT-SET-CONTENT", "ui_content", "")

@@ -33,6 +33,9 @@ func initialObjective(deed content.CampaignDeed) string {
 
 func (ui *Interface) trackedObjective(ctx context.Context, data session.FrameViewData) (_ string, _ string, err error) {
 	defer mon.Task()(&ctx)(&err)
+	if ui.levels != nil {
+		return ui.trackedLevelObjective(ctx, data)
+	}
 	id := ui.tracked
 	if id == "" {
 		id = data.Tracked
@@ -65,6 +68,9 @@ func (ui *Interface) trackedObjective(ctx context.Context, data session.FrameVie
 
 func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.FrameViewData) (err error) {
 	defer mon.Task()(&ctx)(&err)
+	if ui.levels != nil {
+		return ui.levelLedger(ctx, screen, data)
+	}
 	locations := []content.LocationID{"LOC-HOS", "LOC-CHU", "LOC-MIN", "LOC-INS"}
 	location := locations[ui.institution]
 	tab := []string{"TXT-LED-SERVICES", "TXT-LED-CONSEQUENCES", "TXT-LED-TUTORIALS"}[ui.ledgerTab]
