@@ -104,6 +104,15 @@ func TestInstalledLevelsAndEnglishValidation(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			files := installedContent(t)
+			// This fixture deliberately exercises an installation containing
+			// only the quay, independently of later authored levels on disk.
+			for _, directory := range []string{"content/data/levels/", "content/catalogue/en/levels/"} {
+				for name := range files {
+					if strings.HasPrefix(name, directory) && name != directory+"lantern-quay.json" {
+						delete(files, name)
+					}
+				}
+			}
 			if test.change != nil {
 				test.change(t, files)
 			}
