@@ -212,6 +212,8 @@ type Manifest struct {
 	Campaign       []CampaignIdentity    `json:"campaign"`
 	Components     []ComponentProvenance `json:"components"`
 	Records        []ManifestRecord      `json:"records"`
+
+	installed bool
 }
 
 type mediaRegister struct {
@@ -1028,7 +1030,9 @@ func VerifyManifest(ctx context.Context, filesystem fs.FS, committedBytes []byte
 }
 
 // ValidateManifest checks references, metadata and, in release mode, final
-// delivery and rights evidence. It does not certify artistic or legal quality.
+// delivery and rights evidence. Only LoadInstalledManifest's results treat visual
+// canvases as provenance; all other manifests are compared with fresh source
+// generation. Validation does not certify artistic or legal quality.
 // filesystem must confine symlinks to its root, as os.Root.FS does.
 func ValidateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest, mode VerifyMode) (err error) {
 	defer mon.Task()(&ctx)(&err)
@@ -1037,6 +1041,9 @@ func ValidateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 	}
 	if filesystem == nil || manifest == nil {
 		return ErrInvalid.New("missing manifest or filesystem")
+	}
+	if manifest.installed {
+		return validateManifest(ctx, filesystem, manifest, mode == VerifyRelease, nil)
 	}
 	canonical, err := GenerateManifest(ctx, filesystem)
 	if err != nil {
@@ -1047,7 +1054,7 @@ func ValidateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 
 func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest, strict bool, canonical *Manifest) (err error) {
 	defer mon.Task()(&ctx)(&err)
-	if filesystem == nil || manifest == nil || manifest.SchemaVersion != ManifestSchemaVersion || manifest.ContentVersion == "" {
+	if filesystem == nil || manifest == nil || manifest.SchemaVersion != ManifestSchemaVersion || manifest.ContentVersion != ProductContentVersion {
 		return ErrInvalid.New("invalid manifest header")
 	}
 	mode := VerifyDevelopmentProxy
@@ -1120,13 +1127,21 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			return ErrInvalid.New("invalid or duplicate manifest identity %s", record.ID)
 		}
 		seen[record.ID] = true
+		if manifest.installed && record.Status == AssetAccepted && (record.ExportPath == "" || record.File == nil || record.SourcePath == "" || record.SourceFile == nil) {
+			return fmt.Errorf("%s: incomplete installed delivery: %w", record.ID, ErrFinalMediaMissing)
+		}
 		if canonical != nil {
 			expected, ok := required[record.ID]
 			if !ok || !reflect.DeepEqual(record, expected) {
 				return ErrInvalid.New("%s: manifest differs from authored registers or delivered files", record.ID)
 			}
 		}
-		if record.SourcePath == "" {
+		omittedCanvas := manifest.installed && record.Visual != nil
+		if omittedCanvas && (record.SourcePath != "" || record.Status == AssetAccepted) {
+			if err = validateSourceMetadata(record); err != nil {
+				return err
+			}
+		} else if record.SourcePath == "" {
 			if record.SourceFile != nil {
 				return ErrInvalid.New("%s: source metadata without source", record.ID)
 			}
@@ -1171,7 +1186,7 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			if readErr != nil {
 				return readErr
 			}
-			if (actual == nil) != (record.AdditionalFiles[i] == nil) || (actual != nil && *actual != *record.AdditionalFiles[i]) || (strict && actual == nil) {
+			if (actual == nil) != (record.AdditionalFiles[i] == nil) || (actual != nil && *actual != *record.AdditionalFiles[i]) || ((strict || (manifest.installed && record.Status == AssetAccepted)) && actual == nil) {
 				return ErrInvalid.New("%s: inconsistent or missing additional file", record.ID)
 			}
 		}
@@ -1234,7 +1249,7 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 		if strict && (!record.Final || record.File == nil || record.SourceFile == nil) {
 			return fmt.Errorf("%s: %w", record.ID, ErrFinalMediaMissing)
 		}
-		if record.SourceFile != nil && !synthesizedRecord(record) {
+		if record.SourceFile != nil && !omittedCanvas && !synthesizedRecord(record) {
 			if err = validateMediaHeader(ctx, filesystem, record.SourcePath, record.Kind, true); err != nil {
 				return fmt.Errorf("%s source: %w", record.ID, err)
 			}
@@ -1258,6 +1273,17 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 	if _, err = NewAssetBindings(ctx, manifest); err != nil {
 		return err
 	}
+	var visuals []VisualRecord
+	for _, record := range manifest.Records {
+		if record.Visual != nil {
+			visuals = append(visuals, *record.Visual)
+		}
+	}
+	if len(visuals) > 0 {
+		if err = validateVisualCatalogue(ctx, filesystem, visuals); err != nil {
+			return err
+		}
+	}
 	for _, item := range manifest.Campaign {
 		for _, binding := range item.Bindings {
 			if !seen[binding] && !campaignIDs[binding] {
@@ -1270,13 +1296,13 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			if !allText(binding) {
 				return ErrInvalid.New("%s: empty binding", record.ID)
 			}
-			if validPresentationID(binding) && !seen[binding] {
+			if catalogueTextKey(binding) || (validPresentationID(binding) && !seen[binding]) {
 				if err = validateCatalogueBinding(ctx, filesystem, binding); err != nil {
 					return fmt.Errorf("%s: %w", record.ID, err)
 				}
 			}
 		}
-		if record.Audio != nil && record.Audio.Caption != "" && !seen[record.Audio.Caption] {
+		if record.Audio != nil && record.Audio.Caption != "" {
 			if err = validateCatalogueBinding(ctx, filesystem, record.Audio.Caption); err != nil {
 				return fmt.Errorf("%s: %w", record.ID, err)
 			}

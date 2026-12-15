@@ -46,6 +46,39 @@ func localeCatalogueFixture(t *testing.T) *Text {
 	return catalogue
 }
 
+func TestLocaleCanonicalTaskReferences(t *testing.T) {
+	for _, test := range []struct {
+		name      string
+		reference string
+		pass      bool
+	}{
+		{name: "owning canonical task", reference: "t-witness-vault", pass: true},
+		{name: "owning level", reference: "vault", pass: true},
+		{name: "unscoped shared entry", pass: true},
+		{name: "another canonical task", reference: "t-freight-quay"},
+		{name: "another level", reference: "brass-stairs"},
+		{name: "unregistered task", reference: "t-unknown"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			files := englishFixture()
+			putJSON(t, files, "content/catalogue/en/task.json", textDocument{SchemaVersion: 1, Entries: []TextEntry{{ID: "TXT-TASK-SHARED", Text: "Equipment record", Reference: test.reference}}})
+			levels := &LevelSet{Levels: []LevelDocument{{Level: Level{ID: LevelVault, Name: "TXT-TASK-SHARED", Goal: "TXT-TASK-SHARED"}}}}
+
+			catalogue, err := LoadEnglish(t.Context(), files)
+			if err == nil {
+				err = catalogue.ValidateLevelKeys(t.Context(), levels)
+			}
+			if test.pass && err != nil {
+				t.Fatal(err)
+			}
+
+			if !test.pass && !errors.Is(err, ErrMissingReference) {
+				t.Errorf("invalid locale reference accepted or cause lost: %v", err)
+			}
+		})
+	}
+}
+
 func TestLocaleLevelKeys(t *testing.T) {
 	catalogue := localeCatalogueFixture(t)
 	levels := localeLevelFixture()

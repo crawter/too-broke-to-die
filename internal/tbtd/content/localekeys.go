@@ -174,7 +174,16 @@ func (catalogue *Text) requireLocaleKey(ctx context.Context, owner, id, referenc
 		return ErrInvalid.New("%s: invalid presentation key %q", owner, id)
 	}
 	if reference != "" && entry.Reference != "" && entry.Reference != reference {
-		return ErrInvalid.Wrap(fmt.Errorf("%s: text %s belongs to %s: %w", owner, id, entry.Reference, ErrMissingReference))
+		ownedTask := false
+		for _, task := range CanonicalRegistry(ctx).Tasks {
+			if string(task.ID) == entry.Reference && string(task.Level) == reference {
+				ownedTask = true
+				break
+			}
+		}
+		if !ownedTask {
+			return ErrInvalid.Wrap(fmt.Errorf("%s: text %s belongs to %s: %w", owner, id, entry.Reference, ErrMissingReference))
+		}
 	}
 	if entry.Speaker != "" && entry.Speaker != speaker {
 		return ErrInvalid.New("%s: text %s has mismatched speaker", owner, id)

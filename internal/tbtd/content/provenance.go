@@ -195,6 +195,9 @@ func applyProvenance(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 				return err
 			}
 		}
+		if record.Visual != nil && record.SourcePath != "" && record.SourceFile == nil {
+			return fmt.Errorf("%s: %s: %w", record.ID, record.SourcePath, ErrSourceOmitted)
+		}
 		if record.ExportPath != "" {
 			record.File, err = fingerprint(ctx, filesystem, record.ExportPath)
 			if err != nil {

@@ -79,6 +79,12 @@ func TestLoadLevelsStrictJSON(t *testing.T) {
 		{name: "extra phase", path: bossPath, change: func(s string) string {
 			return strings.Replace(s, `"required_relays":["gate-relay"]}]`, `"required_relays":["gate-relay"]},{"attacks":["hook"],"order":"repeat","required_relays":[]}]`, 1)
 		}},
+		{name: "unknown pointer field", path: levelPath, change: func(s string) string {
+			return strings.Replace(s, `"goal":"TXT-FIXTURE-GOAL"`, `"goal":"TXT-FIXTURE-GOAL","ending":{"unexpected":true}`, 1)
+		}},
+		{name: "unknown hazard field", path: "content/data/levels/brass-stairs.json", change: func(s string) string {
+			return strings.Replace(s, `"WarningMS":700`, `"WarningMS":700,"unexpected":true`, 1)
+		}},
 		{name: "unknown boss field", path: bossPath, change: func(s string) string { return strings.Replace(s, `"health":120`, `"health":120,"armor":20`, 1) }},
 		{name: "unknown relay action field", path: bossPath, change: func(s string) string { return strings.Replace(s, `"health":20`, `"health":20,"enabled":true`, 1) }},
 		{name: "oversized document", path: levelPath, change: func(string) string { return strings.Repeat(" ", (8<<20)+1) }},

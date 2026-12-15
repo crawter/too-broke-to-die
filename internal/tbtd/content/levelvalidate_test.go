@@ -200,6 +200,9 @@ func TestLevelValidationRejectsInvalidAuthoredData(t *testing.T) {
 			section.Pickups = append(section.Pickups, section.Pickups[0])
 		}},
 		{name: "invalid pickup bounds", change: func(s *content.LevelSet) { s.Levels[4].Level.Sections[0].Pickups[0].Bounds.Height = 0 }},
+		{name: "self-dependent observation prerequisite", change: func(s *content.LevelSet) {
+			s.Levels[0].Observations[0].Prerequisites = []content.Prerequisite{{Kind: content.PrerequisiteObservation, ID: content.PrerequisiteID(content.ObservationLanternQuay)}}
+		}},
 		{name: "observation key", change: func(s *content.LevelSet) { s.Levels[0].Observations[0].Key = "o-vault-documents" }},
 		{name: "unordered evidence", change: func(s *content.LevelSet) { s.Levels[0].Observations[0].Evidence = []content.EvidenceID{"k02", "k01"} }},
 		{name: "evidence inspection order", change: func(s *content.LevelSet) {
@@ -248,7 +251,8 @@ func TestLevelValidationSceneTriggers(t *testing.T) {
 		{name: "remove", trigger: content.SceneTrigger{Kind: content.TriggerLimbRemoved, Section: "quay-exit"}, pass: true},
 		{name: "replace", trigger: content.SceneTrigger{Kind: content.TriggerLimbReplaced, Section: "quay-exit"}, pass: true},
 		{name: "receipt", trigger: content.SceneTrigger{Kind: content.TriggerReceiptCommitted, Section: "quay-exit", Receipt: "t-freight-quay"}, pass: true},
-		{name: "observation", trigger: content.SceneTrigger{Kind: content.TriggerObservationRecorded, Section: "quay-exit", Observation: "o-lantern-quay-evidence"}, pass: true},
+		{name: "another observation", trigger: content.SceneTrigger{Kind: content.TriggerObservationRecorded, Section: "quay-exit", Observation: "o-brass-stairs-evidence"}, pass: true},
+		{name: "self-dependent inspection", trigger: content.SceneTrigger{Kind: content.TriggerObservationRecorded, Section: "quay-exit", Observation: "o-lantern-quay-evidence"}},
 		{name: "unknown", trigger: content.SceneTrigger{Kind: content.SceneTriggerKind("following"), Section: "quay-exit"}},
 		{name: "missing region", trigger: content.SceneTrigger{Kind: content.TriggerRegionEntered, Section: "quay-exit"}},
 		{name: "irrelevant object", trigger: content.SceneTrigger{Kind: content.TriggerSectionEntered, Section: "quay-exit", Object: "quay-toll"}},

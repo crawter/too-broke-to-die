@@ -29,7 +29,9 @@ func (local *levelScope) validateScenes() {
 			departures[actor] = true
 		}
 		if scene.Observation != "" {
+			validator.check(scene.Trigger.Kind != TriggerObservationRecorded || scene.Trigger.Observation != scene.Observation, "%s: inspection requires its own recorded observation", scene.ID)
 			key := Prerequisite{Kind: PrerequisiteObservation, ID: PrerequisiteID(scene.Observation)}
+
 			validator.reference(key)
 			validator.check(validator.owners[key] == local.document.Level.ID, "%s: scene observation is not local", scene.ID)
 		}
@@ -101,6 +103,9 @@ func (local *levelScope) observations() {
 		validator.check(observation.Key == observation.ID && len(observation.Scenes) > 0, "%s: invalid observation key or empty inspection", observation.ID)
 		validator.texts(observation.Title)
 		validator.prerequisites(observation.Prerequisites, nil)
+		for _, prerequisite := range observation.Prerequisites {
+			validator.check(prerequisite.Kind != PrerequisiteObservation || prerequisite.ID != PrerequisiteID(observation.ID), "%s: inspection requires its own recorded observation", observation.ID)
+		}
 		validator.check(observation.Recording == ObservationRecordExplicit || observation.Recording == ObservationRecordAfterInspection, "%s: invalid observation recording policy", observation.ID)
 		if observation.Recording == ObservationRecordAfterInspection && len(observation.Scenes) > 0 {
 			last := local.scenes[observation.Scenes[len(observation.Scenes)-1]]

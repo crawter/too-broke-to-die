@@ -118,6 +118,20 @@ func addFixtureArena(ctx context.Context, document *content.LevelDocument) {
 	arena.ID = "gate-arena"
 	arena.Gates = []content.RouteGate{}
 	level.Sections = append(level.Sections, arena)
+
+	// The escort waits beyond the arena and starts only after saved victory.
+	level.Sections[1].Placements = level.Sections[0].Placements
+	level.Sections[0].Placements = []content.ActorPlacement{}
+	for i := range level.Objects {
+		level.Objects[i].Section = level.Sections[1].ID
+	}
+	document.Tasks[0].Section = level.Sections[1].ID
+	document.Tasks[0].Anchor = "gate-out"
+	level.Links[0].To, level.Links[0].Anchor = arena.ID, "gate-arena-start"
+	level.Links = append(level.Links, content.SectionLink{
+		From: arena.ID, To: level.Sections[1].ID, Region: level.Exit.Region, Anchor: "gate-out",
+		Prerequisites: []content.Prerequisite{{Kind: content.PrerequisiteBoss, ID: content.PrerequisiteID(content.BossRook)}},
+	})
 	level.SafeAnchors = append(level.SafeAnchors, content.Anchor{ID: "gate-arena-start", Encounter: arena.ID, X: 40, Y: 0})
 	level.Boss = content.BossRook
 	level.Objects = append(level.Objects,
