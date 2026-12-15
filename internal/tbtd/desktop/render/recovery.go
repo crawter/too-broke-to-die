@@ -145,6 +145,46 @@ func (ui *Interface) eventName(ctx context.Context, label string) string {
 	return "Progress event"
 }
 
+// recoveryNotice selects outcomes by kind and resolves registered event labels.
+func (ui *Interface) recoveryNotice(ctx context.Context, data session.FrameViewData) (_ string, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	switch data.NoticeKind {
+	case session.NoticeNone:
+		if data.Notice == "" {
+			return "", nil
+		}
+		// Plain notices retain their wording; registered technical labels are
+		// replaced without interpreting the message as a recovery outcome.
+		var replacements []string
+		for _, document := range ui.levels.Levels {
+			for _, task := range document.Tasks {
+				label := string(task.ID)
+				replacements = append(replacements, label, ui.eventName(ctx, label))
+			}
+			for _, observation := range document.Observations {
+				label := string(observation.ID)
+				replacements = append(replacements, label, ui.eventName(ctx, label))
+			}
+			if document.Level.Exit.Checkpoint != "" {
+				label := string(document.Level.Exit.Checkpoint)
+				replacements = append(replacements, label, ui.eventName(ctx, label))
+			}
+		}
+		for _, boss := range ui.levels.Bosses {
+			label := string(boss.ID)
+			replacements = append(replacements, label, ui.eventName(ctx, label))
+		}
+		return strings.NewReplacer(replacements...).Replace(data.Notice), nil
+	case session.NoticeDiscarded:
+		return "Discarded: " + ui.eventName(ctx, data.NoticeEvent), nil
+	case session.NoticeAlreadySaved:
+		return "Already saved: " + ui.eventName(ctx, data.NoticeEvent), nil
+	default:
+		return "", content.ErrInvalid.New("unknown recovery notice kind")
+	}
+}
+
 // NotifySettingsResult presents a settings reset without changing the campaign.
 func (ui *Interface) NotifySettingsResult(ctx context.Context, result session.SettingsResult) (err error) {
 	defer mon.Task()(&ctx)(&err)

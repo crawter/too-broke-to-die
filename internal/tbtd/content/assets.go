@@ -14,7 +14,24 @@ import (
 	"strings"
 )
 
-const assetRegisterSchemaVersion = 1
+const (
+	assetRegisterSchemaVersion   = 1
+	visualInventorySchemaVersion = 2
+	// AssetBackdrop and AssetTerrain name scene layers without encoding filenames.
+	AssetBackdrop PresentationID = "ART-WORLD-BACKDROP"
+	AssetTerrain  PresentationID = "ART-WORLD-TERRAIN"
+	AssetSolCore  PresentationID = "ART-OBJECT-SOL-CORE"
+)
+
+const runtimeVisualInventory = `
+bg-quay-back bg-stairs-back bg-loft-back bg-pier-back bg-annex-ward-back bg-pumps-back bg-hall-back bg-vault-back
+terrain-quay terrain-stairs terrain-loft terrain-pier terrain-hall terrain-dropthrough
+char-sol-core char-sol-arm-tarnished char-sol-leg-tarnished char-rook-core char-rook-arm char-rook-leg-pale char-rook-leg-dark prop-rook-hook
+char-bailiff-core char-bailiff-arm char-bailiff-leg char-ansel-core char-ansel-leg char-ansel-down char-wren-sheet char-hale-sheet char-thessaly-sheet char-quay-worker char-hall-clerk
+item-console-registry item-terminal-seal item-crate-sealed item-weight-block item-weight-plate item-offering-niche item-switch item-tally-chest item-tally-projectile item-target-marked
+item-gate-toll item-gate-service-pier item-gate-pier clue-lock-plate-insert prop-emergency-release item-relay item-pickup-medical item-rail-cart prop-counter item-seal-panel item-interlock-arm`
+
+const referenceVisualInventory = `concept-quay-l1 char-sol-sheet char-rook-sheet char-bailiff-set char-ansel-sheet`
 
 // ErrFinalMediaMissing distinguishes an undelivered export from invalid content.
 var ErrFinalMediaMissing = errors.New("required final visual media is missing")
@@ -22,23 +39,23 @@ var ErrFinalMediaMissing = errors.New("required final visual media is missing")
 // VisualTechnical describes production constraints, not measurements of an export.
 // Zero dimensions and empty paths, pivot and socket coordinates mean unresolved.
 type VisualTechnical struct {
-	SourcePath               string
-	ExportPath               string
-	LogicalWidth             int
-	LogicalHeight            int
-	Pivot                    string
-	SourceScale              int
-	ExportFormat             string
-	ColorSpace               string
-	AtlasMax                 int
-	Padding                  int
-	Extrusion                int
-	StructuralUnit           int
-	CollisionOverlayPreview  bool
-	EditableLayers           bool
-	SourceFormat             string
-	ReferenceCharacterWidth  int
-	ReferenceCharacterHeight int
+	SourcePath               string `json:",omitempty"`
+	ExportPath               string `json:",omitempty"`
+	LogicalWidth             int    `json:",omitempty"`
+	LogicalHeight            int    `json:",omitempty"`
+	Pivot                    string `json:",omitempty"`
+	SourceScale              int    `json:",omitempty"`
+	ExportFormat             string `json:",omitempty"`
+	ColorSpace               string `json:",omitempty"`
+	AtlasMax                 int    `json:",omitempty"`
+	Padding                  int    `json:",omitempty"`
+	Extrusion                int    `json:",omitempty"`
+	StructuralUnit           int    `json:",omitempty"`
+	CollisionOverlayPreview  bool   `json:",omitempty"`
+	EditableLayers           bool   `json:",omitempty"`
+	SourceFormat             string `json:",omitempty"`
+	ReferenceCharacterWidth  int    `json:",omitempty"`
+	ReferenceCharacterHeight int    `json:",omitempty"`
 }
 
 // AnimationMarker names a semantic simulation event. Timing is "milliseconds",
@@ -96,12 +113,15 @@ type VisualRecord struct {
 	Kind               string
 	Direction          string
 	Bindings           []string
-	States             []string
-	Palette            []string
+	Keys               []PresentationID  `json:",omitempty"`
+	ScopedKeys         []visualScopedKey `json:",omitempty"`
+	Status             AssetStatus       `json:",omitempty"`
+	States             []string          `json:",omitempty"`
+	Palette            []string          `json:",omitempty"`
 	Technical          VisualTechnical
 	Animation          *AnimationRequirement `json:"Animation,omitempty"`
 	Effect             *EffectRequirement    `json:"Effect,omitempty"`
-	FinalExportPresent bool
+	FinalExportPresent bool                  `json:",omitempty"`
 }
 
 // VisualAssets owns a validated, sorted set of independent visual requirements.
@@ -126,13 +146,18 @@ func LoadVisualAssets(ctx context.Context, filesystem fs.FS) (_ *VisualAssets, e
 	if err = readLevelDocument(ctx, filesystem, "content/catalogue/visuals.json", &register); err != nil {
 		return nil, err
 	}
-	if register.SchemaVersion != assetRegisterSchemaVersion || register.Records == nil {
+	if (register.SchemaVersion != assetRegisterSchemaVersion && register.SchemaVersion != visualInventorySchemaVersion) || register.Records == nil {
 		return nil, ErrInvalid.New("invalid visual register")
 	}
 	records := register.Records
 	sort.Slice(records, func(i, j int) bool { return records[i].ID < records[j].ID })
-	for i, record := range records {
-		if !validPresentationID(record.ID) || record.Kind == "" || strings.TrimSpace(record.Direction) == "" || (i > 0 && records[i-1].ID == record.ID) {
+	for i := range records {
+		if records[i].Status == "" && register.SchemaVersion == assetRegisterSchemaVersion {
+			records[i].Status = AssetProxy
+		}
+		record := records[i]
+		validIdentity := validPresentationID(record.ID) || (register.SchemaVersion == visualInventorySchemaVersion && ValidCampaignID(record.ID))
+		if !validIdentity || record.Kind == "" || strings.TrimSpace(record.Direction) == "" || (i > 0 && records[i-1].ID == record.ID) {
 			return nil, ErrInvalid.New("invalid or duplicate visual record %q", record.ID)
 		}
 		if record.FinalExportPresent || record.Technical.SourcePath != "" || record.Technical.ExportPath != "" {
@@ -148,6 +173,14 @@ func LoadVisualAssets(ctx context.Context, filesystem fs.FS) (_ *VisualAssets, e
 		}
 		if record.Kind == "effect" && !validEffectRequirement(record.Effect) {
 			return nil, ErrInvalid.New("%s: invalid effect limits", record.ID)
+		}
+	}
+	if register.SchemaVersion == visualInventorySchemaVersion {
+		if err = validateVisualInventory(ctx, records); err != nil {
+			return nil, err
+		}
+		if err = validateVisualCatalogue(ctx, filesystem, records); err != nil {
+			return nil, err
 		}
 	}
 	return &VisualAssets{records: records}, nil
@@ -234,6 +267,8 @@ func validateVisualAnimation(record VisualRecord) error {
 
 func copyVisual(record VisualRecord) VisualRecord {
 	record.Bindings = slices.Clone(record.Bindings)
+	record.Keys = slices.Clone(record.Keys)
+	record.ScopedKeys = slices.Clone(record.ScopedKeys)
 	record.States = slices.Clone(record.States)
 	record.Palette = slices.Clone(record.Palette)
 	if record.Animation != nil {
@@ -283,9 +318,217 @@ func (assets *VisualAssets) RequireFinalMedia(ctx context.Context) (err error) {
 		return fmt.Errorf("empty visual inventory: %w", ErrFinalMediaMissing)
 	}
 	for _, record := range assets.records {
+		if !record.Status.Runtime() {
+			continue
+		}
 		if !record.FinalExportPresent {
 			return fmt.Errorf("%s: %w", record.ID, ErrFinalMediaMissing)
 		}
 	}
+	return nil
+}
+
+// AssetBindings is an immutable lookup over validated explicit scopes and keys.
+// Its zero value and a nil receiver resolve no assets. It owns no media handles.
+type AssetBindings struct {
+	entries map[assetLookupKey]assetResolution
+	groups  map[string]bool
+}
+
+type visualScopedKey struct {
+	Scope string         `json:"scope"`
+	Key   PresentationID `json:"key"`
+}
+
+type assetLookupKey struct {
+	group string
+	key   PresentationID
+}
+
+type assetResolution struct {
+	id    string
+	proxy bool
+}
+
+// NewAssetBindings snapshots the manifest's visual scopes, keys and statuses.
+// Shared bindings are fallbacks, not overrides; a level may not shadow them.
+// No filename, presentation identity or gameplay rule is inferred from text.
+func NewAssetBindings(ctx context.Context, manifest *Manifest) (_ *AssetBindings, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if manifest == nil {
+		return nil, ErrInvalid.New("missing binding manifest")
+	}
+	groups := map[string]string{string(SharedLoadGroup): string(SharedLoadGroup)}
+	for _, level := range CanonicalRegistry(ctx).Levels {
+		groups[string(level.ID)] = string(level.LoadGroup)
+	}
+	table := &AssetBindings{entries: make(map[assetLookupKey]assetResolution), groups: make(map[string]bool)}
+	for _, group := range groups {
+		table.groups[group] = true
+	}
+	seen := make(map[string]bool)
+	var lookups []assetLookupKey
+	for _, record := range manifest.Records {
+		if record.Visual == nil {
+			continue
+		}
+		if record.ID != record.Visual.ID || seen[record.ID] {
+			return nil, ErrInvalid.New("%s: inconsistent or duplicate visual identity", record.ID)
+		}
+		seen[record.ID] = true
+		if err = record.ValidateStatus(VerifyDevelopmentProxy); err != nil {
+			return nil, err
+		}
+		keys := record.Visual.Keys
+		if record.Visual.Status == AssetReferenceOnly && record.Status.Runtime() {
+			return nil, ErrInvalid.New("%s: reference image cannot become runtime media", record.ID)
+		}
+		if !record.Status.Runtime() {
+			if len(keys) != 0 || len(record.Visual.ScopedKeys) != 0 {
+				return nil, ErrInvalid.New("%s: non-runtime image has runtime keys", record.ID)
+			}
+			continue
+		}
+		if len(keys) == 0 && len(record.Visual.ScopedKeys) == 0 {
+			if ValidCampaignID(record.ID) {
+				return nil, ErrInvalid.New("%s: required runtime image is unbound", record.ID)
+			}
+			continue // Independent production requirements have no runtime bindings.
+		}
+		if len(record.Bindings) == 0 || record.LoadGroup != loadGroup(ctx, record.Bindings) {
+			return nil, ErrInvalid.New("%s: missing scopes or incorrect load group", record.ID)
+		}
+		scopes := make(map[string]bool, len(record.Bindings))
+		for _, scope := range record.Bindings {
+			group, exists := groups[scope]
+			if !exists || scopes[scope] {
+				return nil, ErrInvalid.New("%s: unknown or duplicate asset scope %q", record.ID, scope)
+			}
+			scopes[scope] = true
+			for _, key := range keys {
+				if !validPresentationID(string(key)) {
+					return nil, ErrInvalid.New("%s: invalid asset key %q", record.ID, key)
+				}
+				lookup := assetLookupKey{group: group, key: key}
+				if _, exists := table.entries[lookup]; exists {
+					return nil, ErrInvalid.New("%s: duplicate or ambiguous binding %s/%s", record.ID, group, key)
+				}
+				table.entries[lookup] = assetResolution{id: record.ID, proxy: record.Status == AssetProxy}
+				lookups = append(lookups, lookup)
+			}
+		}
+		for _, scoped := range record.Visual.ScopedKeys {
+			group, exists := groups[scoped.Scope]
+			if !exists || !slices.Contains(record.Bindings, scoped.Scope) || !validPresentationID(string(scoped.Key)) {
+				return nil, ErrInvalid.New("%s: invalid scoped key %s/%s", record.ID, scoped.Scope, scoped.Key)
+			}
+			lookup := assetLookupKey{group: group, key: scoped.Key}
+			if _, exists := table.entries[lookup]; exists {
+				return nil, ErrInvalid.New("%s: duplicate or ambiguous scoped key", record.ID)
+			}
+			table.entries[lookup] = assetResolution{id: record.ID, proxy: record.Status == AssetProxy}
+			lookups = append(lookups, lookup)
+		}
+	}
+	for _, lookup := range lookups {
+		if lookup.group != string(SharedLoadGroup) {
+			if _, exists := table.entries[assetLookupKey{group: string(SharedLoadGroup), key: lookup.key}]; exists {
+				return nil, ErrInvalid.New("ambiguous shared and level binding %s", lookup.key)
+			}
+		}
+	}
+
+	return table, nil
+}
+
+// ResolveAsset resolves a typed object or state key within an explicit group,
+// then the shared scope. Unknown groups do not acquire shared assets implicitly.
+func (bindings *AssetBindings) ResolveAsset(group string, key PresentationID) (assetID string, proxy bool, ok bool) {
+	if bindings == nil || !bindings.groups[group] {
+		return "", false, false
+	}
+	value, found := bindings.entries[assetLookupKey{group: group, key: key}]
+	if !found {
+		value, found = bindings.entries[assetLookupKey{group: string(SharedLoadGroup), key: key}]
+	}
+	if !found {
+		return "", false, false
+	}
+	return value.id, value.proxy, true
+}
+
+func validateVisualInventory(ctx context.Context, records []VisualRecord) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	expected := make(map[string]AssetStatus)
+	for _, id := range strings.Fields(runtimeVisualInventory) {
+		expected[id] = AssetProxy
+	}
+	for _, id := range strings.Fields(referenceVisualInventory) {
+		expected[id] = AssetReferenceOnly
+	}
+	if len(records) != len(expected) {
+		return ErrInvalid.New("visual inventory must contain all %d canonical identities", len(expected))
+	}
+	manifest := &Manifest{}
+	for _, record := range records {
+		status, exists := expected[record.ID]
+		if !exists || record.Status != status || record.Technical.ExportFormat != "RGBA PNG" {
+			return ErrInvalid.New("%s: incorrect inventory identity, status or format", record.ID)
+		}
+		if status == AssetProxy && ((len(record.Keys) == 0 && len(record.ScopedKeys) == 0) || len(record.Bindings) == 0) {
+			return ErrInvalid.New("%s: required image is unbound", record.ID)
+		}
+		if status == AssetReferenceOnly && (len(record.Keys) != 0 || len(record.ScopedKeys) != 0 || len(record.Bindings) != 0) {
+			return ErrInvalid.New("%s: reference image has runtime bindings", record.ID)
+		}
+		manifest.Records = append(manifest.Records, ManifestRecord{ID: record.ID, Status: status, Bindings: record.Bindings, LoadGroup: loadGroup(ctx, record.Bindings), Visual: &record})
+	}
+	table, err := NewAssetBindings(ctx, manifest)
+	if err != nil {
+		return err
+	}
+	for _, level := range CanonicalRegistry(ctx).Levels {
+		for _, key := range []PresentationID{
+			AssetBackdrop, AssetTerrain, AssetSolCore,
+			"ART-OBJECT-SOL-ARM", "ART-OBJECT-SOL-LEG", "ART-OBJECT-CONSOLE",
+			PresentationID(StatePending), PresentationID(StateFailed), PresentationID(StateSaved), PresentationID(StateEvidenceReady),
+			PresentationID(RejectionPrerequisite), PresentationID(RejectionActiveTicket),
+		} {
+			if _, _, ok := table.ResolveAsset(string(level.LoadGroup), key); !ok {
+				return ErrInvalid.New("required visual binding is absent: %s/%s", level.ID, key)
+			}
+		}
+	}
+	// These are required compositions, not extra image jobs. Marker and document
+	// text is drawn at runtime over the bound actor or prop.
+	for _, scene := range []struct {
+		group string
+		keys  []PresentationID
+	}{
+		{group: "level-lantern-quay", keys: []PresentationID{
+			"ART-WORLD-DROPTHROUGH", "ART-OBJECT-WORKER", "ART-OBJECT-CLERK", "ART-OBJECT-BAILIFF-CORE", "ART-OBJECT-ROOK-CORE", "ART-OBJECT-CRATE", "ART-OBJECT-TOLL-OPEN",
+			"TXT-LANTERN-QUAY-WORKER", "TXT-LANTERN-QUAY-STEADY-CRATE", "TXT-LANTERN-QUAY-STRAP", "TXT-LANTERN-QUAY-GUARD", "TXT-LANTERN-QUAY-CLERK",
+			"TXT-LANTERN-QUAY-CRATE", "TXT-LANTERN-QUAY-PAD", "TXT-LANTERN-QUAY-TERMINAL", "TXT-LANTERN-QUAY-TOLL", "TXT-LANTERN-QUAY-ROOK",
+			PresentationID(StateTelegraph), PresentationID(StateActive),
+		}},
+		{group: "level-brass-stairs", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP", "ART-WORLD-HALL-TERRAIN", "ART-OBJECT-ROOK-CORE", "ART-OBJECT-BAILIFF-CORE", "ART-OBJECT-RECEIVER", "ART-OBJECT-SWITCH", "ART-OBJECT-CART-RELEASED", PresentationID(RejectionRegenEvidence)}},
+		{group: "level-tally-loft", keys: []PresentationID{"ART-OBJECT-WREN", "ART-OBJECT-ANSEL-CORE", "ART-OBJECT-TALLY-CHEST", "ART-OBJECT-TARGET", "ART-OBJECT-BLOCK", "ART-OBJECT-PLATE", PresentationID(StateDeparting)}},
+		{group: "level-pier-nine", keys: []PresentationID{"ART-OBJECT-HISTORICAL-GATE-CLOSED", "ART-OBJECT-LOG-PLATE", "ART-OBJECT-EMERGENCY-HOUSING-EMPTY", "ART-OBJECT-SERVICE-GATE-OPEN", "ART-OBJECT-PLATE-HELD", "ART-OBJECT-ANSEL-DOWN", PresentationID(StateFollowing), PresentationID(StateRefuge), PresentationID(RejectionRegenEvidence)}},
+		{group: "level-counting-house-gate", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP", "ART-WORLD-HALL-TERRAIN", "ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING", "ART-OBJECT-RELAY", "ART-OBJECT-MEDICAL", "ART-OBJECT-TALLY-CHEST", "ART-OBJECT-SERVICE-GATE-OPEN", PresentationID(StateProtected), PresentationID(StateExposed), PresentationID(StateRecovery), PresentationID(StateDefeated), PresentationID(StateFollowing)}},
+		{group: "level-suture-annex", keys: []PresentationID{"ART-OBJECT-THESSALY", "ART-OBJECT-BLOCK", "ART-OBJECT-PLATE", "ART-OBJECT-MEDICAL", "ART-OBJECT-COUNTER"}},
+		{group: "level-drowned-pumps", keys: []PresentationID{"ART-OBJECT-WREN", "ART-OBJECT-ANSEL-CORE", "ART-OBJECT-BLOCK", "ART-OBJECT-SWITCH"}},
+		{group: "level-counting-house-hall", keys: []PresentationID{"ART-OBJECT-HALE", "ART-OBJECT-ROOK-CORE", "ART-OBJECT-BAILIFF-CORE", "ART-OBJECT-CLERK", "ART-OBJECT-COUNTER"}},
+		{group: "level-vault", keys: []PresentationID{"ART-OBJECT-CLERK", "ART-OBJECT-WREN", "ART-OBJECT-ANSEL-CORE", "ART-OBJECT-THESSALY", "ART-OBJECT-BLOCK", "ART-OBJECT-PLATE", "ART-OBJECT-TARGET", "ART-OBJECT-COUNTER"}},
+		{group: "level-closing-seal", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP", "ART-WORLD-HALL-TERRAIN", "ART-OBJECT-WREN", "ART-OBJECT-ANSEL-CORE", "ART-OBJECT-ROOK-CORE", "ART-OBJECT-HALE", "ART-OBJECT-CLERK", "ART-OBJECT-INTERLOCK-HOUSING", "ART-OBJECT-INTERLOCK-ARM", "ART-OBJECT-RELAY", "ART-OBJECT-MEDICAL", "ART-OBJECT-TALLY-CHEST", PresentationID(StateProtected), PresentationID(StateExposed), PresentationID(StateTelegraph), PresentationID(StateActive), PresentationID(StateSealed), PresentationID(RejectionSealed)}},
+	} {
+		for _, key := range scene.keys {
+			if _, _, ok := table.ResolveAsset(scene.group, key); !ok {
+				return ErrInvalid.New("required scene binding is absent: %s/%s", scene.group, key)
+			}
+		}
+	}
+
 	return nil
 }

@@ -16,21 +16,27 @@ type layer uint8
 const (
 	layerBackground layer = iota
 	layerTerrain
+	layerStatic
+	layerInteractive
 	layerActor
+	layerLoose
 	layerEffects
 	layerEssential
+	layerUI
 )
 
 type drawItem struct {
-	layer  layer
-	asset  content.PresentationID
-	entity string
-	state  string
-	shape  markerShape
-	label  string
-	bounds session.WorldRect
-	point  session.Point
-	path   []session.Point
+	layer    layer
+	asset    content.PresentationID
+	entity   string
+	state    string
+	shape    markerShape
+	label    string
+	bounds   session.WorldRect
+	point    session.Point
+	path     []session.Point
+	progress float64
+	pulse    bool
 }
 
 // validateScenery requires explicit placement for every background export.

@@ -51,6 +51,7 @@ type Interface struct {
 	settingsNoticeID  session.RequestID
 	notices           []notice
 	captions          []queuedCaption
+	pendingCaptions   []session.TextView
 	captionSource     map[session.TextView]bool
 	captionGeneration uint64
 	captionState      session.AppState
@@ -103,6 +104,8 @@ type Item struct {
 // Screen is an immutable presentation plan derived from a frame's committed
 // view. Focus indexes Items and always starts on Cancel for confirmations.
 type Screen struct {
+	panel    panelKind
+	identity string
 	Lines    []string
 	Items    []Item
 	Focus    int
@@ -130,10 +133,17 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 	if ui.nativeRecovery.Kind != RecoveryNone {
 		return ui.nativeRecoveryScreen(ctx)
 	}
-	if data.State != session.StateTitle && data.State != session.StatePause {
+	if data.State != session.StateTitle && data.State != session.StatePause && data.State != session.StateEnd {
 		ui.section, ui.returnSection = "", ""
 	}
 	var screen Screen
+	screen.identity = data.Scene.ID + "/" + data.Scene.Unit
+	if data.Player.RejectionKey != "" || data.Player.RejectionID != "" {
+		screen.Warning, err = ui.refusal(ctx, data.Player)
+		if err != nil {
+			return Screen{}, err
+		}
+	}
 	if data.State == session.StateActive || data.State == session.StatePause || data.State == session.StateLedger {
 		screen.Boss, _, err = ui.hudExtras(ctx, data)
 		if err != nil {
@@ -215,6 +225,10 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 				}
 			}
 		}
+	} else if ui.section == "evidence" {
+		if err = ui.evidenceScreen(ctx, &screen, data); err != nil {
+			return Screen{}, err
+		}
 	} else if ui.section == "settings" {
 		if err = ui.settingsScreen(ctx, &screen); err != nil {
 			return Screen{}, err
@@ -272,7 +286,7 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			for _, entry := range []struct {
 				id     string
 				action session.MenuAction
-			}{{"TXT-MENU-RESUME", "resume"}, {"TXT-MENU-LEDGER", "open_ledger"}, {"TXT-MENU-SETTINGS", "ui_settings"}, {"TXT-MENU-CONTROLS", "ui_controls"}, {"TXT-MENU-RETURN", "return_checkpoint"}, {"TXT-MENU-TITLE", "quit_to_title"}} {
+			}{{"TXT-MENU-RESUME", "resume"}, {"TXT-MENU-LEDGER", "open_ledger"}, {"TXT-OBJECTIVE-INSPECT", "ui_evidence"}, {"TXT-MENU-SETTINGS", "ui_settings"}, {"TXT-MENU-CONTROLS", "ui_controls"}, {"TXT-MENU-RETURN", "return_checkpoint"}, {"TXT-MENU-TITLE", "quit_to_title"}} {
 				if err = add(entry.id, entry.action, ""); err != nil {
 					return Screen{}, err
 				}
@@ -303,11 +317,7 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			if err = add("TXT-MENU-REPLAY", session.ReplayLevelEnding, ""); err != nil {
 				return Screen{}, err
 			}
-			for _, observation := range data.Progress.Observations {
-				if err = add("TXT-MENU-REPLAY", session.RereadObservation, string(observation.ID)); err != nil {
-					return Screen{}, err
-				}
-			}
+			screen.Items = append(screen.Items, Item{Label: "Recorded evidence", Action: "ui_evidence"})
 			if err = add("TXT-MENU-NEW", "new_game", ""); err != nil {
 				return Screen{}, err
 			}
@@ -315,13 +325,8 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 				return Screen{}, err
 			}
 		case session.StateScene:
-			for _, text := range data.Texts {
-				screen.Lines = append(screen.Lines, text.Text)
-			}
-			if data.Scene.Replay {
-				if err = line("TXT-MENU-REPLAY"); err != nil {
-					return Screen{}, err
-				}
+			if err = ui.sceneScreen(ctx, &screen, data); err != nil {
+				return Screen{}, err
 			}
 		}
 	}
@@ -339,7 +344,7 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			}
 		}
 	}
-	key := fmt.Sprintf("%s/%s/%s/%d/%t", data.State, data.Confirmation, ui.section, ui.settingsTab, ui.adultSeen)
+	key := fmt.Sprintf("%s/%s/%s/%d/%t/%s", data.State, data.Confirmation, ui.section, ui.settingsTab, ui.adultSeen, screen.identity)
 	for _, action := range data.Menu {
 		key += fmt.Sprintf("/%s/%s", action.Action, action.Target)
 	}
@@ -626,6 +631,9 @@ func (ui *Interface) Activate(screen Screen) (session.MenuSelection, bool) {
 			ui.settingsTab = value
 		}
 		return session.MenuSelection{}, false
+	case "ui_evidence":
+		ui.section = "evidence"
+		return session.MenuSelection{}, false
 	case "ui_content":
 		ui.returnSection, ui.section = ui.section, "content"
 		return session.MenuSelection{}, false
@@ -690,7 +698,7 @@ func (ui *Interface) advanceCaptions(ctx context.Context, data session.FrameView
 		current = make(map[session.TextView]bool)
 		for _, item := range data.Texts {
 			id := string(item.ID)
-			if !strings.HasPrefix(id, "CAP-") {
+			if item.Kind != content.UnitCaption && !strings.HasPrefix(id, "CAP-") {
 				continue
 			}
 			current[item] = true
@@ -759,6 +767,8 @@ func (ui *Interface) Advance(ctx context.Context, view session.FrameView, elapse
 	if ui.initialized && ui.previous.Campaign != data.Progress.Campaign {
 		ui.captions, ui.captionSource = nil, nil
 	}
+	data.Texts = append(data.Texts, ui.pendingCaptions...)
+	ui.pendingCaptions = nil
 	if err = ui.advanceCaptions(ctx, data, elapsed); err != nil {
 		return err
 	}
@@ -798,26 +808,14 @@ func (ui *Interface) Advance(ctx context.Context, view session.FrameView, elapse
 	}
 	ui.initialized = true
 	ui.previous = data.Progress
-	if data.Notice != "" && data.Notice != ui.lastNotice {
-		text := ""
-		switch {
-		case strings.HasPrefix(data.Notice, "Discarded: "):
-			text = "Discarded unsaved event: " + ui.eventName(ctx, strings.TrimPrefix(data.Notice, "Discarded: "))
-		case strings.HasPrefix(data.Notice, "Already saved: "):
-			text = "Saved: " + ui.eventName(ctx, strings.TrimPrefix(data.Notice, "Already saved: "))
-		case data.Notice == "Uncertified attempt work resets; saved receipts and checkpoints remain.":
-			text, err = ui.text(ctx, "TXT-REC-RESET", nil)
-		case data.Notice == "Live position and uncertified work reset; saved receipts and checkpoints remain.":
-			text, err = ui.text(ctx, "TXT-MENU-QUIT-WARN", nil)
-		}
-		if err != nil {
-			return err
-		}
-		if text != "" {
-			ui.notices = append(ui.notices, notice{text: text, remaining: 6 * time.Second})
-		}
+	text, err := ui.recoveryNotice(ctx, data)
+	if err != nil {
+		return err
 	}
-	ui.lastNotice = data.Notice
+	if text != "" && text != ui.lastNotice {
+		ui.notices = append(ui.notices, notice{text: text, remaining: 6 * time.Second})
+	}
+	ui.lastNotice = text
 	return nil
 }
 
@@ -981,6 +979,9 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 	defer mon.Task()(&ctx)(&err)
 	if ui == nil || measure == nil {
 		return nil, content.ErrInvalid.New("missing layout input")
+	}
+	if screen.panel != "" {
+		return ui.panelLayout(ctx, screen, measure)
 	}
 	size := 24 * float64(ui.values.Interface.TextSize) / 100
 	step := size * 1.25
@@ -1274,8 +1275,8 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 	return rows, nil
 }
 
-// drawInterface renders text at the final viewport resolution. The cached
-// Noto font was validated at load; dynamic binding glyphs are checked again.
+// drawInterface uses the cache-owned face at the final viewport resolution.
+// Proxy fonts use equivalent punctuation; accepted fonts retain Unicode glyphs.
 func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameView, viewport input.Viewport) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	ui := renderer.interfaceUI
@@ -1287,18 +1288,12 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	if err != nil {
 		return err
 	}
-	if font.Texture.ID == 0 || font.CharsCount <= 0 {
-		return content.ErrInvalid.New("FONT-NOTO-REGULAR: invalid font")
-	}
-	status, err := renderer.cache.Status(ctx, "FONT-NOTO-REGULAR")
+	fontStatus, err := renderer.cache.Status(ctx, "FONT-NOTO-REGULAR")
 	if err != nil {
 		return err
 	}
-	fontText := func(text string) string {
-		if status == content.AssetProxy {
-			return ProxyText(text)
-		}
-		return text
+	if font.Texture.ID == 0 || font.CharsCount <= 0 {
+		return content.ErrInvalid.New("FONT-NOTO-REGULAR: invalid font")
 	}
 	data := view.Data(ctx)
 	if ui.nativeRecovery.Kind != RecoveryNone {
@@ -1314,7 +1309,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	}
 	var rows []row
 	add := func(text string, x, y, width float32, focused bool) (float32, error) {
-		text = fontText(text)
+		text = proxyFontText(text, fontStatus == content.AssetProxy)
 		for _, r := range text {
 			if r != '?' && r != '\n' && rl.GetGlyphIndex(font, r) == rl.GetGlyphIndex(font, '?') {
 				return y, content.ErrInvalid.New("FONT-NOTO-REGULAR: missing glyph U+%04X", r)
@@ -1339,7 +1334,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 			return hudErr
 		}
 		layout, layoutErr := ui.ActiveLayout(ctx, screen, left, right, func(text string, logicalSize float64) float64 {
-			return float64(rl.MeasureTextEx(font, fontText(text), float32(logicalSize)*scale, spacing).X / scale)
+			return float64(rl.MeasureTextEx(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
 		})
 		if layoutErr != nil {
 			return layoutErr
@@ -1352,7 +1347,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	}
 	if data.State != session.StateActive {
 		layout, layoutErr := ui.MenuLayout(ctx, screen, func(text string, logicalSize float64) float64 {
-			return float64(rl.MeasureTextEx(font, fontText(text), float32(logicalSize)*scale, spacing).X / scale)
+			return float64(rl.MeasureTextEx(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
 		})
 		if layoutErr != nil {
 			return layoutErr
@@ -1364,16 +1359,27 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 			}
 		}
 	}
+	if screen.panel == panelCard || screen.panel == panelEvidence {
+		rl.DrawRectangleRec(rl.Rectangle{X: x + 56*scale, Y: y + 24*scale, Width: 1168 * scale, Height: 672 * scale}, paper)
+		rl.DrawRectangleLinesEx(rl.Rectangle{X: x + 64*scale, Y: y + 32*scale, Width: 1152 * scale, Height: 656 * scale}, 2*scale, brass)
+	}
 	for _, row := range rows {
 		if strings.TrimSpace(row.text) == "" {
 			continue
 		}
 		height := size * 1.2
-		rl.DrawRectangleRec(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, rl.Color{R: 18, G: 18, B: 18, A: 240})
-		if row.focused {
-			rl.DrawRectangleLinesEx(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, 3*scale, rl.White)
+		foreground, background := paper, ink
+		if screen.panel == panelCard || screen.panel == panelEvidence {
+			foreground, background = ink, paper
 		}
-		rl.DrawTextEx(font, row.text, rl.Vector2{X: row.x, Y: row.y}, size, spacing, rl.White)
+		rl.DrawRectangleRec(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, background)
+		if row.focused {
+			rl.DrawRectangleLinesEx(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, 3*scale, foreground)
+		}
+		rl.DrawTextEx(font, row.text, rl.Vector2{X: row.x, Y: row.y}, size, spacing, foreground)
+	}
+	if renderer.resolver == nil || fontStatus == content.AssetProxy {
+		drawProxyLabel(viewport, font)
 	}
 	return nil
 }

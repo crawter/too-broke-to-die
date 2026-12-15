@@ -146,6 +146,35 @@ func TestRecoveryNoticeDoesNotExposeInternalLabels(t *testing.T) {
 	if err = ui.Advance(t.Context(), view, 0); err != nil || len(ui.notices) != 1 {
 		t.Fatal("repeated frame duplicated notice")
 	}
+	for _, test := range []struct {
+		name     string
+		kind     session.NoticeKind
+		event    string
+		message  string
+		expected string
+	}{
+		{name: "typed discard", kind: session.NoticeDiscarded, event: "t-freight-quay", message: "Opaque recovery payload", expected: "Discarded: Freight — Lantern Quay"},
+		{name: "typed outcome without prose", kind: session.NoticeAlreadySaved, event: "t-freight-quay", expected: "Already saved: Freight — Lantern Quay"},
+		{name: "unknown event", kind: session.NoticeDiscarded, event: "unrecognized-technical-label", message: "Opaque recovery payload", expected: "Discarded: Progress event"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			presentation, _ := interfaceFixture(t)
+			frame := frameView(t, session.FrameViewData{State: session.StatePause, NoticeKind: test.kind, NoticeEvent: test.event, Notice: test.message})
+
+			advanceErr := presentation.Advance(t.Context(), frame, 0)
+			if advanceErr != nil {
+				t.Fatal(advanceErr)
+			}
+
+			result, planErr := presentation.Plan(t.Context(), frame)
+			if planErr != nil {
+				t.Fatal(planErr)
+			}
+			if result.Notice != test.expected {
+				t.Fatalf("typed recovery outcome: got %q, want %q", result.Notice, test.expected)
+			}
+		})
+	}
 }
 
 func TestNoticeQueuePausesAndDoesNotDuplicateReceipts(t *testing.T) {

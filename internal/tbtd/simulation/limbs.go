@@ -68,6 +68,9 @@ type LimbView struct {
 	Remaining   uint64
 	ThrowPhase  CombatPhase
 	Invalid     LimbRejectionCode
+
+	// Regrown identifies sockets whose fitted brass was regenerated.
+	Regrown LimbMask
 }
 
 type limbChannel struct {
@@ -85,6 +88,7 @@ type limbThrow struct {
 type limbState struct {
 	selected     SocketID
 	generation   uint64
+	regrown      LimbMask
 	nextObject   uint64
 	carried      string
 	payload      bool
@@ -165,7 +169,7 @@ func (world *World) LimbView(ctx context.Context) LimbView {
 	if len(state.evidence) != 0 {
 		state.invalid = RegenEvidenceUnsaved
 	}
-	return LimbView{Attached: world.motion.limbs, Selected: selected, Generation: generation, Carried: state.carried, LimbPayload: state.payload, Objects: state.objects, Events: state.events, Channel: state.channel.kind, Remaining: remaining, ThrowPhase: phase, Invalid: state.invalid}
+	return LimbView{Attached: world.motion.limbs, Selected: selected, Generation: generation, Regrown: state.regrown, Carried: state.carried, LimbPayload: state.payload, Objects: state.objects, Events: state.events, Channel: state.channel.kind, Remaining: remaining, ThrowPhase: phase, Invalid: state.invalid}
 }
 
 // LimbCommand adds service projectile targets to the normal combat tick. Their

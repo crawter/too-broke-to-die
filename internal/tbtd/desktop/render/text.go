@@ -20,7 +20,7 @@ func ProxyText(text string) string {
 	return strings.NewReplacer(
 		"…", "...", "—", "-", "–", "-", "‐", "-", "‑", "-",
 		"‘", "'", "’", "'", "“", "\"", "”", "\"",
-		"\u00a0", " ", "\u202f", " ",
+		"\u00a0", " ", "\u202f", " ", "→", "->", "←", "<-",
 	).Replace(text)
 }
 

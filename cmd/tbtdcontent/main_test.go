@@ -27,12 +27,21 @@ func commandInputs(t *testing.T) string {
 			t.Error(err)
 		}
 	})
-	for _, name := range []string{
+	names, err := fs.Glob(root.FS(), "content/catalogue/en/*.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	levelNames, err := fs.Glob(root.FS(), "content/catalogue/en/levels/*.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	names = append(names, levelNames...)
+	for _, name := range append(names, []string{
 		"content/catalogue/visuals.json",
 		"content/catalogue/audio.json",
 		"content/catalogue/fonts.json",
 		"content/catalogue/provenance.json",
-	} {
+	}...) {
 		data, err := fs.ReadFile(root.FS(), name)
 		if err != nil {
 			t.Fatal(err)

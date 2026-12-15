@@ -1018,6 +1018,56 @@ func TestGlyphInventoryIndependentOfManifest(t *testing.T) {
 	}
 }
 
+func TestCampaignInventoryLoadsOnlyRuntimeGroups(t *testing.T) {
+	root, err := os.OpenRoot("../../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	manifest, err := content.GenerateManifest(t.Context(), root.FS())
+	if err != nil {
+		t.Fatal(err)
+	}
+	native := &fakeNative{}
+
+	cache, err := newCache(t.Context(), root.FS(), manifest.Records, func() uint64 { return 1 }, []rune{'A'}, native, content.VerifyDevelopmentProxy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := cache.Close(t.Context()); err != nil {
+			t.Error(err)
+		}
+	})
+
+	for _, level := range []content.LocationID{"lantern-quay", "brass-stairs", "tally-loft", "pier-nine", "counting-house-gate", "suture-annex", "drowned-pumps", "counting-house-hall", "vault", "closing-seal"} {
+		if err := cache.LoadLevel(t.Context(), level); err != nil {
+			t.Fatal(err)
+		}
+		for _, record := range manifest.Records {
+			status, err := cache.Status(t.Context(), record.ID)
+			wantLoaded := record.Status.Runtime() && (record.LoadGroup == "shared" || record.LoadGroup == "level-"+string(level))
+			if wantLoaded {
+				if err != nil || status != content.AssetProxy {
+					t.Errorf("proxy %s not loaded in %s: %s, %v", record.ID, level, status, err)
+				}
+				if _, err := cache.Texture(t.Context(), record.ID); err == nil {
+					t.Errorf("proxy %s fabricated texture media", record.ID)
+				}
+			} else if err == nil {
+				t.Errorf("reference or other level's asset %s was loaded in %s", record.ID, level)
+			}
+		}
+	}
+	if len(native.loads) != 0 || native.fontLoads != 0 {
+		t.Fatal("proxy inventory opened native media")
+	}
+}
+
 func TestProductionDefaultsToRelease(t *testing.T) {
 	root, err := os.OpenRoot("../../../..")
 	if err != nil {

@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"io/fs"
 	"os"
+	"strings"
 	"testing"
 	"testing/fstest"
 )
@@ -81,8 +82,13 @@ func TestManifestReducedInputs(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(inputs) != 4 || len(manifest.Campaign) != 0 || len(manifest.Records) != 0 {
-		t.Fatal("generation depends on more than the four empty media and provenance registers")
+	if len(manifest.Campaign) != 0 || len(manifest.Records) != 59 {
+		t.Fatal("generation did not preserve the visual-only inventory")
+	}
+	for name := range inputs {
+		if name == "content/manifest.json" || strings.HasPrefix(name, "content/data/levels/") || strings.HasPrefix(name, "content/catalogue/en/levels/") {
+			t.Fatalf("manifest generation depends on an artifact or level source: %s", name)
+		}
 	}
 }
 
@@ -109,8 +115,10 @@ func TestManifestAuthoredOrdering(t *testing.T) {
 	}
 }
 
-// isolatedManifestInputs snapshots source bytes so generation cannot read or
-// repair the checkout's manifest, or observe later changes to its input files.
+// isolatedManifestInputs snapshots media registers and the complete English
+// vocabulary. Locale entries are flattened because manifest tests exercise key
+// resolution, while the level loader owns locale-file scoping. No generated
+// artifact or level geometry is copied into the isolated filesystem.
 func isolatedManifestInputs(t *testing.T) fstest.MapFS {
 	t.Helper()
 	root, err := os.OpenRoot("../../..")
@@ -123,6 +131,11 @@ func isolatedManifestInputs(t *testing.T) fstest.MapFS {
 		}
 	})
 	inputs := make(fstest.MapFS)
+	catalogue, err := LoadEnglish(t.Context(), root.FS())
+	if err != nil {
+		t.Fatal(err)
+	}
+	putJSON(t, inputs, "content/catalogue/en/shared.json", textDocument{SchemaVersion: 1, Entries: catalogue.ordered})
 	for _, name := range []string{
 		"content/catalogue/visuals.json",
 		"content/catalogue/audio.json",

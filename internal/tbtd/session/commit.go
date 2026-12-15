@@ -157,7 +157,7 @@ func (service *Service) commitResult(ctx context.Context, data ProgressResultDat
 			return nil
 		}
 		service.pending = nil
-		service.notice = "Discarded: " + pending.label
+		service.setNotice(NoticeDiscarded, pending.label, "Discarded: "+pending.label)
 		service.save, service.failure = SaveNone, ""
 		if err = service.policy.Transition(ctx, SaveFailure, ""); err != nil {
 			return err

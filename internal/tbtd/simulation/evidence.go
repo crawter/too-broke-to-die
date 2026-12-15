@@ -97,9 +97,11 @@ func (world *World) finishRegeneration(ctx context.Context) (err error) {
 	state.objects = nil
 	state.carried, state.payload = "", false
 	state.generation++
+	missing := AllLimbs &^ world.motion.limbs
 	if err = world.SetPlayerLimbs(ctx, AllLimbs); err != nil {
 		return err
 	}
+	state.regrown |= missing
 	state.events = append(state.events, LimbEvent{Kind: "regenerated"}, LimbEvent{Kind: "capability"})
 	return nil
 }

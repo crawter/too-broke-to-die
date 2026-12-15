@@ -229,6 +229,10 @@ func (service *Service) advanceLevelScene(ctx context.Context, action levelScene
 		return service.installLevelDestination(ctx)
 	}
 	if rereading {
+		if !playback.rereading && playback.rereadPause {
+			playback.rereadPause = false
+			return service.policy.Transition(ctx, OpenPause, "")
+		}
 		return service.openNextLevelScene(ctx)
 	}
 	return service.collectLevel(ctx)
@@ -373,6 +377,13 @@ func (service *Service) rereadObservation(ctx context.Context, id content.Observ
 			if len(service.levels.queue) != 0 || service.levels.current != nil {
 				return fmt.Errorf("%w: scene already queued", InvalidAction)
 			}
+			paused := service.policy.State() == StatePause
+			if paused {
+				if err = service.policy.Transition(ctx, ResumeGame, ""); err != nil {
+					return err
+				}
+			}
+			service.levels.rereadPause = paused
 			for _, sceneID := range observation.Scenes {
 				for _, scene := range document.Scenes {
 					if scene.ID == sceneID {

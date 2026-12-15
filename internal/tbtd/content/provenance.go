@@ -25,6 +25,9 @@ type Provenance struct {
 	NoticeFiles      []*FileMetadata `json:"notice_files"`
 	Review           string          `json:"review"`
 	ReviewStatus     string          `json:"review_status"`
+	Model            string          `json:"model,omitempty"`
+	Prompt           string          `json:"prompt,omitempty"`
+	ReferenceIDs     []string        `json:"reference_ids,omitempty"`
 }
 
 type provenanceEntry struct {
@@ -41,6 +44,9 @@ type provenanceEntry struct {
 	Evidence         []string    `json:"evidence"`
 	Review           string      `json:"review"`
 	ReviewStatus     string      `json:"review_status"`
+	Model            string      `json:"model,omitempty"`
+	Prompt           string      `json:"prompt,omitempty"`
+	ReferenceIDs     []string    `json:"reference_ids,omitempty"`
 }
 
 type deliveryEntry struct {
@@ -51,6 +57,7 @@ type deliveryEntry struct {
 	LoopStartSample   int64              `json:"loop_start_sample"`
 	LoopEndSample     int64              `json:"loop_end_sample"`
 	VisualHandoff     []VisualHandoff    `json:"visual_handoff,omitempty"`
+	Inspection        []VisualInspection `json:"inspection,omitempty"`
 	Markers           []TransitionMarker `json:"markers,omitempty"`
 }
 
@@ -118,6 +125,12 @@ func applyProvenance(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 		if len(delivery.VisualHandoff) == 1 {
 			record.VisualHandoff = &delivery.VisualHandoff[0]
 		}
+		if len(delivery.Inspection) > 1 || (len(delivery.Inspection) > 0 && record.Visual == nil) {
+			return ErrInvalid.New("%s: invalid inspection handoff", record.ID)
+		}
+		if len(delivery.Inspection) == 1 {
+			record.Inspection = &delivery.Inspection[0]
+		}
 		record.SourcePath, record.ExportPath = delivery.SourcePath, delivery.ExportPath
 		record.AdditionalExports = append([]string(nil), delivery.AdditionalExports...)
 		seen := map[string]bool{delivery.ExportPath: true}
@@ -166,7 +179,7 @@ func applyProvenance(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 		} else if entry.Final {
 			manifest.Records[index].Status = AssetAccepted
 		}
-		manifest.Records[index].Provenance = &Provenance{Authorship: entry.Authorship, SourceMaterial: entry.SourceMaterial, License: entry.License, Permission: entry.Permission, PerformerConsent: entry.PerformerConsent, Attribution: entry.Attribution, Evidence: entry.Evidence, Notices: entry.Notices, Review: entry.Review, ReviewStatus: entry.ReviewStatus}
+		manifest.Records[index].Provenance = &Provenance{Authorship: entry.Authorship, SourceMaterial: entry.SourceMaterial, License: entry.License, Permission: entry.Permission, PerformerConsent: entry.PerformerConsent, Attribution: entry.Attribution, Evidence: entry.Evidence, Notices: entry.Notices, Review: entry.Review, ReviewStatus: entry.ReviewStatus, Model: entry.Model, Prompt: entry.Prompt, ReferenceIDs: entry.ReferenceIDs}
 	}
 	if err = applyComponents(ctx, filesystem, manifest, source.Components); err != nil {
 		return err
@@ -184,6 +197,12 @@ func applyProvenance(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 		}
 		if record.ExportPath != "" {
 			record.File, err = fingerprint(ctx, filesystem, record.ExportPath)
+			if err != nil {
+				return err
+			}
+		}
+		if record.Visual != nil && record.File != nil {
+			record.Measurements, err = measureImage(ctx, filesystem, record.ExportPath)
 			if err != nil {
 				return err
 			}

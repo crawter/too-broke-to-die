@@ -35,17 +35,23 @@ type Renderer struct {
 	generation  uint64
 	closed      bool
 	interfaceUI *Interface
+	resolver    AssetResolver
 }
 
-// New constructs a renderer without allocating native resources. Exactly one
-// interface is required; the checked variadic preserves existing callers while
-// rejecting construction before the dependency is supplied.
-func New(ctx context.Context, cache *assets.Cache, thread assets.ThreadID, interfaces ...*Interface) (_ *Renderer, err error) {
+// New constructs a renderer without allocating native resources.
+func New(ctx context.Context, cache *assets.Cache, thread assets.ThreadID, ui *Interface, options ...Option) (_ *Renderer, err error) {
 	defer mon.Task()(&ctx)(&err)
-	if cache == nil || thread == nil || thread() == 0 || len(interfaces) != 1 || interfaces[0] == nil {
+	if cache == nil || thread == nil || thread() == 0 || ui == nil {
 		return nil, content.ErrInvalid.New("missing renderer cache, thread or interface")
 	}
-	return &Renderer{cache: cache, thread: thread, owner: thread(), interfaceUI: interfaces[0]}, nil
+	renderer := &Renderer{cache: cache, thread: thread, owner: thread(), interfaceUI: ui}
+	for _, option := range options {
+		if option == nil {
+			return nil, content.ErrInvalid.New("nil renderer option")
+		}
+		option(renderer)
+	}
+	return renderer, nil
 }
 
 // Close drops borrowed references; it never unloads cache-owned handles.
@@ -93,7 +99,7 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 	}
 	// Recovery must remain usable even when the world or an asset failed to
 	// load. It needs only the already validated recovery UI font.
-	if renderer.interfaceUI.nativeRecovery.Kind == RecoveryNone && data.State == session.StateActive && data.World.Background == "" {
+	if renderer.interfaceUI.nativeRecovery.Kind == RecoveryNone && data.State == session.StateActive && data.World.Background == "" && data.World.Location == "" {
 		return input.Viewport{}, content.ErrInvalid.New("world: missing background")
 	}
 	if renderer.interfaceUI.nativeRecovery.Kind != RecoveryNone || interfaceOnly(data) {
@@ -102,6 +108,9 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 			return viewport, err
 		}
 		return viewport, nil
+	}
+	if data.World.Location != "" {
+		return renderer.drawLevel(ctx, view, width, height, elapsed, access)
 	}
 	items, err := planWorld(ctx, data)
 	if err != nil {
@@ -284,7 +293,7 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 
 // interfaceOnly keeps recovery independent of damaged or unavailable world art.
 func interfaceOnly(data session.FrameViewData) bool {
-	return data.State == session.StateError || (data.State != session.StateActive && data.World.Background == "")
+	return data.State == session.StateError || (data.State != session.StateActive && data.World.Background == "" && data.World.Location == "")
 }
 
 // enterWorld drops camera and decorative state after any reconstruction, even
