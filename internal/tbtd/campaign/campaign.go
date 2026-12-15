@@ -27,6 +27,7 @@ var (
 
 // Campaign holds the validated authored catalogue, never a player credit balance.
 type Campaign struct {
+	levels  *levelCampaign
 	deeds   map[content.DeedID]content.CampaignDeed
 	ordered []content.CampaignDeed
 	batches []content.CampaignBatch
@@ -44,7 +45,14 @@ func New(ctx context.Context, manifest *content.Campaign) (_ *Campaign, err erro
 	campaign := &Campaign{deeds: make(map[content.DeedID]content.CampaignDeed), gates: make(map[content.GateID]content.Gate), objects: make(map[content.ObjectID]content.Object)}
 	campaign.ordered = manifest.Deeds(ctx)
 	campaign.batches = manifest.Batches(ctx)
-	if len(campaign.ordered) != 100 || len(campaign.batches) != 16 {
+	levelData, err := manifest.LevelData(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if levelData != nil {
+		campaign.levels = newLevelCampaign(ctx, levelData)
+	}
+	if campaign.levels == nil && (len(campaign.ordered) != 100 || len(campaign.batches) != 16) {
 		return nil, fmt.Errorf("%w: incomplete manifest", ErrInvalid)
 	}
 	for _, deed := range campaign.ordered {
@@ -65,11 +73,14 @@ func New(ctx context.Context, manifest *content.Campaign) (_ *Campaign, err erro
 // Start prepares the NAR-03 milestone. The caller must commit the result.
 func (campaign *Campaign) Start(ctx context.Context, snapshot Snapshot) (_ Snapshot, err error) {
 	defer mon.Task()(&ctx)(&err)
+	if campaign.levels != nil {
+		return Snapshot{}, fmt.Errorf("%w: level campaign has no prologue transition", ErrBlocked)
+	}
 	if err = campaign.Validate(ctx, snapshot); err != nil {
 		return Snapshot{}, err
 	}
 	data := snapshot.Data(ctx)
-	if data.Consent {
+	if data.Consent || data.SealedEnding != "" {
 		return Snapshot{}, fmt.Errorf("%w: ending has begun", ErrBlocked)
 	}
 	// Start is the legacy shortcut for completing the three prologue scenes.
@@ -96,7 +107,7 @@ func (campaign *Campaign) Accept(ctx context.Context, snapshot Snapshot, id cont
 		return Snapshot{}, fmt.Errorf("%w: unknown deed %s", ErrInvalid, id)
 	}
 	data := snapshot.Data(ctx)
-	if data.Consent {
+	if data.Consent || data.SealedEnding != "" {
 		return Snapshot{}, fmt.Errorf("%w: ending has begun", ErrBlocked)
 	}
 	if data.Active != "" && data.Active != id {
@@ -107,6 +118,9 @@ func (campaign *Campaign) Accept(ctx context.Context, snapshot Snapshot, id cont
 	}
 	if missing := missingDeed(deed.Deed, data); len(missing) != 0 {
 		return Snapshot{}, fmt.Errorf("%w: %v", ErrBlocked, missing)
+	}
+	if campaign.levels != nil && deed.Location != campaign.levels.current(data) {
+		return Snapshot{}, fmt.Errorf("%w: ticket belongs to another level", ErrBlocked)
 	}
 	if data.Active == id {
 		return Snapshot{data: data}, nil
@@ -144,7 +158,7 @@ func (campaign *Campaign) Reset(ctx context.Context, snapshot Snapshot) (_ Snaps
 		return Snapshot{}, err
 	}
 	data := snapshot.Data(ctx)
-	if data.Consent {
+	if data.Consent || data.SealedEnding != "" {
 		return Snapshot{}, fmt.Errorf("%w: ending has begun", ErrBlocked)
 	}
 	if data.Active == "" {
@@ -173,7 +187,7 @@ func (campaign *Campaign) Abandon(ctx context.Context, snapshot Snapshot) (_ Sna
 		return Snapshot{}, err
 	}
 	data := snapshot.Data(ctx)
-	if data.Consent {
+	if data.Consent || data.SealedEnding != "" {
 		return Snapshot{}, fmt.Errorf("%w: ending has begun", ErrBlocked)
 	}
 	for i := range data.Attempts {
@@ -191,8 +205,11 @@ func (campaign *Campaign) DefeatBoss(ctx context.Context, snapshot Snapshot, id 
 	if err = campaign.Validate(ctx, snapshot); err != nil {
 		return Snapshot{}, err
 	}
+	if campaign.levels != nil {
+		return campaign.defeatLevelBoss(ctx, snapshot, id)
+	}
 	data := snapshot.Data(ctx)
-	if data.Consent {
+	if data.Consent || data.SealedEnding != "" {
 		return Snapshot{}, fmt.Errorf("%w: ending has begun", ErrBlocked)
 	}
 	var closure content.CampaignDeed
@@ -230,12 +247,15 @@ func (campaign *Campaign) Apply(ctx context.Context, snapshot Snapshot, event Ce
 	if err = campaign.Validate(ctx, snapshot); err != nil {
 		return Snapshot{}, Receipt{}, err
 	}
+	if campaign.levels != nil {
+		return campaign.applyLevelCertification(ctx, snapshot, event)
+	}
 	deed, ok := campaign.deeds[event.Deed]
 	if !ok {
 		return Snapshot{}, Receipt{}, fmt.Errorf("%w: unknown deed %s", ErrInvalid, event.Deed)
 	}
 	data := snapshot.Data(ctx)
-	if data.Consent {
+	if data.Consent || data.SealedEnding != "" {
 		return Snapshot{}, Receipt{}, fmt.Errorf("%w: ending has begun", ErrBlocked)
 	}
 	if index := receiptIndex(data.Receipts, event.Deed); index >= 0 {

@@ -199,6 +199,10 @@ type Deed struct {
 
 	Defeated []EncounterID `json:"defeated,omitempty"`
 
+	Observations []ObservationID `json:"observations,omitempty"`
+
+	Checkpoints []CheckpointID `json:"checkpoints,omitempty"`
+
 	Title PresentationID `json:"title"`
 
 	HoldMilliseconds int64 `json:"hold_ms"`
@@ -248,6 +252,10 @@ type Gate struct {
 	Narratives []NarrativeID `json:"narratives"`
 
 	Defeated []EncounterID `json:"defeated"`
+
+	Observations []ObservationID `json:"observations,omitempty"`
+
+	Checkpoints []CheckpointID `json:"checkpoints,omitempty"`
 
 	RequirePermit bool `json:"require_permit,omitempty"`
 
@@ -319,6 +327,8 @@ func cloneDefinitions(ctx context.Context, source Definitions) Definitions {
 		copy.Deeds[i].Objects = append([]ObjectID(nil), source.Deeds[i].Objects...)
 		copy.Deeds[i].Narratives = append([]NarrativeID(nil), source.Deeds[i].Narratives...)
 		copy.Deeds[i].Defeated = append([]EncounterID(nil), source.Deeds[i].Defeated...)
+		copy.Deeds[i].Observations = append([]ObservationID(nil), source.Deeds[i].Observations...)
+		copy.Deeds[i].Checkpoints = append([]CheckpointID(nil), source.Deeds[i].Checkpoints...)
 	}
 	copy.Consequences = append([]Consequence(nil), source.Consequences...)
 	copy.Emergencies = append([]Emergency(nil), source.Emergencies...)
@@ -332,6 +342,8 @@ func cloneDefinitions(ctx context.Context, source Definitions) Definitions {
 		copy.Gates[i].Deeds = append([]DeedID(nil), source.Gates[i].Deeds...)
 		copy.Gates[i].Narratives = append([]NarrativeID(nil), source.Gates[i].Narratives...)
 		copy.Gates[i].Defeated = append([]EncounterID(nil), source.Gates[i].Defeated...)
+		copy.Gates[i].Observations = append([]ObservationID(nil), source.Gates[i].Observations...)
+		copy.Gates[i].Checkpoints = append([]CheckpointID(nil), source.Gates[i].Checkpoints...)
 	}
 	copy.Presentations = append([]Presentation(nil), source.Presentations...)
 	return copy

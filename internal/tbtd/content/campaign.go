@@ -156,6 +156,8 @@ type CampaignBatch struct {
 
 // Campaign is an immutable, validated snapshot of the bounded credit catalogue.
 type Campaign struct {
+	levelData []byte
+
 	deeds []CampaignDeed
 
 	batches []CampaignBatch
@@ -357,6 +359,8 @@ func (campaign *Campaign) Deeds(ctx context.Context) []CampaignDeed {
 		deed.Deed.Objects = append([]ObjectID(nil), deed.Deed.Objects...)
 		deed.Deed.Narratives = append([]NarrativeID(nil), deed.Deed.Narratives...)
 		deed.Deed.Defeated = append([]EncounterID(nil), deed.Deed.Defeated...)
+		deed.Deed.Observations = append([]ObservationID(nil), deed.Deed.Observations...)
+		deed.Deed.Checkpoints = append([]CheckpointID(nil), deed.Deed.Checkpoints...)
 		deed.InstalledPrerequisites = append([]DeedID(nil), deed.InstalledPrerequisites...)
 	}
 	return result
@@ -397,6 +401,8 @@ func (campaign *Campaign) Gates(ctx context.Context) []Gate {
 		result[i].Deeds = append([]DeedID(nil), result[i].Deeds...)
 		result[i].Narratives = append([]NarrativeID(nil), result[i].Narratives...)
 		result[i].Defeated = append([]EncounterID(nil), result[i].Defeated...)
+		result[i].Observations = append([]ObservationID(nil), result[i].Observations...)
+		result[i].Checkpoints = append([]CheckpointID(nil), result[i].Checkpoints...)
 	}
 	return result
 }
@@ -408,6 +414,14 @@ type CampaignProgress struct {
 	Narratives []NarrativeID
 
 	Defeated []EncounterID
+
+	Observations []ObservationID
+
+	Checkpoints []CheckpointID
+
+	Level LocationID
+
+	SealedEnding EndingID
 
 	Permit bool
 
@@ -423,7 +437,19 @@ func (campaign *Campaign) CanCertify(ctx context.Context, id DeedID, progress Ca
 	}
 	for _, entry := range campaign.deeds {
 		if entry.Deed.ID == id {
-			return !contains(progress.Certified, id) && prerequisitesMet(ctx, entry.Deed.Prerequisites, entry.Deed.Narratives, entry.Deed.Defeated, progress), nil
+			eligible := !contains(progress.Certified, id) && prerequisitesMet(ctx, entry.Deed.Prerequisites, entry.Deed.Narratives, entry.Deed.Defeated, progress)
+			if campaign.levelData != nil {
+				location := progress.Level
+				if location == "" {
+					levels, dataErr := campaign.LevelData(ctx)
+					if dataErr != nil {
+						return false, dataErr
+					}
+					location = levels.Levels[0].Level.ID
+				}
+				return eligible && progress.SealedEnding == "" && levelDurableMet(entry.Deed.Observations, entry.Deed.Checkpoints, progress) && location == entry.Location, nil
+			}
+			return eligible, nil
 		}
 	}
 	return false, ErrInvalid.New("unknown deed %s", id)
@@ -438,7 +464,7 @@ func (campaign *Campaign) GateOpen(ctx context.Context, id GateID, progress Camp
 	}
 	for _, gate := range campaign.gates {
 		if gate.ID == id {
-			return prerequisitesMet(ctx, gate.Deeds, gate.Narratives, gate.Defeated, progress) && (!gate.RequirePermit || progress.Permit) && (!gate.RequireConsent || progress.Consent), nil
+			return prerequisitesMet(ctx, gate.Deeds, gate.Narratives, gate.Defeated, progress) && levelDurableMet(gate.Observations, gate.Checkpoints, progress) && (!gate.RequirePermit || progress.Permit) && (!gate.RequireConsent || progress.Consent), nil
 		}
 	}
 	return false, ErrInvalid.New("unknown gate %s", id)
@@ -473,6 +499,9 @@ func (campaign *Campaign) SixthEmergency(ctx context.Context, id DeedID, progres
 func (campaign *Campaign) validateProgress(ctx context.Context, progress CampaignProgress) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
+	if campaign.levelData != nil {
+		return validateLevelProgress(ctx, progress)
+	}
 	seen := make(map[DeedID]bool, len(progress.Certified))
 	for _, id := range progress.Certified {
 		found := false

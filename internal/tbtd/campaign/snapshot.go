@@ -35,6 +35,16 @@ const EmergencyActive = "active"
 // State is the serializable campaign portion implemented here. It has no
 // credit counter; credit is derived exclusively from validated receipts.
 type State struct {
+	Level content.LocationID `json:"level,omitempty"`
+
+	Observations []ObservationRecord `json:"observations,omitempty"`
+
+	Checkpoints []CheckpointRecord `json:"checkpoints,omitempty"`
+
+	Progress []ProgressRecord `json:"progress,omitempty"`
+
+	SealedEnding content.EndingID `json:"sealed_ending,omitempty"`
+
 	Receipts []Receipt `json:"receipts"`
 
 	Attempts []Attempt `json:"attempts"`
@@ -97,6 +107,9 @@ func (snapshot Snapshot) Data(ctx context.Context) State {
 	for i, receipt := range snapshot.data.Receipts {
 		data.Receipts[i] = cloneReceipt(receipt)
 	}
+	data.Observations = cloneObservations(data.Observations)
+	data.Checkpoints = slices.Clone(data.Checkpoints)
+	data.Progress = slices.Clone(data.Progress)
 	data.Attempts = slices.Clone(data.Attempts)
 	data.Narratives = slices.Clone(data.Narratives)
 	data.Defeated = slices.Clone(data.Defeated)
@@ -124,13 +137,28 @@ func (campaign *Campaign) Restore(ctx context.Context, state State) (_ Snapshot,
 	if err = campaign.Validate(ctx, candidate); err != nil {
 		return Snapshot{}, err
 	}
+	if campaign.levels != nil && state.LatestOperation != nil {
+		digest, digestErr := digestState(ctx, candidate.data)
+		if digestErr != nil {
+			return Snapshot{}, digestErr
+		}
+		if digest != state.LatestOperation.ResultDigest {
+			return Snapshot{}, fmt.Errorf("%w: operation result digest", ErrConflict)
+		}
+	}
 	return campaign.clearWork(ctx, candidate), nil
 }
 
 // Validate checks receipt membership, chronology and the bindings this package owns.
 func (campaign *Campaign) Validate(ctx context.Context, snapshot Snapshot) (err error) {
 	defer mon.Task()(&ctx)(&err)
+	if campaign.levels != nil {
+		return campaign.validateLevels(ctx, snapshot.data)
+	}
 	data := snapshot.data
+	if data.Level != "" || len(data.Observations) != 0 || len(data.Checkpoints) != 0 || len(data.Progress) != 0 || data.SealedEnding != "" {
+		return fmt.Errorf("%w: level progress in retained campaign", ErrInvalid)
+	}
 	if len(data.Receipts) > len(campaign.deeds) {
 		return fmt.Errorf("%w: too many receipts", ErrInvalid)
 	}

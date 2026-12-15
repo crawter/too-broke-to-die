@@ -202,6 +202,10 @@ type Transition struct {
 
 	Sequence uint64 `json:"sequence"`
 
+	Observation *ObservationCandidate `json:"observation,omitempty"`
+
+	LevelExit *LevelExitCandidate `json:"level_exit,omitempty"`
+
 	Attempt *AttemptChange `json:"attempt,omitempty"`
 
 	Story *StoryChange `json:"story,omitempty"`
@@ -257,6 +261,12 @@ func (campaign *Campaign) Prepare(ctx context.Context, snapshot Snapshot, transi
 	}
 	if snapshot.data.OperationSequence == math.MaxUint64 || transition.Sequence != snapshot.data.OperationSequence+1 {
 		return Snapshot{}, fmt.Errorf("%w: stale or nonconsecutive operation", ErrConflict)
+	}
+	if campaign.levels != nil {
+		return campaign.prepareLevel(ctx, snapshot, transition, digest)
+	}
+	if transition.Observation != nil || transition.LevelExit != nil {
+		return Snapshot{}, fmt.Errorf("%w: level transition in retained campaign", ErrInvalid)
 	}
 	if (snapshot.data.Consent || snapshot.data.SceneEntry != "") && transition.Story == nil {
 		return Snapshot{}, fmt.Errorf("%w: ending has begun", ErrBlocked)

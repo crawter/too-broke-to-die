@@ -21,6 +21,9 @@ func (campaign *Campaign) ClearWork(ctx context.Context, snapshot Snapshot) (_ S
 	if err = campaign.Validate(ctx, snapshot); err != nil {
 		return Snapshot{}, err
 	}
+	if snapshot.data.SealedEnding != "" {
+		return Snapshot{}, fmt.Errorf("%w: campaign sealed", ErrBlocked)
+	}
 	return campaign.clearWork(ctx, snapshot), nil
 }
 

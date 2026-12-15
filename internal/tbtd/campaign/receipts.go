@@ -28,6 +28,9 @@ type Certification struct {
 	Terminal content.ObjectID `json:"terminal"`
 
 	HoldMilliseconds int64 `json:"hold_ms"`
+
+	// MeasuredTicks is supplied by the completed timed equipment test.
+	MeasuredTicks int `json:"measured_ticks,omitempty"`
 }
 
 // Receipt records a single certification event and its authored bindings.
@@ -60,11 +63,14 @@ func cloneReceipt(receipt Receipt) Receipt {
 }
 
 func sameCertification(left, right Certification) bool {
-	return left.Deed == right.Deed && left.Attempt == right.Attempt && left.Evidence == right.Evidence && slices.Equal(left.EvidenceObjects, right.EvidenceObjects) && left.Trigger == right.Trigger && left.Terminal == right.Terminal && left.HoldMilliseconds == right.HoldMilliseconds
+	return left.Deed == right.Deed && left.Attempt == right.Attempt && left.Evidence == right.Evidence && slices.Equal(left.EvidenceObjects, right.EvidenceObjects) && left.Trigger == right.Trigger && left.Terminal == right.Terminal && left.HoldMilliseconds == right.HoldMilliseconds && left.MeasuredTicks == right.MeasuredTicks
 }
 
 // checkEvidence is a hot per-receipt helper; the enclosing operation is measured.
 func (campaign *Campaign) checkEvidence(deed content.CampaignDeed, event Certification) error {
+	if campaign.levels != nil {
+		return campaign.checkLevelEvidence(deed, event)
+	}
 	var objects []content.ObjectID
 	var terminal content.ObjectID
 	for _, id := range deed.Deed.Objects {

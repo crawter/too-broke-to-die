@@ -25,6 +25,18 @@ type RestoredEmergency struct {
 // RestorationPlan is a deterministic description for the world constructor.
 // It contains no live positions, partial evidence or other excursion state.
 type RestorationPlan struct {
+	Section content.EncounterID
+
+	Observations []ObservationRecord
+
+	Checkpoints []CheckpointRecord
+
+	SealedEnding content.EndingID
+
+	ObjectiveKey content.ObjectiveKey
+
+	StateKey content.StateKey
+
 	Location content.LocationID
 
 	Anchor content.AnchorID
@@ -117,6 +129,9 @@ func (campaign *Campaign) Checkpoint(ctx context.Context, snapshot Snapshot, anc
 	if err = campaign.Validate(ctx, snapshot); err != nil {
 		return Snapshot{}, err
 	}
+	if campaign.levels != nil {
+		return campaign.levelCheckpoint(ctx, snapshot, anchor)
+	}
 	if snapshot.data.Consent {
 		return Snapshot{}, fmt.Errorf("%w: ending has begun", ErrBlocked)
 	}
@@ -138,6 +153,9 @@ func (campaign *Campaign) RestorePlan(ctx context.Context, snapshot Snapshot) (_
 	defer mon.Task()(&ctx)(&err)
 	if err = campaign.Validate(ctx, snapshot); err != nil {
 		return RestorationPlan{}, err
+	}
+	if campaign.levels != nil {
+		return campaign.restoreLevelPlan(ctx, snapshot)
 	}
 	data := snapshot.Data(ctx)
 	plan := RestorationPlan{

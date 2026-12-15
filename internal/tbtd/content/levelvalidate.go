@@ -42,6 +42,14 @@ func (set *LevelSet) Validate(mode Mode, resolver TextResolver) (err error) {
 	if set == nil || nilTextResolver(resolver) || (mode != Incremental && mode != Complete) {
 		return ErrInvalid.New("invalid level set, resolver or validation mode")
 	}
+	return validateLevelSet(ctx, set, mode, resolver)
+}
+
+// validateLevelSet permits a nil resolver only for constructor-side structural
+// revalidation. The public Validate boundary always requires locale resolution.
+func validateLevelSet(ctx context.Context, set *LevelSet, mode Mode, resolver TextResolver) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	validator := &levelValidator{
 		mode: mode, text: resolver, registry: CanonicalRegistry(ctx),
 		levels: make(map[LocationID]LevelDocument), owners: make(map[Prerequisite]LocationID),
@@ -95,6 +103,9 @@ func (validator *levelValidator) unique(namespace, id string) {
 func (validator *levelValidator) texts(keys ...PresentationID) {
 	for _, key := range keys {
 		validator.check(validPresentationID(string(key)), "invalid text key %q", key)
+		if validator.text == nil {
+			continue
+		}
 		_, ok := validator.text.Entry(string(key))
 		validator.missing(ok, "text", string(key))
 	}

@@ -39,6 +39,9 @@ func (campaign *Campaign) CompleteNarrative(ctx context.Context, snapshot Snapsh
 	if err = campaign.Validate(ctx, snapshot); err != nil {
 		return Snapshot{}, err
 	}
+	if campaign.levels != nil {
+		return Snapshot{}, fmt.Errorf("%w: story transition in level campaign", ErrBlocked)
+	}
 	data := snapshot.Data(ctx)
 	if data.Consent {
 		return Snapshot{}, fmt.Errorf("%w: ending has begun", ErrBlocked)
@@ -78,6 +81,9 @@ func (campaign *Campaign) IssuePermit(ctx context.Context, snapshot Snapshot) (_
 	if err = campaign.Validate(ctx, snapshot); err != nil {
 		return Snapshot{}, err
 	}
+	if campaign.levels != nil {
+		return Snapshot{}, fmt.Errorf("%w: story transition in level campaign", ErrBlocked)
+	}
 	data := snapshot.Data(ctx)
 	if data.Permit {
 		return Snapshot{data: data}, nil
@@ -98,6 +104,9 @@ func (campaign *Campaign) ConsentDecision(ctx context.Context, snapshot Snapshot
 	defer mon.Task()(&ctx)(&err)
 	if err = campaign.Validate(ctx, snapshot); err != nil {
 		return Snapshot{}, err
+	}
+	if campaign.levels != nil {
+		return Snapshot{}, fmt.Errorf("%w: story transition in level campaign", ErrBlocked)
 	}
 	data := snapshot.Data(ctx)
 	if data.Consent {
@@ -125,6 +134,9 @@ func (campaign *Campaign) AdvanceEnding(ctx context.Context, snapshot Snapshot, 
 	defer mon.Task()(&ctx)(&err)
 	if err = campaign.Validate(ctx, snapshot); err != nil {
 		return Snapshot{}, err
+	}
+	if campaign.levels != nil {
+		return Snapshot{}, fmt.Errorf("%w: story transition in level campaign", ErrBlocked)
 	}
 	data := snapshot.Data(ctx)
 	if !data.Consent {
@@ -212,6 +224,9 @@ func validateSceneState(data State) error {
 
 func (campaign *Campaign) prepareSceneEntry(ctx context.Context, snapshot Snapshot, change StoryChange) (_ Snapshot, err error) {
 	defer mon.Task()(&ctx)(&err)
+	if campaign.levels != nil {
+		return Snapshot{}, fmt.Errorf("%w: story transition in level campaign", ErrBlocked)
+	}
 	data := snapshot.Data(ctx)
 	if change.Unit == "" || len(change.Unit) > 160 || !sceneUnitPattern.MatchString(change.Unit) {
 		return Snapshot{}, fmt.Errorf("%w: scene unit", ErrInvalid)
@@ -328,6 +343,9 @@ func (campaign *Campaign) prepareStory(ctx context.Context, snapshot Snapshot, t
 		if change.Narrative != "" || change.Stage != "" || snapshot.data.Consent || len(snapshot.data.Narratives) != 0 || snapshot.data.Active != "" || snapshot.data.DonationTheft {
 			return Snapshot{}, fmt.Errorf("%w: donation theft unavailable", ErrBlocked)
 		}
+		if campaign.levels != nil {
+			return Snapshot{}, fmt.Errorf("%w: story transition in level campaign", ErrBlocked)
+		}
 		data := snapshot.Data(ctx)
 		data.DonationTheft, data.Anchor = true, "ANC-PRO-02"
 		proposed = Snapshot{data: data}
@@ -337,6 +355,9 @@ func (campaign *Campaign) prepareStory(ctx context.Context, snapshot Snapshot, t
 		deed, _ := closureBinding(change.Narrative)
 		if deed == "" || change.Stage != "" || snapshot.data.SceneEntry != change.Narrative {
 			return Snapshot{}, fmt.Errorf("%w: closure scene finish", ErrBlocked)
+		}
+		if campaign.levels != nil {
+			return Snapshot{}, fmt.Errorf("%w: story transition in level campaign", ErrBlocked)
 		}
 		data := snapshot.Data(ctx)
 		data.SceneEntry, data.SceneUnit = "", ""
@@ -403,6 +424,8 @@ func (campaign *Campaign) recordNamedOperation(ctx context.Context, snapshot, pr
 // EndingReplay describes a read-only narrative session. It carries no campaign
 // transition and cannot issue rewards, penalties or another permit.
 type EndingReplay struct {
+	CampaignEnding content.EndingID
+
 	Start EndingStage
 
 	ReadOnly bool
@@ -416,6 +439,9 @@ func (campaign *Campaign) ReplayEnding(ctx context.Context, snapshot Snapshot) (
 	}
 	if !snapshot.data.Completed {
 		return EndingReplay{}, fmt.Errorf("%w: ending not complete", ErrBlocked)
+	}
+	if campaign.levels != nil {
+		return EndingReplay{CampaignEnding: snapshot.data.SealedEnding, ReadOnly: true}, nil
 	}
 	return EndingReplay{Start: EndingDeath, ReadOnly: true}, nil
 }

@@ -36,6 +36,7 @@ func (campaign *Campaign) MissingGate(ctx context.Context, snapshot Snapshot, id
 	}
 	data := snapshot.data
 	missing := missingRequirements(gate.Deeds, gate.Narratives, gate.Defeated, data)
+	missing = append(missing, missingDurable(gate.Observations, gate.Checkpoints, data)...)
 	if gate.RequirePermit && !data.Permit {
 		missing = append(missing, "PERMIT")
 	}
@@ -47,7 +48,8 @@ func (campaign *Campaign) MissingGate(ctx context.Context, snapshot Snapshot, id
 
 // missingDeed and missingRequirements are measured by their callers.
 func missingDeed(deed content.Deed, data State) []string {
-	return missingRequirements(deed.Prerequisites, deed.Narratives, deed.Defeated, data)
+	missing := missingRequirements(deed.Prerequisites, deed.Narratives, deed.Defeated, data)
+	return append(missing, missingDurable(deed.Observations, deed.Checkpoints, data)...)
 }
 
 func missingRequirements(deeds []content.DeedID, narratives []content.NarrativeID, defeated []content.EncounterID, data State) []string {
