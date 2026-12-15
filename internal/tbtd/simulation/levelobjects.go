@@ -20,7 +20,7 @@ func (world *World) installLevelObjects(ctx context.Context) (err error) {
 		world.combat.protection = append(world.combat.protection, rectFromContent(recovery.Bounds))
 	}
 	for _, object := range world.level.document.Level.Objects {
-		if object.Section != section.ID {
+		if object.Section != section.ID || world.levelActorAwaitingArrival(object.ID) {
 			continue
 		}
 		ticket := world.levelObjectTicket(object.ID)
@@ -79,7 +79,7 @@ func (world *World) installLevelObjects(ctx context.Context) (err error) {
 		}
 	}
 	for _, placement := range section.Placements {
-		if slices.Contains(world.level.departed, placement.Actor) {
+		if slices.Contains(world.level.departed, placement.Actor) || world.levelActorAwaitingArrival(placement.Actor) {
 			continue
 		}
 		if err = world.placeLevelActor(ctx, placement.Actor, placement.Position); err != nil {

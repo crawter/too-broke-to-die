@@ -109,7 +109,10 @@ func (service *Service) levelFrameView(ctx context.Context) (_ FrameView, err er
 			if !exists {
 				return FrameView{}, fmt.Errorf("%w: receipt text %s", content.ErrMissingReference, target.id)
 			}
-			*target.value = entry.Text
+			*target.value, err = service.timedReceiptText(ctx, target.id, entry.Text)
+			if err != nil {
+				return FrameView{}, err
+			}
 		}
 	}
 	// The first level may be implicit even when a ticket has saved an anchor.
@@ -265,6 +268,9 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 	objects := service.world.Objects(ctx)
 	for _, object := range document.Level.Objects {
 		if object.Section != view.Section {
+			continue
+		}
+		if object.Role == content.RoleActor && !slices.ContainsFunc(state.Entities, func(entity simulation.Entity) bool { return entity.ID == object.ID }) {
 			continue
 		}
 		key := object.State
@@ -502,7 +508,10 @@ func (service *Service) resolveLevelText(ctx context.Context, data *FrameViewDat
 		if !exists {
 			return fmt.Errorf("%w: text %s", content.ErrMissingReference, text.ID)
 		}
-		text.Text = entry.Text
+		text.Text, err = service.timedReceiptText(ctx, text.ID, entry.Text)
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }

@@ -104,6 +104,25 @@ func TestInstalledLevelsAndEnglishValidation(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			files := installedContent(t)
+			// Exercise one installed level with registered, absent successors.
+			for _, scope := range []struct {
+				pattern string
+				keep    string
+			}{
+				{pattern: "content/data/levels/*.json", keep: "content/data/levels/lantern-quay.json"},
+				{pattern: "content/data/bosses/*.json"},
+				{pattern: "content/catalogue/en/levels/*.json", keep: "content/catalogue/en/levels/lantern-quay.json"},
+			} {
+				names, err := fs.Glob(files, scope.pattern)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, name := range names {
+					if name != scope.keep {
+						delete(files, name)
+					}
+				}
+			}
 			if test.change != nil {
 				test.change(t, files)
 			}
