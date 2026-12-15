@@ -54,7 +54,12 @@ including a failed release check. It never regenerates to hide a mismatch.
 
 Formatting, full lint, vet, build, tests, race tests, the original check script,
 the qualification runner and development-proxy packaging each receive separate
-records. Independent commands continue after a failure, and any failed or
+records. The independent full-suite commands are `go test -json -count=1 ./...`
+and `go test -race -json -count=1 ./...`: they disable successful-result caching
+and retain individual pass, fail and skip events in `tests.log` and `race.log`.
+The original `scripts/check.sh` remains a separate, unchanged command; its plain
+summary cannot identify all skipped procedures. Independent commands continue
+after a failure, and any failed or
 unavailable command makes the overall exit nonzero. Qualification's own full
 source check can still stop early; the independent original-check records show
 what actually ran outside it. No production image, font or audio command is
@@ -66,13 +71,16 @@ Started commands also receive UTC `.started`, `.finished` and numeric `.exit`
 files when those observations are available. `RUNNING` without a completion is
 an interrupted/uncompleted observation, not a pass. An unavailable executable
 has no fabricated start or exit. A snapshot/comparison dependent on failed
-generation stays unexecuted. `PASS` describes the command exit only: read the
-qualification test-event logs for skipped/display-dependent procedures. Preserve
+generation stays unexecuted. `PASS` describes the command exit only: a zero-exit
+test command can include skips. Record every skipped/display-dependent procedure
+as unexecuted using `tests.log`, `race.log` and the qualification test-event logs;
+never copy the command-level status to every contained test. Preserve
 the start/end source status/diff, untracked-file list, frozen manifest and hashes
 with the exact candidate source artifact, including untracked source bytes.
 Do not put these execution artifacts in maintained source.
 
-`TestReleaseMaintenanceFreezesGeneratedBytesAndRecordsFailures` and
+`TestReleaseMaintenanceFreezesGeneratedBytesAndRecordsFailures`,
+`TestReleaseMaintenanceRetainsUncachedTestEvents` and
 `TestReleaseMaintenanceRejectsCheckoutEvidencePaths` exercise the actual
 maintenance script only in test-owned directories, with fake command boundaries.
 They do not invoke the real full check script, recursively run tests, package a

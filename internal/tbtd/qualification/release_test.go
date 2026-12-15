@@ -67,6 +67,11 @@ func newReleaseFixture(t *testing.T) releaseFixture {
 	writeReleaseFixture(t, filepath.Join(fixture.tools, "golangci-lint"), []byte("#!/bin/sh\nexit 0\n"), 0700)
 	writeReleaseFixture(t, filepath.Join(fixture.tools, "go"), []byte(`#!/bin/sh
 printf '%s\n' "$*" >> "$RELEASE_CALLS"
+if [ "$1" = test ]; then
+    printf '%s' "${RELEASE_TEST_EVENTS:-}"
+    if [ "$2" = -race ]; then exit "${RELEASE_RACE_EXIT:-0}"; fi
+    exit "${RELEASE_TEST_EXIT:-0}"
+fi
 if [ "$1" = run ] && [ "$2" = ./cmd/tbtdcontent ]; then
     case "$3" in
         generate)
@@ -92,7 +97,8 @@ func (fixture releaseFixture) run(t *testing.T, arguments, environment []string)
 	t.Helper()
 	command := exec.CommandContext(t.Context(), "sh", append([]string{filepath.Join(fixture.root, "scripts", "release-verify.sh")}, arguments...)...)
 	command.Dir = fixture.root
-	command.Env = append(os.Environ(), "PATH="+fixture.tools, "RELEASE_CALLS="+fixture.calls)
+	command.Env = append(os.Environ(), "PATH="+fixture.tools, "RELEASE_CALLS="+fixture.calls,
+		"RELEASE_TEST_EVENTS=", "RELEASE_TEST_EXIT=0", "RELEASE_RACE_EXIT=0")
 	command.Env = append(command.Env, environment...)
 	return command.CombinedOutput()
 }
@@ -195,6 +201,63 @@ func TestReleaseMaintenanceFreezesGeneratedBytesAndRecordsFailures(t *testing.T)
 				}
 			} else if _, err = os.Stat(filepath.Join(artifacts, "manifest.generated.json")); !errors.Is(err, os.ErrNotExist) {
 				t.Errorf("failed generation left an apparent snapshot: %v", err)
+			}
+		})
+	}
+}
+
+func TestReleaseMaintenanceRetainsUncachedTestEvents(t *testing.T) {
+	const events = `{"Action":"pass","Package":"fixture","Test":"TestReadOnly"}
+{"Action":"skip","Package":"fixture","Test":"TestDisplay"}
+`
+	for _, test := range []struct {
+		name        string
+		testExit    string
+		raceExit    string
+		wantTests   string
+		wantRace    string
+		wantFailure bool
+	}{
+		{name: "successful commands retain skipped procedures", testExit: "0", raceExit: "0", wantTests: "PASS", wantRace: "PASS"},
+		{name: "test failure does not omit race evidence", testExit: "31", raceExit: "0", wantTests: "FAIL", wantRace: "PASS", wantFailure: true},
+		{name: "race failure retains its own exit", testExit: "0", raceExit: "32", wantTests: "PASS", wantRace: "FAIL", wantFailure: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			fixture := newReleaseFixture(t)
+			environment := []string{
+				"RELEASE_GENERATE_EXIT=0", "RELEASE_RELEASE_EXIT=0", "RELEASE_AGGREGATE_EXIT=0", "RELEASE_MUTATE=",
+				"RELEASE_TEST_EVENTS=" + events, "RELEASE_TEST_EXIT=" + test.testExit, "RELEASE_RACE_EXIT=" + test.raceExit,
+			}
+
+			output, err := fixture.run(t, []string{"--output", fixture.parent}, environment)
+			if test.wantFailure {
+				var exit *exec.ExitError
+				if !errors.As(err, &exit) || exit.ExitCode() != 1 {
+					t.Fatalf("maintenance lost test failure: %v\n%s", err, output)
+				}
+			} else if err != nil {
+				t.Fatalf("maintenance: %v\n%s", err, output)
+			}
+
+			entries, err := os.ReadDir(fixture.parent)
+			if err != nil || len(entries) != 1 {
+				t.Fatalf("missing isolated evidence directory: %v, %v", entries, err)
+			}
+			artifacts := filepath.Join(fixture.parent, entries[0].Name())
+			for _, command := range []struct {
+				label  string
+				argv   string
+				exit   string
+				status string
+			}{
+				{label: "tests", argv: "go\x00test\x00-json\x00-count=1\x00./...\x00", exit: test.testExit, status: test.wantTests},
+				{label: "race", argv: "go\x00test\x00-race\x00-json\x00-count=1\x00./...\x00", exit: test.raceExit, status: test.wantRace},
+			} {
+				for suffix, want := range map[string]string{".argv": command.argv, ".log": events, ".exit": command.exit + "\n", ".status": command.status + "\n"} {
+					if got := string(readReleaseFixture(t, filepath.Join(artifacts, command.label+suffix))); got != want {
+						t.Errorf("%s%s = %q; want %q", command.label, suffix, got, want)
+					}
+				}
 			}
 		})
 	}

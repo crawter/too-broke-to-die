@@ -4,11 +4,13 @@ Record date: December 15, 2026. **G2–G5 are not accepted and final release qua
 
 ## Candidate and inherited evidence
 
-The inspected combined HEAD is `978928783217` (December 15, 2026), including the dependency-join resolution `14fafc6a6b8a` and the renderer/menu integration. Its history includes the reconciled manifest tooling, campaign tint, simulation, content, authored levels, session, desktop/audio, persistence, packaging and qualification changes over `d85fe75f1c45`. The release candidate is that HEAD plus the maintained source changes described below, **not a command-tested revision**. The unknown `68b4e5a` and `Cargo.lock` are not identities for any evidence here; this project uses Go modules.
+The inspected combined HEAD is `1b2bf083aa50f72fc752162f7c333366c5350843` (December 15, 2026), following the dependency-joined tree `978928783217` and its renderer/menu integration. Its history includes the reconciled manifest tooling, campaign tint, simulation, content, authored levels, session, desktop/audio, persistence, packaging and qualification changes over `d85fe75f1c45`, plus the release fixtures and maintenance entrypoint. The candidate described here is that HEAD plus the maintained source changes below, **not a newly command-tested revision**. The unknown `68b4e5a` and `Cargo.lock` are not identities for any evidence here; this project uses Go modules.
 
 Supplied predecessor reviews report approved changes and passing lane fast checks for world rendering, ledger menus, desktop runtime/audio, manifest tooling, qualification identity, accepted-export packaging and persistence compatibility. The packaging predecessor also attributes offline/profile-isolation execution to `aafbaf8de2cfe4d3c1f31984360dcc1068c2e032`. These are **attributed upstream results**, not new executions on the combined candidate. Display-dependent procedures, independent manifest generation/comparison, separate vet/race runs and the original check script are not established by those summaries.
 
-The source overlay consists of release/qualification/verification and platform-support documentation (`README.md`, `docs/release.md`, `docs/qualification.md`, `docs/g0-baseline.md`, `docs/steam.md`, `docs/verification.md`), packaging evidence selection and its fixture (`packaging/content.go`, `packaging/package_test.go`), discoverable `release_verify_test.go` coverage in content, levels and packaging, and the explicit `scripts/release-verify.sh` maintenance entrypoint with isolated orchestration tests in `internal/tbtd/qualification/release_test.go`. The generated manifest, dependencies and media are unchanged. No Git status or full diff command was executed; the lane must retain the actual final revision, status/diff and source artifact rather than treating this description as a clean-tree attestation.
+The supplied prior-attempt handoff reports a passing lane fast check for the source snapshot retained in `1b2bf083aa50`, with six packages using cached results. That is attributed evidence, not a fresh run or a per-test skip inventory. The repository checks query returned no checks for this commit, so no exact command log, exit code or display-dependent result was available to inspect through that boundary. It supplies no evidence of manifest generation, separate vet/race execution, the original script, qualification or a production package.
+
+The committed release work includes platform-support documentation, packaging evidence selection and fixtures, discoverable `release_verify_test.go` coverage in content, levels and packaging, and the explicit maintenance entrypoint. The current source overlay changes only `scripts/release-verify.sh`, its isolated orchestration tests in `internal/tbtd/qualification/release_test.go`, and `docs/release.md`, `docs/qualification.md` and `docs/verification.md`. Independent full-suite test commands retain uncached JSON events so later evidence can identify skipped procedures rather than infer execution from an aggregate pass. The generated manifest, dependencies, mechanics and media are unchanged. File/Git reads identify the starting revision, not a clean-tree attestation; retain the actual final revision, status/diff and complete source artifact with any execution results.
 
 [G0 baseline](g0-baseline.md) remains the baseline record, with its deviations intact:
 
@@ -21,7 +23,7 @@ The qualification writer also has **no shell or command runner**. No build, test
 
 ## Candidate command ledger
 
-Every row below is **unexecuted**: this writing environment exposes file/Git-reading and editing tools, not a shell. There is no observed exit code or output for any of these commands, no produced candidate archive and no candidate manifest byte comparison. Setup declarations are not execution evidence. The lane fast-check result is pending outside this record; even a later passing fast check does not establish separate vet, race, script or native-display execution. Preserve the actual per-test skips from its logs.
+Every row below is **unexecuted**: this writing environment exposes file/Git-reading and editing tools, not a shell. There is no observed exit code or output for any of these commands, no produced candidate archive and no candidate manifest byte comparison. Setup declarations are not execution evidence. The current overlay's lane fast-check result is pending outside this record; the prior attempt's reported pass above does not establish these command results, separate vet, race, script or native-display execution. Preserve the actual per-test skips from its logs.
 
 | Procedure / exact command | Actual result on this candidate |
 | --- | --- |
@@ -35,8 +37,8 @@ Every row below is **unexecuted**: this writing environment exposes file/Git-rea
 | `golangci-lint run ./...` | Unexecuted on the candidate; inherited lint-fix success is not this result. |
 | `go vet ./...` | Unexecuted. |
 | `go build ./...` | Unexecuted. |
-| `go test ./...` | Unexecuted here; discoverable coverage is described below, not claimed passed. |
-| `go test -race ./...` | Unexecuted. |
+| `go test -json -count=1 ./...` (full tests, uncached with per-test events) | Unexecuted here; discoverable coverage is described below, not claimed passed. The unchanged original script also invokes `go test ./...`. |
+| `go test -race -json -count=1 ./...` (full race tests, uncached with per-test events) | Unexecuted. The unchanged original script also invokes `go test -race ./...`. |
 | `sh scripts/check.sh` | Unexecuted, including every component above; no later component can be credited from a script that did not run or stopped early. |
 | `sh scripts/qualify.sh --mode development-proxy --output /tmp` | Unexecuted; it also attempts release verification and release packaging independently. |
 | `sh scripts/package.sh --mode development-proxy --output /tmp/receipt-development` | Unexecuted; no production candidate archive exists as evidence. |
@@ -89,7 +91,9 @@ entrypoint is `sh scripts/release-verify.sh --output /tmp`. Run it only after
 finalizing inputs, instead of first invoking generate manually. It generates
 once, freezes manifest bytes externally, compares them after both verification
 modes, records each original check separately, then invokes the existing
-qualification and development-package boundaries. Failures remain failures;
+qualification and development-package boundaries. Independent test/race runs use
+`-json -count=1`, retaining every test event without successful-result caching;
+the aggregate source script is recorded separately with its own unchanged argv. Failures remain failures;
 unavailable commands and dependent comparisons remain unexecuted. Its
 NUL-delimited argument files, logs, exit/status/time files, initial/final source
 status/diff and manifest hashes are described in `docs/verification.md`.
