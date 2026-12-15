@@ -104,6 +104,13 @@ func TestInstalledLevelsAndEnglishValidation(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			files := installedContent(t)
+			// This scenario installs only the quay, independently of which
+			// later authored levels are available in the repository.
+			for name := range files {
+				if (strings.HasPrefix(name, "content/data/levels/") && name != "content/data/levels/lantern-quay.json") || strings.HasPrefix(name, "content/data/bosses/") {
+					delete(files, name)
+				}
+			}
 			if test.change != nil {
 				test.change(t, files)
 			}

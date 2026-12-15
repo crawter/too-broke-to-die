@@ -409,6 +409,9 @@ func (service *Service) selectLevelAction(ctx context.Context, selection MenuSel
 		if err = service.world.EnterSection(ctx, content.EncounterID(selection.Target)); err != nil {
 			return true, err
 		}
+		// Section travel replaces the room in place, preserving the world pointer.
+		// Its arena must be rebound even when that pointer has not changed.
+		service.bossWorld, service.bossArena = nil, nil
 		err = service.queueLevelEvents(ctx)
 	case RecordObservation:
 		err = service.recordLevelObservation(ctx, content.ObservationID(selection.Target))
