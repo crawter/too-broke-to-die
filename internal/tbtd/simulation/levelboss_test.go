@@ -278,7 +278,7 @@ func TestAuthoredRelayActionsAndDistraction(t *testing.T) {
 			})
 			authoredStage(t, world, 2, 0, BossRecovery)
 			world.boss.elapsed = 90
-			world.boss.relays[0].StoppedUntil = 10000
+			world.feces.distracted = map[string]distraction{world.boss.relays[0].ID: {Until: world.state.Tick + 10000, ImmuneUntil: world.state.Tick + 20000}}
 			levelPosition(t, world, 440, 0)
 
 			if test.melee {
@@ -465,7 +465,7 @@ func TestAuthoredRecoveryRelayRequirementFollowsAttack(t *testing.T) {
 		t.Fatal("phase without a required relay blocked exposed sweep recovery")
 	}
 	authoredStage(t, world, 2, 1, BossRecovery)
-	world.boss.relays[0].StoppedUntil = 10000
+	world.feces.distracted = map[string]distraction{world.boss.relays[0].ID: {Until: world.state.Tick + 10000, ImmuneUntil: world.state.Tick + 20000}}
 	if !world.Boss(t.Context()).Protected || !world.boss.relays[0].Required {
 		t.Fatal("attack-specific relay requirement was lost or distracted open")
 	}

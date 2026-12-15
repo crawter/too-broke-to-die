@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"too-broke-to-die/internal/tbtd/campaign"
+	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
@@ -743,27 +743,12 @@ func TestLimbPreviewMatchesRealSweeps(t *testing.T) {
 
 func TestLimbRestoration(t *testing.T) {
 	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	saved, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, id := range manifest.Batches(ctx)[0].Deeds {
-		saved = certifyFixture(t, owner, manifest, saved, id)
-	}
-	saved, err = owner.Checkpoint(ctx, saved, "ANC-HOS-02")
-	if err != nil {
-		t.Fatal(err)
-	}
-	world, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	world, saved := levelWorldFixture(t, content.LevelLanternQuay, false, nil)
 	removeSocket(t, world, settings.SelectLeftArm)
 	if len(world.limbs.objects) != 1 {
 		t.Fatal("fixture did not remove limb")
 	}
-	restored, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
+	restored, err := NewLevelWorld(ctx, world.level.owner, world.level.manifest, saved)
 	if err != nil {
 		t.Fatal(err)
 	}

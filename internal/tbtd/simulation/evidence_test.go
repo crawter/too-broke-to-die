@@ -127,16 +127,30 @@ func TestProtectedEvidenceCannotBeRetrievedOrResetThroughObjects(t *testing.T) {
 	}
 }
 
+func readyDeposit(t *testing.T) *World {
+	t.Helper()
+	world, _ := levelWorldFixture(t, content.LevelBrassStairs, true, nil)
+	levelPosition(t, world, 310, 0)
+	levelTick(t, world, PlayerCommand{Edges: []PlayerEdge{press(settings.RemoveLimb)}})
+	levelTicks(t, world, 41)
+	levelTick(t, world, PlayerCommand{Aim: Vector{X: 1}, Edges: []PlayerEdge{press(settings.Throw)}})
+	for ticks := 0; ticks < 80 && !world.service.paddle; ticks++ {
+		levelTick(t, world, PlayerCommand{})
+	}
+	if !world.service.paddle {
+		t.Fatal("graft did not seat")
+	}
+	levelHold(t, world, "stairs-switch")
+	levelHold(t, world, "stairs-terminal")
+	return world
+}
+
 func TestEvidenceRequiresExactCertificationAcknowledgment(t *testing.T) {
 	ctx := t.Context()
-	owner, manifest, bays, committed, world := activeService(t, 2)
-	completeServiceActions(t, world)
+	world := readyDeposit(t)
 	attempt := world.service.attempt
 	before := world.LimbView(ctx)
-	if before.Invalid != RegenEvidenceUnsaved {
-		t.Fatal("pending certification released evidence")
-	}
-	proposal, err := world.PrepareService(ctx, owner, committed, campaign.Transition{CampaignID: serviceCampaignID, Sequence: 1})
+	proposal, err := world.PrepareLevelService(ctx, levelTransition(t, world))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,35 +166,28 @@ func TestEvidenceRequiresExactCertificationAcknowledgment(t *testing.T) {
 		{attempt: campaign.Attempt{Deed: "another-request", Number: attempt.Number}, proposal: "saved-proof"},
 		{attempt: attempt, proposal: "another-snapshot"},
 		{attempt: attempt},
+		{attempt: attempt, proposal: "saved-proof"},
 	} {
 		if err = world.AckEvidenceSaved(ctx, mismatch.attempt, mismatch.proposal); err == nil {
-			t.Fatal("mismatched acknowledgment accepted")
+			t.Fatal("unacknowledged proof released")
 		}
-	}
-	if err = world.AckEvidenceSaved(ctx, attempt, "saved-proof"); err == nil {
-		t.Fatal("pending proposal released evidence before certification acknowledgment")
 	}
 	failed := serviceAck(proposal)
 	failed.Succeeded = false
-	if err = world.AcknowledgeService(ctx, owner, manifest, bays, failed); err == nil {
+	if err = world.AcknowledgeLevelService(ctx, failed); err == nil {
 		t.Fatal("failed save accepted")
 	}
-	if got := world.LimbView(ctx); got.Invalid != RegenEvidenceUnsaved || got.Generation != before.Generation || !reflect.DeepEqual(got.Objects, before.Objects) {
-		t.Fatalf("failed save lost proof: %+v", got)
-	}
-	if err = world.MarkEvidenceProposed(ctx, attempt, "saved-proof"); err != nil {
+	if err = world.AcknowledgeLevelService(ctx, serviceAck(proposal)); err != nil {
 		t.Fatal(err)
 	}
-	if err = world.AcknowledgeService(ctx, owner, manifest, bays, serviceAck(proposal)); err != nil {
-		t.Fatal(err)
+	if err = world.AckEvidenceSaved(ctx, campaign.Attempt{Deed: attempt.Deed, Number: attempt.Number + 1}, "saved-proof"); err == nil {
+		t.Fatal("another attempt released saved proof")
 	}
 	if err = world.AckEvidenceSaved(ctx, attempt, "saved-proof"); err != nil {
 		t.Fatal(err)
 	}
-	objectTick(t, world, PlayerCommand{Edges: []PlayerEdge{press(settings.Regenerate)}})
-	for range 179 {
-		objectTick(t, world, PlayerCommand{})
-	}
+	levelTick(t, world, PlayerCommand{Edges: []PlayerEdge{press(settings.Regenerate)}})
+	levelTicks(t, world, 179)
 
 	after := world.LimbView(ctx)
 	if after.Invalid != "" || after.Generation != before.Generation+1 || after.Attached != AllLimbs || len(after.Objects) != 0 {
@@ -191,87 +198,53 @@ func TestEvidenceRequiresExactCertificationAcknowledgment(t *testing.T) {
 func TestAttemptTransitionsDiscardEvidenceOnlyAfterCommit(t *testing.T) {
 	for _, action := range []campaign.AttemptAction{campaign.AttemptReset, campaign.AttemptAbandon} {
 		t.Run(string(action), func(t *testing.T) {
-			ctx := t.Context()
-			owner, manifest, bays, committed, world := activeService(t, 2)
-			world.initLimbs()
-			if err := world.SetPlayerLimbs(ctx, AllLimbs&^LeftArm); err != nil {
+			world, committed := levelWorldFixture(t, content.LevelBrassStairs, true, nil)
+			levelProof(t, world, content.RolePaddle, true)
+			levelTick(t, world, PlayerCommand{})
+			levelHold(t, world, "stairs-terminal")
+			before := world.LimbView(t.Context())
+			if _, err := world.RequestLevelService(t.Context(), action, world.service.attempt.Deed); err != nil {
 				t.Fatal(err)
 			}
-			var box Rect
-			for _, holder := range world.objects.items {
-				if holder.ID == string(world.service.roles[content.RolePaddle]) {
-					box = holder.Bounds
-				}
-			}
-			world.limbs.objects = []LimbObject{{ID: "proof", Socket: SocketLeftArm, Generation: 1, Position: Vector{X: centerX(box), Y: centerY(box)}}}
-			world.captureLimbEvidence(ctx)
-			if len(world.limbs.evidence) != 1 {
-				t.Fatal("receiver did not bind reset evidence")
-			}
-			serviceHold(t, world, 160, nil)
-			if _, err := world.RequestService(ctx, owner, manifest, committed, action, world.service.attempt.Deed); err != nil {
-				t.Fatal(err)
-			}
-			proposal, err := world.PrepareService(ctx, owner, committed, campaign.Transition{CampaignID: serviceCampaignID, Sequence: 1})
+			proposal, err := world.PrepareLevelService(t.Context(), levelTransition(t, world))
 			if err != nil {
 				t.Fatal(err)
 			}
-			if world.LimbView(ctx).Invalid != RegenEvidenceUnsaved {
-				t.Fatal("uncommitted attempt transition released proof")
-			}
-			restored, err := NewWorld(ctx, owner, manifest, committed, bays, nil)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if len(restored.limbs.evidence) != 0 || len(restored.LimbView(ctx).Objects) != 0 || restored.LimbView(ctx).Invalid != "" {
-				t.Fatal("uncommitted proof survived restoration")
-			}
-
-			err = world.AcknowledgeService(ctx, owner, manifest, bays, serviceAck(proposal))
+			restored, err := NewLevelWorld(t.Context(), world.level.owner, world.level.manifest, committed)
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			view := world.LimbView(ctx)
-			if len(world.limbs.evidence) != 0 || view.Invalid != "" || len(view.Objects) != 1 || view.Objects[0].Position == (Vector{X: centerX(box), Y: centerY(box)}) || view.Generation != 1 {
-				t.Fatalf("attempt transition retained old evidence binding or placement: %+v", view)
+			err = world.AcknowledgeLevelService(t.Context(), serviceAck(proposal))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			view := world.LimbView(t.Context())
+			if len(restored.limbs.evidence) != 0 || len(restored.LimbView(t.Context()).Objects) != 0 || restored.LimbView(t.Context()).Invalid != "" {
+				t.Fatal("uncommitted protection survived restart")
+			}
+			if len(world.limbs.evidence) != 0 || view.Invalid != "" || len(view.Objects) != 1 || view.Objects[0].Position == before.Objects[0].Position || view.Generation != before.Generation {
+				t.Fatalf("attempt transition retained proof or lost the limb: %+v", view)
 			}
 		})
 	}
 }
 
-func TestSavedAttemptFailureDoesNotSaveLimbProof(t *testing.T) {
-	ctx := t.Context()
-	owner, manifest, bays, committed, world := activeService(t, 2)
-	world.initLimbs()
-	if err := world.SetPlayerLimbs(ctx, AllLimbs&^LeftArm); err != nil {
-		t.Fatal(err)
-	}
-	for _, holder := range world.objects.items {
-		if holder.ID == string(world.service.roles[content.RolePaddle]) {
-			world.limbs.objects = []LimbObject{{ID: "proof", Socket: SocketLeftArm, Generation: 1, Position: Vector{X: centerX(holder.Bounds), Y: centerY(holder.Bounds)}}}
-		}
-	}
-	world.captureLimbEvidence(ctx)
-	serviceHold(t, world, 970, nil)
-	if world.ServiceView(ctx).Status != ServiceFailed {
-		t.Fatal("premature switch did not fail the attempt")
-	}
-	proposal, err := world.PrepareService(ctx, owner, committed, campaign.Transition{CampaignID: serviceCampaignID, Sequence: 1})
-	if err != nil {
-		t.Fatal(err)
-	}
+func TestFailedTrialCannotSaveLimbProof(t *testing.T) {
+	world, _ := levelWorldFixture(t, content.LevelBrassStairs, true, nil)
+	levelProof(t, world, content.RolePaddle, false)
+	levelTick(t, world, PlayerCommand{})
+	before := world.LimbView(t.Context())
+	world.failService()
 
-	err = world.AcknowledgeService(ctx, owner, manifest, bays, serviceAck(proposal))
-	if err != nil {
-		t.Fatal(err)
-	}
+	_, err := world.PrepareLevelService(t.Context(), levelTransition(t, world))
 
-	if world.LimbView(ctx).Invalid != RegenEvidenceUnsaved || len(world.limbs.evidence) != 1 {
-		t.Fatal("saving failure released unsaved proof")
+	if err == nil || world.LimbView(t.Context()).Invalid != RegenEvidenceUnsaved || !reflect.DeepEqual(before.Objects, world.LimbView(t.Context()).Objects) {
+		t.Fatal("failed trial published proof or changed its limb")
 	}
-	if err = world.MarkEvidenceProposed(ctx, world.service.attempt, "failure-snapshot"); err == nil {
-		t.Fatal("failure snapshot was accepted as a proof proposal")
+	if err = world.MarkEvidenceProposed(t.Context(), world.service.attempt, "failure-snapshot"); err == nil {
+		t.Fatal("failed trial accepted as proof proposal")
 	}
 }
 

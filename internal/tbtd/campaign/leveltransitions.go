@@ -17,9 +17,6 @@ func (campaign *Campaign) prepareLevel(ctx context.Context, snapshot Snapshot, t
 	if snapshot.data.SealedEnding != "" {
 		return Snapshot{}, fmt.Errorf("%w: campaign sealed", ErrBlocked)
 	}
-	if transition.Story != nil || transition.Closure != nil || len(transition.CriticalItems) != 0 || transition.Aftermath != "" || len(transition.Contacts) != 0 || transition.Failure || transition.Death != DeathNone || transition.DeathDetail != "" {
-		return Snapshot{}, fmt.Errorf("%w: unsupported level operation", ErrInvalid)
-	}
 	count := 0
 	for _, present := range []bool{transition.Attempt != nil, transition.Certification != nil, transition.Encounter != nil, transition.Observation != nil, transition.LevelExit != nil, transition.Checkpoint != ""} {
 		if present {

@@ -113,8 +113,6 @@ func buildLevelSection(ctx context.Context, level *levelState, anchorID content.
 	}
 	slices.Sort(world.state.Receipts)
 	world.encounter.hazards = slices.Clone(local.section.Geometry.Hazards)
-	world.encounter.features = slices.Clone(local.section.Geometry.Features)
-	world.encounter.started = true
 	for _, volume := range local.section.Geometry.Lethal {
 		world.lethal = append(world.lethal, rectFromContent(volume))
 	}

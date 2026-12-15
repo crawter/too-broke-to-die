@@ -25,7 +25,7 @@ func commandInputs(t *testing.T) string {
 			t.Error(err)
 		}
 	})
-	for _, source := range []string{"content", "internal/tbtd/content/campaign.go", "internal/tbtd/campaign/story.go", "internal/tbtd/campaign/validation.go"} {
+	for _, source := range []string{"content", "internal/tbtd/content/campaign.go"} {
 		err := fs.WalkDir(root.FS(), source, func(name string, entry fs.DirEntry, walkErr error) error {
 			if walkErr != nil {
 				return walkErr

@@ -71,13 +71,12 @@ func (world *World) rescueInteraction(target string, hazards []bool) {
 	service.following = true
 }
 
-// rescueStep sweeps the adult against solid route geometry. Variant cover is
-// authored to block players and projectiles, not the rescue adult or trolley.
+// rescueStep sweeps the adult against solid route geometry.
 func (world *World) rescueStep(box Rect, distance float64) float64 {
 	delta := Vector{X: distance}
 	limit := 1.0
 	for _, collider := range world.grid.colliders {
-		if collider.Kind != Solid || collider.ID == "variant-cover" {
+		if collider.Kind != Solid {
 			continue
 		}
 		if hit, found := impactTime(box, delta, collider); found && hit.Time < limit {

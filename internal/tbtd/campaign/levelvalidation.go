@@ -14,10 +14,7 @@ import (
 func (campaign *Campaign) validateLevels(ctx context.Context, data State) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	if len(data.Narratives) != 0 || len(data.Consequences) != 0 || len(data.Emergencies) != 0 || len(data.Incidents) != 0 || len(data.EncounterEvents) != 0 || len(data.CriticalItems) != 0 || data.DebtCents != 0 || data.Permit || data.Consent || data.Ending != "" || data.DonationTheft || data.SceneEntry != "" || data.SceneUnit != "" || data.TableauAcknowledged {
-		return fmt.Errorf("%w: incompatible level campaign state", ErrInvalid)
-	}
-	if err = campaign.validateIncidents(ctx, data); err != nil {
+	if err = validateOperation(data); err != nil {
 		return err
 	}
 	seenAttempts := make(map[content.DeedID]bool)
@@ -67,7 +64,7 @@ func (campaign *Campaign) replayProgress(ctx context.Context, prefix *State, dat
 		if !exists || receiptIndex(prefix.Receipts, deed.Deed.ID) >= 0 || receipt.Ordinal != index+1 || deed.Location != campaign.levels.current(*prefix) || len(missingDeed(deed.Deed, *prefix)) != 0 || receipt.Certification.Attempt != attemptNumber(data.Attempts, deed.Deed.ID) {
 			return fmt.Errorf("%w: receipt prerequisites or attempt", ErrInvalid)
 		}
-		if receipt.Title != deed.Title || receipt.TitleID != deed.Deed.Title || receipt.Institution != deed.Location || receipt.InstitutionName != deed.InstitutionName || receipt.Anchor != deed.Deed.Anchor || receipt.Consequence != "" {
+		if receipt.Title != deed.Title || receipt.TitleID != deed.Deed.Title || receipt.Institution != deed.Location || receipt.InstitutionName != deed.InstitutionName || receipt.Anchor != deed.Deed.Anchor {
 			return fmt.Errorf("%w: level receipt bindings", ErrInvalid)
 		}
 		if err = campaign.checkEvidence(deed, receipt.Certification); err != nil {

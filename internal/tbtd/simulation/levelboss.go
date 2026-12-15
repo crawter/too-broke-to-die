@@ -18,8 +18,7 @@ const bossBarrierColliderID = "boss-restraint-barrier"
 func (world *World) installAuthoredBoss(ctx context.Context, spec content.BossSpec) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	boss := bossState{spec: &spec, definition: spec.Definition(ctx), health: spec.Health,
-		stage: BossDormant, committed: world.level.committed}
+	boss := bossState{spec: &spec, definition: spec.Definition(ctx), health: spec.Health, stage: BossDormant}
 	targets := []content.ObjectID{spec.TargetObject}
 	for _, relay := range spec.Relays {
 		targets = append(targets, relay.Object)
@@ -85,24 +84,18 @@ func (boss *bossState) authoredAttack() content.BossAttackSpec {
 }
 
 func (boss *bossState) targetID() string {
-	if boss.spec != nil {
-		return string(boss.spec.TargetObject)
+	if boss.spec == nil {
+		return ""
 	}
-	return string(boss.definition.Encounter)
+	return string(boss.spec.TargetObject)
 }
 
 func (boss *bossState) relayTargetID(id string) string {
-	if boss.spec != nil {
-		return id
-	}
-	return "boss-relay-" + id
+	return id
 }
 
 // relayAllows checks physical impact policy, never a distraction timer.
 func (boss *bossState) relayAllows(id string, action content.RelayAction) bool {
-	if boss.spec == nil {
-		return true
-	}
 	for _, relay := range boss.spec.Relays {
 		if string(relay.Object) == id {
 			return slices.Contains(relay.Actions, action)

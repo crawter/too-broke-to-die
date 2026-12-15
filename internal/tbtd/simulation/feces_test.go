@@ -5,12 +5,9 @@ package simulation
 
 import (
 	"context"
-	"errors"
 	"math"
-	"reflect"
 	"testing"
 
-	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/settings"
 )
@@ -51,7 +48,7 @@ func fecesShot(t *testing.T, world *World, target FecesTarget) FecesImpact {
 }
 
 func targetFixture(kind FecesTargetKind) FecesTarget {
-	return FecesTarget{Collider: Collider{ID: "target", Kind: ProjectileTarget, Bounds: Rect{X: 50, Width: 2, Height: 80}}, Kind: kind, Ticket: content.DeedID("D-HOS-PRV-01")}
+	return FecesTarget{Collider: Collider{ID: "target", Kind: ProjectileTarget, Bounds: Rect{X: 50, Width: 2, Height: 80}}, Kind: kind, Ticket: content.TaskWitnessLoft}
 }
 
 func TestFecesCapacityAndRelease(t *testing.T) {
@@ -223,11 +220,11 @@ func TestFecesTargetsAndBossRecovery(t *testing.T) {
 		if kind == FecesMachinery {
 			want = "blocked"
 		}
-		if impact.Kind != want || impact.Ticket != "D-HOS-PRV-01" || len(world.combat.projectiles) != 0 {
+		if impact.Kind != want || impact.Ticket != "t-witness-loft" || len(world.combat.projectiles) != 0 {
 			t.Fatalf("target %s: %+v", kind, impact)
 		}
-		if kind == FecesSource && (impact.StopTicks != 240 || impact.CooldownTicks != 480 || impact.Tick != world.state.Tick) {
-			t.Fatalf("source timing: %+v", impact)
+		if impact.Tick != world.state.Tick {
+			t.Fatalf("impact tick: %+v", impact)
 		}
 	}
 	world := combatWorld(t)
@@ -402,192 +399,6 @@ func TestFecesPreviewTargetsAndRange(t *testing.T) {
 	}
 	if _, err := world.PreviewThrow(ctx, Vector{X: math.NaN()}, nil); err == nil {
 		t.Fatal("invalid aim accepted")
-	}
-}
-
-func TestFecesReportingCampaignIdentity(t *testing.T) {
-	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	snapshot, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	snapshot, err = owner.Accept(ctx, snapshot, "D-HOS-SUP-01")
-	if err != nil {
-		t.Fatal(err)
-	}
-	world, err := NewWorld(ctx, owner, manifest, snapshot, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	position := Vector{X: centerX(world.state.Player.Bounds), Y: world.state.Player.Bounds.Y}
-	if err := world.AddRefillStation(ctx, RefillStation{ID: "reporter", Position: position, Reporting: true}); err != nil {
-		t.Fatal(err)
-	}
-	world.state.Feces = 0
-	fecesTick(t, world, FecesCommand{Station: "reporter", Limb: LimbCommand{Combat: CombatCommand{Player: PlayerCommand{Edges: []PlayerEdge{press(settings.Interact)}}}}})
-	fecesTicks(t, world, 179)
-	candidate := world.FecesView(ctx).PendingWaste
-	if candidate == nil || candidate.Attempt.Deed != "D-HOS-SUP-01" || candidate.Attempt.Number != 1 || world.state.Feces != 5 {
-		t.Fatalf("report candidate: %+v", candidate)
-	}
-	transition := campaign.Transition{CampaignID: "01234567-89ab-4cde-8fab-0123456789ab", Sequence: 1}
-	proposal, err := world.PrepareWaste(ctx, owner, snapshot, transition)
-	if err != nil {
-		t.Fatal(err)
-	}
-	debt, err := proposal.Debt(ctx)
-	if err != nil || debt != 999 || snapshot.Credits() != proposal.Credits() {
-		t.Fatalf("proposal debt %d: %v", debt, err)
-	}
-	replayed, err := world.PrepareWaste(ctx, owner, proposal, transition)
-	if err != nil || len(replayed.Data(ctx).Incidents) != 1 || replayed.Data(ctx).Incidents[0].ID != proposal.Data(ctx).Incidents[0].ID {
-		t.Fatal("waste retry did not retain the committed incident identity")
-	}
-	if err := world.AddRefillStation(ctx, RefillStation{ID: "other", Position: position, Reporting: true}); err != nil {
-		t.Fatal(err)
-	}
-	world.state.Feces = 0
-	fecesTick(t, world, FecesCommand{Station: "other", Limb: LimbCommand{Combat: CombatCommand{Player: PlayerCommand{Edges: []PlayerEdge{release(settings.Interact), press(settings.Interact)}}}}})
-	fecesTicks(t, world, 179)
-	if world.state.Feces != 5 || world.FecesView(ctx).PendingWaste.Contact.Detail != "reporter" {
-		t.Fatal("second station blocked refill or replaced the pending contact")
-	}
-	restored, err := NewWorld(ctx, owner, manifest, proposal, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !restored.feces.reported || restored.state.Feces != 5 || len(restored.feces.smears) != 0 {
-		t.Fatal("restoration lost marker or resources")
-	}
-	if err := restored.AddRefillStation(ctx, RefillStation{ID: "second", Position: position, Reporting: true}); err != nil {
-		t.Fatal(err)
-	}
-	restored.state.Feces = 0
-	fecesTick(t, restored, FecesCommand{Station: "second", Limb: LimbCommand{Combat: CombatCommand{Player: PlayerCommand{Edges: []PlayerEdge{press(settings.Interact)}}}}})
-	fecesTicks(t, restored, 179)
-	if restored.state.Feces != 5 || restored.FecesView(ctx).PendingWaste != nil {
-		t.Fatal("restored attempt charged a second station or blocked refill")
-	}
-	reset, err := owner.Reset(ctx, proposal)
-	if err != nil {
-		t.Fatal(err)
-	}
-	resetWorld, err := NewWorld(ctx, owner, manifest, reset, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if resetWorld.feces.reported || resetWorld.feces.attempt.Number != 2 {
-		t.Fatal("explicit reset did not start a new chargeable attempt")
-	}
-	if _, err = world.PrepareWaste(ctx, owner, reset, campaign.Transition{CampaignID: transition.CampaignID, Sequence: 2}); err == nil {
-		t.Fatal("stale waste candidate accepted against a new attempt")
-	}
-	if err := resetWorld.AddRefillStation(ctx, RefillStation{ID: "new-attempt", Position: position, Reporting: true}); err != nil {
-		t.Fatal(err)
-	}
-	resetWorld.state.Feces = 0
-	fecesTick(t, resetWorld, FecesCommand{Station: "new-attempt", Limb: LimbCommand{Combat: CombatCommand{Player: PlayerCommand{Edges: []PlayerEdge{press(settings.Interact)}}}}})
-	fecesTicks(t, resetWorld, 179)
-	second, err := resetWorld.PrepareWaste(ctx, owner, reset, campaign.Transition{CampaignID: transition.CampaignID, Sequence: 2})
-	if err != nil {
-		t.Fatal(err)
-	}
-	debt, err = second.Debt(ctx)
-	if err != nil || debt != 1998 || len(second.Data(ctx).Incidents) != 2 || second.Data(ctx).Incidents[1].Attempt != 2 {
-		t.Fatalf("new attempt incident: %+v %v", second.Data(ctx).Incidents, err)
-	}
-}
-
-func TestFecesWasteCertificationReplay(t *testing.T) {
-	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	active, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	active, err = owner.Accept(ctx, active, "D-HOS-SUP-01")
-	if err != nil {
-		t.Fatal(err)
-	}
-	world, err := NewWorld(ctx, owner, manifest, active, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	station := RefillStation{ID: "reporter", Position: Vector{X: centerX(world.state.Player.Bounds)}, Reporting: true}
-	if err = world.AddRefillStation(ctx, station); err != nil {
-		t.Fatal(err)
-	}
-	world.state.Feces = 0
-	fecesTick(t, world, FecesCommand{Station: station.ID, Limb: LimbCommand{Combat: CombatCommand{Player: PlayerCommand{Edges: []PlayerEdge{press(settings.Interact)}}}}})
-	fecesTicks(t, world, 179)
-	if world.FecesView(ctx).PendingWaste == nil {
-		t.Fatal("refill did not produce a waste candidate")
-	}
-	objects := make(map[content.ObjectID]content.Object)
-	for _, object := range manifest.Objects(ctx) {
-		objects[object.ID] = object
-	}
-	var certification campaign.Certification
-	for _, deed := range manifest.Deeds(ctx) {
-		if deed.Deed.ID != "D-HOS-SUP-01" {
-			continue
-		}
-		certification = campaign.Certification{Deed: deed.Deed.ID, Attempt: 1, Evidence: deed.Evidence, Trigger: deed.Trigger, HoldMilliseconds: deed.Deed.HoldMilliseconds}
-		for _, id := range deed.Deed.Objects {
-			object := objects[id]
-			if object.Deed == deed.Deed.ID {
-				certification.EvidenceObjects = append(certification.EvidenceObjects, id)
-			}
-			if object.Role == content.RoleTerminal {
-				certification.Terminal = id
-			}
-		}
-	}
-	if certification.Deed == "" || certification.Terminal == "" {
-		t.Fatal("missing certification fixture")
-	}
-	transition := campaign.Transition{
-		CampaignID:    "01234567-89ab-4cde-8fab-0123456789ab",
-		Sequence:      1,
-		Certification: &campaign.CertificationCandidate{Completed: true, Event: certification},
-	}
-	proposal, err := world.PrepareWaste(ctx, owner, active, transition)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, ok := proposal.ActiveAttempt(); ok || proposal.Credits() != 1 || len(proposal.Data(ctx).Incidents) != 1 || active.Credits() != 0 {
-		t.Fatal("combined proposal did not certify and record one incident")
-	}
-	restored, err := owner.Restore(ctx, proposal.Data(ctx))
-	if err != nil {
-		t.Fatal(err)
-	}
-	replayed, err := world.PrepareWaste(ctx, owner, restored, transition)
-	if err != nil || !reflect.DeepEqual(replayed.Data(ctx), proposal.Data(ctx)) {
-		t.Fatalf("combined retry changed committed result: %v", err)
-	}
-	changed := transition
-	changed.Death = campaign.DeathGameplay
-	changed.DeathDetail = "different operation"
-	if _, err = world.PrepareWaste(ctx, owner, restored, changed); !errors.Is(err, campaign.ErrConflict) {
-		t.Fatalf("changed retry was not rejected by campaign: %v", err)
-	}
-	changed = transition
-	changed.CampaignID = "fedcba98-7654-4321-8fed-cba987654321"
-	if _, err = world.PrepareWaste(ctx, owner, restored, changed); err == nil {
-		t.Fatal("retry with a different campaign identity succeeded")
-	}
-	next := campaign.Transition{CampaignID: transition.CampaignID, Sequence: 2}
-	if _, err = world.PrepareWaste(ctx, owner, restored, next); err == nil {
-		t.Fatal("new operation reused a candidate without its active attempt")
-	}
-	other, err := owner.Accept(ctx, restored, "D-HOS-SUP-02")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err = world.PrepareWaste(ctx, owner, other, next); err == nil {
-		t.Fatal("new operation reused a candidate for a different ticket")
 	}
 }
 

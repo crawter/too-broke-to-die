@@ -347,8 +347,8 @@ func expandCampaignIdentities(ctx context.Context, filesystem fs.FS, campaign *C
 
 	const campaignData = "content/data/campaign.json"
 	const campaignCode = "internal/tbtd/content/campaign.go"
-	const storyCode = "internal/tbtd/campaign/story.go"
-	const storyValidation = "internal/tbtd/campaign/validation.go"
+	const dialogueData = "content/data/ru-dialogue.json"
+	const interfaceData = "content/data/ru-interface.json"
 	const textData = "content/data/ru-services.json"
 	var records []CampaignIdentity
 	files := make(map[string]*FileMetadata)
@@ -474,16 +474,16 @@ func expandCampaignIdentities(ctx context.Context, filesystem fs.FS, campaign *C
 		}
 	}
 	for i := 1; i <= 12; i++ {
-		if err = add(fmt.Sprintf("NAR-%02d", i), "narrative", nil, storyCode, storyValidation); err != nil {
+		if err = add(fmt.Sprintf("NAR-%02d", i), "narrative", nil, dialogueData, interfaceData); err != nil {
 			return nil, err
 		}
 	}
 	for _, stage := range []string{"REVIEW", "CONSENT", "DEATH", "HELL", "CEREMONY", "TABLEAU"} {
-		if err = add("END-"+stage, "ending", nil, storyCode, storyValidation); err != nil {
+		if err = add("END-"+stage, "ending", nil, dialogueData, interfaceData); err != nil {
 			return nil, err
 		}
 		if stage != "REVIEW" && stage != "CONSENT" {
-			if err = add("ANC-END-"+stage, "anchor", []string{"END-" + stage}, storyCode, storyValidation); err != nil {
+			if err = add("ANC-END-"+stage, "anchor", []string{"END-" + stage}, dialogueData, interfaceData); err != nil {
 				return nil, err
 			}
 		}
@@ -734,7 +734,7 @@ func safeContentPath(path string) bool {
 
 func fingerprint(ctx context.Context, filesystem fs.FS, path string) (_ *FileMetadata, err error) {
 	defer mon.Task()(&ctx)(&err)
-	if !safeContentPath(path) && path != "THIRD-PARTY-NOTICES.txt" && path != "internal/tbtd/content/campaign.go" && path != "internal/tbtd/campaign/story.go" && path != "internal/tbtd/campaign/validation.go" {
+	if !safeContentPath(path) && path != "THIRD-PARTY-NOTICES.txt" && path != "internal/tbtd/content/campaign.go" {
 		return nil, ErrInvalid.New("unsafe path %q", path)
 	}
 	if err = ctx.Err(); err != nil {

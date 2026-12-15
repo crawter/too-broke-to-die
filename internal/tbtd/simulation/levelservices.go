@@ -50,7 +50,7 @@ func (world *World) AcknowledgeLevelService(ctx context.Context, result ServiceA
 	if world == nil || world.level == nil {
 		return fmt.Errorf("not a level service")
 	}
-	return world.AcknowledgeService(ctx, world.level.owner, world.level.manifest, nil, result)
+	return world.AcknowledgeService(ctx, world.level.owner, result)
 }
 
 // RequestRecoveryReset proposes an attempt reset at an authored safe point.
@@ -111,7 +111,6 @@ func (world *World) installLevelService(ctx context.Context) (err error) {
 			service.timed = &timed
 		}
 		world.service = service
-		world.feces.attempt = attempt
 		return nil
 	}
 	return nil
