@@ -8,14 +8,16 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
-	"os/exec"
 	"slices"
 	"time"
 
 	monkit "github.com/spacemonkeygo/monkit/v3"
 )
+
+const commandPipeBudget = 5 * time.Second
 
 var mon = monkit.Package()
 
@@ -54,6 +56,9 @@ type Result struct {
 	output   string
 	detail   string
 	at       time.Time
+	started  time.Time
+	elapsed  time.Duration
+	exitCode *int
 }
 
 // NotRun records a missing prerequisite without recording a successful execution.
@@ -79,19 +84,26 @@ func Run(ctx context.Context, revision string, track Track, directory string, co
 	if len(command) == 0 || revision == "" {
 		return result, fmt.Errorf("missing command or revision")
 	}
-	process := exec.CommandContext(ctx, command[0], command[1:]...)
+	process := newProbeCommand(ctx, command[0], command[1:]...)
 	process.Dir = directory
+	process.WaitDelay = commandPipeBudget
 	var output bytes.Buffer
 	process.Stdout, process.Stderr = &output, &output
+	started := time.Now()
 	if err = process.Start(); err != nil {
 		result.detail = err.Error()
 		return result, err
 	}
-	err = process.Wait()
+	err = errors.Join(process.Wait(), ctx.Err())
 	result = Completed(revision, track, command, err)
+	code := process.ProcessState.ExitCode()
+	result.started, result.elapsed, result.exitCode = started.UTC(), time.Since(started), &code
 	result.output = output.String()
 	return result, err
 }
+
+// Output returns the captured combined process output, without interpreting it.
+func (result Result) Output() string { return result.output }
 
 // Status returns unexecuted for a zero result.
 func (result Result) Status() Status {
@@ -113,14 +125,17 @@ func (result Result) Write(ctx context.Context, output io.Writer) (err error) {
 		return fmt.Errorf("incomplete qualification evidence")
 	}
 	record := struct {
-		Revision string    `json:"revision"`
-		Track    Track     `json:"track"`
-		Command  []string  `json:"command"`
-		Status   Status    `json:"status"`
-		Output   string    `json:"output"`
-		Detail   string    `json:"detail"`
-		At       time.Time `json:"at"`
-	}{Revision: result.revision, Track: result.track, Command: result.command, Status: result.Status(), Output: result.output, Detail: result.detail, At: result.at}
+		Revision string        `json:"revision"`
+		Track    Track         `json:"track"`
+		Command  []string      `json:"command"`
+		Status   Status        `json:"status"`
+		Output   string        `json:"output"`
+		Detail   string        `json:"detail"`
+		At       time.Time     `json:"at"`
+		Started  time.Time     `json:"started_at,omitzero"`
+		Elapsed  time.Duration `json:"elapsed_nanoseconds"`
+		ExitCode *int          `json:"exit_code"`
+	}{Revision: result.revision, Track: result.track, Command: result.command, Status: result.Status(), Output: result.output, Detail: result.detail, At: result.at, Started: result.started, Elapsed: result.elapsed, ExitCode: result.exitCode}
 
 	return json.NewEncoder(output).Encode(record)
 }

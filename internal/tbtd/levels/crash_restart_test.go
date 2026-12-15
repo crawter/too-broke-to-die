@@ -24,6 +24,12 @@ func TestCampaignCrashRestart(t *testing.T) {
 
 	playCampaign(t, route)
 
+	verifyCampaignCrashCuts(t, route)
+}
+
+func verifyCampaignCrashCuts(t *testing.T, route *Harness) {
+	t.Helper()
+
 	requests := slices.Clone(route.store.requests)
 	var preceding campaign.Snapshot
 	seen := make(map[uint64]bool)
