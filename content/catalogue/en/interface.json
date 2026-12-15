@@ -15,7 +15,7 @@
     {"id":"TXT-MENU-CONFIRM","text":"Confirm"},
     {"id":"TXT-MENU-CANCEL","text":"Cancel"},
     {"id":"TXT-MENU-RETRY","text":"Retry"},
-    {"id":"TXT-MENU-REPLAY","text":"Reread recorded evidence"},
+    {"id":"TXT-MENU-REPLAY","text":"Replay ending"},
     {"id":"TXT-MENU-END","text":"Campaign complete"},
     {"id":"TXT-MENU-NEW-WARN","text":"Start a new campaign? The current campaign has {count} saved tickets. Its files will remain, but it will no longer be active."},
     {"id":"TXT-MENU-QUIT-WARN","text":"Unsaved attempt work and your current position will be lost. Saved receipts and checkpoints remain."},

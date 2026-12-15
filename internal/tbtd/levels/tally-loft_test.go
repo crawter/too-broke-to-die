@@ -68,6 +68,8 @@ func TestTallyLoftRoute(t *testing.T) {
 	loftResume(t, route)
 	units := route.ReadScenes(ctx)
 	checkRoute(t, len(units) == 7, "saved equipment receipt did not play the fee scene")
+	checkRoute(t, units[0].Text == "WITNESSED ACT CERTIFIED. Tally Loft equipment record. Stamped interval: 120 ticks. Tolerance: +/-12 ticks. Equipment trial passed within tolerance. Fee approved, paid by Wren's cooperative. Equipment certified only; no finding about the clinic or the fire.", "receipt card claims an undisplayed measurement or changes the equipment-only result")
+	checkRoute(t, route.store.Snapshot().Data(ctx).Receipts[2].Certification.MeasuredTicks == certified.MeasuredTicks, "saved receipt lost the measured equipment interval")
 	checkRoute(t, slices.EqualFunc(units[1:6], []session.TextView{
 		{Text: "That's the fee. Check it.", Speaker: "CHR-WREN"},
 		{Text: "You put that number on my receipt.", Speaker: "CHR-SOL"},

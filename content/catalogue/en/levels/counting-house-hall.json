@@ -4,7 +4,7 @@
     {"id":"TXT-HALL-NAME","text":"Counting House Hall","ref":"counting-house-hall"},
     {"id":"TXT-HALL-GOAL","text":"Answer Hale's summons, ask for the original annex, then take the ordinary witness route to the archive. Read the dispatch before leaving; no service ticket is required.","ref":"counting-house-hall"},
     {"id":"TXT-HALL-OFFICE","text":"Ordinary office","ref":"counting-house-hall"},
-    {"id":"TXT-HALL-OFFICE-RISK","text":"Keep to the upper public walkway. An ordinary bailiff patrols the staff lane below; dropping through puts you in reach of a marked strike. The summons admits you at the far door.","ref":"counting-house-hall"},
+    {"id":"TXT-HALL-OFFICE-RISK","text":"Keep to the upper public walkway. An ordinary bailiff patrols the staff lane below; dropping through puts you in reach of a marked strike. If you drop, return left to the marked safe landing. Retrieve or regenerate there, then jump onto the low slat and up to the walkway. The summons admits you at the far door.","ref":"counting-house-hall"},
     {"id":"TXT-HALL-INTERVIEW","text":"Hale's summons","ref":"counting-house-hall"},
     {"id":"TXT-HALL-INTERVIEW-RISK","text":"Safe office. Read the offered terms without a deadline. The archive stair is through the far door; leaving the paper does not settle the claim.","ref":"counting-house-hall"},
     {"id":"TXT-HALL-DISPATCH","text":"Archive stair — witness route","ref":"counting-house-hall"},

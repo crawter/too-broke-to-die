@@ -225,6 +225,70 @@ func TestCountingHouseHallReducedLimbRoute(t *testing.T) {
 	checkHallProgress(t, route.view, 8, 8, content.LevelVault)
 }
 
+func TestCountingHouseHallStaffLaneReturn(t *testing.T) {
+	for _, test := range []struct {
+		name       string
+		sockets    []settings.Action
+		indexes    []int
+		regenerate bool
+		limbs      [4]bool
+		health     int
+	}{
+		{name: "two legs", limbs: [4]bool{true, true, true, true}, health: 100},
+		{name: "one leg", sockets: []settings.Action{settings.SelectLeftLeg}, indexes: []int{2}, limbs: [4]bool{true, true, false, true}, health: 92},
+		{name: "no legs recover first", sockets: []settings.Action{settings.SelectLeftLeg, settings.SelectRightLeg}, indexes: []int{2, 3}, regenerate: true, limbs: [4]bool{true, true, true, true}, health: 84},
+		{name: "no arms recover first", sockets: []settings.Action{settings.SelectLeftArm, settings.SelectRightArm}, indexes: []int{0, 1}, regenerate: true, limbs: [4]bool{true, true, true, true}, health: 84},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			ctx := t.Context()
+			route := newHallRoute(t)
+			route.Start(ctx)
+			route.ReadScenes(ctx)
+			for i, socket := range test.sockets {
+				loftRemove(t, route, socket, test.indexes[i])
+			}
+			before := route.store.Snapshot().Data(ctx)
+			requests := route.store.Requests()
+
+			returned := returnFromHallStaffLane(t, route, test.regenerate)
+			route.Walk(ctx, 700)
+			route.Action(ctx, session.EnterLevelSection, "hall-interview")
+
+			checkRoute(t, returned.Player.Limbs == test.limbs && returned.Player.Health == test.health, "staff-lane return changed the body or exposed safe recovery to the patrol")
+			checkRoute(t, reflect.DeepEqual(before, route.store.Snapshot().Data(ctx)) && route.store.Requests() == requests, "staff-lane recovery lost committed evidence or invented a ticket")
+			checkRoute(t, route.view.Scene.ID == "hall-current-number", "return route cannot reach Hale's interview")
+		})
+	}
+}
+
+func returnFromHallStaffLane(t *testing.T, route *Harness, regenerate bool) session.FrameViewData {
+	t.Helper()
+	ctx := t.Context()
+	for range 2 {
+		input := motion(0)
+		input.Values[2].Y = 1
+		input.Edges = []session.ActionEdge{{Action: settings.Jump, Kind: session.Released}, {Action: settings.Jump, Kind: session.Pressed}}
+		route.Step(ctx, input)
+		route.Settle(ctx)
+	}
+	checkRoute(t, route.Entity(ctx, "player").Y == 0, "drop-through did not reach the staff-lane floor")
+	if regenerate {
+		route.Action(ctx, session.RecoverLimbs, "hall-return")
+		route.Press(ctx, settings.Regenerate)
+		route.Wait(ctx, 179)
+		checkRoute(t, route.view.Player.Limbs == [4]bool{true, true, true, true} && len(stairsLoose(route.view)) == 0, "staff-lane landing cannot recover the reduced body")
+	}
+
+	route.Press(ctx, settings.Jump)
+	route.Settle(ctx)
+	checkRoute(t, route.Entity(ctx, "player").Y == 76, "staff lane has no reachable return slat")
+	route.Press(ctx, settings.Jump)
+	route.Settle(ctx)
+
+	checkRoute(t, route.Entity(ctx, "player").Y == 148, "return slat does not lead back to the public walkway")
+	return route.view
+}
+
 func playHallOffice(t *testing.T, route *Harness) {
 	t.Helper()
 	ctx := t.Context()

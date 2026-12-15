@@ -24,8 +24,26 @@ const (
 
 func TestBrassStairsRoute(t *testing.T) {
 	route := stairsRoute(t)
+
+	proposal := playStairsRoute(t, route)
+
+	checkRoute(t, proposal.Level == content.LevelTallyLoft && proposal.Anchor == "loft-start" && len(proposal.Checkpoints) == 2 && proposal.Checkpoints[1].ID == content.CheckpointBrassStairs, "stairs exit did not propose its canonical destination")
+	checkRoute(t, route.view.Progress.Level == content.LevelTallyLoft && len(route.view.Progress.Receipts) == 2, "crossing did not publish the saved exit")
+}
+
+func playStairsRoute(t *testing.T, route *Harness) campaign.State {
+	t.Helper()
+	playStairsWrit(t, route)
+	playStairsDepositProof(t, route)
+	saveStairsDeposit(t, route)
+	readStairsEvidenceAndReplay(t, route)
+
+	return crossStairsCart(t, route)
+}
+
+func playStairsWrit(t *testing.T, route *Harness) {
+	t.Helper()
 	ctx := t.Context()
-	units := route.ReadScenes(ctx)
 	want := []session.TextView{
 		{Text: "Varga? The Concern wants you at a hearing.", Speaker: "CHR-ROOK"},
 		{Text: "Send me the date.", Speaker: "CHR-SOL"},
@@ -33,6 +51,9 @@ func TestBrassStairsRoute(t *testing.T) {
 		{Text: "It says hearing. Not examination.", Speaker: "CHR-SOL"},
 		{Text: "Take it up with them.", Speaker: "CHR-ROOK"},
 	}
+
+	units := route.ReadScenes(ctx)
+
 	checkRoute(t, len(units) == 8 && slices.EqualFunc(units[:5], want, sameSpokenText), "writ dialogue differs from the screenplay")
 	checkRoute(t, units[6].Text == "Rook steps down. Her left graft leg is pale; her right leg is dark." && units[7].Kind == content.UnitCaption, "Rook's unexplained leg or bailiff call is absent")
 	checkRoute(t, route.Entity(ctx, "stairs-rook-writ").Y == 0 && route.Entity(ctx, "stairs-bailiff").Kind == "enemy", "writ actors are not staged")
@@ -52,6 +73,12 @@ func TestBrassStairsRoute(t *testing.T) {
 	route.Action(ctx, session.EnterLevelSection, "stairs-work")
 	units = route.ReadScenes(ctx)
 	checkRoute(t, len(units) == 0 && route.view.State == session.StateActive, "work order appeared before using the public terminal")
+}
+
+func playStairsDepositProof(t *testing.T, route *Harness) {
+	t.Helper()
+	ctx := t.Context()
+
 	stairsAccept(t, route)
 	stairsSeat(t, route, 310, session.Point{X: 1})
 	stairsRefusal(t, route.view)
@@ -65,6 +92,11 @@ func TestBrassStairsRoute(t *testing.T) {
 	route.Frame(ctx, session.FrameInput{Edges: []session.ActionEdge{{Action: settings.Interact, Kind: session.Released}}})
 	route.Walk(ctx, 760)
 	route.Hold(ctx)
+}
+
+func saveStairsDeposit(t *testing.T, route *Harness) {
+	t.Helper()
+	ctx := t.Context()
 	before := stairsLoose(route.view)
 
 	route.Action(ctx, session.CertifyRequest, "")
@@ -86,8 +118,14 @@ func TestBrassStairsRoute(t *testing.T) {
 
 	checkRoute(t, len(view.Progress.Receipts) == 2 && view.Progress.Receipts[1].Deed == content.TaskDepositStairs && view.Progress.Receipts[1].Text == stairsReceipt, "saved fee receipt lost its payer, work or approved fee")
 	checkRoute(t, view.Player.RejectionCode == "" && !slices.Contains(view.StateKeys, content.StateProtected), "exact proof acknowledgment did not release RF-12")
+}
+
+func readStairsEvidenceAndReplay(t *testing.T, route *Harness) {
+	t.Helper()
+	ctx := t.Context()
+
 	route.Action(ctx, "resume", "")
-	units = route.ReadScenes(ctx)
+	units := route.ReadScenes(ctx)
 	checkRoute(t, len(units) == 3 && units[0].Text == stairsReceipt && units[1].Evidence == content.Evidence03, "saved receipt did not safely present K3")
 	checkRoute(t, route.view.State == session.StateActive, "saved receipt replayed the completed terminal hold")
 	route.Press(ctx, settings.Regenerate)
@@ -101,7 +139,7 @@ func TestBrassStairsRoute(t *testing.T) {
 	units = route.ReadScenes(ctx)
 	checkRoute(t, slices.Equal(stairsEvidence(units), []content.EvidenceID{content.Evidence03, content.Evidence04}), "K3/K4 cannot be reread in order")
 	route.Action(ctx, session.RecordObservation, string(content.ObservationBrassStairs))
-	view = route.Reply(ctx, SaveExactly)
+	view := route.Reply(ctx, SaveExactly)
 	checkRoute(t, len(view.Progress.Observations) == 2 && slices.Equal(view.Progress.Observations[1].Evidence, []content.EvidenceID{content.Evidence03, content.Evidence04}), "ordered inspection was not saved")
 	if route.view.State == session.StatePause {
 		route.Action(ctx, "resume", "")
@@ -121,9 +159,15 @@ func TestBrassStairsRoute(t *testing.T) {
 	replayed.Action(ctx, session.SkipLevelScene, "")
 	replayed.Action(ctx, session.SkipLevelScene, "")
 	checkRoute(t, replayed.store.Requests() == requests, "rereading rewrote progress")
+}
+
+func crossStairsCart(t *testing.T, route *Harness) campaign.State {
+	t.Helper()
+	ctx := t.Context()
+
 	route.Walk(ctx, 980)
 	route.Action(ctx, session.EnterLevelSection, "stairs-crossing")
-	units = route.ReadScenes(ctx)
+	units := route.ReadScenes(ctx)
 	checkRoute(t, len(units) == 2 && routeMarker(ctx, t, route.view, "stairs-cart-stop").Key == content.StateSaved, "static cart release is not visible through saved route state")
 	route.Walk(ctx, 470)
 	stairsUntil(t, route, motion(0), func(view session.FrameViewData) bool {
@@ -132,7 +176,7 @@ func TestBrassStairsRoute(t *testing.T) {
 	stairsUntil(t, route, motion(0), func(view session.FrameViewData) bool {
 		return routeMarker(ctx, t, view, "hazard-stairs-crossing-00").Key == content.StateActive
 	})
-	health = route.view.Player.Health
+	health := route.view.Player.Health
 	stairsUntil(t, route, motion(0), func(view session.FrameViewData) bool {
 		return routeMarker(ctx, t, view, "hazard-stairs-crossing-00").Key == content.StateWaiting
 	})
@@ -140,9 +184,9 @@ func TestBrassStairsRoute(t *testing.T) {
 	checkRoute(t, route.view.Player.Health == health, "readable safe cart window damaged the player")
 	stairsUntil(t, route, motion(1), func(view session.FrameViewData) bool { return view.Save == session.SavePending })
 	proposal := route.store.Last().Proposal.Data(ctx)
-	checkRoute(t, proposal.Level == content.LevelTallyLoft && proposal.Anchor == "loft-start" && len(proposal.Checkpoints) == 2 && proposal.Checkpoints[1].ID == content.CheckpointBrassStairs, "stairs exit did not propose its canonical destination")
 	route.Reply(ctx, SaveExactly)
-	checkRoute(t, route.view.Progress.Level == content.LevelTallyLoft && len(route.view.Progress.Receipts) == 2, "crossing did not publish the saved exit")
+
+	return proposal
 }
 
 func TestBrassStairsExitCommitsInspectedEvidence(t *testing.T) {

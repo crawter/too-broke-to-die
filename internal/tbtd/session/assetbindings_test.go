@@ -21,7 +21,7 @@ func TestLanternQuayPublishedObjectAssetBindings(t *testing.T) {
 		objects map[string]string
 	}{
 		{name: "dock", anchor: "quay-start", objects: map[string]string{
-			"quay-worker": "char-quay-worker", "quay-steady-crate": "item-crate-sealed", "quay-freight-strap": "item-crate-sealed",
+			"quay-worker": "char-quay-worker", "quay-steady-crate": "item-crate-sealed", "quay-freight-strap": "",
 		}},
 		{name: "freight", anchor: "quay-work", objects: map[string]string{
 			"quay-guard": "char-bailiff-core", "quay-clerk": "char-hall-clerk", "quay-crate": "item-crate-sealed",
@@ -77,7 +77,11 @@ func TestLanternQuayPublishedObjectAssetBindings(t *testing.T) {
 					continue
 				}
 				id, proxy, ok := bindings.ResolveAsset("level-lantern-quay", marker.TextID)
-				if !ok || !proxy {
+				if marker.ID == "quay-freight-strap:object" {
+					if ok || proxy || id != "" || marker.Bounds.Height != 2 || marker.Bounds.Width <= marker.Bounds.Height {
+						t.Errorf("tutorial strap must remain an unbound drawn line: %+v (%q, %v, %v)", marker, id, proxy, ok)
+					}
+				} else if !ok || !proxy {
 					t.Errorf("published object key %s is not proxy-bound: (%q, %v, %v)", marker.TextID, id, proxy, ok)
 				}
 				for object, expected := range test.objects {

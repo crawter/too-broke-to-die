@@ -408,6 +408,9 @@ func TestAssetTransformedStatesAndDisclosure(t *testing.T) {
 		{group: "level-tally-loft", key: "TXT-STATE-FOLLOWING"},
 		{group: "shared", key: "ART-WORLD-BACKDROP"},
 		{group: "level-vault", key: "ART-DOCUMENT-DECLARATION"},
+		{group: "level-lantern-quay", key: "TXT-LANTERN-QUAY-STRAP"},
+		{group: "level-pier-nine", key: PresentationID(StateRefuge)},
+		{group: "level-counting-house-gate", key: PresentationID(StateRefuge)},
 	} {
 		id, proxy, ok := table.ResolveAsset(test.group, test.key)
 		if id != "" || proxy || ok {
@@ -536,6 +539,82 @@ func TestScopedOnlyAssetBinding(t *testing.T) {
 	manifest.Records[0].Bindings = []string{"vault", "vault"}
 	if _, err := NewAssetBindings(t.Context(), manifest); !ErrInvalid.Has(err) {
 		t.Fatalf("duplicate scope with only scoped keys accepted: %v", err)
+	}
+}
+
+func TestAssetCompositionValidation(t *testing.T) {
+	for _, test := range []struct {
+		name      string
+		rigKeys   []PresentationID
+		hookKeys  []PresentationID
+		hookScope string
+		valid     bool
+	}{
+		{name: "both parts", rigKeys: []PresentationID{"ART-OBJECT-ROOK-WINDED"}, hookKeys: []PresentationID{"ART-OBJECT-ROOK-HOOK-RESTING"}, hookScope: "counting-house-gate", valid: true},
+		{name: "missing rig", rigKeys: []PresentationID{"ART-OBJECT-OTHER"}, hookKeys: []PresentationID{"ART-OBJECT-ROOK-HOOK-RESTING"}, hookScope: "counting-house-gate", valid: false},
+		{name: "missing hook", rigKeys: []PresentationID{"ART-OBJECT-ROOK-WINDED"}, hookKeys: []PresentationID{"ART-OBJECT-OTHER"}, hookScope: "counting-house-gate", valid: false},
+		{name: "hook outside scope", rigKeys: []PresentationID{"ART-OBJECT-ROOK-WINDED"}, hookKeys: []PresentationID{"ART-OBJECT-ROOK-HOOK-RESTING"}, hookScope: "pier-nine", valid: false},
+		{name: "wrong primary", rigKeys: []PresentationID{"ART-OBJECT-OTHER"}, hookKeys: []PresentationID{"ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING"}, hookScope: "counting-house-gate", valid: false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			rig := VisualRecord{
+				ID: "fixture-rig", Status: AssetProxy, Keys: test.rigKeys,
+				ScopedKeys: []visualScopedKey{{Scope: "counting-house-gate", Key: "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"}},
+			}
+			hook := VisualRecord{ID: "fixture-hook", Status: AssetProxy, Keys: test.hookKeys}
+			manifest := &Manifest{Records: []ManifestRecord{
+				{ID: rig.ID, Status: AssetProxy, Bindings: []string{"counting-house-gate"}, LoadGroup: "level-counting-house-gate", Visual: &rig},
+				{ID: hook.ID, Status: AssetProxy, Bindings: []string{test.hookScope}, LoadGroup: "level-" + test.hookScope, Visual: &hook},
+			}}
+
+			_, err := NewAssetBindings(t.Context(), manifest)
+
+			if test.valid {
+				if err != nil {
+					t.Fatal(err)
+				}
+			} else if !ErrInvalid.Has(err) {
+				t.Fatalf("invalid composition accepted: %v", err)
+			}
+		})
+	}
+}
+
+func TestAssetCompositionIsolation(t *testing.T) {
+	manifest := generated(t, isolatedManifestInputs(t))
+
+	table, err := NewAssetBindings(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parts := table.ResolveAssetParts("level-counting-house-gate", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED")
+
+	if !slices.Equal(parts, []PresentationID{"ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING"}) {
+		t.Fatalf("composition omitted its independently bound art: %v", parts)
+	}
+	parts[0] = "ART-OBJECT-RETURNED"
+	if got := table.ResolveAssetParts("level-counting-house-gate", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"); !slices.Equal(got, []PresentationID{"ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING"}) {
+		t.Fatalf("lookup exposed table storage: %v", got)
+	}
+	for _, bindings := range []*AssetBindings{nil, {}, table} {
+		if got := bindings.ResolveAssetParts("unknown", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"); len(got) != 0 {
+			t.Fatalf("unknown group acquired a composition: %v", got)
+		}
+		if got := bindings.ResolveAssetParts("level-pier-nine", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"); len(got) != 0 {
+			t.Fatalf("scoped composition escaped its level: %v", got)
+		}
+	}
+}
+
+func TestVisualScopedKeyRejectsCompositionField(t *testing.T) {
+	inputs := fstest.MapFS{
+		"content/catalogue/visuals.json": {Data: []byte(`{"schema_version":1,"records":[{"ID":"ART-FIXTURE","Kind":"prop","Direction":"Synthetic visual.","ScopedKeys":[{"scope":"counting-house-gate","key":"TXT-COUNTING-HOUSE-GATE-ROOK-WINDED","parts":["ART-OBJECT-ROOK-WINDED","ART-OBJECT-ROOK-HOOK-RESTING"]}]}]}`)},
+	}
+
+	_, err := LoadVisualAssets(t.Context(), inputs)
+
+	if !ErrInvalid.Has(err) {
+		t.Fatalf("serialized composition changed the visual schema: %v", err)
 	}
 }
 

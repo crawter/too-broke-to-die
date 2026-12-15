@@ -12,6 +12,8 @@
     {"id":"TXT-COUNTING-HOUSE-GATE-CLERK","text":"Settlement clerk","ref":"counting-house-gate"},
     {"id":"TXT-COUNTING-HOUSE-GATE-REFILL","text":"Tally-weight chest — hold Interact to refill all five weights before the arena.","ref":"counting-house-gate"},
     {"id":"TXT-COUNTING-HOUSE-GATE-ROOK","text":"Marguerite Rook","ref":"counting-house-gate"},
+    {"id":"TXT-COUNTING-HOUSE-GATE-ROOK-WINDED","text":"Rook sits winded, the writ still in her hand.","ref":"counting-house-gate"},
+    {"id":"TXT-COUNTING-HOUSE-GATE-HOOK-RESTING","text":"Rook's hook lies out of her reach.","ref":"counting-house-gate"},
     {"id":"TXT-COUNTING-HOUSE-GATE-RELAY","text":"Marked restraint relay — a strike or thrown graft cuts it. A distracting tally weight does not.","ref":"counting-house-gate"},
     {"id":"TXT-COUNTING-HOUSE-GATE-ARENA-EXIT","text":"Passage entry — opens only on Rook's saved defeat.","ref":"counting-house-gate"},
     {"id":"TXT-COUNTING-HOUSE-GATE-ANSEL","text":"Ansel waits at the Passage entry. He follows only during the accepted Passage, after the grille is latched.","ref":"counting-house-gate"},

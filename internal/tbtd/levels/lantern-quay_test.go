@@ -17,9 +17,30 @@ import (
 var _ content.TextResolver = omittedQuayText{}
 
 func TestLanternQuayRoute(t *testing.T) {
+	const (
+		interactionReach = 48
+		playerWidth      = 28
+	)
+	ctx := t.Context()
 	filesystem := os.DirFS("../../..")
+	set, err := content.LoadLevels(ctx, filesystem)
+	if err != nil {
+		t.Fatal(err)
+	}
+	index := slices.IndexFunc(set.Levels, func(document content.LevelDocument) bool { return document.Level.ID == content.LevelLanternQuay })
+	checkRoute(t, index >= 0, "Lantern Quay is missing")
+	objects := set.Levels[index].Level.Objects
+	clerkIndex := slices.IndexFunc(objects, func(object content.LevelObject) bool { return object.ID == "quay-clerk" })
+	terminalIndex := slices.IndexFunc(objects, func(object content.LevelObject) bool { return object.ID == "quay-terminal" })
+	checkRoute(t, clerkIndex >= 0 && terminalIndex >= 0, "Freight clerk or terminal is missing")
 
-	RunLanternQuay(t.Context(), t, filesystem)
+	RunLanternQuay(ctx, t, filesystem)
+
+	// Disjoint target ranges keep the NPC priority from masking a terminal hold,
+	// including when a returning body coasts before settling.
+	clerk, terminal := objects[clerkIndex], objects[terminalIndex]
+	gap := terminal.Bounds.X - clerk.Bounds.X - clerk.Bounds.Width
+	checkRoute(t, gap > 2*interactionReach+playerWidth, "clerk and terminal can both be in reach of the grounded player")
 }
 
 func TestLanternQuayAuthoredData(t *testing.T) {
@@ -54,6 +75,15 @@ func TestLanternQuayAuthoredData(t *testing.T) {
 	if len(quay.Level.Sections[0].Enemies) != 0 || len(quay.Level.Sections[2].Enemies) != 0 || len(quay.Level.Sections[1].Enemies) != 1 {
 		t.Fatal("ordinary combat is not isolated from the safe opening and inspection")
 	}
+	freight := quay.Level.Sections[1]
+	clerkIndex := slices.IndexFunc(quay.Level.Objects, func(object content.LevelObject) bool { return object.ID == "quay-clerk" })
+	checkRoute(t, clerkIndex >= 0, "Freight clerk object is missing")
+	clerk := quay.Level.Objects[clerkIndex]
+	placementIndex := slices.IndexFunc(freight.Placements, func(placement content.ActorPlacement) bool { return placement.Actor == clerk.ID })
+	checkRoute(t, placementIndex >= 0, "Freight clerk placement is missing")
+	placement := freight.Placements[placementIndex]
+	checkRoute(t, clerk.Section == freight.ID && clerk.Position == placement.Position && clerk.Bounds.Y == clerk.Position.Y, "Freight clerk geometry and placement disagree")
+	checkRoute(t, clerk.Bounds.Y == freight.Geometry.Floor.Y+freight.Geometry.Floor.Height && clerk.Bounds.X >= freight.Geometry.Floor.X && clerk.Bounds.X+clerk.Bounds.Width <= freight.Geometry.Floor.X+freight.Geometry.Floor.Width, "Freight clerk does not stand on the visible deck")
 	if err = set.Validate(content.Complete, text); err == nil {
 		t.Fatal("one authored level was accepted as a complete campaign")
 	}
