@@ -941,6 +941,83 @@ func TestProxyMetadataIsolation(t *testing.T) {
 	}
 }
 
+func TestEmptyFontRegisterModes(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		mode    content.VerifyMode
+		fail    string
+		records []content.ManifestRecord
+		pass    bool
+	}{
+		{name: "development", mode: content.VerifyDevelopmentProxy, pass: true},
+		{name: "release", mode: content.VerifyRelease},
+		{name: "unavailable built-in font", mode: content.VerifyDevelopmentProxy, fail: "default-font"},
+		{name: "partial inventory", mode: content.VerifyDevelopmentProxy, records: []content.ManifestRecord{{ID: "FONT-NOTO-REGULAR", Kind: "font", LoadGroup: "shared", Status: content.AssetProxy, Font: &content.FontRequirement{Family: "Noto Sans", Weight: "Regular"}}}},
+		{name: "wrong record kind", mode: content.VerifyDevelopmentProxy, records: []content.ManifestRecord{{ID: "FONT-NOTO-REGULAR", Kind: "visual", LoadGroup: "shared", Status: content.AssetProxy}}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			native := &fakeNative{fail: test.fail}
+
+			cache, err := newCache(t.Context(), fstest.MapFS{}, test.records, func() uint64 { return 1 }, nil, native, test.mode)
+
+			if (err == nil) != test.pass {
+				t.Fatalf("empty font register: %v; want pass %v", err, test.pass)
+			}
+			if cache != nil {
+				t.Cleanup(func() {
+					if err := cache.Close(t.Context()); err != nil {
+						t.Error(err)
+					}
+				})
+				if len(cache.records) != 0 {
+					t.Fatal("fallback synthesized manifest records")
+				}
+				for _, id := range []string{"FONT-NOTO-REGULAR", "FONT-NOTO-SEMIBOLD", "FONT-NOTO-BOLD"} {
+					font, err := cache.Font(t.Context(), id)
+					if err != nil || font.Texture.ID != 1000 {
+						t.Fatalf("built-in face unavailable: %+v: %v", font, err)
+					}
+					status, err := cache.Status(t.Context(), id)
+					if err != nil || status != content.AssetProxy {
+						t.Fatalf("fallback not marked proxy: %q: %v", status, err)
+					}
+				}
+				if err := cache.Close(t.Context()); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if len(native.unloads) != 0 || native.fontLoads != 0 {
+				t.Fatal("built-in font was loaded as owned media or unloaded")
+			}
+		})
+	}
+}
+
+func TestGlyphInventoryIndependentOfManifest(t *testing.T) {
+	files := fstest.MapFS{
+		"content/catalogue/en/interface.json":           &fstest.MapFile{Data: []byte(`{"entries":[{"text":"Saving\u2026"}]}`)},
+		"content/catalogue/en/levels/lantern-quay.json": &fstest.MapFile{Data: []byte(`{"entries":[{"text":"Freight \u2014 Lantern Quay"}]}`)},
+	}
+
+	glyphs, err := glyphInventory(t.Context(), files, &content.Manifest{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !slices.Contains(glyphs, '\u2026') || !slices.Contains(glyphs, '\u2014') {
+		t.Fatal("English catalogue glyphs still require manifest text records")
+	}
+	files["content/catalogue/en/interface.json"] = &fstest.MapFile{Data: []byte("{")}
+	if _, err := glyphInventory(t.Context(), files, &content.Manifest{}, nil); !content.ErrInvalid.Has(err) {
+		t.Fatalf("invalid English catalogue accepted: %v", err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := glyphInventory(ctx, files, &content.Manifest{}, nil); !errors.Is(err, context.Canceled) {
+		t.Fatalf("catalogue glyph discovery lost cancellation: %v", err)
+	}
+}
+
 func TestProductionDefaultsToRelease(t *testing.T) {
 	root, err := os.OpenRoot("../../../..")
 	if err != nil {

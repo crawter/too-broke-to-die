@@ -14,6 +14,8 @@ import (
 	"strings"
 )
 
+const assetRegisterSchemaVersion = 1
+
 // ErrFinalMediaMissing distinguishes an undelivered export from invalid content.
 var ErrFinalMediaMissing = errors.New("required final visual media is missing")
 
@@ -37,19 +39,6 @@ type VisualTechnical struct {
 	SourceFormat             string
 	ReferenceCharacterWidth  int
 	ReferenceCharacterHeight int
-}
-
-// TableauRequirement makes the final composition mandatory independently of
-// artwork and avoids treating an optional fire vignette as the ending.
-type TableauRequirement struct {
-	AspectWidth                  int
-	AspectHeight                 int
-	WingMinimumQuarter           bool
-	RibbonAndMinisterLowerCenter bool
-	BossesFlankMinister          bool
-	FlamesCrossWingWindows       bool
-	NinaEvacuatesOpposite        bool
-	ClosingTextClearUpperBand    bool
 }
 
 // AnimationMarker names a semantic simulation event. Timing is "milliseconds",
@@ -110,9 +99,8 @@ type VisualRecord struct {
 	States             []string
 	Palette            []string
 	Technical          VisualTechnical
-	Animation          *AnimationRequirement
-	Effect             *EffectRequirement
-	Tableau            *TableauRequirement
+	Animation          *AnimationRequirement `json:"Animation,omitempty"`
+	Effect             *EffectRequirement    `json:"Effect,omitempty"`
 	FinalExportPresent bool
 }
 
@@ -121,115 +109,27 @@ type VisualAssets struct {
 	records []VisualRecord
 }
 
-type visualCharacter struct {
-	Code      string `json:"code"`
-	Direction string `json:"direction"`
+type visualRegister struct {
+	SchemaVersion int            `json:"schema_version"`
+	Records       []VisualRecord `json:"records"`
 }
 
-type visualEnemy struct {
-	Institution string `json:"institution"`
-	Melee       string `json:"melee"`
-	Ranged      string `json:"ranged"`
-}
-
-type characterRegister struct {
-	SchemaVersion   int               `json:"schema_version"`
-	Principals      []visualCharacter `json:"principals"`
-	EnemySets       []visualEnemy     `json:"enemy_sets"`
-	Expressions     []string          `json:"expressions"`
-	CrowdHeads      int               `json:"crowd_heads"`
-	CrowdTorsos     int               `json:"crowd_torsos"`
-	CrowdActivities int               `json:"crowd_activities"`
-}
-
-type visualInstitution struct {
-	Code      string   `json:"code"`
-	Palette   []string `json:"palette"`
-	Direction string   `json:"direction"`
-}
-
-type visualFamily struct {
-	ID        string   `json:"id"`
-	Direction string   `json:"direction"`
-	Roles     []string `json:"roles"`
-	States    []string `json:"states"`
-}
-
-type environmentRegister struct {
-	SchemaVersion   int                 `json:"schema_version"`
-	Institutions    []visualInstitution `json:"institutions"`
-	Families        []visualFamily      `json:"families"`
-	EmergencyStates []string            `json:"emergency_states"`
-	Prologue        []string            `json:"prologue"`
-	Endings         []string            `json:"endings"`
-	Tableau         string              `json:"tableau"`
-}
-
-type visualClip struct {
-	State         string   `json:"state"`
-	Poses         int      `json:"poses"`
-	DurationMS    int      `json:"duration_ms"`
-	Direction     string   `json:"direction"`
-	Markers       []string `json:"markers"`
-	Interruptions []string `json:"interruptions"`
-}
-
-type animationRegister struct {
-	SchemaVersion int          `json:"schema_version"`
-	Player        []visualClip `json:"player"`
-	EnemyStates   []string     `json:"enemy_states"`
-	RescueStates  []string     `json:"rescue_states"`
-	BossPhases    []string     `json:"boss_phases"`
-	Sockets       []string     `json:"sockets"`
-}
-
-type interfaceRegister struct {
-	SchemaVersion int      `json:"schema_version"`
-	HUD           []string `json:"hud"`
-	Menus         []string `json:"menus"`
-	Ledger        []string `json:"ledger"`
-	Recovery      []string `json:"recovery"`
-	Markers       []string `json:"markers"`
-	Effects       []string `json:"effects"`
-	Signs         []string `json:"signs"`
-}
-
-// LoadVisualAssets reads the authored registers and expands them against the
-// validated campaign and Russian text. Missing external exports are valid
-// production requirements; malformed input and dangling references are errors.
-func LoadVisualAssets(ctx context.Context, filesystem fs.FS, campaign *Campaign, text *RussianText) (_ *VisualAssets, err error) {
+// LoadVisualAssets reads independent authored visual requirements. An empty
+// register is valid production input, not evidence of delivered artwork.
+func LoadVisualAssets(ctx context.Context, filesystem fs.FS) (_ *VisualAssets, err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	if campaign == nil || text == nil {
-		return nil, ErrInvalid.New("visual register requires campaign and Russian text")
+	if filesystem == nil {
+		return nil, ErrInvalid.New("missing visual filesystem")
 	}
-	if len(campaign.Deeds(ctx)) != 100 || len(campaign.Batches(ctx)) != 16 {
-		return nil, ErrInvalid.New("visual register requires the complete campaign")
+	var register visualRegister
+	if err = readLevelDocument(ctx, filesystem, "content/catalogue/visuals.json", &register); err != nil {
+		return nil, err
 	}
-	var characters characterRegister
-	var environments environmentRegister
-	var animations animationRegister
-	var ui interfaceRegister
-	for _, document := range []struct {
-		path   string
-		target any
-	}{
-		{"content/catalogue/characters.json", &characters},
-		{"content/catalogue/environments.json", &environments},
-		{"content/catalogue/animations.json", &animations},
-		{"content/catalogue/interface.json", &ui},
-	} {
-		if err = readCampaignDocument(ctx, filesystem, document.path, document.target); err != nil {
-			return nil, err
-		}
+	if register.SchemaVersion != assetRegisterSchemaVersion || register.Records == nil {
+		return nil, ErrInvalid.New("invalid visual register")
 	}
-	if err = validateVisualSources(ctx, characters, environments, animations, ui); err != nil {
-		return nil, ErrInvalid.Wrap(err)
-	}
-	records, err := expandVisualSources(ctx, characters, environments, animations, ui, campaign, text)
-	if err != nil {
-		return nil, ErrInvalid.Wrap(err)
-	}
+	records := register.Records
 	sort.Slice(records, func(i, j int) bool { return records[i].ID < records[j].ID })
 	for i, record := range records {
 		if !validPresentationID(record.ID) || record.Kind == "" || strings.TrimSpace(record.Direction) == "" || (i > 0 && records[i-1].ID == record.ID) {
@@ -250,10 +150,19 @@ func LoadVisualAssets(ctx context.Context, filesystem fs.FS, campaign *Campaign,
 			return nil, ErrInvalid.New("%s: invalid effect limits", record.ID)
 		}
 	}
-	if err = validateVisualBindings(ctx, records, campaign, text); err != nil {
-		return nil, ErrInvalid.Wrap(err)
-	}
 	return &VisualAssets{records: records}, nil
+}
+
+func validVisualPalette(colors []string) bool {
+	if len(colors) != 4 {
+		return false
+	}
+	for _, color := range colors {
+		if len(color) != 7 || color[0] != '#' || strings.Trim(color[1:], "0123456789ABCDEFabcdef") != "" {
+			return false
+		}
+	}
+	return true
 }
 
 func validEffectRequirement(effect *EffectRequirement) bool {
@@ -341,10 +250,6 @@ func copyVisual(record VisualRecord) VisualRecord {
 		effect := *record.Effect
 		record.Effect = &effect
 	}
-	if record.Tableau != nil {
-		tableau := *record.Tableau
-		record.Tableau = &tableau
-	}
 	return record
 }
 
@@ -374,24 +279,13 @@ func (assets *VisualAssets) Record(id string) (VisualRecord, bool) {
 // perceptual qualification, even after a future media handoff.
 func (assets *VisualAssets) RequireFinalMedia(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
+	if len(assets.records) == 0 {
+		return fmt.Errorf("empty visual inventory: %w", ErrFinalMediaMissing)
+	}
 	for _, record := range assets.records {
 		if !record.FinalExportPresent {
 			return fmt.Errorf("%s: %w", record.ID, ErrFinalMediaMissing)
 		}
 	}
 	return nil
-}
-
-func visualBase(id, kind, direction string, bindings ...string) VisualRecord {
-	return VisualRecord{
-		ID: id, Kind: kind, Direction: direction, Bindings: bindings,
-		Technical: VisualTechnical{SourceScale: 2, SourceFormat: "editable layered source", ExportFormat: "RGBA PNG", ColorSpace: "sRGB", AtlasMax: 2048, Padding: 4, Extrusion: 4, CollisionOverlayPreview: true, EditableLayers: true},
-	}
-}
-
-func addUnique(values []string, value string) []string {
-	if value != "" && !slices.Contains(values, value) {
-		return append(values, value)
-	}
-	return values
 }

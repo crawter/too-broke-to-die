@@ -55,19 +55,21 @@ func TestVerifyManifestModesAndBytes(t *testing.T) {
 
 func TestVerifyManifestProxyRefusal(t *testing.T) {
 	inputs := isolatedManifestInputs(t)
+	putJSON(t, inputs, "content/catalogue/visuals.json", visualRegister{SchemaVersion: 1, Records: []VisualRecord{visualRequirement()}})
 	manifest := generated(t, inputs)
 	data, err := ManifestBytes(t.Context(), manifest)
 	if err != nil {
 		t.Fatal(err)
 	}
 	before := bytes.Clone(data)
+	inputs["content/manifest.json"] = &fstest.MapFile{Data: bytes.Clone(data), Mode: 0444}
 
 	err = VerifyManifest(t.Context(), inputs, data, VerifyRelease)
 
 	if !errors.Is(err, ErrFinalMediaMissing) {
 		t.Fatalf("release did not identify proxy runtime delivery: %v", err)
 	}
-	if !bytes.Equal(before, data) {
+	if !bytes.Equal(before, data) || !bytes.Equal(before, inputs["content/manifest.json"].Data) {
 		t.Fatal("proxy refusal changed committed bytes")
 	}
 }
@@ -90,13 +92,14 @@ func TestVerifyManifestFinalDelivery(t *testing.T) {
 		t.Fatal(err)
 	}
 	before := bytes.Clone(data)
+	filesystem.files["content/manifest.json"] = &fstest.MapFile{Data: bytes.Clone(data), Mode: 0444}
 
 	err = VerifyManifest(t.Context(), filesystem, data, VerifyRelease)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if !bytes.Equal(before, data) {
+	if !bytes.Equal(before, data) || !bytes.Equal(before, filesystem.files["content/manifest.json"].Data) {
 		t.Fatal("release verification changed bytes")
 	}
 	// Missing font bytes are represented honestly in a freshly generated inventory,
@@ -108,10 +111,11 @@ func TestVerifyManifestFinalDelivery(t *testing.T) {
 		t.Fatal(err)
 	}
 	missingBefore := bytes.Clone(missingBytes)
+	filesystem.files["content/manifest.json"] = &fstest.MapFile{Data: bytes.Clone(missingBytes), Mode: 0444}
 
 	err = VerifyManifest(t.Context(), filesystem, missingBytes, VerifyRelease)
 
-	if !errors.Is(err, ErrFinalMediaMissing) || !bytes.Equal(missingBefore, missingBytes) {
+	if !errors.Is(err, ErrFinalMediaMissing) || !bytes.Equal(missingBefore, missingBytes) || !bytes.Equal(missingBefore, filesystem.files["content/manifest.json"].Data) {
 		t.Fatalf("missing final export: %v; bytes must remain unchanged", err)
 	}
 }
@@ -193,10 +197,11 @@ func TestVerifyManifestInvalidExportIsNotStaleness(t *testing.T) {
 		t.Fatal(err)
 	}
 	before := bytes.Clone(data)
+	filesystem.files["content/manifest.json"] = &fstest.MapFile{Data: bytes.Clone(data), Mode: 0444}
 
 	err = VerifyManifest(t.Context(), filesystem, data, VerifyRelease)
 
-	if !ErrInvalid.Has(err) || !bytes.Equal(before, data) {
+	if !ErrInvalid.Has(err) || !bytes.Equal(before, data) || !bytes.Equal(before, filesystem.files["content/manifest.json"].Data) {
 		t.Fatalf("invalid final export: %v; bytes must remain unchanged", err)
 	}
 	// Generation itself validates media before comparing any committed bytes.

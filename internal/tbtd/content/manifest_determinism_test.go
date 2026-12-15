@@ -73,6 +73,42 @@ func TestLevelDataIsNotManifestInput(t *testing.T) {
 	}
 }
 
+func TestManifestReducedInputs(t *testing.T) {
+	inputs := isolatedManifestInputs(t)
+
+	manifest, err := GenerateManifest(t.Context(), inputs)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(inputs) != 4 || len(manifest.Campaign) != 0 || len(manifest.Records) != 0 {
+		t.Fatal("generation depends on more than the four empty media and provenance registers")
+	}
+}
+
+func TestManifestAuthoredOrdering(t *testing.T) {
+	files := manifestFS()
+	first := visualRequirement()
+	first.ID = "ART-FIRST"
+	second := visualRequirement()
+	second.ID = "ART-SECOND"
+	putJSON(t, files.files, "content/catalogue/visuals.json", visualRegister{SchemaVersion: 1, Records: []VisualRecord{second, first}})
+	before, err := ManifestBytes(t.Context(), generated(t, files))
+	if err != nil {
+		t.Fatal(err)
+	}
+	putJSON(t, files.files, "content/catalogue/visuals.json", visualRegister{SchemaVersion: 1, Records: []VisualRecord{first, second}})
+
+	after, err := ManifestBytes(t.Context(), generated(t, files))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !bytes.Equal(before, after) {
+		t.Fatal("authored record order changed canonical bytes")
+	}
+}
+
 // isolatedManifestInputs snapshots source bytes so generation cannot read or
 // repair the checkout's manifest, or observe later changes to its input files.
 func isolatedManifestInputs(t *testing.T) fstest.MapFS {
@@ -87,27 +123,17 @@ func isolatedManifestInputs(t *testing.T) fstest.MapFS {
 		}
 	})
 	inputs := make(fstest.MapFS)
-	for _, source := range []string{
-		"content",
-		"internal/tbtd/content/campaign.go",
+	for _, name := range []string{
+		"content/catalogue/visuals.json",
+		"content/catalogue/audio.json",
+		"content/catalogue/fonts.json",
+		"content/catalogue/provenance.json",
 	} {
-		err := fs.WalkDir(root.FS(), source, func(name string, entry fs.DirEntry, walkErr error) error {
-			if walkErr != nil {
-				return walkErr
-			}
-			if entry.IsDir() || name == "content/manifest.json" {
-				return nil
-			}
-			data, err := fs.ReadFile(root.FS(), name)
-			if err != nil {
-				return err
-			}
-			inputs[name] = &fstest.MapFile{Data: data, Mode: 0444}
-			return nil
-		})
+		data, err := fs.ReadFile(root.FS(), name)
 		if err != nil {
 			t.Fatal(err)
 		}
+		inputs[name] = &fstest.MapFile{Data: data, Mode: 0444}
 	}
 
 	return inputs

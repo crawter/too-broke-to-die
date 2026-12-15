@@ -195,8 +195,8 @@ func (cache *Cache) Texture(ctx context.Context, id string) (_ []rl.Texture2D, e
 	return result, nil
 }
 
-// Font borrows a Noto Sans face, or the built-in face for a declared proxy.
-// The regular face also serves recovery UI; Status distinguishes the fallback.
+// Font borrows a Noto Sans face, or the built-in development face when the
+// font register is empty or declares proxies. Status distinguishes the fallback.
 func (cache *Cache) Font(ctx context.Context, id string) (_ rl.Font, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if err = cache.check(); err != nil {
