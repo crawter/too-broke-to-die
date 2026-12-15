@@ -5,6 +5,8 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -25,25 +27,21 @@ func commandInputs(t *testing.T) string {
 			t.Error(err)
 		}
 	})
-	for _, source := range []string{"content", "internal/tbtd/content/campaign.go", "internal/tbtd/campaign/story.go", "internal/tbtd/campaign/validation.go"} {
-		err := fs.WalkDir(root.FS(), source, func(name string, entry fs.DirEntry, walkErr error) error {
-			if walkErr != nil {
-				return walkErr
-			}
-			if entry.IsDir() || name == "content/manifest.json" {
-				return nil
-			}
-			data, err := fs.ReadFile(root.FS(), name)
-			if err != nil {
-				return err
-			}
-			path := filepath.Join(directory, filepath.FromSlash(name))
-			if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
-				return err
-			}
-			return os.WriteFile(path, data, 0600)
-		})
+	for _, name := range []string{
+		"content/catalogue/visuals.json",
+		"content/catalogue/audio.json",
+		"content/catalogue/fonts.json",
+		"content/catalogue/provenance.json",
+	} {
+		data, err := fs.ReadFile(root.FS(), name)
 		if err != nil {
+			t.Fatal(err)
+		}
+		path := filepath.Join(directory, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, data, 0600); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -153,6 +151,90 @@ func TestVerifyCommandReadOnly(t *testing.T) {
 				t.Fatal("command repaired the artifact it was checking")
 			}
 		})
+	}
+}
+
+func TestVerifyProxyCommandReadOnly(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		args []string
+		pass bool
+	}{
+		{name: "explicit development", args: []string{"verify", "-mode", "development-proxy"}, pass: true},
+		{name: "explicit release", args: []string{"verify", "-mode", "release"}},
+		{name: "default release", args: []string{"verify"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			directory := commandInputs(t)
+			register := struct {
+				SchemaVersion int                    `json:"schema_version"`
+				Records       []content.VisualRecord `json:"records"`
+			}{SchemaVersion: 1, Records: []content.VisualRecord{{ID: "ART-FIXTURE", Kind: "prop", Direction: "synthetic fixture", Bindings: []string{}, States: []string{}, Palette: []string{}, Technical: content.VisualTechnical{ExportFormat: "RGBA PNG"}}}}
+			data, err := json.Marshal(register)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(directory, "content", "catalogue", "visuals.json"), data, 0600); err != nil {
+				t.Fatal(err)
+			}
+			var output bytes.Buffer
+			if err := run(t.Context(), []string{"generate"}, directory, &output); err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(directory, "content", "manifest.json")
+			before, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = run(t.Context(), test.args, directory, &output)
+
+			if (err == nil) != test.pass {
+				t.Fatalf("proxy command = %v; want pass %v", err, test.pass)
+			}
+			if !test.pass && !errors.Is(err, content.ErrFinalMediaMissing) {
+				t.Fatalf("release failed for a reason other than proxy refusal: %v", err)
+			}
+			after, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(before, after) {
+				t.Fatal("proxy verification rewrote the artifact")
+			}
+			if _, err := os.Stat(filepath.Join(directory, "content", ".manifest.tmp")); !os.IsNotExist(err) {
+				t.Fatalf("verify created a staging file: %v", err)
+			}
+		})
+	}
+}
+
+func TestVerifyValidationFailureReadOnly(t *testing.T) {
+	directory := commandInputs(t)
+	var output bytes.Buffer
+	if err := run(t.Context(), []string{"generate"}, directory, &output); err != nil {
+		t.Fatal(err)
+	}
+	artifact := filepath.Join(directory, "content", "manifest.json")
+	before, err := os.ReadFile(artifact)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "content", "catalogue", "fonts.json"), []byte(`{"schema_version":0,"records":[]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	err = run(t.Context(), []string{"verify", "-mode", "development-proxy"}, directory, &output)
+
+	if !content.ErrInvalid.Has(err) {
+		t.Fatalf("invalid authored register accepted: %v", err)
+	}
+	after, err := os.ReadFile(artifact)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(before, after) {
+		t.Fatal("failed validation rewrote the artifact")
 	}
 }
 

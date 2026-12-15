@@ -21,6 +21,9 @@ import (
 
 func glyphInventory(ctx context.Context, filesystem fs.FS, manifest *content.Manifest, extra []string) (_ []rune, err error) {
 	defer mon.Task()(&ctx)(&err)
+	if err = ctx.Err(); err != nil {
+		return nil, err
+	}
 	set := make(map[rune]bool)
 	add := func(text string) {
 		for _, r := range text {
@@ -74,6 +77,26 @@ func glyphInventory(ctx context.Context, filesystem fs.FS, manifest *content.Man
 			}
 		}
 	}
+	for _, pattern := range []string{"content/catalogue/en/*.json", "content/catalogue/en/levels/*.json"} {
+		paths, globErr := fs.Glob(filesystem, pattern)
+		if globErr != nil {
+			return nil, assetFailure(pattern, globErr)
+		}
+		for _, name := range paths {
+			if err = ctx.Err(); err != nil {
+				return nil, err
+			}
+			data, readErr := fs.ReadFile(filesystem, name)
+			if readErr != nil {
+				return nil, assetFailure(name, readErr)
+			}
+			var value any
+			if decodeErr := json.Unmarshal(data, &value); decodeErr != nil {
+				return nil, assetFailure(name, decodeErr)
+			}
+			collect(value)
+		}
+	}
 	glyphs := make([]rune, 0, len(set))
 	for r := range set {
 		glyphs = append(glyphs, r)
@@ -87,6 +110,13 @@ func (cache *Cache) loadFonts(ctx context.Context) (err error) {
 	if err = cache.check(); err != nil {
 		return err
 	}
+	hasRegisteredFonts := false
+	for _, record := range cache.records {
+		if record.Kind == "font" {
+			hasRegisteredFonts = true
+			break
+		}
+	}
 	for _, weight := range []string{"Regular", "SemiBold", "Bold"} {
 		id := "FONT-NOTO-" + strings.ToUpper(weight)
 		var found *content.ManifestRecord
@@ -96,19 +126,22 @@ func (cache *Cache) loadFonts(ctx context.Context) (err error) {
 				break
 			}
 		}
-		if found == nil || found.Kind != "font" || found.LoadGroup != "shared" || found.Font == nil || found.Font.Family != "Noto Sans" || found.Font.Weight != weight || !found.Status.Runtime() {
-			return assetFailure(id, errors.New("required Noto Sans face unresolved"))
+		fallback := found == nil && !hasRegisteredFonts && cache.mode == content.VerifyDevelopmentProxy
+		if !fallback {
+			if found == nil || found.Kind != "font" || found.LoadGroup != "shared" || found.Font == nil || found.Font.Family != "Noto Sans" || found.Font.Weight != weight || !found.Status.Runtime() {
+				return assetFailure(id, errors.New("required Noto Sans face unresolved"))
+			}
+			if err = found.ValidateStatus(cache.mode); err != nil {
+				return err
+			}
 		}
-		if err = found.ValidateStatus(cache.mode); err != nil {
-			return err
-		}
-		if found.Status == content.AssetProxy {
+		if fallback || found.Status == content.AssetProxy {
 			font, fallbackErr := cache.native.defaultFont()
 			if fallbackErr != nil {
 				return assetFailure(id, fallbackErr)
 			}
 			cache.fonts[id] = font
-			cache.loaded[id] = found.Status
+			cache.loaded[id] = content.AssetProxy
 			continue
 		}
 		extension := strings.ToLower(path.Ext(found.ExportPath))

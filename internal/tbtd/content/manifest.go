@@ -18,7 +18,6 @@ import (
 	"math"
 	"reflect"
 	"sort"
-	"strconv"
 	"strings"
 )
 
@@ -87,9 +86,9 @@ type AudioRequirement struct {
 	Channels        string             `json:"channels"`
 	SampleRate      int                `json:"sample_rate"`
 	TargetLoudness  string             `json:"target_loudness"`
-	LoopStartSample *int64             `json:"loop_start_sample"`
-	LoopEndSample   *int64             `json:"loop_end_sample"`
-	Markers         []TransitionMarker `json:"markers"`
+	LoopStartSample *int64             `json:"loop_start_sample,omitempty"`
+	LoopEndSample   *int64             `json:"loop_end_sample,omitempty"`
+	Markers         []TransitionMarker `json:"markers,omitempty"`
 	Transition      string             `json:"transition"`
 	Tail            string             `json:"tail"`
 }
@@ -129,14 +128,14 @@ type ManifestRecord struct {
 	LoadGroup         string            `json:"load_group"`
 	Format            string            `json:"format"`
 	SourcePath        string            `json:"source_path"`
-	SourceFile        *FileMetadata     `json:"source_file"`
+	SourceFile        *FileMetadata     `json:"source_file,omitempty"`
 	ExportPath        string            `json:"export_path"`
-	File              *FileMetadata     `json:"file"`
-	AdditionalExports []string          `json:"additional_exports"`
-	AdditionalFiles   []*FileMetadata   `json:"additional_files"`
+	File              *FileMetadata     `json:"file,omitempty"`
+	AdditionalExports []string          `json:"additional_exports,omitempty"`
+	AdditionalFiles   []*FileMetadata   `json:"additional_files,omitempty"`
 	Status            AssetStatus       `json:"status"`
 	Final             bool              `json:"final"`
-	Provenance        *Provenance       `json:"provenance"`
+	Provenance        *Provenance       `json:"provenance,omitempty"`
 	Visual            *VisualRecord     `json:"visual,omitempty"`
 	VisualHandoff     *VisualHandoff    `json:"visual_handoff,omitempty"`
 	Audio             *AudioRequirement `json:"audio,omitempty"`
@@ -209,128 +208,55 @@ type Manifest struct {
 	Records        []ManifestRecord      `json:"records"`
 }
 
-type cueSource struct {
-	ID        string `json:"id"`
-	Seconds   int    `json:"seconds"`
-	Binding   string `json:"binding"`
-	Direction string `json:"direction"`
+type mediaRegister struct {
+	SchemaVersion int              `json:"schema_version"`
+	Records       []ManifestRecord `json:"records"`
 }
 
-type ambienceSource struct {
-	ID        string `json:"id"`
-	Binding   string `json:"binding"`
-	Direction string `json:"direction"`
-}
-
-type effectSource struct {
-	Family string   `json:"family"`
-	Events []string `json:"events"`
-}
-
-type audioSource struct {
-	SchemaVersion   int              `json:"schema_version"`
-	MusicPolicy     string           `json:"music_policy"`
-	Mix             MixPolicy        `json:"mix"`
-	Music           []cueSource      `json:"music"`
-	Stingers        []string         `json:"stingers"`
-	Ambience        []ambienceSource `json:"ambience"`
-	Effects         []effectSource   `json:"effects"`
-	Characters      []string         `json:"characters"`
-	VocalCategories []string         `json:"vocal_categories"`
-	Trends          []string         `json:"trends"`
-}
-
-type fontSource struct {
-	SchemaVersion     int      `json:"schema_version"`
-	Family            string   `json:"family"`
-	Weights           []string `json:"weights"`
-	Glyphs            string   `json:"glyphs"`
-	SizesPX           []int    `json:"sizes_px"`
-	IntendedLicense   string   `json:"intended_license"`
-	LicenseObligation string   `json:"license_obligation"`
-}
-
-// GenerateManifest loads the same validated visual and campaign inventories used
-// by the game, then expands the audio, font, text and provenance registers.
-// filesystem must confine symlinks to its root (os.Root.FS does so).
+// GenerateManifest reads explicit media and provenance registers. Campaign
+// authoring and locale documents are validated by their owning loaders, not
+// fingerprinted as asset inputs. filesystem must confine symlinks to its root.
 func GenerateManifest(ctx context.Context, filesystem fs.FS) (_ *Manifest, err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	campaign, err := LoadCampaign(ctx, filesystem, "content/data/campaign.json", "content/data/ru-services.json")
+	if filesystem == nil {
+		return nil, ErrInvalid.New("missing manifest filesystem")
+	}
+	visual, err := LoadVisualAssets(ctx, filesystem)
 	if err != nil {
 		return nil, err
 	}
-	text, err := LoadRussian(ctx, filesystem, campaign)
-	if err != nil {
-		return nil, err
-	}
-	visual, err := LoadVisualAssets(ctx, filesystem, campaign, text)
-	if err != nil {
-		return nil, err
-	}
-	var audio audioSource
-	var fonts fontSource
-	var rights provenanceSource
-	for _, document := range []struct {
-		path string
-		dst  any
-	}{
-		{"content/catalogue/audio.json", &audio},
-		{"content/catalogue/fonts.json", &fonts},
-		{"content/catalogue/provenance.json", &rights},
-	} {
-		if err = readCampaignDocument(ctx, filesystem, document.path, document.dst); err != nil {
-			return nil, err
-		}
-	}
-	var campaignDocument campaignSource
-	if err = readCampaignDocument(ctx, filesystem, "content/data/campaign.json", &campaignDocument); err != nil {
-		return nil, err
-	}
-	manifest := &Manifest{SchemaVersion: ManifestSchemaVersion, ContentVersion: campaignDocument.ContentVersion}
-	manifest.Campaign, err = expandCampaignIdentities(ctx, filesystem, campaign)
-	if err != nil {
-		return nil, err
+	manifest := &Manifest{
+		SchemaVersion:  ManifestSchemaVersion,
+		ContentVersion: ProductContentVersion,
+		Campaign:       []CampaignIdentity{},
+		Records:        []ManifestRecord{},
 	}
 	for _, item := range visual.Records(ctx) {
 		itemCopy := item
-		manifest.Records = append(manifest.Records, ManifestRecord{ID: item.ID, Kind: "visual", Bindings: item.Bindings, LoadGroup: loadGroup(item.Bindings), Format: item.Technical.ExportFormat, Visual: &itemCopy})
+		manifest.Records = append(manifest.Records, ManifestRecord{ID: item.ID, Kind: "visual", Bindings: item.Bindings, LoadGroup: loadGroup(ctx, item.Bindings), Format: item.Technical.ExportFormat, Status: AssetProxy, Visual: &itemCopy})
 	}
-	if err = expandAudio(ctx, manifest, audio, text); err != nil {
-		return nil, err
-	}
-	if err = expandFonts(manifest, fonts); err != nil {
-		return nil, err
-	}
-	// Text entries retain their authored document path; derived ticket labels
-	// come from the service document rather than an invented export.
-	textPaths := make(map[string]string)
-	for _, source := range textFiles {
-		var document textDocument
-		if err = readCampaignDocument(ctx, filesystem, source.path, &document); err != nil {
+	for _, name := range []string{"audio", "fonts"} {
+		var register mediaRegister
+		if err = readLevelDocument(ctx, filesystem, "content/catalogue/"+name+".json", &register); err != nil {
 			return nil, err
 		}
-		for _, entry := range document.Entries {
-			textPaths[entry.ID] = source.path
+		if register.SchemaVersion != assetRegisterSchemaVersion || register.Records == nil {
+			return nil, ErrInvalid.New("invalid %s register", name)
+		}
+		for _, record := range register.Records {
+			if record.Provenance != nil || record.File != nil || record.SourceFile != nil || len(record.AdditionalFiles) != 0 {
+				return nil, ErrInvalid.New("%s: delivery metadata belongs in the provenance register", record.ID)
+			}
+			if (name == "fonts" && (record.Kind != "font" || record.Font == nil || record.Audio != nil)) || (name == "audio" && (record.Audio == nil || record.Font != nil || !audioKind(record.Kind))) || record.Visual != nil {
+				return nil, ErrInvalid.New("%s: invalid %s record", record.ID, name)
+			}
+			manifest.Records = append(manifest.Records, record)
 		}
 	}
-	for _, entry := range text.ordered {
-		path := textPaths[entry.ID]
-		if path == "" {
-			path = "content/data/ru-services.json"
-		}
-		bindings := []string{}
-		if entry.Reference != "" {
-			bindings = append(bindings, entry.Reference)
-		}
-		manifest.Records = append(manifest.Records, ManifestRecord{ID: entry.ID, Kind: "text", Bindings: bindings, LoadGroup: loadGroup(bindings), Format: "UTF-8 JSON", SourcePath: path, ExportPath: path})
-	}
-	for i := range manifest.Records {
-		record := &manifest.Records[i]
-		record.Status = AssetProxy
-		if record.Kind == "text" {
-			record.Status, record.Final = AssetAccepted, true
-		}
+	var rights provenanceSource
+	if err = readCampaignDocument(ctx, filesystem, "content/catalogue/provenance.json", &rights); err != nil {
+		return nil, err
 	}
 	if err = applyProvenance(ctx, filesystem, manifest, rights); err != nil {
 		return nil, err
@@ -339,383 +265,37 @@ func GenerateManifest(ctx context.Context, filesystem fs.FS) (_ *Manifest, err e
 	if err = validateManifest(ctx, filesystem, manifest, false, nil); err != nil {
 		return nil, err
 	}
+
 	return manifest, nil
 }
 
-func expandCampaignIdentities(ctx context.Context, filesystem fs.FS, campaign *Campaign) (_ []CampaignIdentity, err error) {
-	defer mon.Task()(&ctx)(&err)
-
-	const campaignData = "content/data/campaign.json"
-	const campaignCode = "internal/tbtd/content/campaign.go"
-	const storyCode = "internal/tbtd/campaign/story.go"
-	const storyValidation = "internal/tbtd/campaign/validation.go"
-	const textData = "content/data/ru-services.json"
-	var records []CampaignIdentity
-	files := make(map[string]*FileMetadata)
-	seen := make(map[string]bool)
-	add := func(id, kind string, bindings []string, paths ...string) error {
-		if id == "" || seen[id] {
-			return ErrInvalid.New("duplicate campaign identity %s", id)
-		}
-		seen[id] = true
-		record := CampaignIdentity{ID: id, Kind: kind, Bindings: bindings}
-		for _, name := range paths {
-			file, ok := files[name]
-			if !ok {
-				var readErr error
-				file, readErr = fingerprint(ctx, filesystem, name)
-				if readErr != nil {
-					return readErr
-				}
-				if file == nil {
-					return ErrInvalid.New("missing campaign source %s", name)
-				}
-				files[name] = file
-			}
-			record.SourceFiles = append(record.SourceFiles, file)
-		}
-		records = append(records, record)
-		return nil
+func audioKind(kind string) bool {
+	switch kind {
+	case "music", "ambience", "effect", "stinger", "vocal", "audio-tail", "audio-mix":
+		return true
+	default:
+		return false
 	}
-	for _, item := range campaign.Deeds(ctx) {
-		deed := item.Deed
-		bindings := []string{string(deed.Encounter), string(deed.Anchor), string(deed.Consequence), string(deed.Title)}
-		for _, id := range deed.Prerequisites {
-			bindings = addUnique(bindings, string(id))
-		}
-		for _, id := range deed.Objects {
-			bindings = addUnique(bindings, string(id))
-		}
-		for _, id := range deed.Narratives {
-			bindings = addUnique(bindings, string(id))
-		}
-		for _, id := range deed.Defeated {
-			bindings = addUnique(bindings, string(id))
-		}
-		if err = add(string(deed.ID), "deed", bindings, campaignData, campaignCode, textData); err != nil {
-			return nil, err
-		}
-	}
-	for _, item := range campaign.Objects(ctx) {
-		bindings := []string{string(item.Encounter)}
-		if item.Deed != "" {
-			bindings = append(bindings, string(item.Deed))
-		}
-		if err = add(string(item.ID), "object", bindings, campaignData, campaignCode); err != nil {
-			return nil, err
-		}
-	}
-	for _, item := range campaign.Consequences(ctx) {
-		if err = add(string(item.ID), "consequence", []string{string(item.Deed)}, campaignData, campaignCode); err != nil {
-			return nil, err
-		}
-	}
-	for _, batch := range campaign.Batches(ctx) {
-		if err = add(string(batch.Emergency.ID), "emergency", []string{string(batch.Emergency.Encounter), string(batch.Emergency.Anchor)}, campaignData, campaignCode); err != nil {
-			return nil, err
-		}
-	}
-	for _, gate := range campaign.Gates(ctx) {
-		var bindings []string
-		for _, id := range gate.Deeds {
-			bindings = addUnique(bindings, string(id))
-		}
-		for _, id := range gate.Narratives {
-			bindings = addUnique(bindings, string(id))
-		}
-		for _, id := range gate.Defeated {
-			bindings = addUnique(bindings, string(id))
-		}
-		if err = add(string(gate.ID), "gate", bindings, campaignData, campaignCode); err != nil {
-			return nil, err
-		}
-	}
-	for _, name := range []string{"hospital", "church", "ministry", "institute"} {
-		path := "content/data/encounters/" + name + ".json"
-		var layout InstitutionGeometry
-		if err = readCampaignDocument(ctx, filesystem, path, &layout); err != nil {
-			return nil, err
-		}
-		if err = validateInstitution(ctx, layout, campaign); err != nil {
-			return nil, ErrInvalid.Wrap(err)
-		}
-		if err = add(string(layout.Location), "location", nil, path); err != nil {
-			return nil, err
-		}
-		for _, bay := range layout.Bays {
-			if err = add(string(bay.Encounter), "encounter", []string{string(layout.Location), string(bay.Anchor), string(bay.Emergency)}, path, "content/data/encounters/templates.json", "content/data/encounters/variants.json"); err != nil {
-				return nil, err
-			}
-			if err = add(string(bay.Anchor), "anchor", []string{string(bay.Encounter)}, path); err != nil {
-				return nil, err
-			}
-		}
-		boss := layout.Boss
-		if err = add(string(boss.Encounter), "encounter", []string{string(layout.Location), string(boss.Anchor), string(boss.OutAnchor), string(boss.Closure)}, path, "content/data/bosses/"+name+".json"); err != nil {
-			return nil, err
-		}
-		for _, id := range []AnchorID{boss.Anchor, boss.OutAnchor} {
-			if err = add(string(id), "anchor", []string{string(boss.Encounter)}, path); err != nil {
-				return nil, err
-			}
-		}
-		for _, prologue := range layout.Prologue {
-			if err = add(string(prologue.Encounter), "encounter", []string{string(prologue.Anchor)}, path); err != nil {
-				return nil, err
-			}
-			if err = add(string(prologue.Anchor), "anchor", []string{string(prologue.Encounter)}, path); err != nil {
-				return nil, err
-			}
-		}
-		for _, lobby := range layout.ReturnLobbies {
-			if err = add(string(lobby.Anchor), "anchor", nil, path); err != nil {
-				return nil, err
-			}
-		}
-	}
-	for i := 1; i <= 12; i++ {
-		if err = add(fmt.Sprintf("NAR-%02d", i), "narrative", nil, storyCode, storyValidation); err != nil {
-			return nil, err
-		}
-	}
-	for _, stage := range []string{"REVIEW", "CONSENT", "DEATH", "HELL", "CEREMONY", "TABLEAU"} {
-		if err = add("END-"+stage, "ending", nil, storyCode, storyValidation); err != nil {
-			return nil, err
-		}
-		if stage != "REVIEW" && stage != "CONSENT" {
-			if err = add("ANC-END-"+stage, "anchor", []string{"END-" + stage}, storyCode, storyValidation); err != nil {
-				return nil, err
-			}
-		}
-	}
-	sort.Slice(records, func(i, j int) bool { return records[i].ID < records[j].ID })
-	return records, nil
 }
 
-func loadGroup(bindings []string) string {
-	for _, binding := range bindings {
-		for _, code := range []string{"HOS", "CHU", "MIN", "INS"} {
-			if binding == "LOC-"+code || strings.HasPrefix(binding, "ENC-"+code+"-") {
-				return "location-" + strings.ToLower(code)
-			}
-		}
-		if strings.HasPrefix(binding, "END-") {
-			return "ending"
-		}
-	}
-	return "shared"
-}
+func loadGroup(ctx context.Context, bindings []string) string {
+	defer mon.Task()(&ctx)(nil)
 
-func audioBase(owner, caption, direction string, variations, takes int, long bool) *AudioRequirement {
-	item := &AudioRequirement{EventOwner: owner, Caption: caption, Direction: direction, Variations: variations, Takes: takes, SourceFormat: "48 kHz 24-bit PCM WAV", RuntimeFormat: "48 kHz 16-bit PCM WAV", Channels: "mono spot where appropriate", SampleRate: 48000, TargetLoudness: "reference mix -16 LUFS; true peak <= -1 dBTP", Transition: "semantic event; no change to gameplay timing", Tail: "clean tail; no unintended clicks"}
-	if long {
-		item.RuntimeFormat = "48 kHz Ogg Vorbis 160-192 kbps"
-		item.Channels = "stereo"
-		item.Transition = "clean start, documented sample loop boundaries and transition markers; combat crossfade 1000 ms"
-		item.Tail = "short clean ending tail"
+	group := string(SharedLoadGroup)
+	for _, level := range CanonicalRegistry(ctx).Levels {
+		for _, binding := range bindings {
+			if binding != string(level.ID) {
+				continue
+			}
+			if group != string(SharedLoadGroup) {
+				return string(SharedLoadGroup)
+			}
+			group = string(level.LoadGroup)
+			break
+		}
 	}
-	return item
-}
 
-func addAudio(manifest *Manifest, id, kind string, bindings []string, audio *AudioRequirement) {
-	manifest.Records = append(manifest.Records, ManifestRecord{ID: id, Kind: kind, Bindings: bindings, LoadGroup: loadGroup(bindings), Format: audio.RuntimeFormat, Audio: audio})
-}
-
-func expandAudio(ctx context.Context, manifest *Manifest, source audioSource, text *RussianText) (err error) {
-	defer mon.Task()(&ctx)(&err)
-	if source.SchemaVersion != 1 || len(source.Music) != 18 || len(source.Stingers) != 8 || len(source.Ambience) != 6 || len(source.Effects) != 9 || len(source.Characters) != 8 || len(source.VocalCategories) != 4 || len(source.Trends) != 3 {
-		return ErrInvalid.New("incomplete audio register")
-	}
-	mix := source.Mix
-	if strings.Join(mix.Controls, " ") != "Master Music Effects Ambience Vocal" || len(mix.DefaultsPercent) != 5 || mix.DefaultsPercent[0] != 80 || mix.DefaultsPercent[1] != 65 || mix.DefaultsPercent[2] != 90 || mix.DefaultsPercent[3] != 55 || mix.DefaultsPercent[4] != 80 || strings.Join(mix.Priority, "|") != "danger warnings|essential interface results|vocal reactions|impacts|music|ambience" || mix.WarningMusicDB != -6 || mix.WarningAmbienceDB != -8 || mix.DuckAttackMS != 50 || mix.DuckReleaseMS != 300 || mix.DialogueMusicDB != -6 || mix.ReferenceLUFS != -16 || mix.PeakCeilingDBTP != -1 || !allText(mix.Policy) {
-		return ErrInvalid.New("invalid audio mixing policy")
-	}
-	if !allText(source.MusicPolicy) {
-		return ErrInvalid.New("missing original music policy")
-	}
-	manifest.Mix = mix
-	manifest.MusicPolicy = source.MusicPolicy
-	musicIDs := strings.Fields("MUS-HOS-EXP MUS-HOS-CBT MUS-HOS-BOS MUS-CHU-EXP MUS-CHU-CBT MUS-CHU-BOS MUS-MIN-EXP MUS-MIN-CBT MUS-MIN-BOS MUS-INS-EXP MUS-INS-CBT MUS-INS-BOS MUS-TITLE MUS-PRO MUS-FUNERAL MUS-HELL MUS-CEREMONY MUS-CREDITS")
-	lengths := []int{96, 64, 96, 96, 64, 96, 96, 64, 96, 96, 64, 96, 64, 48, 48, 64, 48, 120}
-	bindings := strings.Fields("LOC-HOS LOC-HOS ENC-HOS-05 LOC-CHU LOC-CHU ENC-CHU-05 LOC-MIN LOC-MIN ENC-MIN-05 LOC-INS LOC-INS ENC-INS-05 UI-MENU-TITLE NAR-01 NAR-02 END-HELL END-CEREMONY END-TABLEAU")
-	for i, cue := range source.Music {
-		if cue.ID != musicIDs[i] || cue.Seconds != lengths[i] || cue.Binding != bindings[i] || !allText(cue.Direction) {
-			return ErrInvalid.New("invalid music cue %s", cue.ID)
-		}
-		audio := audioBase("music state for "+cue.Binding+": "+strings.TrimPrefix(cue.ID, "MUS-"), "", cue.Direction, 1, 0, true)
-		audio.DurationSeconds = cue.Seconds
-		audio.Markers = []TransitionMarker{{Name: "transition"}}
-		switch cue.ID {
-		case "MUS-PRO":
-			audio.Markers = append(audio.Markers, TransitionMarker{Name: "heart_attack_break"})
-		case "MUS-FUNERAL":
-			audio.Markers = append(audio.Markers, TransitionMarker{Name: "resurrection_stop"})
-		case "MUS-CEREMONY":
-			audio.Markers = append(audio.Markers, TransitionMarker{Name: "held_chord"})
-		}
-		tailID := cue.ID + "-TAIL"
-		addAudio(manifest, cue.ID, "music", []string{cue.Binding, tailID}, audio)
-		addAudio(manifest, tailID, "audio-tail", []string{cue.ID, cue.Binding}, audioBase("ending tail for "+cue.ID, "", "Separate short, clean transition tail for this cue.", 1, 0, false))
-	}
-	manifest.Records = append(manifest.Records, ManifestRecord{ID: "MUS-SCORE-ADMIN", Kind: "audio-score", Bindings: []string{"STG-CREDIT", "MUS-CEREMONY"}, LoadGroup: "shared", Format: "composer score; format unresolved"})
-	for _, code := range []string{"HOS", "CHU", "MIN", "INS"} {
-		id := "MUS-MIX-" + code
-		addAudio(manifest, id, "audio-mix", []string{"LOC-" + code, "MUS-" + code + "-CBT"}, audioBase("reference encounter mix for LOC-"+code, "", "Representative mix reference for loudness, peaks and warning priority review.", 1, 0, false))
-	}
-	if strings.Join(source.Stingers, " ") != "CREDIT CONSEQUENCE FAIL CHECKPOINT DEATH VICTORY PERMIT ENDING" {
-		return ErrInvalid.New("invalid stinger inventory")
-	}
-	stingerBindings := [][]string{
-		{"TXT-RECEIPT-HEADING"},
-		{"TXT-CONSEQUENCE-HEADING"},
-		{"TXT-EVD-FAILED"},
-		{"TXT-CHECKPOINT"},
-		{"UI-REC-DEAD"},
-		{"UI-SAV-OK"},
-		{"END-REVIEW"},
-		{"END-TABLEAU"},
-	}
-	stingerOwners := []string{"durable receipt", "durable consequence", "failed evidence", "durable checkpoint", "durable death", "durable encounter victory", "durable permit", "ending completion"}
-	for i, name := range source.Stingers {
-		direction := "Distinct original stinger at its semantic event."
-		switch name {
-		case "CREDIT":
-			direction = "Receipt arrangement of administrative motif; duration strictly less than one second."
-		case "CONSEQUENCE":
-			direction = "Broken mechanical descent, not the receipt melody."
-		case "VICTORY":
-			direction = "Victory only after the durable encounter result succeeds."
-		}
-		id := "STG-" + name
-		addAudio(manifest, id, "stinger", stingerBindings[i], audioBase(stingerOwners[i], "", direction, 1, 0, false))
-	}
-	if len(source.Ambience) != 6 {
-		return ErrInvalid.New("invalid ambience inventory")
-	}
-	ambienceBindings := strings.Fields("LOC-HOS LOC-CHU LOC-MIN LOC-INS END-HELL END-CEREMONY")
-	for i, bed := range source.Ambience {
-		if bed.ID != strings.Fields("AMB-HOS AMB-CHU AMB-MIN AMB-INS AMB-HELL AMB-CEREMONY")[i] || bed.Binding != ambienceBindings[i] || !allText(bed.Direction) {
-			return ErrInvalid.New("invalid ambience %s", bed.ID)
-		}
-		addAudio(manifest, bed.ID, "ambience", []string{bed.Binding}, audioBase("ambience state for "+bed.Binding, "", bed.Direction+" No essential instruction without matching text.", 1, 0, true))
-	}
-	families := strings.Fields("MOVE BODY LIMB FEC SERVICE WARN SOURCE UI END")
-	expectedEvents := []string{
-		"TILE:CAP-MOVE:4 WOOD:CAP-MOVE:4 CONCRETE:CAP-MOVE:4 METAL:CAP-MOVE:4 JUMP:CAP-JUMP:1 LAND:CAP-LAND:1",
-		"SWING:CAP-SWING:3 IMPACT:CAP-HIT:3 HURT:CAP-HURT:3 TEAR:CAP-TEAR:3 REPLACE:CAP-REPLACE:3 REGEN:CAP-REGEN:3 HEADBUTT:CAP-HEADBUTT:3 COLLAPSE:CAP-COLLAPSE:3",
-		"ARMFLIGHT:CAP-LIMB-FLIGHT:1 LEGFLIGHT:CAP-LIMB-FLIGHT:1 IMPACT:CAP-LIMB-IMPACT:1 BOUNCE:CAP-LIMB-BOUNCE:1 RETRIEVE:CAP-LIMB-RETRIEVE:1 PLATE:CAP-PLATE:1",
-		"RELEASE:CAP-FEC-RELEASE:1 HIT:CAP-FEC-HIT:1 RECEPTOR:CAP-FEC-CAMERA:1 SMEAR:CAP-FEC-SMEAR:1 SLIP:CAP-FEC-SLIP:1 EMPTY:CAP-FEC-EMPTY:1 REFILL:CAP-FEC-REFILL:1 WASTE-PRESSURE:CAP-WARN-HAZARD:1 WASTE-HAZARD:CAP-WARN-HAZARD:1",
-		"SEAL:CAP-SERVICE-SEAL:1 TROLLEY:CAP-SERVICE-TROLLEY:1 PLATE:CAP-PLATE:1 LATCH:CAP-SERVICE-LATCH:1 PADDLE:CAP-SERVICE-PADDLE:1 BYPASS:CAP-SERVICE-BYPASS:1 METER:CAP-SERVICE-METER:1 RECORDER:CAP-SERVICE-RECORDER:1 CAMERA:CAP-SERVICE-CAMERA:1",
-		"ENEMY:CAP-WARN-ENEMY:1 RANGED:CAP-WARN-RANGED:1 HAZARD:CAP-WARN-HAZARD:1 CRUSHER:CAP-WARN-CRUSHER:1 EMERGENCY:CAP-WARN-EMERGENCY:1",
-		"QUEUE:CAP-SOURCE-QUEUE:1 SPAWN:CAP-SOURCE-SPAWN:1 HIT:CAP-SOURCE-HIT:1 STOP:CAP-SOURCE-STOP:1 PROTECT:CAP-RELAY-PROTECT:1 BREAK:CAP-RELAY-BREAK:1",
-		"FOCUS:CAP-UI-FOCUS:1 CONFIRM:CAP-UI-CONFIRM:1 CANCEL:CAP-UI-CANCEL:1 INVALID:CAP-UI-INVALID:1 LEDGER:CAP-UI-LEDGER:1 PENDING:CAP-UI-PENDING:1 SAVED:CAP-UI-SAVED:1 ERROR:CAP-UI-ERROR:1",
-		"DEATH:CAP-END-DEATH:1 HELL:CAP-END-HELL:1 APPOINTMENT:CAP-END-APPOINTMENT:1 POWER:CAP-END-POWER:1 RIBBON:CAP-END-RIBBON:1 APPLAUSE:CAP-END-APPLAUSE:1 FIRE:CAP-END-FIRE:1",
-	}
-	for i, family := range source.Effects {
-		if family.Family != families[i] || strings.Join(family.Events, " ") != expectedEvents[i] {
-			return ErrInvalid.New("invalid effect family %s", family.Family)
-		}
-		for _, spec := range family.Events {
-			parts := strings.Split(spec, ":")
-			if len(parts) != 3 {
-				return ErrInvalid.New("invalid effect %s", spec)
-			}
-			variations, parseErr := strconv.Atoi(parts[2])
-			if parseErr != nil || variations < 1 || variations > 100 || !validID("SFX-"+family.Family+"-"+parts[0], "SFX") {
-				return ErrInvalid.New("invalid effect %s", spec)
-			}
-			if _, ok := text.Entry(parts[1]); !ok || !strings.HasPrefix(parts[1], "CAP-") {
-				return ErrInvalid.New("unknown effect caption %s", parts[1])
-			}
-			id := "SFX-" + family.Family + "-" + parts[0]
-			direction := "One semantic event owner; variations change texture, not meaning or warning duration."
-			if family.Family == "BODY" && parts[0] == "TEAR" {
-				direction += " Fabric, wet pull and vocal effort; no real injury recording."
-			}
-			if family.Family == "FEC" {
-				direction += " Player wet slap distinct from pipe-pressure ministry waste and sustained hazard."
-			}
-			owner := map[string]string{"MOVE": "SYS-MOV", "BODY": "SYS-CBT", "LIMB": "SYS-LIM", "FEC": "SYS-FEC", "SERVICE": "SYS-INT", "WARN": "SYS-CBT", "SOURCE": "EN-TRE", "UI": "SYS-STA"}[family.Family]
-			var ending string
-			if family.Family == "END" {
-				switch parts[0] {
-				case "DEATH":
-					owner, ending = "NAR-10", "END-DEATH"
-				case "HELL", "APPOINTMENT":
-					owner, ending = "NAR-11", "END-HELL"
-				default:
-					owner, ending = "NAR-12", "END-CEREMONY"
-				}
-			}
-			bindings := []string{parts[1], owner}
-			if family.Family == "SOURCE" {
-				bindings = append(bindings, "LOC-INS", "ENC-INS-05")
-			}
-			if ending != "" {
-				bindings = append(bindings, ending)
-				if parts[0] == "FIRE" || parts[0] == "APPLAUSE" {
-					bindings = append(bindings, "END-TABLEAU")
-				}
-			}
-			addAudio(manifest, id, "effect", bindings, audioBase(owner+":"+parts[0], parts[1], direction, variations, 0, false))
-		}
-	}
-	for _, boss := range BossDefinitions(ctx) {
-		for _, attack := range boss.Attacks {
-			for _, phase := range []string{"PREP", "ACTIVE", "RECOVER"} {
-				id := "SFX-BOSS-" + attack.ID + "-" + phase
-				caption := "CAP-BOSS-" + attack.ID + "-" + phase
-				if _, ok := text.Entry(caption); !ok {
-					return ErrInvalid.New("missing caption %s", caption)
-				}
-				addAudio(manifest, id, "effect", []string{string(boss.Encounter), caption}, audioBase("boss attack "+attack.ID+" "+phase, caption, "Distinct attack phase; preparation starts at authoritative telegraph.", 1, 0, false))
-			}
-		}
-	}
-	if strings.Join(source.Characters, " ") != "GRI VER POT SAV BLA LEV NIN SAT" || strings.Join(source.VocalCategories, " ") != "EFFORT HURT LAUGH REACT" || strings.Join(source.Trends, " ") != "SIXSEVEN LEVEL BRAND" {
-		return ErrInvalid.New("invalid vocal inventory")
-	}
-	for _, character := range source.Characters {
-		for _, category := range source.VocalCategories {
-			id := "VOC-" + character + "-" + category
-			direction := "Nonverbal; use only where the action requires it."
-			switch character {
-			case "SAT":
-				direction += " Restrained reaction."
-			case "NIN":
-				direction += " No comic pleasure at patient suffering."
-			}
-			addAudio(manifest, id, "vocal", []string{"CHR-" + character}, audioBase("CHR-"+character+":"+category, "", direction, 1, 3, false))
-		}
-	}
-	for _, trend := range source.Trends {
-		id := "VOC-TRE-" + trend
-		caption := "CAP-TREND-" + trend
-		if _, ok := text.Entry(caption); !ok {
-			return ErrInvalid.New("missing trend caption %s", caption)
-		}
-		addAudio(manifest, id, "vocal", []string{"LOC-INS", "EN-TRE", caption}, audioBase("EN-TRE:replacement:"+trend, caption, "Newly recorded ensemble, exact caption words; no sampled meme or voice imitation. First replacement announces its changed label; later replacements alternate established labels. One intelligible foreground chant, global interval at least 4 seconds; indicator remains when muted.", 1, 3, false))
-	}
-	return nil
-}
-
-func expandFonts(manifest *Manifest, source fontSource) error {
-	if source.SchemaVersion != 1 || source.Family != "Noto Sans" || strings.Join(source.Weights, " ") != "Regular SemiBold Bold" || len(source.SizesPX) != 3 || source.SizesPX[0] != 24 || source.SizesPX[1] != 26 || source.SizesPX[2] != 32 || !allText(source.Glyphs, source.IntendedLicense, source.LicenseObligation) {
-		return ErrInvalid.New("invalid font register")
-	}
-	for _, required := range []string{"А–Я", "а–я", "Ё", "ё", "Latin", "digits", "punctuation", "«»", "№", "₽", "$", "every shipped"} {
-		if !strings.Contains(source.Glyphs, required) {
-			return ErrInvalid.New("font register missing glyph coverage %s", required)
-		}
-	}
-	if !strings.Contains(source.IntendedLicense, "SIL Open Font License 1.1") || !strings.Contains(source.LicenseObligation, "notices") {
-		return ErrInvalid.New("font register missing license obligations")
-	}
-	for _, weight := range source.Weights {
-		font := &FontRequirement{Family: source.Family, Weight: weight, Glyphs: source.Glyphs, SizesPX: append([]int(nil), source.SizesPX...), IntendedLicense: source.IntendedLicense, LicenseObligation: source.LicenseObligation}
-		manifest.Records = append(manifest.Records, ManifestRecord{ID: "FONT-NOTO-" + strings.ToUpper(weight), Kind: "font", Bindings: []string{}, LoadGroup: "shared", Format: "font file (format unresolved)", Font: font})
-	}
-	return nil
+	return group
 }
 
 // ManifestBytes encodes a stable, human-readable manifest.
@@ -734,7 +314,7 @@ func safeContentPath(path string) bool {
 
 func fingerprint(ctx context.Context, filesystem fs.FS, path string) (_ *FileMetadata, err error) {
 	defer mon.Task()(&ctx)(&err)
-	if !safeContentPath(path) && path != "THIRD-PARTY-NOTICES.txt" && path != "internal/tbtd/content/campaign.go" && path != "internal/tbtd/campaign/story.go" && path != "internal/tbtd/campaign/validation.go" {
+	if !safeContentPath(path) && path != "THIRD-PARTY-NOTICES.txt" {
 		return nil, ErrInvalid.New("unsafe path %q", path)
 	}
 	if err = ctx.Err(); err != nil {
@@ -1271,7 +851,7 @@ func validateFont(data []byte) error {
 
 // validateMediaHeader rejects obvious substitutions and technical mismatches.
 // Listening, glyph coverage and full decoder validation remain manual handoff work.
-func validateMediaHeader(ctx context.Context, filesystem fs.FS, path, kind, id string, source bool) (err error) {
+func validateMediaHeader(ctx context.Context, filesystem fs.FS, path, kind string, source bool) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	file, err := filesystem.Open(path)
 	if err != nil {
@@ -1355,9 +935,6 @@ func validateMediaHeader(ctx context.Context, filesystem fs.FS, path, kind, id s
 		start := offset + 8
 		if name == "data" {
 			foundData = foundFormat && size > 0 && int64(start)+int64(size) <= info.Size() && size%uint64(blockAlign) == 0
-			if foundData && id == "STG-CREDIT" && !source && size >= uint64(byteRate) {
-				return ErrInvalid.New("%s: credit stinger must be shorter than one second", path)
-			}
 			break
 		}
 		if size > uint64(len(data)-start) {
@@ -1454,17 +1031,24 @@ func ValidateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 
 func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest, strict bool, canonical *Manifest) (err error) {
 	defer mon.Task()(&ctx)(&err)
-	if filesystem == nil || manifest == nil || manifest.SchemaVersion != ManifestSchemaVersion || manifest.ContentVersion == "" || len(manifest.Records) == 0 {
+	if filesystem == nil || manifest == nil || manifest.SchemaVersion != ManifestSchemaVersion || manifest.ContentVersion == "" {
 		return ErrInvalid.New("invalid manifest header")
 	}
 	mode := VerifyDevelopmentProxy
 	if strict {
 		mode = VerifyRelease
 	}
+	runtimeRecords := 0
 	for _, record := range manifest.Records {
+		if record.Status.Runtime() {
+			runtimeRecords++
+		}
 		if err = record.ValidateStatus(mode); err != nil {
 			return err
 		}
+	}
+	if strict && runtimeRecords == 0 {
+		return fmt.Errorf("empty runtime inventory: %w", ErrFinalMediaMissing)
 	}
 	var required map[string]ManifestRecord
 	if canonical != nil {
@@ -1583,7 +1167,7 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			if !allText(a.EventOwner, a.Direction, a.RuntimeFormat, a.SourceFormat, a.Channels, a.TargetLoudness, a.Transition, a.Tail) || a.SampleRate != 48000 || a.Variations < 1 || a.Takes < 0 || a.DurationSeconds < 0 || (a.LoopStartSample == nil) != (a.LoopEndSample == nil) || (a.LoopStartSample != nil && (*a.LoopStartSample < 0 || *a.LoopEndSample <= *a.LoopStartSample)) {
 				return ErrInvalid.New("%s: invalid audio metadata", record.ID)
 			}
-			if strict && ((record.Kind == "ambience" || (record.Kind == "music" && record.ID != "MUS-PRO" && record.ID != "MUS-CEREMONY")) && a.LoopStartSample == nil) {
+			if strict && (record.Kind == "ambience" || record.Kind == "music") && a.LoopStartSample == nil {
 				return ErrInvalid.New("%s: unresolved loop boundaries", record.ID)
 			}
 			if strict && len(record.AdditionalExports)+1 < max(a.Variations, a.Takes) {
@@ -1627,18 +1211,18 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			return fmt.Errorf("%s: %w", record.ID, ErrFinalMediaMissing)
 		}
 		if record.SourceFile != nil {
-			if err = validateMediaHeader(ctx, filesystem, record.SourcePath, record.Kind, record.ID, true); err != nil {
+			if err = validateMediaHeader(ctx, filesystem, record.SourcePath, record.Kind, true); err != nil {
 				return fmt.Errorf("%s source: %w", record.ID, err)
 			}
 		}
 		if record.File != nil {
-			if err = validateMediaHeader(ctx, filesystem, record.ExportPath, record.Kind, record.ID, false); err != nil {
+			if err = validateMediaHeader(ctx, filesystem, record.ExportPath, record.Kind, false); err != nil {
 				return fmt.Errorf("%s export: %w", record.ID, err)
 			}
 		}
 		for i, path := range record.AdditionalExports {
 			if record.AdditionalFiles[i] != nil {
-				if err = validateMediaHeader(ctx, filesystem, path, record.Kind, record.ID, false); err != nil {
+				if err = validateMediaHeader(ctx, filesystem, path, record.Kind, false); err != nil {
 					return fmt.Errorf("%s export: %w", record.ID, err)
 				}
 			}
@@ -1658,11 +1242,6 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			}
 			if validPresentationID(binding) && !seen[binding] {
 				return ErrInvalid.New("%s: dangling binding %s", record.ID, binding)
-			}
-			for _, prefix := range []string{"LOC-", "ENC-", "ANC-", "D-", "OBJ-", "CON-", "EM-", "NAR-", "END-", "G-"} {
-				if strings.HasPrefix(binding, prefix) && !campaignIDs[binding] {
-					return ErrInvalid.New("%s: dangling campaign binding %s", record.ID, binding)
-				}
 			}
 		}
 		if record.Audio != nil && record.Audio.Caption != "" && !seen[record.Audio.Caption] {

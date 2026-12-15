@@ -127,7 +127,7 @@ func applyProvenance(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 			}
 			seen[path] = true
 		}
-		if delivery.LoopStartSample < 0 || delivery.LoopEndSample < 0 || (delivery.LoopEndSample == 0 && delivery.LoopStartSample != 0) || (delivery.LoopEndSample > 0 && (record.Audio == nil || (record.Kind != "music" && record.Kind != "ambience") || record.ID == "MUS-PRO" || record.ID == "MUS-CEREMONY" || delivery.LoopStartSample >= delivery.LoopEndSample || (record.Audio.DurationSeconds > 0 && delivery.LoopEndSample > int64(record.Audio.DurationSeconds)*int64(record.Audio.SampleRate)))) {
+		if delivery.LoopStartSample < 0 || delivery.LoopEndSample < 0 || (delivery.LoopEndSample == 0 && delivery.LoopStartSample != 0) || (delivery.LoopEndSample > 0 && (record.Audio == nil || (record.Kind != "music" && record.Kind != "ambience") || delivery.LoopStartSample >= delivery.LoopEndSample || (record.Audio.DurationSeconds > 0 && delivery.LoopEndSample > int64(record.Audio.DurationSeconds)*int64(record.Audio.SampleRate)))) {
 			return ErrInvalid.New("%s: invalid delivered loop boundaries", record.ID)
 		}
 		if delivery.LoopEndSample > 0 {
@@ -210,7 +210,6 @@ func applyComponents(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 		{ID: "COMP-MONKIT", Kind: "dependency", Name: "monkit"},
 		{ID: "COMP-ERRS", Kind: "dependency", Name: "errs"},
 		{ID: "COMP-XSYS", Kind: "dependency", Name: "golang.org/x/sys"},
-		{ID: "COMP-NOTO", Kind: "font", Name: "Noto Sans"},
 	} {
 		component.Provenance = &Provenance{Evidence: []string{}}
 		components[component.ID] = component
