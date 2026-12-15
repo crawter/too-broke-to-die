@@ -287,9 +287,11 @@ func (world *World) StepObjects(ctx context.Context, command ObjectCommand) (err
 		return err
 	}
 	world.state.Platforms = platforms
+	world.limbs.objectTick = true
 	if err = world.StepFeces(ctx, command.Feces); err != nil {
 		return err
 	}
+	world.limbs.objectTick = false
 	if moving && world.motion.action == AttackAction {
 		world.motion.action = InteractionAction
 	}
@@ -297,6 +299,10 @@ func (world *World) StepObjects(ctx context.Context, command ObjectCommand) (err
 	// Temporary collider platforms are not part of the preceding snapshot.
 	world.previous.Platforms = slices.Clone(before.Platforms)
 	if err = world.resolveObjectImpacts(ctx, limbs); err != nil {
+		return err
+	}
+	world.captureLimbEvidence(ctx)
+	if err = world.finishRegeneration(ctx); err != nil {
 		return err
 	}
 	if err = world.updateObjects(ctx); err != nil {

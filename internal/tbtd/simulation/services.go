@@ -750,6 +750,10 @@ func (world *World) acknowledgeAttempt(ctx context.Context, owner *campaign.Camp
 		fresh.motion.actionUntil = 0
 	}
 	fresh.limbs = cloneLimbs(world.limbs)
+	fresh.limbs.evidence = nil
+	fresh.limbs.proposal = ""
+	fresh.limbs.savedAttempt = campaign.Attempt{}
+	fresh.limbs.invalid = ""
 	fresh.limbs.throw = limbThrow{}
 	fresh.limbs.throwPending = ""
 	for i := range fresh.limbs.objects {
@@ -757,7 +761,7 @@ func (world *World) acknowledgeAttempt(ctx context.Context, owner *campaign.Camp
 		if limb.Carried {
 			continue
 		}
-		retire := limb.Airborne || limb.Damaging
+		retire := limb.Airborne || limb.Damaging || world.limbEvidenceProtected(limb.ID)
 		for _, object := range fresh.objects.items {
 			if object.Kind == ObjectPlate && limb.Position.X >= object.Bounds.X && limb.Position.X <= object.Bounds.X+object.Bounds.Width && limb.Position.Y >= object.Bounds.Y && limb.Position.Y <= object.Bounds.Y+object.Bounds.Height {
 				retire = true

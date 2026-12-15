@@ -471,7 +471,11 @@ func (service *Service) worldView(ctx context.Context, data *FrameViewData) (err
 		data.Player.Channel = "refill"
 		data.Player.ChannelProgress = max(0, min(1, 1-float64(fecesView.Remaining)/180))
 	}
-	for _, reason := range []string{combat.InvalidAction, limbs.Invalid, fecesView.Invalid, interactionView.Invalid, serviceView.Invalid} {
+	reasons := []string{combat.InvalidAction, string(limbs.Invalid), fecesView.Invalid, interactionView.Invalid, serviceView.Invalid}
+	if limbs.Invalid == simulation.RegenEvidenceUnsaved {
+		reasons = []string{string(limbs.Invalid)}
+	}
+	for _, reason := range reasons {
 		id := map[string]content.PresentationID{
 			"throw_requires_arm": "TXT-REASON-ARM", "throw_empty": "TXT-HUD-EMPTY", "refill_at_marked_station": "TXT-REASON-REFILL",
 			"reattach_or_regenerate_arm": "TXT-REASON-ARM", "cannot_refill": "TXT-REASON-REFILL", "action_committed": "TXT-REASON-BUSY",
@@ -480,8 +484,12 @@ func (service *Service) worldView(ctx context.Context, data *FrameViewData) (err
 			"cannot_replace": "TXT-REASON-REPLACE", "no_missing_limbs": "TXT-REASON-REGEN", "latch_gate_before_following": "TXT-REASON-RES-LATCH",
 			"wait_for_hazard": "TXT-REASON-RES-WAIT", "service_evidence_incomplete": "TXT-REASON-EVIDENCE", "invalid_camera_target": "TXT-FAIL-TARGET",
 		}[reason]
+		if reason == string(simulation.RegenEvidenceUnsaved) {
+			id = "TXT-REASON-REGEN-EVIDENCE"
+		}
 		if id != "" {
 			data.Player.RejectionID = id
+			data.Player.RejectionCode = simulation.LimbRejectionCode(reason)
 			break
 		}
 	}

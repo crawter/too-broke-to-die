@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -639,12 +640,23 @@ func TestUtilityPaddleAndPrivacyCompletion(t *testing.T) {
 	if !world.ServiceView(ctx).PaddleLatched {
 		t.Fatalf("paddle not latched: %+v, events %+v", world.ServiceView(ctx), world.objects.events)
 	}
+	before := world.LimbView(ctx)
+	holders := world.Objects(ctx)
+	if len(before.Objects) != 1 || before.Objects[0].Airborne {
+		t.Fatalf("receiver proof did not settle: %+v", before)
+	}
+
 	serviceTick(t, world, PlayerCommand{Edges: []PlayerEdge{press(settings.Regenerate)}})
 	for i := 1; i < 180; i++ {
 		serviceTick(t, world, PlayerCommand{})
 	}
-	if len(world.LimbView(ctx).Objects) != 0 || !world.ServiceView(ctx).PaddleLatched {
-		t.Fatal("regeneration did not retain the paddle evidence")
+
+	after := world.LimbView(ctx)
+	if after.Invalid != RegenEvidenceUnsaved || after.Channel != "" || after.Attached != before.Attached || after.Generation != before.Generation || !slices.Equal(after.Objects, before.Objects) {
+		t.Fatalf("regeneration did not preserve unsaved receiver proof: before %+v, after %+v", before, after)
+	}
+	if !world.ServiceView(ctx).PaddleLatched || !slices.Equal(world.Objects(ctx), holders) {
+		t.Fatalf("refused regeneration changed the receiver: %+v", world.Objects(ctx))
 	}
 	serviceHold(t, world, 970, nil)
 	if world.ServiceView(ctx).Status != ServiceEvidenceReady {

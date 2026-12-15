@@ -128,10 +128,20 @@ func (service *Service) beginCommit(ctx context.Context, proposal campaign.Snaps
 	if err != nil {
 		return err
 	}
+
+	pending := &pendingProgress{request: request, owner: owner, label: label, destination: destination}
+	if owner == "service" && service.world.ServiceView(ctx).Status == simulation.ServicePending {
+		view := service.world.ServiceView(ctx)
+		pending.evidenceAttempt = campaign.Attempt{Deed: view.Deed, Number: view.Attempt}
+		pending.evidenceProposal = simulation.EvidenceProposalID(id)
+		if err = service.world.MarkEvidenceProposed(ctx, pending.evidenceAttempt, pending.evidenceProposal); err != nil {
+			return err
+		}
+	}
 	if err = service.policy.Transition(ctx, BeginSave, ""); err != nil {
 		return err
 	}
-	service.pending = &pendingProgress{request: request, owner: owner, label: label, destination: destination}
+	service.pending = pending
 	service.save, service.failure = SavePending, ""
 	service.submit(ctx, request, false)
 	return nil
@@ -298,6 +308,11 @@ func (service *Service) acknowledge(ctx context.Context, data ProgressResultData
 	case "service":
 		if err = service.world.AcknowledgeEncounterService(ctx, service.campaign, service.manifest, service.bays, ack); err != nil {
 			return err
+		}
+		if pending.evidenceProposal != "" {
+			if err = service.world.AckEvidenceSaved(ctx, pending.evidenceAttempt, pending.evidenceProposal); err != nil {
+				return err
+			}
 		}
 		service.failureHandled = service.world.ServiceView(ctx).Status == simulation.ServiceFailed
 	case "boss":
