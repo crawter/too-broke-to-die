@@ -23,7 +23,7 @@ import (
 	"too-broke-to-die/internal/tbtd/session"
 )
 
-// Encode produces a complete schema-one revision and its exact payload digest.
+// Encode produces a complete revision in the codec's product save format.
 // It validates a private copy and never publishes or modifies the proposal.
 func (codec *Codec) Encode(ctx context.Context, revision Revision) (_ []byte, _ Revision, err error) {
 	defer mon.Task()(&ctx)(&err)
@@ -72,7 +72,7 @@ func (codec *Codec) Encode(ctx context.Context, revision Revision) (_ []byte, _ 
 		return nil, Revision{}, fmt.Errorf("encode payload: %w", err)
 	}
 	sum := sha256.Sum256(payloadBytes)
-	env := envelope{Magic: magic, Schema: SchemaVersion, CampaignID: revision.CampaignID, Revision: revision.Number, PayloadLength: uint64(len(payloadBytes)), PayloadDigest: hex.EncodeToString(sum[:]), Compatibility: revision.Compatibility, Payload: payloadBytes}
+	env := envelope{Magic: codec.format.magic, Schema: codec.format.schema, CampaignID: revision.CampaignID, Revision: revision.Number, PayloadLength: uint64(len(payloadBytes)), PayloadDigest: hex.EncodeToString(sum[:]), Compatibility: revision.Compatibility, Payload: payloadBytes}
 	encoded, err := json.Marshal(env)
 	if err != nil {
 		return nil, Revision{}, fmt.Errorf("encode envelope: %w", err)
@@ -108,7 +108,7 @@ func (codec *Codec) Decode(ctx context.Context, encoded []byte) (_ Revision, err
 		return fail(err)
 	}
 	// First inspect generic JSON so an unknown future schema can be identified
-	// without requiring it to have schema one's fields or payload layout.
+	// without requiring it to have the current fields or payload layout.
 	if err = checkJSON(encoded, nil); err != nil {
 		return fail(err)
 	}
@@ -118,13 +118,23 @@ func (codec *Codec) Decode(ctx context.Context, encoded []byte) (_ Revision, err
 	}
 	var headerMagic, campaignID string
 	var schema int
-	if json.Unmarshal(header["magic"], &headerMagic) != nil || json.Unmarshal(header["schema_version"], &schema) != nil || json.Unmarshal(header["campaign_id"], &campaignID) != nil || headerMagic != magic || schema < 1 || !validCampaignID(campaignID) {
+	if json.Unmarshal(header["magic"], &headerMagic) != nil || json.Unmarshal(header["schema_version"], &schema) != nil || json.Unmarshal(header["campaign_id"], &campaignID) != nil || schema < 1 || !validCampaignID(campaignID) {
 		return fail(fmt.Errorf("invalid revision header"))
 	}
 	failure.Schema, failure.CampaignID = schema, campaignID
-	if schema > SchemaVersion {
+	if headerMagic != codec.format.magic {
+		if codec.format.contentVersion != "" {
+			failure.Code = session.ContentIncompatible
+		}
+		return fail(fmt.Errorf("incompatible save product"))
+	}
+	if schema > codec.format.schema {
 		failure.Code = session.SaveTooNew
 		return fail(fmt.Errorf("unsupported schema %d", schema))
+	}
+	if schema != codec.format.schema {
+		failure.Code = session.ContentIncompatible
+		return fail(fmt.Errorf("incompatible save schema %d", schema))
 	}
 	if err = checkJSON(encoded, reflect.TypeOf(envelope{})); err != nil {
 		return fail(err)

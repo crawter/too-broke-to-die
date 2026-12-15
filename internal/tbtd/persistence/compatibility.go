@@ -26,19 +26,34 @@ type Codec struct {
 	current    Compatibility
 	compatible map[ContentIdentity]bool
 	deeds      map[content.DeedID]bool
+	format     saveFormat
 }
 
 // NewCodec constructs a codec. Compatible identities are explicit declarations
 // of unchanged domain rules, not automatic migrations or replacement IDs.
 func NewCodec(ctx context.Context, service *campaign.Campaign, manifest *content.Campaign, current Compatibility, compatible []ContentIdentity) (_ *Codec, err error) {
 	defer mon.Task()(&ctx)(&err)
+
+	return newCodec(ctx, service, manifest, current, compatible, saveFormat{magic: magic, schema: SchemaVersion})
+}
+
+func newCodec(ctx context.Context, service *campaign.Campaign, manifest *content.Campaign, current Compatibility, compatible []ContentIdentity, format saveFormat) (_ *Codec, err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	if service == nil || manifest == nil || !validCompatibility(current) {
 		return nil, fmt.Errorf("invalid codec configuration")
 	}
-	codec := &Codec{campaign: service, current: current, compatible: make(map[ContentIdentity]bool), deeds: make(map[content.DeedID]bool)}
+	levels, err := manifest.LevelData(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if (levels == nil) != (format.contentVersion == "") || (format.contentVersion != "" && (current.ContentVersion != format.contentVersion || levels.ContentVersion != format.contentVersion)) {
+		return nil, fmt.Errorf("incompatible campaign or product content version")
+	}
+	codec := &Codec{campaign: service, current: current, compatible: make(map[ContentIdentity]bool), deeds: make(map[content.DeedID]bool), format: format}
 	codec.compatible[contentIdentity(current)] = true
 	for _, identity := range compatible {
-		if !validText(identity.ContentVersion) || !digestPattern.MatchString(identity.ManifestDigest) {
+		if !validText(identity.ContentVersion) || !digestPattern.MatchString(identity.ManifestDigest) || (format.contentVersion != "" && identity.ContentVersion != format.contentVersion) {
 			return nil, fmt.Errorf("invalid compatible content identity")
 		}
 		codec.compatible[identity] = true

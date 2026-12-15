@@ -16,6 +16,27 @@ import (
 
 func dataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
 	defer mon.Task()(&ctx)(&err)
+
+	base, err := userDataDirectory(ctx, inputs)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(base, "Hexforge", "TooBrokeToDie"), nil
+}
+
+func productDataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	base, err := userDataDirectory(ctx, inputs)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(base, "Hexforge", "TheLastReceipt"), nil
+}
+
+func userDataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	knownFolder := inputs.LocalAppData
 	if knownFolder == nil {
 		knownFolder = func() (string, error) {
@@ -29,7 +50,7 @@ func dataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err e
 	if !filepath.IsAbs(base) {
 		return "", ErrInvalidPath
 	}
-	return filepath.Join(base, "Hexforge", "TooBrokeToDie"), nil
+	return base, nil
 }
 
 func lockFile(ctx context.Context, file *os.File) (err error) {
