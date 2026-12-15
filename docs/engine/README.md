@@ -32,7 +32,7 @@ Asset-binding takes the campaign IDs, level model, schema-2 generator/modes and 
 
 ## Regression and evidence boundaries
 
-Ordinary Go tests in `internal/tbtd/content` include a recursive identity scan of every shipped file under `content/` (including paths, asset records and the manifest) and every repository Go source. Root documentation and Git metadata are excluded, not unknown filenames or large content. The scan checks retired identities/APIs and Cyrillic, including escaped string values; internal module imports, package names, new presentation keys and retained family codes are not creative contamination. Deliberately contaminated isolated fixtures test the scanner itself. Symlinks fail closed rather than hiding uninspected content.
+Ordinary Go tests in `internal/tbtd/content` include a recursive identity scan of every shipped file under `content/` (including paths, asset records and the manifest) and every repository Go source. Root documentation and Git metadata are excluded, not unknown filenames or large content. The scan checks retired identities/APIs and Cyrillic, including escaped string values; internal module imports, package names, new presentation keys and retained family codes are not creative contamination. JSON, text and Markdown exports with invalid UTF-8 fail closed rather than bypassing inspection. Binary export paths are checked without interpreting compressed media as text; this does not replace visual inspection. Deliberately contaminated isolated fixtures test the scanner itself. Symlinks fail closed rather than hiding uninspected content.
 
 Focused checks include:
 

@@ -370,7 +370,7 @@ func TestShippedEnglishCoverage(t *testing.T) {
 			t.Errorf("obsolete receipt total in %s", item.ID)
 		}
 	}
-	for _, obsolete := range []string{"TXT-HUD-DEBT", "TXT-LED-BATCH", "TXT-EMERGENCY", "TXT-OBJECTIVE-99", "TXT-OBJECTIVE-100", "TXT-ENDING-" + "TABLEAU", "TXT-SET-VOICE"} {
+	for _, obsolete := range []string{"TXT-HUD-DEBT", "TXT-LED-BATCH", "TXT-EMERGENCY", "TXT-OBJECTIVE-" + "99", "TXT-OBJECTIVE-" + "100", "TXT-ENDING-" + "TABLEAU", "TXT-SET-VOICE"} {
 		if _, exists := catalogue.Entry(obsolete); exists {
 			t.Errorf("obsolete interface entry retained: %s", obsolete)
 		}

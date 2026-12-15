@@ -28,7 +28,7 @@ import (
 const internalModule = "too-" + "broke-" + "to-" + "die"
 
 var (
-	retiredIdentity = regexp.MustCompile(`\b(?:HO[S]|CH[U]|MI[N]|IN[S])\b|\b(?:ART|AN|VOC)-(?:CHR-)?(?:GR[I]|NI[N]|SA[V]|VE[R]|PO[T]|BL[A]|LE[V]|SA[T])(?:-[A-Z0-9]+)*\b|\b(?:ART-PRO-[0-9]+|ART-SET-(?:HELL|CER)|MUS-(?:PRO|FUNERAL|HELL|CEREMONY)|AMB-(?:HELL|CEREMONY))\b|\b(?:LOC|ENC|ANC|D|EM|G|CON|OBJ)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b|\b(?:TXT|DLG|ART|AN|MUS|AMB|SFX|CAP)-(?:[A-Z0-9]+-)*(?:HO[S]|CH[U]|MI[N]|IN[S])(?:-[A-Z0-9]+)*\b|\bNAR-[0-9]+\b|\b(?:END|TXT-END|TXT-ENDING|ART-END|CAP-END)-(?:REVIEW|CONSENT|DEATH|HELL|CEREMONY|TABLEAU)\b|\bCHR-(?:GRI|NIN|SAV|VER|POT|BLA|LEV|SAT)\b|\b(?:EN-TR[E]|TUT-SOURC[E]|CAP-SOURCE-[A-Z]+|CAP-TREND-[A-Z]+)\b`)
+	retiredIdentity = regexp.MustCompile(`\b(?:HO[S]|CH[U]|MI[N]|IN[S])\b|\b(?:ART|AN|VOC)-(?:CHR-)?(?:GR[I]|NI[N]|SA[V]|VE[R]|PO[T]|BL[A]|LE[V]|SA[T])(?:-[A-Z0-9]+)*\b|\b(?:ART-PRO-[0-9]+|ART-SET-(?:HELL|CER)|MUS-(?:PRO|FUNERAL|HELL|CEREMONY)|AMB-(?:HELL|CEREMONY))\b|\b(?:LOC|ENC|ANC|D|EM|G|CON|OBJ)-[A-Z0-9]+(?:-[A-Z0-9]+)*\b|\b(?:TXT|DLG|ART|AN|MUS|AMB|SFX|CAP)-(?:[A-Z0-9]+-)*(?:HO[S]|CH[U]|MI[N]|IN[S])(?:-[A-Z0-9]+)*\b|\bNAR-[0-9]+\b|\bDLG-NAR[0-9]+(?:-[A-Z0-9]+)*\b|\bTXT-(?:OBJECTIVE-(?:99|100)|CONSENT(?:-[A-Z0-9]+)*)\b|\b(?:END|TXT-END|TXT-ENDING|ART-END|CAP-END)-(?:REVIEW|CONSENT|DEATH|HELL|CEREMONY|TABLEAU)\b|\bCHR-(?:GRI|NIN|SAV|VER|POT|BLA|LEV|SAT)\b|\b(?:EN-TR[E]|TUT-SOURC[E]|CAP-SOURCE-[A-Z]+|CAP-TREND-[A-Z]+)\b`)
 	retiredProduct  = regexp.MustCompile(`(?i)\b(?:too[ -]?broke[ -]?to[ -]?die|morrow[m]olt|gri[s]ha)\b`)
 	retiredPath     = regexp.MustCompile(`(?i)content/(?:data/(?:ru-[^/ ]+\.json|campaign\.json|encounters/|bosses/(?:church|hospital|institute|ministry)\.json)|catalogue/(?:characters|environments|animations|interface)\.json)`)
 )
@@ -61,7 +61,10 @@ func TestIdentityScanner(t *testing.T) {
 		{name: "retained progress operation", path: "nested/source.go", data: "package source\nimport session " + strconv.Quote(internalModule+"/internal/tbtd/session") + "\nvar operation = session.LoadCampaign"},
 		{name: "package names and families", path: "nested/source.go", data: "package tbtd\nconst name = `The Last Receipt TXT-STATE-PENDING TXT-LANTERN-QUAY-RECEIPT SUP UTL RES PRV END`"},
 		{name: "English content", path: "content/catalogue/en/levels/vault.json", data: `{"text":"Sol hears a knock. Prior clearance retained.","id":"TXT-VAULT-DOCUMENT"}`},
+		{name: "current dialogue and objectives", path: "content/catalogue/en/levels/lantern-quay.json", data: `{"entries":[{"id":"DLG-LANTERN-QUAY-WORKER-01"},{"id":"TXT-OBJECTIVE-FREIGHT"}]}`},
 		{name: "legitimate emergency prop", path: "content/data/assets/props.json", data: `{"id":"prop-emergency-release","level":"pier-nine"}`},
+		{name: "binary payload without identity", path: "content/exports/payload.bin", data: "\xff\xfe\x00\x01"},
+		{name: "incidental binary code points", path: "content/exports/payload.bin", data: "\xff\x00" + cyrillic},
 		{name: "documentation excluded", path: "docs/history.go", data: institution + " " + cyrillic},
 		{name: "nested institution", path: "content/nested/unknown.json", data: `{"id":"` + institution + `"}`, fail: true},
 		{name: "institution in prose", path: "content/notice.txt", data: "Visit " + institution + " today.", fail: true},
@@ -74,6 +77,15 @@ func TestIdentityScanner(t *testing.T) {
 		{name: "old asset export", path: "content/catalogue/exports.json", data: `{"export_path":"content/images/` + ending + `.png"}`, fail: true},
 		{name: "old ending", path: "content/data/deep/ending.json", data: `{"id":"` + ending + `"}`, fail: true},
 		{name: "old narrative", path: "content/data/deep/story.json", data: `{"id":"` + "NAR-" + `01"}`, fail: true},
+		{name: "old narrative dialogue", path: "content/catalogue/deep/dialogue.json", data: `{"id":"DLG-` + `NAR01-NIN-01"}`, fail: true},
+		{name: "old final objective", path: "content/catalogue/deep/interface.json", data: `{"id":"TXT-OBJECTIVE-` + `100"}`, fail: true},
+		{name: "old prerequisite objective", path: "content/catalogue/deep/interface.json", data: `{"id":"TXT-OBJECTIVE-` + `99"}`, fail: true},
+		{name: "old consent", path: "content/catalogue/deep/interface.json", data: `{"id":"TXT-` + `CONSENT"}`, fail: true},
+		{name: "old consent warning", path: "content/catalogue/deep/interface.json", data: `{"id":"TXT-` + `CONSENT-WARN"}`, fail: true},
+		{name: "old dialogue in Go", path: "nested/source.go", data: "package source\nconst id = " + strconv.Quote("DLG-"+"NAR01-NIN-01"), fail: true},
+		{name: "old objective in Go", path: "nested/source.go", data: "package source\nconst id = " + strconv.Quote("TXT-OBJECTIVE-"+"100"), fail: true},
+		{name: "old consent in Go", path: "nested/source.go", data: "package source\nconst id = " + strconv.Quote("TXT-"+"CONSENT"), fail: true},
+		{name: "escaped old objective JSON", path: "content/catalogue/deep/interface.json", data: `{"id":"TXT-OBJECTIVE-\` + `u003100"}`, fail: true},
 		{name: "old shipped path", path: "content/data/" + "ru-interface.json", data: `{}`, fail: true},
 		{name: "old binary asset path", path: "content/images/" + "LOC-" + institution + ".png", data: string([]byte{0xff, 0xfe}), fail: true},
 		{name: "old path in record", path: "content/catalogue/exports.json", data: `{"source":"content/data/` + `encounters/hospital.json"}`, fail: true},
@@ -113,6 +125,9 @@ func TestIdentityScannerFailsClosed(t *testing.T) {
 	}{
 		{name: "invalid source", path: "source.go", data: "not Go"},
 		{name: "invalid content", path: "content/catalogue/broken.json", data: "{"},
+		{name: "invalid UTF8 JSON", path: "content/catalogue/broken.json", data: "{\"text\":\"\xff\"}"},
+		{name: "invalid UTF8 text", path: "content/nested/notice.txt", data: "\xff"},
+		{name: "invalid UTF8 Markdown", path: "content/nested/notice.md", data: "\xff"},
 		{name: "unfinished content array", path: "content/catalogue/broken.json", data: `{"entries":["English text"`},
 		{name: "trailing content value", path: "content/catalogue/broken.json", data: `{} {}`},
 		{name: "symlink", path: "content/linked.txt", data: "outside", mode: fs.ModeSymlink},
@@ -238,6 +253,12 @@ func inspectContentIdentity(name string, data []byte) ([]string, error) {
 	}
 	if utf8.Valid(data) {
 		check(string(data))
+	} else {
+		// Binary exports are inspected by path; authored text must be inspectable.
+		switch path.Ext(name) {
+		case ".json", ".txt", ".md":
+			return nil, fmt.Errorf("%s: identity scan refuses invalid UTF-8 text", name)
+		}
 	}
 	if path.Ext(name) == ".json" {
 		if !json.Valid(data) {
