@@ -94,6 +94,9 @@ func (world *World) crusherHeld() bool {
 }
 
 func (world *World) stationViews() []HazardView {
+	if world.level != nil {
+		return world.levelHazards()
+	}
 	views := make([]HazardView, 0, len(world.encounter.hazards))
 	for index, hazard := range world.encounter.hazards {
 		kind := map[content.LocationID]string{"LOC-HOS": "steam", "LOC-CHU": "censer", "LOC-MIN": "waste", "LOC-INS": "cable"}[world.state.Location]

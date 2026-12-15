@@ -43,6 +43,9 @@ func (world *World) rescueGateLatched() bool {
 
 func (world *World) rescueInteraction(target string, hazards []bool) {
 	service := &world.service
+	if service.deed.Family != string(content.FamilyPassage) || service.attempt.Deed == "" || service.status != ServiceActive {
+		return
+	}
 	if target != string(service.roles[content.RoleActor]) || service.refuge {
 		return
 	}
@@ -51,6 +54,13 @@ func (world *World) rescueInteraction(target string, hazards []bool) {
 		return
 	}
 	if service.waiting {
+		if world.level != nil {
+			windows := world.levelHazards()
+			if service.waitIndex < len(windows) && windows[service.waitIndex].Phase != HazardSafe {
+				service.invalid = "wait_for_hazard"
+				return
+			}
+		}
 		if len(hazards) != 0 && service.waitIndex < len(hazards) && hazards[service.waitIndex] {
 			service.invalid = "wait_for_hazard"
 			return
@@ -133,7 +143,15 @@ func (world *World) advanceRescue(hazards []bool) {
 		adult.Bounds.X += world.rescueStep(adult.Bounds, step)
 		world.syncRecoveryActor(adult.ID, adult.Bounds)
 		for _, entity := range world.state.Entities {
-			if entity.ID == service.roles[content.RoleRefuge] && adult.Bounds.X >= entity.Position.X {
+			reached := adult.Bounds.X >= entity.Position.X
+			if world.level != nil {
+				for _, object := range world.level.document.Level.Objects {
+					if object.ID == service.roles[content.RoleRefuge] {
+						reached = overlaps(adult.Bounds, rectFromContent(object.Bounds))
+					}
+				}
+			}
+			if entity.ID == service.roles[content.RoleRefuge] && reached {
 				service.refuge, service.following, service.waiting = true, false, false
 				// The protected adult remains in the entity view, but no longer
 				// competes with the refuge terminal for interaction priority.

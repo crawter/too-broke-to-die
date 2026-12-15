@@ -85,6 +85,14 @@ func (world *World) supplyReady() bool {
 	}
 	for _, object := range world.objects.items {
 		if object.ID == string(service.roles[content.RoleTrolley]) && object.Kind == ObjectTrolley && object.Ticket == service.attempt.Deed && !object.Restoring {
+			if world.level != nil {
+				for _, target := range world.level.document.Level.Objects {
+					if target.ID == service.roles[content.RolePad] {
+						return inside(rectFromContent(target.Bounds), Rect{X: object.Bounds.X, Y: object.Bounds.Y, Width: object.Bounds.Width, Height: Tolerance})
+					}
+				}
+				return false
+			}
 			return centerX(object.Bounds) >= pad.X && object.Bounds.Y <= pad.Y+Tolerance && object.Bounds.Y >= pad.Y-Tolerance
 		}
 	}

@@ -139,7 +139,7 @@ func (world *World) selectedInteraction(facing int) (InteractionTarget, bool) {
 		candidates = append(candidates, target)
 	}
 	for _, limb := range world.limbs.objects {
-		if !limb.Carried && !limb.Airborne && limb.Generation == world.limbs.generation && world.motion.limbs&socketMask(limb.Socket) == 0 {
+		if !limb.Carried && !limb.Airborne && !world.limbEvidenceProtected(limb.ID) && limb.Generation == world.limbs.generation && world.motion.limbs&socketMask(limb.Socket) == 0 {
 			candidates = append(candidates, InteractionTarget{ID: limb.ID, Kind: InteractionLoose, Bounds: Rect{X: limb.Position.X, Y: limb.Position.Y, Width: Tolerance, Height: Tolerance}, Input: settings.Interact, Prerequisite: "matching missing socket", HoldTicks: 48})
 		}
 	}
@@ -176,6 +176,12 @@ func (world *World) annotateInteraction(target InteractionTarget) InteractionTar
 		return target
 	}
 	target.Prerequisite = "weighted pressure plate"
+	if world.level != nil {
+		if !world.levelLatchReady(target.ID) {
+			target.Reason = "requires_weighted_plate"
+		}
+		return target
+	}
 	for _, object := range world.objects.items {
 		if object.Kind == ObjectPlate && object.Active {
 			return target
@@ -425,6 +431,9 @@ func (world *World) finishInteraction(ctx context.Context, player PlayerCommand)
 		if world.latchTarget(channel.target.ID) {
 			for _, object := range world.objects.items {
 				if object.Kind == ObjectPlate && object.Active {
+					if world.level != nil && object.ID != string(world.levelLatchPlate(channel.target.ID)) {
+						continue
+					}
 					if err := world.latchGate(ctx, object.ID); err != nil {
 						state.invalid = "requires_weighted_plate"
 						state.channel = interactionChannel{}

@@ -45,6 +45,7 @@ type World struct {
 	service   serviceState
 	encounter encounterState
 	boss      bossState
+	level     *levelState
 }
 
 // TickInput supplies one actor's velocity and the one-way platform currently
