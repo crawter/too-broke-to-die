@@ -132,6 +132,11 @@ func buildLevelSection(ctx context.Context, level *levelState, anchorID content.
 		return nil, err
 	}
 	world.state.BossActive = hasBoss && !slices.Contains(data.Defeated, boss.ID)
+	if hasBoss {
+		if err = world.installAuthoredBoss(ctx, boss); err != nil {
+			return nil, err
+		}
+	}
 	if err = world.validateSpawn(ctx, local.section.Geometry.Lethal, nil); err != nil {
 		return nil, err
 	}

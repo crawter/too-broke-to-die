@@ -22,6 +22,7 @@ import (
 // clearBossProjectiles removes only this encounter's attack projectiles;
 // player throws and other entities' projectiles keep their identities.
 func (world *World) clearBossProjectiles() {
+	world.boss.shots = nil
 	id := string(world.boss.definition.Encounter)
 	world.combat.projectiles = slices.DeleteFunc(world.combat.projectiles, func(projectile Projectile) bool { return !projectile.PlayerOwned && projectile.Attacker == id })
 }
@@ -46,7 +47,7 @@ func (world *World) beginBossTransition() {
 func (world *World) advanceBoss() {
 	boss := &world.boss
 	boss.elapsed++
-	if boss.elapsed < boss.duration() {
+	if boss.elapsed < boss.duration() || (boss.spec != nil && boss.stage == BossActive && len(boss.shots) != 0) {
 		return
 	}
 	boss.elapsed = 0
@@ -73,6 +74,9 @@ func (world *World) advanceBoss() {
 		boss.stage = BossTelegraph
 		boss.locked = nil
 		boss.staggerUntil = 0
+		if boss.spec != nil {
+			world.requireAuthoredRelays()
+		}
 	case BossTransition:
 		if boss.phase < 2 && boss.health <= boss.definition.Thresholds[boss.phase] {
 			world.beginBossTransition()
@@ -130,7 +134,7 @@ func (world *World) resolveBossImpacts(ctx context.Context, previous PlayerAttac
 			}
 		}
 	}
-	id := string(boss.definition.Encounter)
+	id := boss.targetID()
 	for _, event := range world.limbs.events {
 		if event.Kind != "impact" || event.Target != id {
 			continue
@@ -181,7 +185,7 @@ func (world *World) extendBossActive(ctx context.Context, ticks int) (err error)
 
 // exposed includes institute relay protection, not merely the timed recovery.
 func (boss *bossState) exposed() bool {
-	if boss.stage != BossRecovery {
+	if boss.stage != BossRecovery || (boss.spec != nil && boss.authoredAttack().Recovery.Exposure != content.BossExposed) {
 		return false
 	}
 	for _, relay := range boss.relays {
@@ -194,6 +198,14 @@ func (boss *bossState) exposed() bool {
 
 func (world *World) resetBossRelays() {
 	boss := &world.boss
+	if boss.spec != nil {
+		for i, spec := range boss.spec.Relays {
+			boss.relays[i].Health = spec.Health
+			boss.relays[i].meleeHit = 0
+		}
+		world.requireAuthoredRelays()
+		return
+	}
 	for i := range boss.relays {
 		relay := &boss.relays[i]
 		relay.Required = slices.Contains(boss.definition.Phases[boss.phase].Relays, relay.ID)
@@ -216,8 +228,8 @@ func (world *World) resolveBossRelays(ctx context.Context, previous PlayerAttack
 		if !relay.Required || relay.Health <= 0 {
 			continue
 		}
-		id := "boss-relay-" + relay.ID
-		if attack.ID != 0 && !attack.Throw && attack.Phase == PhaseActive && relay.meleeHit != attack.ID {
+		id := world.boss.relayTargetID(relay.ID)
+		if world.boss.relayAllows(relay.ID, content.RelayMelee) && attack.ID != 0 && !attack.Throw && attack.Phase == PhaseActive && relay.meleeHit != attack.ID {
 			body := world.state.Player.Bounds
 			area := Rect{X: body.X + body.Width, Y: body.Y + (body.Height-36)/2, Width: attack.Reach, Height: 36}
 			if attack.Facing < 0 {
@@ -235,7 +247,7 @@ func (world *World) resolveBossRelays(ctx context.Context, previous PlayerAttack
 			}
 		}
 		for _, event := range world.limbs.events {
-			if event.Kind == "impact" && event.Target == id {
+			if world.boss.relayAllows(relay.ID, content.RelayThrownLimb) && event.Kind == "impact" && event.Target == id {
 				damage := 35
 				if socketMask(event.Socket)&(LeftArm|RightArm) != 0 {
 					damage = 25
@@ -244,6 +256,12 @@ func (world *World) resolveBossRelays(ctx context.Context, previous PlayerAttack
 			}
 		}
 		for _, impact := range world.feces.impacts {
+			if world.boss.spec != nil {
+				if impact.Kind == "source" && impact.Target == id && world.boss.relayAllows(relay.ID, content.RelayProjectile) {
+					relay.Health = max(0, relay.Health-8)
+				}
+				continue
+			}
 			if impact.Kind == "source" && impact.Target == id && world.state.Tick >= relay.CooldownUntil && relay.Health > 0 {
 				relay.StoppedUntil = world.state.Tick + 240
 				relay.CooldownUntil = world.state.Tick + 480
@@ -436,7 +454,7 @@ type BossArena struct {
 // NewBossArena binds an encounter executor to a restored boss world.
 func NewBossArena(ctx context.Context, world *World) (_ *BossArena, err error) {
 	defer mon.Task()(&ctx)(&err)
-	if world == nil || world.grid == nil || !slices.Contains([]content.EncounterID{"ENC-HOS-05", "ENC-CHU-05", "ENC-MIN-05", "ENC-INS-05"}, world.boss.definition.Encounter) {
+	if world == nil || world.grid == nil || (world.boss.spec == nil && !slices.Contains([]content.EncounterID{"ENC-HOS-05", "ENC-CHU-05", "ENC-MIN-05", "ENC-INS-05"}, world.boss.definition.Encounter)) {
 		return nil, fmt.Errorf("boss world required")
 	}
 	if world.boss.stage != BossDormant && world.boss.stage != BossDefeated {
@@ -455,6 +473,11 @@ func (arena *BossArena) View(ctx context.Context) BossArenaView {
 	}
 	world := arena.world
 	view := BossArenaView{Boss: world.Boss(ctx), Projectiles: slices.Clone(arena.projectiles)}
+	if world.boss.spec != nil {
+		for _, shot := range world.boss.shots {
+			view.Projectiles = append(view.Projectiles, shot.projectile)
+		}
+	}
 	// Both public views describe the same tick. Keep their detached slices
 	// independent without maintaining a second warning-geometry calculation.
 	view.Danger = slices.Clone(view.Boss.Danger)
@@ -524,6 +547,9 @@ func (arena *BossArena) Step(ctx context.Context, command ObjectCommand) (err er
 		return fmt.Errorf("missing boss arena")
 	}
 	world := arena.world
+	if world.boss.spec != nil {
+		return world.StepLevel(ctx, ServiceCommand{Objects: command})
+	}
 	before := *world
 	before.state, before.previous = cloneState(world.state), cloneState(world.previous)
 	before.combat, before.limbs, before.feces = cloneCombat(world.combat), cloneLimbs(world.limbs), cloneFeces(world.feces)

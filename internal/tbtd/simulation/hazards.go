@@ -265,6 +265,7 @@ func (world *World) copyEncounterWorld(ctx context.Context) *World {
 	result.combat, result.limbs, result.feces = cloneCombat(world.combat), cloneLimbs(world.limbs), cloneFeces(world.feces)
 	result.objects, result.service = cloneObjects(world.objects), copyService(world.service)
 	result.encounter = cloneEncounter(world.encounter)
+	result.boss = cloneBoss(world.boss)
 	result.lethal = slices.Clone(world.lethal)
 	return &result
 }

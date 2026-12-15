@@ -81,7 +81,12 @@ func (world *World) StepLevel(ctx context.Context, command ServiceCommand) (err 
 		return err
 	}
 	command.Objects.Feces.Limb.Combat.Hits = append(slices.Clone(command.Objects.Feces.Limb.Combat.Hits), hits...)
-	if err = world.StepServices(ctx, command); err != nil {
+	if world.boss.spec != nil && world.boss.stage != BossDefeated {
+		err = world.StepBoss(ctx, command.Objects)
+	} else {
+		err = world.StepServices(ctx, command)
+	}
+	if err != nil {
 		return err
 	}
 	world.encounter.elapsed++
