@@ -31,7 +31,7 @@ func (campaign *Campaign) restoreLevelPlan(ctx context.Context, snapshot Snapsho
 	data := snapshot.Data(ctx)
 	plan := RestorationPlan{Location: campaign.levels.current(data), Anchor: data.Anchor,
 		Receipts: data.Receipts, Defeated: data.Defeated, Observations: data.Observations, Checkpoints: data.Checkpoints,
-		SealedEnding: data.SealedEnding, StateKey: content.StateSaved,
+		SealedEnding: data.SealedEnding, StateKey: content.StateSaved, Regrown: data.Regrown,
 		Health: 100, Limbs: 4, Feces: 5, ClearTransient: true, ResetPartialBosses: true,
 		ClearPositions: true, ClearProjectiles: true, ClearSmears: true, ClearCarriedLimbs: true,
 		ClearEnemyDamage: true, ClearPartialEvidence: true, RestoreObjectOrigins: true, ResetEnemies: true}

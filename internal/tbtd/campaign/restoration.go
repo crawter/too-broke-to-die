@@ -28,6 +28,7 @@ type RestorationPlan struct {
 	InitialObjects       []content.ObjectID
 	Health               int
 	Limbs                int
+	Regrown              uint8
 	Feces                int
 	ClearTransient       bool
 	ClearPositions       bool

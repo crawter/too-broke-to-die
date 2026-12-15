@@ -69,6 +69,10 @@ type Transition struct {
 	Checkpoint    content.AnchorID        `json:"checkpoint,omitempty"`
 	Certification *CertificationCandidate `json:"certification,omitempty"`
 	Encounter     *EncounterCandidate     `json:"encounter,omitempty"`
+
+	// Regrown uses State's socket bits. Nil keeps the committed mask;
+	// a pointer to zero explicitly clears it in the private proposal.
+	Regrown *uint8 `json:"regrown,omitempty"`
 }
 
 // Prepare returns a private proposal, never a persistence acknowledgment.
@@ -78,6 +82,9 @@ func (campaign *Campaign) Prepare(ctx context.Context, snapshot Snapshot, transi
 
 	if err = campaign.Validate(ctx, snapshot); err != nil {
 		return Snapshot{}, err
+	}
+	if transition.Regrown != nil && *transition.Regrown > maximumRegrownMask {
+		return Snapshot{}, fmt.Errorf("%w: regrown socket mask", ErrInvalid)
 	}
 	if !campaignIDPattern.MatchString(transition.CampaignID) || transition.Sequence == 0 || (snapshot.data.CampaignID != "" && snapshot.data.CampaignID != transition.CampaignID) {
 		return Snapshot{}, fmt.Errorf("%w: campaign or operation identity", ErrInvalid)

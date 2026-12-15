@@ -11,6 +11,8 @@ import (
 	"too-broke-to-die/internal/tbtd/content"
 )
 
+const maximumRegrownMask uint8 = 15
+
 // Attempt identifies the latest accepted attempt for a ticket.
 type Attempt struct {
 	Deed content.DeedID `json:"deed"`
@@ -50,6 +52,10 @@ type State struct {
 	Anchor content.AnchorID `json:"anchor"`
 
 	Completed bool `json:"completed"`
+
+	// Regrown preserves socket tint independently of attached limbs:
+	// 1 left arm, 2 right arm, 4 left leg, 8 right leg.
+	Regrown uint8 `json:"regrown,omitempty"`
 }
 
 // Snapshot owns its state; Data returns deep copies. Its zero value is empty.

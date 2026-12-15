@@ -65,6 +65,9 @@ func (campaign *Campaign) prepareLevel(ctx context.Context, snapshot Snapshot, t
 	if err != nil {
 		return Snapshot{}, err
 	}
+	if transition.Regrown != nil {
+		proposed.data.Regrown = *transition.Regrown
+	}
 	return campaign.recordNamedOperation(ctx, snapshot, proposed, transition, digest)
 }
 

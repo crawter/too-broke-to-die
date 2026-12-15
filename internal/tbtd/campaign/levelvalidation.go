@@ -14,6 +14,9 @@ import (
 func (campaign *Campaign) validateLevels(ctx context.Context, data State) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
+	if data.Regrown > maximumRegrownMask {
+		return fmt.Errorf("%w: regrown socket mask", ErrInvalid)
+	}
 	if err = validateOperation(data); err != nil {
 		return err
 	}
