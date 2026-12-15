@@ -79,6 +79,9 @@ func (service *Service) enqueueLevelEvents(ctx context.Context, document content
 
 	committed := service.committed.Data(ctx)
 	for _, event := range events {
+		if document.Level.ID == content.LevelLanternQuay && event.Section == "quay-dock" && event.Kind == content.TriggerLimbRemoved {
+			service.levels.tutorialStrapReleased = true
+		}
 		for _, scene := range document.Scenes {
 			if service.levels.seen[scene.ID] || (!matchesLevelScene(scene, event) && !restoredInspectionMatches(scene, event, committed)) {
 				continue

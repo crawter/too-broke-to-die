@@ -78,6 +78,7 @@
     {"id":"TXT-REASON-RES-WAIT","text":"Wait for a safe window before calling the person."},
     {"id":"TXT-REASON-RESET","text":"The attempt failed. Reset it at the terminal."},
     {"id":"TXT-REASON-EVIDENCE","text":"Evidence is not ready. Follow the next action in the ledger."},
+    {"id":"TXT-HUD-BOSS-THRESHOLDS","text":"Phase thresholds: {values} / {maximum}"},
     {"id":"TXT-BOSS-PROTECTION","text":"PROTECTED"},
     {"id":"TXT-BOSS-EXPOSED","text":"EXPOSED"},
     {"id":"TXT-BOSS-RELAY-A","text":"Relay A"},

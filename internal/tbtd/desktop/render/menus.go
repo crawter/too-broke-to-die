@@ -1227,6 +1227,7 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameView, viewport input.Viewport) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	ui := renderer.interfaceUI
+	graphics := renderer.graphics
 	screen, err := ui.Plan(ctx, view)
 	if err != nil {
 		return err
@@ -1258,11 +1259,11 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	add := func(text string, x, y, width float32, focused bool) (float32, error) {
 		text = proxyFontText(text, fontStatus == content.AssetProxy)
 		for _, r := range text {
-			if r != '?' && r != '\n' && rl.GetGlyphIndex(font, r) == rl.GetGlyphIndex(font, '?') {
+			if r != '?' && r != '\n' && graphics.glyph(font, r) == graphics.glyph(font, '?') {
 				return y, content.ErrInvalid.New("FONT-NOTO-REGULAR: missing glyph U+%04X", r)
 			}
 		}
-		measure := func(s string) float64 { return float64(rl.MeasureTextEx(font, s, size, spacing).X) }
+		measure := func(s string) float64 { return float64(graphics.measure(font, s, size, spacing).X) }
 		lines, wrapErr := wrapText(text, float64(width), measure)
 		if wrapErr != nil {
 			return y, wrapErr
@@ -1281,7 +1282,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 			return hudErr
 		}
 		layout, layoutErr := ui.ActiveLayout(ctx, screen, left, right, func(text string, logicalSize float64) float64 {
-			return float64(rl.MeasureTextEx(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
+			return float64(graphics.measure(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
 		})
 		if layoutErr != nil {
 			return layoutErr
@@ -1294,7 +1295,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	}
 	if data.State != session.StateActive {
 		layout, layoutErr := ui.MenuLayout(ctx, screen, func(text string, logicalSize float64) float64 {
-			return float64(rl.MeasureTextEx(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
+			return float64(graphics.measure(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
 		})
 		if layoutErr != nil {
 			return layoutErr
@@ -1307,8 +1308,8 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 		}
 	}
 	if screen.panel == panelCard || screen.panel == panelEvidence {
-		rl.DrawRectangleRec(rl.Rectangle{X: x + 56*scale, Y: y + 24*scale, Width: 1168 * scale, Height: 672 * scale}, paper)
-		rl.DrawRectangleLinesEx(rl.Rectangle{X: x + 64*scale, Y: y + 32*scale, Width: 1152 * scale, Height: 656 * scale}, 2*scale, brass)
+		graphics.rectangle(rl.Rectangle{X: x + 56*scale, Y: y + 24*scale, Width: 1168 * scale, Height: 672 * scale}, paper)
+		graphics.outline(rl.Rectangle{X: x + 64*scale, Y: y + 32*scale, Width: 1152 * scale, Height: 656 * scale}, 2*scale, brass)
 	}
 	for _, row := range rows {
 		if strings.TrimSpace(row.text) == "" {
@@ -1319,14 +1320,14 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 		if screen.panel == panelCard || screen.panel == panelEvidence {
 			foreground, background = ink, paper
 		}
-		rl.DrawRectangleRec(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, background)
+		graphics.rectangle(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, background)
 		if row.focused {
-			rl.DrawRectangleLinesEx(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, 3*scale, foreground)
+			graphics.outline(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, 3*scale, foreground)
 		}
-		rl.DrawTextEx(font, row.text, rl.Vector2{X: row.x, Y: row.y}, size, spacing, foreground)
+		graphics.text(font, row.text, rl.Vector2{X: row.x, Y: row.y}, size, spacing, foreground)
 	}
 	if renderer.resolver == nil || fontStatus == content.AssetProxy {
-		drawProxyLabel(viewport, font)
+		drawProxyLabel(graphics, viewport, font)
 	}
 	return nil
 }

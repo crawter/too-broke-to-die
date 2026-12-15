@@ -149,7 +149,7 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		key = content.StateSealed
 	}
 	data.StateKeys = append(data.StateKeys, key)
-	data.World = WorldView{Location: view.Level, Encounter: view.Section, Generation: service.worldGeneration, Tick: state.Tick, Fraction: service.policy.game.Fraction()}
+	data.World = WorldView{Location: view.Level, Encounter: view.Section, Generation: service.worldGeneration, Tick: state.Tick, Fraction: service.policy.game.Fraction(), TutorialStrapReleased: service.levels.tutorialStrapReleased}
 	data.Player = PlayerView{Health: state.Health, Feces: state.Feces, Immune: status.OrdinaryImmune, Facing: status.Facing, Grounded: state.Player.Support != "", Velocity: Point{X: state.Player.Velocity.X, Y: state.Player.Velocity.Y}, Limbs: [4]bool{status.Limbs&simulation.LeftArm != 0, status.Limbs&simulation.RightArm != 0, status.Limbs&simulation.LeftLeg != 0, status.Limbs&simulation.RightLeg != 0}, SelectedSocket: string(limbs.Selected), Channel: limbs.Channel, AttackPhase: string(combat.Attack.Phase), AttackStart: combat.Attack.Start, AttackReleased: combat.Attack.Released, SelectedPayload: "feces"}
 	data.Player.LimbGeneration = limbs.Generation
 	data.Player.RegrownLimbs = [4]bool{limbs.Regrown&simulation.LeftArm != 0, limbs.Regrown&simulation.RightArm != 0, limbs.Regrown&simulation.LeftLeg != 0, limbs.Regrown&simulation.RightLeg != 0}

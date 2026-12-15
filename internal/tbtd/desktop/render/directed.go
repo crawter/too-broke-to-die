@@ -96,7 +96,11 @@ func directedPlan(ctx context.Context, data session.FrameViewData, levels *conte
 		frame.proxy = frame.proxy || item.art.proxy
 		frame.items = append(frame.items, item)
 	}
-	add(directedItem{layer: layerBackground, key: document.Level.Name})
+	backgroundKey := content.AssetBackdrop
+	if resolveArt(resolver, group, backgroundKey).id == "" {
+		backgroundKey = document.Level.Name
+	}
+	add(directedItem{layer: layerBackground, key: backgroundKey})
 	terrainKey := data.World.Background
 	if terrainKey == "" {
 		for _, section := range document.Level.Sections {
@@ -106,8 +110,11 @@ func directedPlan(ctx context.Context, data session.FrameViewData, levels *conte
 			}
 		}
 	}
+	if resolveArt(resolver, group, content.AssetTerrain).id != "" {
+		terrainKey = content.AssetTerrain
+	}
 	for _, terrain := range data.World.Terrain {
-		add(directedItem{layer: layerTerrain, key: content.PresentationID(terrainKey), bounds: terrain})
+		add(directedItem{layer: layerTerrain, key: terrainKey, bounds: terrain})
 	}
 	for _, object := range document.Level.Objects {
 		present := object.Section == data.World.Encounter
@@ -127,6 +134,7 @@ func directedPlan(ctx context.Context, data session.FrameViewData, levels *conte
 		}
 		bounds := session.WorldRect{X: object.Bounds.X, Y: object.Bounds.Y, Width: object.Bounds.Width, Height: object.Bounds.Height}
 		state := object.State
+		key := object.Presentation
 		for _, marker := range data.World.Markers {
 			if marker.TextID == object.Presentation && marker.Kind == "object" {
 				bounds, state = marker.Bounds, marker.Key
@@ -135,6 +143,9 @@ func directedPlan(ctx context.Context, data session.FrameViewData, levels *conte
 				state = marker.Key
 				if marker.Kind == "actor" {
 					bounds.X, bounds.Y = marker.Bounds.X-bounds.Width/2, marker.Bounds.Y
+					if marker.TextID != "" {
+						key = marker.TextID
+					}
 				}
 			}
 		}
@@ -147,12 +158,27 @@ func directedPlan(ctx context.Context, data session.FrameViewData, levels *conte
 			bounds.X, bounds.Y = point.X-bounds.Width/2, point.Y
 			facing = entity.Facing
 		}
-		art := resolveArt(resolver, group, content.PresentationID(object.Presentation))
-		item := directedItem{layer: layerInteractive, key: object.Presentation, bounds: bounds, role: object.Role, prop: propIdentity(object.Presentation, art.id), state: state, facing: facing, mask: [4]bool{true, true, true, true}}
+		if object.Role == content.RoleRefuge {
+			frame.items = append(frame.items, directedItem{layer: layerEssential, marker: drawItem{shape: shapeDotted, bounds: bounds}})
+			continue
+		}
+		if key == "TXT-LANTERN-QUAY-STRAP" {
+			if data.World.TutorialStrapReleased {
+				continue
+			}
+			strap, ok := tutorialStrap(data, document.Level.Objects)
+			if !ok {
+				return directedFrame{}, content.ErrInvalid.New("tutorial strap requires crate and player anchors")
+			}
+			frame.items = append(frame.items, directedItem{layer: layerEssential, marker: strap})
+			continue
+		}
+		art := resolveArt(resolver, group, key)
+		item := directedItem{layer: layerInteractive, key: key, bounds: bounds, role: object.Role, prop: propIdentity(key, art.id), state: state, facing: facing, mask: [4]bool{true, true, true, true}}
 		switch object.Role {
 		case content.RoleActor:
 			item.layer = layerActor
-			item.actor = actorIdentity(object.Presentation, art.id)
+			item.actor = actorIdentity(key, art.id)
 			for _, entity := range data.Entities {
 				if entity.ID == string(object.ID) {
 					item.mask = publishedMask(entity.Parts)
@@ -238,6 +264,7 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 	defer mon.Task()(&ctx)(&err)
 
 	data := view.Data(ctx)
+	graphics := renderer.graphics
 	frame, err := directedPlan(ctx, data, renderer.interfaceUI.levels, renderer.resolver)
 	if err != nil {
 		return input.Viewport{}, err
@@ -285,19 +312,19 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 		}
 		textures[item.art.id] = exports[0]
 	}
-	rl.BeginScissorMode(int32(viewport.X), int32(viewport.Y), int32(viewport.Width), int32(viewport.Height))
+	graphics.beginScissor(int32(viewport.X), int32(viewport.Y), int32(viewport.Width), int32(viewport.Height))
 	for _, item := range frame.items {
 		switch {
 		case item.layer == layerUI:
 			if err = renderer.drawInterface(ctx, view, viewport); err != nil {
-				rl.EndScissorMode()
+				graphics.endScissor()
 				return viewport, err
 			}
 		case item.layer == layerEssential:
 			item.marker.pulse = warningPulse(data.World.Tick, item.state, access)
-			drawMarker(viewport, font, item.marker, access.HighContrast)
+			drawMarkerOn(graphics, viewport, font, item.marker, access.HighContrast)
 		case item.art.proxy:
-			drawDirectedProxy(viewport, item, data.World.Location)
+			drawDirectedProxy(graphics, viewport, item, data.World.Location)
 		default:
 			texture := textures[item.art.id]
 			bounds := item.bounds
@@ -306,42 +333,81 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 			}
 			top := screenPoint(viewport, session.Point{X: bounds.X, Y: bounds.Y + bounds.Height})
 			scale := float32(viewport.Width / LogicalWidth)
-			rl.DrawTexturePro(texture, rl.Rectangle{Width: float32(texture.Width), Height: float32(texture.Height)}, rl.Rectangle{X: top.X, Y: top.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}, rl.Vector2{}, 0, rl.White)
+			graphics.texture(texture, rl.Rectangle{Width: float32(texture.Width), Height: float32(texture.Height)}, rl.Rectangle{X: top.X, Y: top.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}, rl.Vector2{}, 0, rl.White)
+			drawDirectedWrit(graphics, viewport, item)
 		}
 	}
-	rl.EndScissorMode()
 	if frame.proxy {
-		drawProxyLabel(viewport, font)
+		drawProxyLabel(graphics, viewport, font)
 	}
+	if point, visible := reticlePoint(viewport, data.Aim, position); visible {
+		drawReticleOn(graphics, point, float32(viewport.Width/LogicalWidth))
+	}
+	graphics.endScissor()
 	return viewport, nil
 }
 
+// tutorialStrap is per-object geometry measured by directedPlan. Both ends use
+// the same live world coordinates as the crate and Sol's visible collar.
+func tutorialStrap(data session.FrameViewData, objects []content.LevelObject) (drawItem, bool) {
+	var crate session.WorldRect
+	found := false
+	for _, object := range objects {
+		if object.Section != data.World.Encounter || object.Presentation != "TXT-LANTERN-QUAY-STEADY-CRATE" {
+			continue
+		}
+		crate = session.WorldRect{X: object.Bounds.X, Y: object.Bounds.Y, Width: object.Bounds.Width, Height: object.Bounds.Height}
+		for _, marker := range data.World.Markers {
+			if marker.Kind == "object" && marker.TextID == object.Presentation {
+				crate = marker.Bounds
+			}
+		}
+		found = true
+		break
+	}
+	if !found {
+		return drawItem{}, false
+	}
+	for _, entity := range data.Entities {
+		if entity.Kind != "player" {
+			continue
+		}
+		point := interpolate(entity, data.World.Fraction)
+		crateX, collarX := crate.X, point.X+14
+		if point.X > crate.X+crate.Width/2 {
+			crateX, collarX = crate.X+crate.Width, point.X-14
+		}
+		return drawItem{shape: shapeLine, path: []session.Point{{X: crateX, Y: crate.Y + crate.Height}, {X: collarX, Y: point.Y + 46}}}, true
+	}
+	return drawItem{}, false
+}
+
 // Drawing helpers are per-item hot-loop work measured by drawLevel.
-func drawDirectedProxy(view input.Viewport, item directedItem, level content.LocationID) {
+func drawDirectedProxy(graphics graphicsAPI, view input.Viewport, item directedItem, level content.LocationID) {
 	if item.layer == layerBackground {
-		drawBackdrop(view, level)
+		drawBackdrop(graphics, view, level)
 		return
 	}
-	if drawDirectedProp(view, item) {
+	if drawDirectedProp(graphics, view, item) {
 		return
 	}
 	if item.actor != "" {
-		for _, part := range rigParts(item.actor, item.mask, item.bright, item.facing, item.state) {
+		for _, part := range directedRigParts(item) {
 			bounds := part.bounds
 			bounds.X += item.bounds.X + item.bounds.Width/2
 			bounds.Y += item.bounds.Y
 			if part.slot == slotLens {
 				center := screenPoint(view, session.Point{X: bounds.X + bounds.Width/2, Y: bounds.Y + bounds.Height/2})
-				rl.DrawCircleLinesV(center, float32(bounds.Width*view.Width/LogicalWidth/2), part.color)
+				graphics.ring(center, float32(bounds.Width*view.Width/LogicalWidth/2), part.color)
 				continue
 			}
 			if part.slot == slotCuff {
 				top := screenPoint(view, session.Point{X: bounds.X, Y: bounds.Y + bounds.Height})
 				scale := float32(view.Width / LogicalWidth)
-				rl.DrawRectangleLinesEx(rl.Rectangle{X: top.X, Y: top.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}, scale, part.color)
+				graphics.outline(rl.Rectangle{X: top.X, Y: top.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}, scale, part.color)
 				continue
 			}
-			drawProxyRect(view, bounds, part.color)
+			drawProxyRect(graphics, view, bounds, part.color)
 		}
 		return
 	}
@@ -355,48 +421,65 @@ func drawDirectedProxy(view input.Viewport, item directedItem, level content.Loc
 		color = brass
 	}
 	if item.role == content.RoleGate && (item.state == content.StateSaved || item.state == content.StateExposed) {
-		drawProxyRect(view, session.WorldRect{X: item.bounds.X, Y: item.bounds.Y + item.bounds.Height, Width: 60, Height: 6}, brass)
+		drawProxyRect(graphics, view, session.WorldRect{X: item.bounds.X, Y: item.bounds.Y + item.bounds.Height, Width: 60, Height: 6}, brass)
 		return
 	}
-	drawProxyRect(view, item.bounds, color)
-	drawTerrainEdge(view, item.bounds)
+	drawProxyRect(graphics, view, item.bounds, color)
+	drawTerrainEdgeOn(graphics, view, item.bounds)
 	switch item.role {
 	case content.RoleCrate, content.RoleTrolley:
-		drawMarker(view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeCross}, false)
+		drawMarkerOn(graphics, view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeCross}, false)
 	case content.RoleGate:
-		drawMarker(view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeHatch}, false)
+		drawMarkerOn(graphics, view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeHatch}, false)
 	case content.RoleRefuge:
-		drawMarker(view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeDotted}, false)
+		drawMarkerOn(graphics, view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeDotted}, false)
 	case content.RoleRefill:
 		for i := 0; i < 5; i++ {
-			drawProxyRect(view, session.WorldRect{X: item.bounds.X + float64(i)*6, Y: item.bounds.Y + 8, Width: 4, Height: 4}, paper)
+			drawProxyRect(graphics, view, session.WorldRect{X: item.bounds.X + float64(i)*6, Y: item.bounds.Y + 8, Width: 4, Height: 4}, paper)
 		}
 	case content.RoleCamera:
-		drawMarker(view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeRing}, false)
+		drawMarkerOn(graphics, view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeRing}, false)
 	case content.RoleTerminal, content.RoleConsole, content.RoleRecorder:
 		bounds := item.bounds
 		bounds.Y += bounds.Height * .6
 		bounds.Height *= .3
-		drawProxyRect(view, bounds, paper)
+		drawProxyRect(graphics, view, bounds, paper)
 	case content.RolePlate, content.RolePad:
-		drawMarker(view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeDormant}, false)
+		drawMarkerOn(graphics, view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeDormant}, false)
 	case content.RolePaddle, content.RoleFuse:
-		drawMarker(view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeRelay}, false)
+		drawMarkerOn(graphics, view, rl.Font{}, drawItem{bounds: item.bounds, shape: shapeRelay}, false)
 	}
 }
 
-func drawProxyRect(view input.Viewport, bounds session.WorldRect, color rl.Color) {
-	top := screenPoint(view, session.Point{X: bounds.X, Y: bounds.Y + bounds.Height})
-	scale := float32(view.Width / LogicalWidth)
-	rl.DrawRectangleRec(rl.Rectangle{X: top.X, Y: top.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}, color)
+// drawDirectedWrit is per-item work measured by drawLevel. It keeps the paper
+// legible over the seated body export; text belongs to the document interface.
+func drawDirectedWrit(graphics graphicsAPI, view input.Viewport, item directedItem) {
+	if item.key != "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED" {
+		return
+	}
+	for _, part := range directedRigParts(item) {
+		if part.slot != slotWrit {
+			continue
+		}
+		bounds := part.bounds
+		bounds.X += item.bounds.X + item.bounds.Width/2
+		bounds.Y += item.bounds.Y
+		drawProxyRect(graphics, view, bounds, part.color)
+	}
 }
 
-func drawBackdrop(view input.Viewport, level content.LocationID) {
+func drawProxyRect(graphics graphicsAPI, view input.Viewport, bounds session.WorldRect, color rl.Color) {
+	top := screenPoint(view, session.Point{X: bounds.X, Y: bounds.Y + bounds.Height})
+	scale := float32(view.Width / LogicalWidth)
+	graphics.rectangle(rl.Rectangle{X: top.X, Y: top.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}, color)
+}
+
+func drawBackdrop(graphics graphicsAPI, view input.Viewport, level content.LocationID) {
 	color := deepTeal
 	if level == content.LevelSutureAnnex {
 		color = paper
 	}
-	rl.DrawRectangleRec(rl.Rectangle{X: float32(view.X), Y: float32(view.Y), Width: float32(view.Width), Height: float32(view.Height)}, color)
+	graphics.rectangle(rl.Rectangle{X: float32(view.X), Y: float32(view.Y), Width: float32(view.Width), Height: float32(view.Height)}, color)
 	irregular := level == content.LevelLanternQuay || level == content.LevelTallyLoft || level == content.LevelPierNine || level == content.LevelDrownedPumps
 	for i := 0; i < 9; i++ {
 		height := 300.0
@@ -404,14 +487,14 @@ func drawBackdrop(view input.Viewport, level content.LocationID) {
 			height += float64((i * 73) % 160)
 		}
 		x := view.Target.X - 680 + float64(i)*160
-		drawProxyRect(view, session.WorldRect{X: x, Y: -80, Width: 120, Height: height}, slate)
-		drawProxyRect(view, session.WorldRect{X: x + 50, Y: 160, Width: 8, Height: 12}, lamp)
+		drawProxyRect(graphics, view, session.WorldRect{X: x, Y: -80, Width: 120, Height: height}, slate)
+		drawProxyRect(graphics, view, session.WorldRect{X: x + 50, Y: 160, Width: 8, Height: 12}, lamp)
 	}
 }
 
-func drawProxyLabel(view input.Viewport, font rl.Font) {
+func drawProxyLabel(graphics graphicsAPI, view input.Viewport, font rl.Font) {
 	scale := float32(view.Width / LogicalWidth)
 	point := rl.Vector2{X: float32(view.X) + 1040*scale, Y: float32(view.Y) + 694*scale}
-	rl.DrawRectangleRec(rl.Rectangle{X: point.X - 4*scale, Y: point.Y - 2*scale, Width: 216 * scale, Height: 26 * scale}, ink)
-	rl.DrawTextEx(font, "DEV PROXY ART", point, 20*scale, scale, paper)
+	graphics.rectangle(rl.Rectangle{X: point.X - 4*scale, Y: point.Y - 2*scale, Width: 216 * scale, Height: 26 * scale}, ink)
+	graphics.text(font, "DEV PROXY ART", point, 20*scale, scale, paper)
 }

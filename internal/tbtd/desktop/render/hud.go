@@ -12,6 +12,8 @@ import (
 	"too-broke-to-die/internal/tbtd/session"
 )
 
+const bossBarSegments = 20
+
 // hudText contains only live combat values and acknowledged progression.
 func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (left, right []string, err error) {
 	defer mon.Task()(&ctx)(&err)
@@ -183,15 +185,37 @@ func (ui *Interface) hudExtras(ctx context.Context, data session.FrameViewData) 
 		if textErr != nil {
 			return nil, nil, textErr
 		}
-		bar := "["
-		for i := 0; i < 20; i++ {
-			if float64(data.Boss.Health)/float64(data.Boss.MaximumHealth) > float64(i)/20 {
-				bar += "#"
-			} else {
-				bar += "-"
+		thresholds := make([]string, 0, len(data.Boss.Thresholds))
+		previous := data.Boss.MaximumHealth
+		for _, threshold := range data.Boss.Thresholds {
+			if threshold <= 0 || threshold >= previous {
+				return nil, nil, content.ErrInvalid.New("invalid boss threshold")
 			}
+			thresholds = append(thresholds, strconv.Itoa(threshold))
+			previous = threshold
+		}
+		bar := "["
+		for i := 0; i < bossBarSegments; i++ {
+			mark := "-"
+			if float64(data.Boss.Health)/float64(data.Boss.MaximumHealth) > float64(i)/bossBarSegments {
+				mark = "#"
+			}
+			for _, threshold := range data.Boss.Thresholds {
+				position := float64(threshold) / float64(data.Boss.MaximumHealth) * bossBarSegments
+				if position >= float64(i) && position < float64(i+1) {
+					mark = "|"
+				}
+			}
+			bar += mark
 		}
 		boss = append(boss, name+" — "+phase+" — "+status, bar+"] "+strconv.Itoa(data.Boss.Health)+" / "+strconv.Itoa(data.Boss.MaximumHealth))
+		if len(thresholds) > 0 {
+			text, textErr := ui.text(ctx, "TXT-HUD-BOSS-THRESHOLDS", map[string]string{"values": strings.Join(thresholds, ", "), "maximum": strconv.Itoa(data.Boss.MaximumHealth)})
+			if textErr != nil {
+				return nil, nil, textErr
+			}
+			boss = append(boss, text)
+		}
 	}
 	if !ui.values.Interface.SoundCaptions {
 		return boss, nil, nil

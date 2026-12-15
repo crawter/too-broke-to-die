@@ -14,7 +14,7 @@ import (
 
 const levelInterfaceKeys = `
 TXT-ACTION-ENTER TXT-ACTION-ACCEPT TXT-ACTION-CERTIFY TXT-ACTION-RESET TXT-ACTION-ABANDON TXT-ACTION-PAUSE TXT-ACTION-RECORD
-TXT-SET-UNAVAILABLE TXT-SET-UNCHANGED
+TXT-SET-UNAVAILABLE TXT-SET-UNCHANGED TXT-MENU-REREAD
 `
 
 func (ui *Interface) levelAction(ctx context.Context, action session.MenuItem) (_ Item, err error) {
@@ -33,7 +33,7 @@ func (ui *Interface) levelAction(ctx context.Context, action session.MenuItem) (
 		}
 		return Item{Label: label, Action: action.Action, Target: action.Target, DisabledReason: action.DisabledReason}, nil
 	case session.RereadObservation:
-		label, textErr := ui.text(ctx, "TXT-MENU-REPLAY", nil)
+		label, textErr := ui.text(ctx, "TXT-MENU-REREAD", nil)
 		if textErr != nil {
 			return Item{}, textErr
 		}
