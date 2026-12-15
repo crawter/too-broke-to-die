@@ -12,11 +12,40 @@ import (
 	"too-broke-to-die/internal/tbtd/simulation"
 )
 
+// levelRereadControls publishes only replay choices that cannot replace pending prose.
+func (service *Service) levelRereadControls(ctx context.Context, data *FrameViewData) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if service.pending != nil || service.confirmation != "" || service.levels.current != nil || len(service.levels.queue) != 0 || (data.State != StateActive && data.State != StatePause && data.State != StateEnd) || service.world.PlayerStatus().Dead {
+		return nil
+	}
+	set, err := service.manifest.LevelData(ctx)
+	if err != nil {
+		return err
+	}
+	for _, document := range set.Levels {
+		for _, observation := range document.Observations {
+			if !service.observationRecorded(ctx, observation.ID) {
+				continue
+			}
+			entry, exists := service.levels.text.Entry(string(observation.Title))
+			if !exists {
+				return fmt.Errorf("%w: observation title %s", content.ErrMissingReference, observation.Title)
+			}
+			data.Menu = append(data.Menu, MenuItem{ID: observation.Title, Label: entry.Text, Action: RereadObservation, Target: string(observation.ID)})
+		}
+	}
+	return nil
+}
+
 // levelControls publishes contextual choices without performing their transitions.
 // The world rechecks physical eligibility when the player selects a choice.
 func (service *Service) levelControls(ctx context.Context, data *FrameViewData, document content.LevelDocument, view simulation.LevelView) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
+	if err = service.levelRereadControls(ctx, data); err != nil {
+		return err
+	}
 	if service.pending != nil || service.confirmation != "" || service.committed.Data(ctx).SealedEnding != "" || view.Exit.Exited || (data.State != StateActive && data.State != StatePause) {
 		return nil
 	}

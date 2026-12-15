@@ -26,6 +26,12 @@ func (ui *Interface) levelAction(ctx context.Context, action session.MenuItem) (
 		id = "TXT-ACTION-ENTER"
 	case session.RecordObservation:
 		id = "TXT-ACTION-RECORD"
+	case session.RereadObservation:
+		label, textErr := ui.text(ctx, "TXT-MENU-REPLAY", nil)
+		if textErr != nil {
+			return Item{}, textErr
+		}
+		return Item{Label: label + " — " + action.Label, Action: action.Action, Target: action.Target, DisabledReason: action.DisabledReason}, nil
 	case "accept_request":
 		id = "TXT-ACTION-ACCEPT"
 	case session.CertifyRequest:

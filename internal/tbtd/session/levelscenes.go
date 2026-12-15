@@ -398,6 +398,9 @@ func (service *Service) prepareLevelProgress(ctx context.Context, transition cam
 func (service *Service) rereadObservation(ctx context.Context, id content.ObservationID) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
+	if service.levels.current != nil || len(service.levels.queue) != 0 {
+		return fmt.Errorf("%w: scene already queued", InvalidAction)
+	}
 	set, err := service.manifest.LevelData(ctx)
 	if err != nil {
 		return err
@@ -409,9 +412,6 @@ func (service *Service) rereadObservation(ctx context.Context, id content.Observ
 			}
 			if _, err = service.inspectedObservation(ctx, document, id); err != nil {
 				return err
-			}
-			if len(service.levels.queue) != 0 || service.levels.current != nil {
-				return fmt.Errorf("%w: scene already queued", InvalidAction)
 			}
 			paused := service.policy.State() == StatePause
 			if paused {

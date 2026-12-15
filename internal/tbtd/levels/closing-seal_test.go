@@ -454,11 +454,35 @@ func TestClosingSealRouteAndExactEnding(t *testing.T) {
 	if route.view.Scene.ID == "seal-ending" || slices.ContainsFunc(route.view.Texts, func(text session.TextView) bool { return text.ID == "TXT-CLOSING-SEAL-RECEIPT" }) {
 		t.Fatal("closing receipt or ending text appeared without an exact acknowledgment")
 	}
+	installed := route.store.Snapshot().Data(ctx)
+
 	interrupted := route.Restart(ctx)
 	interrupted.ReadScenes(ctx)
-	if interrupted.view.Progress.Completed || interrupted.view.Progress.Active != content.TaskClosingSeal {
-		t.Fatal("interrupted closing restored an ending instead of the retryable filing")
+
+	if interrupted.view.Progress.Completed || interrupted.view.Progress.Active != content.TaskClosingSeal || interrupted.view.World.Encounter != "seal-counter" || !reflect.DeepEqual(installed, interrupted.store.Snapshot().Data(ctx)) {
+		t.Fatal("interrupted closing did not restore committed progress at the retryable counter")
 	}
+
+	interrupted.Walk(ctx, 240)
+	interrupted.Settle(ctx)
+	interrupted.Press(ctx, settings.Interact)
+	interrupted.Wait(ctx, 35)
+
+	if interrupted.view.Save != session.SavePending || interrupted.store.Last().Proposal.Data(ctx).SealedEnding != content.EndingDisputeRegistered || !reflect.DeepEqual(installed, interrupted.store.Snapshot().Data(ctx)) {
+		t.Fatal("restored counter did not propose a private, retryable certification")
+	}
+	retryClosing := interrupted.store.Last()
+
+	closingSealFailedWrites(t, interrupted)
+
+	if !reflect.DeepEqual(retryClosing, interrupted.store.Last()) || !reflect.DeepEqual(installed, interrupted.store.Snapshot().Data(ctx)) || interrupted.view.Progress.SealedEnding != "" || len(interrupted.view.Progress.Receipts) != 7 || len(interrupted.view.Progress.Checkpoints) != len(installed.Checkpoints) {
+		t.Fatal("restored filing retry changed its proposal, committed receipts, checkpoints or ending")
+	}
+	if interrupted.view.Scene.ID == "seal-ending" || slices.ContainsFunc(interrupted.view.Texts, func(text session.TextView) bool { return text.ID == "TXT-CLOSING-SEAL-RECEIPT" }) {
+		t.Fatal("restored filing published receipt or ending prose before exact acknowledgment")
+	}
+
+	route = interrupted
 	route.Reply(ctx, SaveExactly)
 	ending := route.ReadScenes(ctx)
 	if len(ending) != 4 || ending[0].Text != closingSealReceipt || ending[1].Text != "You want a lift back?" || ending[1].Speaker != "CHR-WREN" || ending[2].Text != "No. Get him home." || ending[2].Speaker != "CHR-SOL" || ending[3].ID != "CAP-CLOSING-SEAL-QUIET" {
