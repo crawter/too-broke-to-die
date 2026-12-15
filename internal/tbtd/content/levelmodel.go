@@ -243,6 +243,9 @@ type ActorPlacement struct {
 	Position    GeometryPoint  `json:"position"`
 	State       PlacementState `json:"state"`
 	Destination AnchorID       `json:"destination,omitempty"`
+
+	// DepartureLatch binds an off-screen placement to a completed weighted hold.
+	DepartureLatch ObjectID `json:"departure_latch,omitempty"`
 }
 
 // EnemyKind selects an ordinary combat contract, independently of actor identity.
@@ -346,17 +349,27 @@ type LevelEnding struct {
 	Scene   string         `json:"scene"`
 }
 
+// ObservationRecording selects how a completed inspection is proposed for saving.
+// Explicit recording also permits an atomic level exit to carry the inspection.
+type ObservationRecording string
+
+const (
+	ObservationRecordExplicit        ObservationRecording = ""
+	ObservationRecordAfterInspection ObservationRecording = "after-inspection"
+)
+
 // ObservationSpec records ordered evidence after all its scenes are inspected.
 // Key equals ID. Inspection is safe, readable without sound, and rereadable;
 // a committed observation permits skipping its scenes on replay.
 type ObservationSpec struct {
-	ID            ObservationID  `json:"id"`
-	Key           ObservationID  `json:"key"`
-	Section       EncounterID    `json:"section"`
-	Title         PresentationID `json:"title"`
-	Evidence      []EvidenceID   `json:"evidence"`
-	Scenes        []string       `json:"scenes"`
-	Prerequisites []Prerequisite `json:"prerequisites"`
+	ID            ObservationID        `json:"id"`
+	Key           ObservationID        `json:"key"`
+	Section       EncounterID          `json:"section"`
+	Title         PresentationID       `json:"title"`
+	Evidence      []EvidenceID         `json:"evidence"`
+	Scenes        []string             `json:"scenes"`
+	Prerequisites []Prerequisite       `json:"prerequisites"`
+	Recording     ObservationRecording `json:"recording,omitempty"`
 }
 
 // SceneTriggerKind selects a level-world event, not a persisted dialogue unit.
@@ -371,6 +384,9 @@ const (
 	TriggerReceiptCommitted     SceneTriggerKind = "receipt-committed"
 	TriggerObservationRecorded  SceneTriggerKind = "observation-recorded"
 )
+
+// TriggerReceiptRegenerated requires completed regrowth and a saved receipt.
+const TriggerReceiptRegenerated SceneTriggerKind = "receipt-regenerated"
 
 // SceneTrigger carries only the reference relevant to Kind, plus its section.
 type SceneTrigger struct {
@@ -399,6 +415,14 @@ type LevelScene struct {
 	Trigger     SceneTrigger     `json:"trigger"`
 	Observation ObservationID    `json:"observation,omitempty"`
 	Units       []LevelSceneUnit `json:"units"`
+
+	// Departures complete authored off-screen placements after first inspection,
+	// never while rereading the scene or while a presentation unit is open.
+	Departures []ObjectID `json:"departures,omitempty"`
+
+	// Checkpoint saves a reached safe anchor after a normal interaction scene.
+	// It is separate from an observation: each requests one exact transaction.
+	Checkpoint AnchorID `json:"checkpoint,omitempty"`
 }
 
 // LevelSceneUnit references English text rather than embedding rendered prose.
@@ -410,4 +434,7 @@ type LevelSceneUnit struct {
 	Speaker   string         `json:"speaker,omitempty"`
 	Perceiver string         `json:"perceiver,omitempty"`
 	Evidence  EvidenceID     `json:"evidence,omitempty"`
+
+	// Arrivals place authored actors when this unit first opens, never on reread.
+	Arrivals []ObjectID `json:"arrivals,omitempty"`
 }

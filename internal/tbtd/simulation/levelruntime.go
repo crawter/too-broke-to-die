@@ -102,6 +102,9 @@ func (world *World) StepLevel(ctx context.Context, command ServiceCommand) (err 
 	if service.status == ServiceActive && service.timed != nil && service.recorder && !service.camera && world.state.Tick-service.clockStart > uint64(service.timed.StampedTicks)+uint64(service.timed.ToleranceTicks) {
 		world.failService()
 	}
+	if err = world.completeLatchedDepartures(ctx); err != nil {
+		return err
+	}
 	world.collectLevelEvents(before.motion.limbs)
 	return nil
 }
@@ -121,6 +124,14 @@ func (world *World) collectLevelEvents(attached LimbMask) {
 		}
 		if attached&mask == 0 && world.motion.limbs&mask != 0 {
 			world.level.events = append(world.level.events, LevelEvent{Kind: content.TriggerLimbReplaced, Section: section, Socket: socket})
+		}
+	}
+	for _, event := range world.limbs.events {
+		if event.Kind != "regenerated" {
+			continue
+		}
+		for _, receipt := range world.state.Receipts {
+			world.level.events = append(world.level.events, LevelEvent{Kind: content.TriggerReceiptRegenerated, Section: section, Receipt: receipt})
 		}
 	}
 	var regions []string
@@ -156,6 +167,9 @@ func (world *World) EnterSection(ctx context.Context, destination content.Encoun
 		}
 		if !met {
 			return fmt.Errorf("section link prerequisites are not committed")
+		}
+		if err = world.checkDepartures(link.To); err != nil {
+			return err
 		}
 		return world.enterLevelSection(ctx, link.Anchor)
 	}

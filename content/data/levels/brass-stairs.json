@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "level": {
+    "id": "brass-stairs", "order": 2,
+    "name": "TXT-BRASS-STAIRS-NAME", "goal": "TXT-BRASS-STAIRS-GOAL",
+    "load_group": "level-brass-stairs",
+    "prerequisites": [{"kind":"checkpoint","id":"cp-lantern-quay-exit"}],
+    "sections": [
+      {
+        "id":"stairs-writ", "name":"TXT-BRASS-STAIRS-WRIT", "risk":"TXT-BRASS-STAIRS-WRIT-RISK",
+        "geometry": {
+          "bounds":{"x":0,"y":-20,"width":800,"height":520},
+          "floor":{"x":0,"y":-20,"width":800,"height":20},
+          "solids":[], "one_way":[], "lethal":[], "hazards":[], "features":[], "colliders":[], "routes":[]
+        },
+        "placements":[{"actor":"stairs-rook-writ","position":{"x":610,"y":0},"state":"placed"}],
+        "enemies":[{"actor":"stairs-bailiff","kind":"melee","bounds":{"x":430,"y":0,"width":28,"height":64}}],
+        "gates":[],
+        "recovery":[{"anchor":"stairs-start","bounds":{"x":0,"y":0,"width":180,"height":180},"methods":["retrieve","regenerate"]}]
+      },
+      {
+        "id":"stairs-work", "name":"TXT-BRASS-STAIRS-DEPOSIT", "risk":"TXT-BRASS-STAIRS-DEPOSIT-RISK",
+        "geometry": {
+          "bounds":{"x":0,"y":-20,"width":1040,"height":520},
+          "floor":{"x":0,"y":-20,"width":1040,"height":20},
+          "solids":[],
+          "one_way":[{"x":0,"y":80,"width":340,"height":8},{"x":390,"y":80,"width":650,"height":8}],
+          "lethal":[], "hazards":[],
+          "features":[{"id":"stairs-cradle-gap","x":340,"y":80,"width":50,"height":68},{"id":"stairs-deck-gap","x":340,"y":80,"width":50,"height":68}],
+          "colliders":[],
+          "routes":[{"feature":"stairs-cradle-gap","action":"throw","recovery":"stairs-test"},{"feature":"stairs-deck-gap","action":"gap","recovery":"stairs-test"}]
+        },
+        "placements":[{"actor":"stairs-rook-hoist","position":{"x":940,"y":88},"state":"waiting"}],
+        "gates":[],
+        "recovery":[
+          {"anchor":"stairs-test","bounds":{"x":0,"y":0,"width":340,"height":100},"methods":["retrieve","regenerate","reset"]},
+          {"anchor":"stairs-service","bounds":{"x":440,"y":0,"width":470,"height":100},"methods":["retrieve","regenerate","reset"]}
+        ]
+      },
+      {
+        "id":"stairs-crossing", "name":"TXT-BRASS-STAIRS-CROSSING", "risk":"TXT-BRASS-STAIRS-CROSSING-RISK",
+        "geometry": {
+          "bounds":{"x":0,"y":-20,"width":1200,"height":520},
+          "floor":{"x":0,"y":-20,"width":1200,"height":20},
+          "solids":[], "one_way":[], "lethal":[],
+          "hazards":[{"Bounds":{"x":600,"y":0,"width":100,"height":100},"Waiting":{"x":400,"y":0,"width":100,"height":120},"WarningMS":700,"ActiveMS":500,"InactiveMS":2500,"OffsetMS":0,"Lethal":false}],
+          "features":[], "colliders":[], "routes":[]
+        },
+        "placements":[],
+        "gates":[{"object":"stairs-cart-stop","bounds":{"x":550,"y":0,"width":16,"height":380},"prerequisites":[{"kind":"receipt","id":"t-deposit-stairs"}]}],
+        "recovery":[{"anchor":"stairs-out","bounds":{"x":0,"y":0,"width":180,"height":180},"methods":["retrieve","regenerate"]}]
+      }
+    ],
+    "objects": [
+      {"id":"stairs-rook-writ","section":"stairs-writ","role":"ACTOR","position":{"x":610,"y":0},"bounds":{"x":596,"y":0,"width":28,"height":64},"presentation":"TXT-BRASS-STAIRS-ROOK"},
+      {"id":"stairs-bailiff","section":"stairs-writ","role":"ACTOR","position":{"x":444,"y":0},"bounds":{"x":430,"y":0,"width":28,"height":64},"presentation":"TXT-BRASS-STAIRS-BAILIFF"},
+      {"id":"stairs-rook-hoist","section":"stairs-work","role":"ACTOR","position":{"x":940,"y":88},"bounds":{"x":926,"y":88,"width":28,"height":64},"presentation":"TXT-BRASS-STAIRS-ROOK"},
+      {"id":"stairs-receiver","section":"stairs-work","role":"PADDLE","position":{"x":410,"y":118},"bounds":{"x":390,"y":88,"width":40,"height":60},"presentation":"TXT-BRASS-STAIRS-RECEIVER"},
+      {"id":"stairs-switch","section":"stairs-work","role":"SWITCH","position":{"x":600,"y":88},"bounds":{"x":590,"y":88,"width":20,"height":40},"presentation":"TXT-BRASS-STAIRS-SWITCH"},
+      {"id":"stairs-terminal","section":"stairs-work","role":"TERMINAL","position":{"x":800,"y":88},"bounds":{"x":790,"y":88,"width":20,"height":40},"presentation":"TXT-BRASS-STAIRS-TERMINAL"},
+      {"id":"stairs-cart-stop","section":"stairs-crossing","role":"GATE","position":{"x":550,"y":0},"bounds":{"x":550,"y":0,"width":16,"height":380},"presentation":"TXT-BRASS-STAIRS-CART-RELEASE"},
+      {"id":"stairs-rail-cart","section":"stairs-crossing","role":"PAD","position":{"x":650,"y":0},"bounds":{"x":600,"y":0,"width":100,"height":50},"presentation":"TXT-BRASS-STAIRS-CART"}
+    ],
+    "safe_anchors":[
+      {"id":"stairs-start","encounter":"stairs-writ","x":80,"y":0},
+      {"id":"stairs-test","encounter":"stairs-work","x":100,"y":88},
+      {"id":"stairs-service","encounter":"stairs-work","x":760,"y":88},
+      {"id":"stairs-out","encounter":"stairs-crossing","x":80,"y":0}
+    ],
+    "links":[
+      {"from":"stairs-writ","to":"stairs-work","region":{"x":680,"y":0,"width":120,"height":120},"anchor":"stairs-test","prerequisites":[]},
+      {"from":"stairs-work","to":"stairs-crossing","region":{"x":960,"y":88,"width":80,"height":120},"anchor":"stairs-out","prerequisites":[{"kind":"receipt","id":"t-deposit-stairs"}]},
+      {"from":"stairs-crossing","to":"stairs-work","region":{"x":0,"y":0,"width":180,"height":120},"anchor":"stairs-service","prerequisites":[{"kind":"receipt","id":"t-deposit-stairs"}]}
+    ],
+    "task_ids":["t-deposit-stairs"],
+    "exit":{"section":"stairs-crossing","region":{"x":1100,"y":0,"width":100,"height":120},"next_level":"tally-loft","next_anchor":"loft-start","checkpoint":"cp-brass-stairs-exit","prerequisites":[{"kind":"receipt","id":"t-deposit-stairs"}],"observations":["o-brass-stairs-evidence"]}
+  },
+  "tasks":[{"id":"t-deposit-stairs","kind":"ordinary","family":"UTL","section":"stairs-work","anchor":"stairs-test","title":"TXT-BRASS-STAIRS-TICKET","objective":"TXT-BRASS-STAIRS-GOAL","bindings":[{"role":"PADDLE","object":"stairs-receiver"},{"role":"SWITCH","object":"stairs-switch"},{"role":"TERMINAL","object":"stairs-terminal"}],"prerequisites":[{"kind":"receipt","id":"t-freight-quay"}],"evidence":"continuity","receipt_key":"t-deposit-stairs","receipt_text":"TXT-BRASS-STAIRS-RECEIPT"}],
+  "observations":[{"id":"o-brass-stairs-evidence","key":"o-brass-stairs-evidence","section":"stairs-work","title":"TXT-BRASS-STAIRS-EVIDENCE","evidence":["k03","k04"],"scenes":["stairs-paid-paper","stairs-regrown-proof"],"prerequisites":[{"kind":"receipt","id":"t-deposit-stairs"}]}],
+  "scenes":[
+    {"id":"stairs-writ-scene","trigger":{"kind":"section-entered","section":"stairs-writ"},"units":[
+      {"id":"stairs-rook-hearing","kind":"dialogue","text":"DLG-BRASS-STAIRS-ROOK-01","speaker":"CHR-ROOK"},
+      {"id":"stairs-sol-date","kind":"dialogue","text":"DLG-BRASS-STAIRS-SOL-01","speaker":"CHR-SOL"},
+      {"id":"stairs-rook-clinic","kind":"dialogue","text":"DLG-BRASS-STAIRS-ROOK-02","speaker":"CHR-ROOK"},
+      {"id":"stairs-sol-writ","kind":"dialogue","text":"DLG-BRASS-STAIRS-SOL-02","speaker":"CHR-SOL"},
+      {"id":"stairs-rook-dismissal","kind":"dialogue","text":"DLG-BRASS-STAIRS-ROOK-03","speaker":"CHR-ROOK"},
+      {"id":"stairs-writ-card","kind":"document","text":"TXT-BRASS-STAIRS-K03"},
+      {"id":"stairs-rook-step","kind":"caption","text":"CAP-BRASS-STAIRS-STEP","perceiver":"CHR-SOL"},
+      {"id":"stairs-bailiff-called","kind":"caption","text":"CAP-BRASS-STAIRS-GUARD","perceiver":"CHR-SOL"}
+    ]},
+    {"id":"stairs-work-order","trigger":{"kind":"interaction-completed","section":"stairs-work","object":"stairs-terminal"},"units":[
+      {"id":"stairs-commission-card","kind":"document","text":"TXT-BRASS-STAIRS-WORK-ORDER"},
+      {"id":"stairs-recovery-instructions","kind":"document","text":"TUT-BRASS-STAIRS-RECOVERY"}
+    ]},
+    {"id":"stairs-paid-paper","trigger":{"kind":"receipt-committed","section":"stairs-work","receipt":"t-deposit-stairs"},"observation":"o-brass-stairs-evidence","units":[
+      {"id":"stairs-fee-card","kind":"document","text":"TXT-BRASS-STAIRS-RECEIPT"},
+      {"id":"stairs-writ-evidence","kind":"evidence","text":"TXT-BRASS-STAIRS-K03","evidence":"k03"},
+      {"id":"stairs-regrow-instructions","kind":"document","text":"TUT-BRASS-STAIRS-REGROW"}
+    ]},
+    {"id":"stairs-regrown-proof","trigger":{"kind":"receipt-regenerated","section":"stairs-work","receipt":"t-deposit-stairs"},"observation":"o-brass-stairs-evidence","units":[
+      {"id":"stairs-unmarked-graft","kind":"caption","text":"CAP-BRASS-STAIRS-REGROWN","perceiver":"CHR-SOL"},
+      {"id":"stairs-rook-question","kind":"dialogue","text":"DLG-BRASS-STAIRS-ROOK-04","speaker":"CHR-ROOK"},
+      {"id":"stairs-hoist-evidence","kind":"evidence","text":"TXT-BRASS-STAIRS-K04","evidence":"k04"},
+      {"id":"stairs-sol-continues","kind":"caption","text":"CAP-BRASS-STAIRS-CONTINUE","perceiver":"CHR-SOL"},
+      {"id":"stairs-file-instructions","kind":"document","text":"TUT-BRASS-STAIRS-FILE"}
+    ]},
+    {"id":"stairs-cart-crossing","trigger":{"kind":"section-entered","section":"stairs-crossing"},"units":[
+      {"id":"stairs-release-state","kind":"document","text":"TXT-BRASS-STAIRS-CART-RELEASE"},
+      {"id":"stairs-crossing-instructions","kind":"document","text":"TUT-BRASS-STAIRS-CROSSING"}
+    ]}
+  ]
+}

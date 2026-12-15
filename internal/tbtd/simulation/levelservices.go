@@ -169,7 +169,7 @@ func (world *World) PrepareLevelProgress(ctx context.Context, transition campaig
 			return campaign.Snapshot{}, fmt.Errorf("level exit is not ready")
 		}
 	}
-	if transition.Checkpoint != "" && !world.atLevelAnchor(transition.Checkpoint) {
+	if transition.Checkpoint != "" && !world.reachedLevelCheckpoint(ctx, transition.Checkpoint) {
 		return campaign.Snapshot{}, fmt.Errorf("checkpoint is not reached")
 	}
 	proposal, err := world.level.owner.Prepare(ctx, world.level.committed, transition)

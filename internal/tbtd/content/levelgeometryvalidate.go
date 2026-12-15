@@ -100,6 +100,10 @@ func (local *levelScope) geometry() {
 			local.object(placement.Actor, section.ID, RoleActor)
 			validator.check(!actors[placement.Actor] && pointInside(placement.Position, geometry.Bounds), "%s: duplicate actor or invalid position", placement.Actor)
 			actors[placement.Actor] = true
+			if placement.DepartureLatch != "" {
+				validator.check(placement.State == PlacementDeparting, "%s: latch requires departure", placement.Actor)
+				local.object(placement.DepartureLatch, section.ID, RoleLatch)
+			}
 			switch placement.State {
 			case PlacementPlaced, PlacementWaiting:
 				validator.check(placement.Destination == "", "%s: destination requires departure", placement.Actor)

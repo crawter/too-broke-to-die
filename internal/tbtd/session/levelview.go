@@ -109,7 +109,10 @@ func (service *Service) levelFrameView(ctx context.Context) (_ FrameView, err er
 			if !exists {
 				return FrameView{}, fmt.Errorf("%w: receipt text %s", content.ErrMissingReference, target.id)
 			}
-			*target.value = entry.Text
+			*target.value, err = service.timedReceiptText(ctx, target.id, entry.Text)
+			if err != nil {
+				return FrameView{}, err
+			}
 		}
 	}
 	// The first level may be implicit even when a ticket has saved an anchor.
@@ -269,6 +272,9 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		if object.Section != view.Section {
 			continue
 		}
+		if object.Role == content.RoleActor && !slices.ContainsFunc(state.Entities, func(entity simulation.Entity) bool { return entity.ID == object.ID }) {
+			continue
+		}
 		key := object.State
 		if key == "" {
 			key = content.StateWaiting
@@ -327,6 +333,14 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		if marker, visible := enemyWarning(enemy, state.Tick); visible {
 			data.World.Markers = append(data.World.Markers, marker)
 		}
+		distracted, immune := service.world.Distraction(enemy.ID)
+		if distracted || immune {
+			kind, key := "actor", content.StateRecovery
+			if immune {
+				kind, key = "immune", content.StateProtected
+			}
+			data.World.Markers = append(data.World.Markers, WorldMarker{ID: enemy.ID + ":distraction", Kind: kind, Key: key, Bounds: worldRect(box)})
+		}
 	}
 	if data.State == StatePause || data.State == StateLedger {
 		if err = service.levelTickets(ctx, data); err != nil {
@@ -349,14 +363,12 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 			key = content.StateDefeated
 		}
 		data.Boss = BossView{ID: view.BossRoom.ID, Health: boss.Health, Phase: boss.Phase, Protected: key == content.StateProtected}
-		set, setErr := service.manifest.LevelData(ctx)
-		if setErr != nil {
-			return setErr
+		spec, exists, specErr := service.world.LevelBoss(ctx)
+		if specErr != nil {
+			return specErr
 		}
-		for _, spec := range set.Bosses {
-			if spec.ID == view.BossRoom.ID {
-				data.Boss.MaximumHealth = spec.Health
-			}
+		if exists {
+			data.Boss.MaximumHealth = spec.Health
 		}
 		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(view.BossRoom.ID), Kind: "boss", Key: key, Bounds: worldRect(view.BossRoom.Bounds)})
 	}
@@ -504,7 +516,10 @@ func (service *Service) resolveLevelText(ctx context.Context, data *FrameViewDat
 		if !exists {
 			return fmt.Errorf("%w: text %s", content.ErrMissingReference, text.ID)
 		}
-		text.Text = entry.Text
+		text.Text, err = service.timedReceiptText(ctx, text.ID, entry.Text)
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }

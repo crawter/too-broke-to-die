@@ -6,6 +6,7 @@ package content
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"sort"
 )
 
@@ -81,10 +82,7 @@ func NewLevelCampaign(ctx context.Context, set *LevelSet) (_ *Campaign, err erro
 			}
 		}
 	}
-	campaign.levelData, err = json.Marshal(frozen)
-	if err != nil {
-		return nil, Error.Wrap(err)
-	}
+	campaign.levelData = &frozen
 	return campaign, nil
 }
 
@@ -95,9 +93,43 @@ func (campaign *Campaign) LevelData(ctx context.Context) (_ *LevelSet, err error
 	if campaign.levelData == nil {
 		return nil, nil
 	}
-	var set LevelSet
-	if err = json.Unmarshal(campaign.levelData, &set); err != nil {
-		return nil, Error.Wrap(err)
+	set := *campaign.levelData
+	set.Levels = slices.Clone(set.Levels)
+	for i := range set.Levels {
+		set.Levels[i] = cloneLevelDocument(set.Levels[i])
+	}
+	set.Bosses = slices.Clone(set.Bosses)
+	for i := range set.Bosses {
+		set.Bosses[i] = cloneBossSpec(set.Bosses[i])
 	}
 	return &set, nil
+}
+
+// LevelDocument returns an isolated document without copying unrelated levels.
+func (campaign *Campaign) LevelDocument(ctx context.Context, id LocationID) (LevelDocument, bool) {
+	defer mon.Task()(&ctx)(nil)
+
+	if campaign.levelData != nil {
+		for _, document := range campaign.levelData.Levels {
+			if document.Level.ID == id {
+				return cloneLevelDocument(document), true
+			}
+		}
+	}
+	return LevelDocument{}, false
+}
+
+// LevelBoss returns an isolated boss bound to the requested level and section.
+// Sections without an encounter do not copy any authored content.
+func (campaign *Campaign) LevelBoss(ctx context.Context, level LocationID, section EncounterID) (BossSpec, bool) {
+	defer mon.Task()(&ctx)(nil)
+
+	if campaign.levelData != nil {
+		for _, boss := range campaign.levelData.Bosses {
+			if boss.Level == level && boss.Section == section {
+				return cloneBossSpec(boss), true
+			}
+		}
+	}
+	return BossSpec{}, false
 }

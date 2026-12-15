@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "level": {
+    "id": "closing-seal", "order": 10,
+    "name": "TXT-CLOSING-SEAL-NAME", "goal": "TXT-CLOSING-SEAL-GOAL",
+    "load_group": "level-closing-seal",
+    "prerequisites": [{"kind": "checkpoint", "id": "cp-vault-exit"}],
+    "sections": [
+      {
+        "id": "seal-security", "name": "TXT-CLOSING-SEAL-SECURITY", "risk": "TXT-CLOSING-SEAL-SECURITY-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 800, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 800, "height": 20},
+          "solids": [{"x": 100, "y": 100, "width": 240, "height": 20}],
+          "one_way": [], "lethal": [], "hazards": [], "features": [], "colliders": [], "routes": []
+        },
+        "placements": [
+          {"actor": "seal-wren-waiting", "position": {"x": 150, "y": 120}, "state": "waiting"},
+          {"actor": "seal-ansel-waiting", "position": {"x": 210, "y": 120}, "state": "waiting"},
+          {"actor": "seal-rook-waiting", "position": {"x": 270, "y": 120}, "state": "placed"}
+        ],
+        "pickups": [{"id": "seal-medical", "kind": "medical", "bounds": {"x": 480, "y": 0, "width": 24, "height": 24}}],
+        "gates": [],
+        "recovery": [{"anchor": "seal-start", "bounds": {"x": 20, "y": 0, "width": 640, "height": 90}, "methods": ["retrieve", "regenerate"]}]
+      },
+      {
+        "id": "seal-arena", "name": "TXT-CLOSING-SEAL-ARENA", "risk": "TXT-CLOSING-SEAL-ARENA-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 1440, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 1440, "height": 20},
+          "solids": [], "one_way": [], "lethal": [], "hazards": [], "features": [], "colliders": [], "routes": []
+        },
+        "placements": [],
+        "gates": [{"object": "seal-custody-lock", "bounds": {"x": 1260, "y": 0, "width": 24, "height": 480}, "prerequisites": [{"kind": "boss", "id": "b-interlock"}]}],
+        "recovery": [{"anchor": "seal-arena-start", "bounds": {"x": 20, "y": 0, "width": 180, "height": 120}, "methods": ["retrieve", "regenerate"]}]
+      },
+      {
+        "id": "seal-counter", "name": "TXT-CLOSING-SEAL-COUNTER", "risk": "TXT-CLOSING-SEAL-COUNTER-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 1000, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 1000, "height": 20},
+          "solids": [{"x": 300, "y": 100, "width": 600, "height": 20}],
+          "one_way": [], "lethal": [], "hazards": [], "features": [], "colliders": [], "routes": []
+        },
+        "placements": [
+          {"actor": "seal-clerk", "position": {"x": 360, "y": 120}, "state": "placed"},
+          {"actor": "seal-hale", "position": {"x": 450, "y": 120}, "state": "placed"},
+          {"actor": "seal-wren-copies", "position": {"x": 580, "y": 120}, "state": "placed"},
+          {"actor": "seal-ansel-roll", "position": {"x": 690, "y": 120}, "state": "placed"},
+          {"actor": "seal-rook-witness", "position": {"x": 800, "y": 120}, "state": "placed"}
+        ],
+        "gates": [],
+        "recovery": [{"anchor": "seal-out", "bounds": {"x": 20, "y": 0, "width": 940, "height": 90}, "methods": ["retrieve", "regenerate"]}]
+      }
+    ],
+    "objects": [
+      {"id": "seal-wren-waiting", "section": "seal-security", "role": "ACTOR", "position": {"x": 150, "y": 120}, "bounds": {"x": 136, "y": 120, "width": 28, "height": 64}, "presentation": "TXT-CLOSING-SEAL-WREN"},
+      {"id": "seal-ansel-waiting", "section": "seal-security", "role": "ACTOR", "position": {"x": 210, "y": 120}, "bounds": {"x": 196, "y": 120, "width": 28, "height": 64}, "presentation": "TXT-CLOSING-SEAL-ANSEL"},
+      {"id": "seal-rook-waiting", "section": "seal-security", "role": "ACTOR", "position": {"x": 270, "y": 120}, "bounds": {"x": 256, "y": 120, "width": 28, "height": 64}, "presentation": "TXT-CLOSING-SEAL-ROOK"},
+      {"id": "seal-safe-door", "section": "seal-security", "role": "GATE", "position": {"x": 320, "y": 120}, "bounds": {"x": 310, "y": 120, "width": 20, "height": 120}, "presentation": "TXT-CLOSING-SEAL-SAFE-DOOR"},
+      {"id": "seal-refill", "section": "seal-security", "role": "REFILL", "position": {"x": 560, "y": 0}, "bounds": {"x": 550, "y": 0, "width": 20, "height": 40}, "presentation": "TXT-CLOSING-SEAL-REFILL"},
+      {"id": "seal-housing", "section": "seal-arena", "role": "PADDLE", "position": {"x": 880, "y": 0}, "bounds": {"x": 860, "y": 0, "width": 40, "height": 80}, "presentation": "TXT-CLOSING-SEAL-HOUSING"},
+      {"id": "seal-relay", "section": "seal-arena", "role": "PADDLE", "position": {"x": 760, "y": 0}, "bounds": {"x": 750, "y": 0, "width": 20, "height": 64}, "presentation": "TXT-CLOSING-SEAL-RELAY"},
+      {"id": "seal-custody-lock", "section": "seal-arena", "role": "GATE", "position": {"x": 1272, "y": 0}, "bounds": {"x": 1260, "y": 0, "width": 24, "height": 480}, "presentation": "TXT-CLOSING-SEAL-LOCK"},
+      {"id": "seal-clerk", "section": "seal-counter", "role": "ACTOR", "position": {"x": 360, "y": 120}, "bounds": {"x": 346, "y": 120, "width": 28, "height": 64}, "presentation": "TXT-CLOSING-SEAL-CLERK"},
+      {"id": "seal-hale", "section": "seal-counter", "role": "ACTOR", "position": {"x": 450, "y": 120}, "bounds": {"x": 436, "y": 120, "width": 28, "height": 64}, "presentation": "TXT-CLOSING-SEAL-HALE"},
+      {"id": "seal-wren-copies", "section": "seal-counter", "role": "ACTOR", "position": {"x": 580, "y": 120}, "bounds": {"x": 566, "y": 120, "width": 28, "height": 64}, "presentation": "TXT-CLOSING-SEAL-WREN"},
+      {"id": "seal-ansel-roll", "section": "seal-counter", "role": "ACTOR", "position": {"x": 690, "y": 120}, "bounds": {"x": 676, "y": 120, "width": 28, "height": 64}, "presentation": "TXT-CLOSING-SEAL-ANSEL"},
+      {"id": "seal-rook-witness", "section": "seal-counter", "role": "ACTOR", "position": {"x": 800, "y": 120}, "bounds": {"x": 786, "y": 120, "width": 28, "height": 64}, "presentation": "TXT-CLOSING-SEAL-ROOK"},
+      {"id": "seal-terminal", "section": "seal-counter", "role": "TERMINAL", "position": {"x": 260, "y": 0}, "bounds": {"x": 250, "y": 0, "width": 20, "height": 48}, "presentation": "TXT-CLOSING-SEAL-TERMINAL"}
+    ],
+    "safe_anchors": [
+      {"id": "seal-start", "encounter": "seal-security", "x": 80, "y": 0},
+      {"id": "seal-arena-start", "encounter": "seal-arena", "x": 80, "y": 0},
+      {"id": "seal-out", "encounter": "seal-counter", "x": 80, "y": 0}
+    ],
+    "links": [
+      {"from": "seal-security", "to": "seal-arena", "region": {"x": 680, "y": 0, "width": 120, "height": 90}, "anchor": "seal-arena-start", "prerequisites": [
+        {"kind": "receipt", "id": "t-freight-quay"}, {"kind": "receipt", "id": "t-deposit-stairs"}, {"kind": "receipt", "id": "t-witness-loft"}, {"kind": "receipt", "id": "t-passage-pier"}, {"kind": "receipt", "id": "t-passage-gate"}, {"kind": "receipt", "id": "t-freight-pumps"}, {"kind": "receipt", "id": "t-witness-vault"}, {"kind": "observation", "id": "o-vault-documents"}
+      ]},
+      {"from": "seal-arena", "to": "seal-counter", "region": {"x": 1320, "y": 0, "width": 120, "height": 90}, "anchor": "seal-out", "prerequisites": [{"kind": "boss", "id": "b-interlock"}]}
+    ],
+    "task_ids": ["t-closing-seal"], "boss": "b-interlock",
+    "exit": {"section": "seal-counter", "region": {"x": 220, "y": 0, "width": 100, "height": 90}, "interaction": "seal-terminal", "prerequisites": [{"kind": "receipt", "id": "t-closing-seal"}], "observations": []},
+    "ending": {"id": "ending-dispute-registered", "closing": "t-closing-seal", "text": "TXT-CLOSING-SEAL-RECEIPT", "scene": "seal-ending"}
+  },
+  "tasks": [{"id": "t-closing-seal", "kind": "closing", "family": "END", "section": "seal-counter", "anchor": "seal-out", "title": "TXT-CLOSING-SEAL-TICKET", "objective": "TXT-CLOSING-SEAL-FILING", "bindings": [{"role": "TERMINAL", "object": "seal-terminal"}], "prerequisites": [{"kind": "boss", "id": "b-interlock"}, {"kind": "observation", "id": "o-vault-declaration"}], "evidence": "closing", "receipt_key": "t-closing-seal", "receipt_text": "TXT-CLOSING-SEAL-RECEIPT"}],
+  "observations": [],
+  "scenes": [
+    {"id": "seal-security-lane", "trigger": {"kind": "section-entered", "section": "seal-security"}, "units": [
+      {"id": "seal-custody-caption", "kind": "caption", "text": "CAP-CLOSING-SEAL-CUSTODY", "perceiver": "CHR-SOL"},
+      {"id": "seal-rook-desk", "kind": "dialogue", "text": "DLG-CLOSING-SEAL-ROOK-01", "speaker": "CHR-ROOK"},
+      {"id": "seal-sol-back", "kind": "dialogue", "text": "DLG-CLOSING-SEAL-SOL-01", "speaker": "CHR-SOL"},
+      {"id": "seal-lane-instructions", "kind": "document", "text": "TXT-CLOSING-SEAL-PREPARATION"}
+    ]},
+    {"id": "seal-equipment", "trigger": {"kind": "section-entered", "section": "seal-arena"}, "units": [
+      {"id": "seal-maintenance-instructions", "kind": "document", "text": "TXT-CLOSING-SEAL-MAINTENANCE"}
+    ]},
+    {"id": "seal-present-filing", "trigger": {"kind": "section-entered", "section": "seal-counter"}, "units": [
+      {"id": "seal-copies-caption", "kind": "caption", "text": "CAP-CLOSING-SEAL-COPIES", "perceiver": "CHR-SOL"},
+      {"id": "seal-clerk-documents", "kind": "dialogue", "text": "DLG-CLOSING-SEAL-CLERK-01", "speaker": "CHR-CLERK"},
+      {"id": "seal-sol-yes", "kind": "dialogue", "text": "DLG-CLOSING-SEAL-SOL-02", "speaker": "CHR-SOL"},
+      {"id": "seal-hale-review", "kind": "dialogue", "text": "DLG-CLOSING-SEAL-HALE-01", "speaker": "CHR-HALE"},
+      {"id": "seal-sol-sign", "kind": "dialogue", "text": "DLG-CLOSING-SEAL-SOL-03", "speaker": "CHR-SOL"},
+      {"id": "seal-witness-instructions", "kind": "document", "text": "TXT-CLOSING-SEAL-FILING"}
+    ]},
+    {"id": "seal-ending", "trigger": {"kind": "receipt-committed", "section": "seal-counter", "receipt": "t-closing-seal"}, "units": [
+      {"id": "seal-closing-card", "kind": "document", "text": "TXT-CLOSING-SEAL-RECEIPT"},
+      {"id": "seal-wren-lift", "kind": "dialogue", "text": "DLG-CLOSING-SEAL-WREN-01", "speaker": "CHR-WREN"},
+      {"id": "seal-sol-home", "kind": "dialogue", "text": "DLG-CLOSING-SEAL-SOL-04", "speaker": "CHR-SOL"},
+      {"id": "seal-quiet-wide", "kind": "caption", "text": "CAP-CLOSING-SEAL-QUIET", "perceiver": "CHR-SOL"}
+    ]}
+  ]
+}

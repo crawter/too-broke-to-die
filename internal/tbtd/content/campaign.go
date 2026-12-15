@@ -23,7 +23,7 @@ type CampaignDeed struct {
 
 // Campaign owns an immutable level campaign and its service bindings.
 type Campaign struct {
-	levelData []byte
+	levelData *LevelSet
 	deeds     []CampaignDeed
 	objects   []Object
 	gates     []Gate

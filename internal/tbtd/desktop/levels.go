@@ -10,33 +10,12 @@ import (
 	"too-broke-to-die/internal/tbtd/content"
 )
 
-// loadLevelContent validates the installed subset and every required English key
-// before profile acquisition. Registered later destinations may be absent.
+// loadLevelContent requires the complete campaign and every English key before
+// profile acquisition, independently of whether proxy assets are permitted.
 func loadLevelContent(ctx context.Context, filesystem fs.FS) (_ *content.Campaign, _ *content.Text, err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	set, err := content.LoadLevels(ctx, filesystem)
-	if err != nil {
-		return nil, nil, err
-	}
-	text, err := content.LoadEnglish(ctx, filesystem)
-	if err != nil {
-		return nil, nil, err
-	}
-	if err = set.Validate(content.Incremental, text); err != nil {
-		return nil, nil, err
-	}
-	if err = text.ValidateSharedKeys(ctx); err != nil {
-		return nil, nil, err
-	}
-	if err = text.ValidateLevelKeys(ctx, set); err != nil {
-		return nil, nil, err
-	}
-	definitions, err := content.NewLevelCampaign(ctx, set)
-	if err != nil {
-		return nil, nil, err
-	}
-	return definitions, text, nil
+	return content.LoadCompleteCampaign(ctx, filesystem)
 }
 
 func (program *Program) levelLoadGroup(ctx context.Context, id content.LocationID) (_ string, err error) {
