@@ -271,6 +271,9 @@ func GenerateManifest(ctx context.Context, filesystem fs.FS) (_ *Manifest, err e
 	if err = applyProvenance(ctx, filesystem, manifest, rights); err != nil {
 		return nil, err
 	}
+	if err = registerSoundDelivery(ctx, filesystem, manifest); err != nil {
+		return nil, err
+	}
 	sort.Slice(manifest.Records, func(i, j int) bool { return manifest.Records[i].ID < manifest.Records[j].ID })
 	if err = validateManifest(ctx, filesystem, manifest, false, nil); err != nil {
 		return nil, err
@@ -927,8 +930,8 @@ func validateMediaHeader(ctx context.Context, filesystem fs.FS, path, kind strin
 			return ErrInvalid.New("%s: invalid Ogg header", path)
 		}
 		start := 27 + int(data[26])
-		if len(data) < start+30 || string(data[start:start+7]) != "\x01vorbis" || data[start+11] != 2 || binary.LittleEndian.Uint32(data[start+12:start+16]) != 48000 {
-			return ErrInvalid.New("%s: expected 48 kHz stereo Vorbis", path)
+		if len(data) < start+30 || string(data[start:start+7]) != "\x01vorbis" || (data[start+11] != 1 && data[start+11] != 2) || binary.LittleEndian.Uint32(data[start+12:start+16]) != 48000 {
+			return ErrInvalid.New("%s: expected 48 kHz mono or stereo Vorbis", path)
 		}
 		return nil
 	}
@@ -1191,9 +1194,14 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			}
 			var samples int64
 			if record.File != nil && (record.Kind == "music" || record.Kind == "ambience") {
-				samples, err = vorbisSamples(ctx, filesystem, record.ExportPath)
-				if err != nil {
-					return fmt.Errorf("%s: %w", record.ID, err)
+				if synthesizedRecord(record) {
+					// The production handoff was fully decoded by soundRecord.
+					samples = int64(a.DurationSeconds) * int64(a.SampleRate)
+				} else {
+					samples, err = vorbisSamples(ctx, filesystem, record.ExportPath)
+					if err != nil {
+						return fmt.Errorf("%s: %w", record.ID, err)
+					}
 				}
 				if a.LoopEndSample != nil && *a.LoopEndSample > samples {
 					return ErrInvalid.New("%s: loop exceeds delivered samples", record.ID)
@@ -1226,7 +1234,7 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 		if strict && (!record.Final || record.File == nil || record.SourceFile == nil) {
 			return fmt.Errorf("%s: %w", record.ID, ErrFinalMediaMissing)
 		}
-		if record.SourceFile != nil {
+		if record.SourceFile != nil && !synthesizedRecord(record) {
 			if err = validateMediaHeader(ctx, filesystem, record.SourcePath, record.Kind, true); err != nil {
 				return fmt.Errorf("%s source: %w", record.ID, err)
 			}
@@ -1237,6 +1245,9 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			}
 		}
 		for i, path := range record.AdditionalExports {
+			if record.Kind == "font" && (path == fontNotice || path == fontParameters) {
+				continue // Notice and provenance are verified by the pinned bundle verifier.
+			}
 			if record.AdditionalFiles[i] != nil {
 				if err = validateMediaHeader(ctx, filesystem, path, record.Kind, false); err != nil {
 					return fmt.Errorf("%s export: %w", record.ID, err)

@@ -68,16 +68,25 @@ func LoadEnglish(ctx context.Context, filesystem fs.FS) (_ *Text, err error) {
 	if err = ctx.Err(); err != nil {
 		return nil, err
 	}
-	shared, err := fs.Glob(filesystem, englishDirectory+"/*.json")
+	shared, err := EnglishCatalogueFiles(ctx, filesystem)
 	if err != nil {
-		return nil, Error.Wrap(err)
+		return nil, err
 	}
 	if len(shared) == 0 {
 		return nil, ErrInvalid.New("missing shared English catalogue")
 	}
-	levels, err := fs.Glob(filesystem, englishDirectory+"/levels/*.json")
-	if err != nil {
-		return nil, Error.Wrap(err)
+	var levels []string
+	var global []string
+	for _, name := range shared {
+		if path.Dir(name) == englishDirectory+"/levels" {
+			levels = append(levels, name)
+		} else {
+			global = append(global, name)
+		}
+	}
+	shared = global
+	if len(shared) == 0 {
+		return nil, ErrInvalid.New("missing shared English catalogue")
 	}
 
 	catalogue := &Text{entries: make(map[string]TextEntry)}

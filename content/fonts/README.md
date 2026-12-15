@@ -53,12 +53,22 @@ or change the checkout. Run the focused tests with:
 go test ./cmd/tbtdaudio ./internal/tbtd/audiogen
 ```
 
-The verifier's sample glyph decoding is not coverage qualification for the eventual
-English catalogue. Later integration must register the actual two faces and notice,
-verify all shipped glyphs when the real files exist, and preserve a built-in raylib
-font fallback only in explicit development-proxy mode. Release must reject absent,
-proxy or invalid fonts. No current runtime wiring, final font integration, visual
-approval or release qualification is claimed by this handoff.
+The verifier's sample glyph decoding is not coverage qualification for the complete
+English catalogue. `TestBundledFontsCoverAllShippedEnglish` recursively discovers the
+shipped English catalogue, including later additions, and checks both actual faces;
+it skips only while the entire pinned bundle is absent. Partial or corrupt bundles fail.
+
+Manifest generation verifies the pinned handoff before registering Regular and Bold
+as accepted and includes `OFL.txt` in AdditionalExports. The optional SemiBold runtime
+emphasis slot explicitly uses Bold when no separate face is registered; no third face
+is claimed. Missing fonts use raylib's built-in font only in explicit development-proxy
+mode. Present invalid fonts and release proxies fail closed.
+
+After acquisition, run `go run ./cmd/tbtdcontent generate`, then the read-only
+`go run ./cmd/tbtdcontent verify -mode development-proxy`. Release verification is the
+default and remains blocked by undelivered artwork and other required assets. Runtime
+wiring and tests do not establish font delivery, human readability approval or native
+display qualification.
 
 Original cue production remains a separate outstanding step with no assigned executor;
 its FFmpeg prerequisite and command are documented in `../audio/README.md`. The manual

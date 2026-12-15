@@ -223,11 +223,17 @@ func TestCampaignVisualInventory(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(expectedRuntime) != 54 || len(manifest.Records) != 59 {
-		t.Fatalf("inventory: %d runtime expectations, %d records", len(expectedRuntime), len(manifest.Records))
+	var visuals []ManifestRecord
+	for _, record := range manifest.Records {
+		if record.Visual != nil {
+			visuals = append(visuals, record)
+		}
+	}
+	if len(expectedRuntime) != 54 || len(visuals) != 59 {
+		t.Fatalf("inventory: %d runtime expectations, %d visuals", len(expectedRuntime), len(visuals))
 	}
 	seen := make(map[string]bool)
-	for _, record := range manifest.Records {
+	for _, record := range visuals {
 		if seen[record.ID] || record.Kind != "visual" || record.Visual == nil {
 			t.Fatalf("duplicate or non-visual inventory identity: %s", record.ID)
 		}
@@ -500,6 +506,7 @@ func TestAssetBindingsRejectAmbiguity(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			manifest := generated(t, isolatedManifestInputs(t))
+			manifest.Records = slices.DeleteFunc(manifest.Records, func(record ManifestRecord) bool { return record.Visual == nil })
 			test.mutate(manifest)
 
 			_, err := NewAssetBindings(t.Context(), manifest)

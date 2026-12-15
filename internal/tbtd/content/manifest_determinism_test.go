@@ -82,8 +82,8 @@ func TestManifestReducedInputs(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(manifest.Campaign) != 0 || len(manifest.Records) != 59 {
-		t.Fatal("generation did not preserve the visual-only inventory")
+	if len(manifest.Campaign) != 0 || len(manifest.Records) != 87 {
+		t.Fatal("generation did not preserve the visual, sound and font inventory")
 	}
 	for name := range inputs {
 		if name == "content/manifest.json" || strings.HasPrefix(name, "content/data/levels/") || strings.HasPrefix(name, "content/catalogue/en/levels/") {
@@ -141,6 +141,7 @@ func isolatedManifestInputs(t *testing.T) fstest.MapFS {
 		"content/catalogue/audio.json",
 		"content/catalogue/fonts.json",
 		"content/catalogue/provenance.json",
+		"content/data/audio/bindings.json",
 	} {
 		data, err := fs.ReadFile(root.FS(), name)
 		if err != nil {

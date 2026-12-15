@@ -80,7 +80,7 @@ func TestGenerateManifestArtifact(t *testing.T) {
 	if !bytes.Equal(inputs["content/manifest.json"].Data, data) {
 		t.Fatal("verification changed the isolated artifact")
 	}
-	if manifest.SchemaVersion != 2 || manifest.ContentVersion != "the-last-receipt-1" || len(manifest.Campaign) != 0 || len(manifest.Records) != 59 {
+	if manifest.SchemaVersion != 2 || manifest.ContentVersion != "the-last-receipt-1" || len(manifest.Campaign) != 0 || len(manifest.Records) != 87 {
 		t.Fatalf("visual inventory differs from the authored campaign: %+v", manifest)
 	}
 	for _, component := range manifest.Components {

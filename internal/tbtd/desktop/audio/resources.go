@@ -588,6 +588,14 @@ func (mixer *Mixer) readGroup(ctx context.Context, group string) (_ map[string][
 		if !audioKind(record.Kind) || (record.LoadGroup != "shared" && record.LoadGroup != group) {
 			continue
 		}
+		if record.Status != "" {
+			if err = record.ValidateStatus(mixer.mode); err != nil {
+				return nil, contentFailure(record.ID, err)
+			}
+			if !record.Status.Runtime() || record.Status == content.AssetProxy {
+				continue
+			}
+		}
 		if !record.Final || record.Audio == nil || len(record.AdditionalExports) != len(record.AdditionalFiles) || len(record.AdditionalExports)+1 < max(record.Audio.Variations, record.Audio.Takes) {
 			return nil, contentFailure(record.ID, errors.New("unresolved final audio"))
 		}

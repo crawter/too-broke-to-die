@@ -77,25 +77,23 @@ func glyphInventory(ctx context.Context, filesystem fs.FS, manifest *content.Man
 			}
 		}
 	}
-	for _, pattern := range []string{"content/catalogue/en/*.json", "content/catalogue/en/levels/*.json"} {
-		paths, globErr := fs.Glob(filesystem, pattern)
-		if globErr != nil {
-			return nil, assetFailure(pattern, globErr)
+	names, discoverErr := content.EnglishCatalogueFiles(ctx, filesystem)
+	if discoverErr != nil && !errors.Is(discoverErr, fs.ErrNotExist) {
+		return nil, discoverErr
+	}
+	for _, name := range names {
+		if err = ctx.Err(); err != nil {
+			return nil, err
 		}
-		for _, name := range paths {
-			if err = ctx.Err(); err != nil {
-				return nil, err
-			}
-			data, readErr := fs.ReadFile(filesystem, name)
-			if readErr != nil {
-				return nil, assetFailure(name, readErr)
-			}
-			var value any
-			if decodeErr := json.Unmarshal(data, &value); decodeErr != nil {
-				return nil, assetFailure(name, decodeErr)
-			}
-			collect(value)
+		data, readErr := fs.ReadFile(filesystem, name)
+		if readErr != nil {
+			return nil, assetFailure(name, readErr)
 		}
+		var value any
+		if decodeErr := json.Unmarshal(data, &value); decodeErr != nil {
+			return nil, assetFailure(name, decodeErr)
+		}
+		collect(value)
 	}
 	glyphs := make([]rune, 0, len(set))
 	for r := range set {
@@ -117,13 +115,27 @@ func (cache *Cache) loadFonts(ctx context.Context) (err error) {
 			break
 		}
 	}
-	for _, weight := range []string{"Regular", "SemiBold", "Bold"} {
-		id := "FONT-NOTO-" + strings.ToUpper(weight)
+	for _, face := range []struct{ id, weight string }{
+		{id: "FONT-NOTO-REGULAR", weight: "Regular"},
+		{id: "FONT-NOTO-SEMIBOLD", weight: "SemiBold"},
+		{id: "FONT-NOTO-BOLD", weight: "Bold"},
+	} {
+		id, weight := face.id, face.weight
 		var found *content.ManifestRecord
 		for i := range cache.records {
 			if cache.records[i].ID == id {
 				found = &cache.records[i]
 				break
+			}
+		}
+		// The two-face production bundle uses Bold for the optional emphasis
+		// slot. A separately registered SemiBold face remains independently owned.
+		if found == nil && id == "FONT-NOTO-SEMIBOLD" {
+			for i := range cache.records {
+				if cache.records[i].ID == "FONT-NOTO-BOLD" {
+					found, weight = &cache.records[i], "Bold"
+					break
+				}
 			}
 		}
 		fallback := found == nil && !hasRegisteredFonts && cache.mode == content.VerifyDevelopmentProxy

@@ -1050,7 +1050,8 @@ func TestCampaignInventoryLoadsOnlyRuntimeGroups(t *testing.T) {
 		}
 		for _, record := range manifest.Records {
 			status, err := cache.Status(t.Context(), record.ID)
-			wantLoaded := record.Status.Runtime() && (record.LoadGroup == "shared" || record.LoadGroup == "level-"+string(level))
+			graphicsResource := record.Kind == "visual" || record.Kind == "font"
+			wantLoaded := graphicsResource && record.Status.Runtime() && (record.LoadGroup == "shared" || record.LoadGroup == "level-"+string(level))
 			if wantLoaded {
 				if err != nil || status != content.AssetProxy {
 					t.Errorf("proxy %s not loaded in %s: %s, %v", record.ID, level, status, err)

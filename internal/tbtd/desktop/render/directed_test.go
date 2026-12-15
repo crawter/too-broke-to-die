@@ -24,6 +24,68 @@ import (
 
 var _ AssetResolver = bindingFixture{}
 
+func TestContentBindingTableReachesDirectedRenderer(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		status content.AssetStatus
+		bound  bool
+		proxy  bool
+	}{
+		{name: "accepted", status: content.AssetAccepted, bound: true},
+		{name: "proxy", status: content.AssetProxy, bound: true, proxy: true},
+		{name: "unbound", status: content.AssetAccepted, proxy: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			data, levels := directedFixture()
+			manifest := &content.Manifest{}
+			if test.bound {
+				for _, binding := range []struct {
+					id  string
+					key content.PresentationID
+				}{
+					{id: "bg-quay-back", key: "TXT-SCENE"},
+					{id: "terrain-quay", key: "TXT-PROXY-TERRAIN"},
+					{id: "char-sol-core", key: "TXT-PROXY-SOL"},
+				} {
+					manifest.Records = append(manifest.Records, content.ManifestRecord{
+						ID: binding.id, Status: test.status, Final: test.status == content.AssetAccepted,
+						Bindings: []string{"lantern-quay"}, LoadGroup: "level-lantern-quay",
+						Visual: &content.VisualRecord{ID: binding.id, Keys: []content.PresentationID{binding.key}},
+					})
+				}
+			}
+			table, err := content.NewAssetBindings(t.Context(), manifest)
+			if err != nil {
+				t.Fatal(err)
+			}
+			renderer, err := New(t.Context(), &assets.Cache{}, func() uint64 { return 1 }, englishInterface(t), WithAssetResolver(table))
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				if err := renderer.Close(t.Context()); err != nil {
+					t.Error(err)
+				}
+			})
+
+			frame, err := directedPlan(t.Context(), data, levels, renderer.resolver)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if renderer.resolver != table || frame.proxy != test.proxy {
+				t.Fatal("content table was not passed unchanged to proxy-aware presentation")
+			}
+			if test.bound && frame.items[0].art.id != "bg-quay-back" {
+				t.Fatal("renderer did not retain the explicitly bound ID")
+			}
+			if unknown := resolveArt(renderer.resolver, "level-lantern-quay", "TXT-UNBOUND"); !unknown.proxy || unknown.id != "" {
+				t.Fatal("unknown content binding did not draw a code proxy")
+			}
+		})
+	}
+}
+
 type bindingLookup struct {
 	group string
 	key   content.PresentationID

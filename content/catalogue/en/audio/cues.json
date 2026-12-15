@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {"id":"CAP-AUDIO-QUAY","text":"Water and quay machinery."},
+    {"id":"CAP-AUDIO-INTERIOR","text":"Quiet interior machinery."},
+    {"id":"CAP-AUDIO-PUMPS","text":"Pumps running."},
+    {"id":"CAP-AUDIO-MUSIC","text":"Quiet instrumental bed."},
+    {"id":"CAP-AUDIO-STEP-METAL","text":"Footsteps on metal."},
+    {"id":"CAP-AUDIO-STEP-WOOD","text":"Footsteps on wood."},
+    {"id":"CAP-AUDIO-EVADE","text":"Sol evades."},
+    {"id":"CAP-AUDIO-HIT-METAL","text":"Metal struck."},
+    {"id":"CAP-WARN-LETHAL","text":"Danger preparing. Keep clear of the marked area."},
+    {"id":"CAP-AUDIO-GATE-OPEN","text":"Gate opens."},
+    {"id":"CAP-AUDIO-GATE-CLOSE","text":"Gate closes."},
+    {"id":"CAP-AUDIO-CART","text":"Cart release bell."},
+    {"id":"CAP-AUDIO-PUMP-BELL","text":"Pump bell. Use the marked safe window."},
+    {"id":"CAP-AUDIO-ACCEPT","text":"Work order accepted."},
+    {"id":"CAP-AUDIO-KNOCK","text":"One knock. A pause. Two knocks.","speaker":"CHR-SOL"}
+  ]
+}

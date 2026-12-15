@@ -192,7 +192,10 @@ func (mixer *Mixer) updateMix(frame Frame) {
 		item := mixer.assets[id]
 		level, duck := frame.Settings.Music, mixer.musicDuck
 		if item.record.Kind == "ambience" {
-			level, duck = frame.Settings.Ambience, mixer.ambientDuck
+			level, duck = frame.Settings.Effects, mixer.ambientDuck*float64(frame.Settings.Ambience)/100
+		}
+		if frame.Dialogue || mixer.clock < mixer.quietUntil {
+			duck = 0
 		}
 		volume := peakCeiling * float64(frame.Settings.Master) * float64(level) / 10000 * duck * playback.gain
 		mixer.native.streamVolume(item.stream, float32(volume))

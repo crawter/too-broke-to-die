@@ -7,6 +7,7 @@ import (
 	"context"
 	"fmt"
 	"strings"
+	"time"
 
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/session"
@@ -174,6 +175,106 @@ func (ui *Interface) evidenceScreen(ctx context.Context, screen *Screen, data se
 	return nil
 }
 
+// captionLines admits only complete cue pages into a bounded screen region.
+// Hidden cues retain their reading time until a layout can display them.
+func (ui *Interface) captionLines(ctx context.Context, screen Screen, width float64, capacity int, measure func(string, float64) float64) (_ []string, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if capacity <= 0 || screen.CaptionPriority < 0 || screen.CaptionPriority > len(screen.Captions) {
+		return nil, content.ErrInvalid.New("invalid caption layout")
+	}
+	size := 24 * float64(ui.values.Interface.TextSize) / 100
+	wrap := func(text string) ([]string, error) {
+		return wrapText(text, width, func(value string) float64 { return measure(value, size) })
+	}
+	if len(screen.captionKeys) == len(screen.Captions) {
+		for i := range ui.captions {
+			ui.captions[i].visible = false
+		}
+	}
+	// Standalone callers have no admission queue, so their overflowing
+	// warnings rotate with the presentation page instead of being truncated.
+	indices := make([]int, 0, len(screen.Captions))
+	startWarning := 0
+	if len(screen.captionKeys) != len(screen.Captions) && screen.CaptionPriority > 0 {
+		warningCount := 0
+		for _, text := range screen.Captions[:screen.CaptionPriority] {
+			lines, wrapErr := wrap(text)
+			if wrapErr != nil {
+				return nil, wrapErr
+			}
+			warningCount += len(lines)
+		}
+		if warningCount > capacity {
+			startWarning = ui.activePage % screen.CaptionPriority
+		}
+	}
+	for i := 0; i < screen.CaptionPriority; i++ {
+		indices = append(indices, (startWarning+i)%screen.CaptionPriority)
+	}
+	for i := screen.CaptionPriority; i < len(screen.Captions); i++ {
+		indices = append(indices, i)
+	}
+	var result []string
+	for _, index := range indices {
+		lines, wrapErr := wrap(screen.Captions[index])
+		if wrapErr != nil {
+			return nil, wrapErr
+		}
+		var queued *queuedCaption
+		if len(screen.captionKeys) == len(screen.Captions) {
+			for i := range ui.captions {
+				if ui.captions[i].key == screen.captionKeys[index] {
+					queued = &ui.captions[i]
+					break
+				}
+			}
+		}
+		pages := max(1, (len(lines)+capacity-1)/capacity)
+		page := ui.activePage % pages
+		if queued != nil {
+			if queued.size != ui.values.Interface.TextSize || queued.pages != pages {
+				queued.page, queued.remaining = 0, 6*time.Second
+				queued.size, queued.pages = ui.values.Interface.TextSize, pages
+			}
+			page = queued.page
+		}
+		start := page * capacity
+		part := lines[start:min(len(lines), start+capacity)]
+		if len(part) > capacity-len(result) {
+			break
+		}
+		result = append(result, part...)
+		if queued != nil {
+			queued.visible = true
+		}
+	}
+	return result, nil
+}
+
+// menuCaptionRows reserves a separate top band so sound feedback cannot
+// displace dialogue, document controls or the focused recovery choice.
+func (ui *Interface) menuCaptionRows(ctx context.Context, screen Screen, measure func(string, float64) float64) (_ []LayoutRow, _ float64, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	const captionRows = 3
+	lines, err := ui.captionLines(ctx, screen, 1120, captionRows, measure)
+	if err != nil {
+		return nil, 0, err
+	}
+	step := 30 * float64(ui.values.Interface.TextSize) / 100
+	y := 24.0
+	rows := make([]LayoutRow, 0, len(lines))
+	for _, line := range lines {
+		rows = append(rows, LayoutRow{Text: line, X: 80, Y: y, Width: 1120, ItemIndex: -1})
+		y += step
+	}
+	if len(lines) > 0 {
+		y += 16
+	}
+	return rows, y, nil
+}
+
 // panelLayout uses final-font measurements, with manual pagination for prose.
 // A dialogue page contains at most three lines at the bottom of the safe frame.
 func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure func(string, float64) float64) (_ []LayoutRow, err error) {
@@ -184,8 +285,11 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 	wrap := func(text string, width float64) ([]string, error) {
 		return wrapText(text, width, func(value string) float64 { return measure(value, size) })
 	}
-	var pinned []LayoutRow
-	headingY := 36.0
+	pinned, captionEnd, err := ui.menuCaptionRows(ctx, screen, measure)
+	if err != nil {
+		return nil, err
+	}
+	headingY := max(36, captionEnd)
 	if screen.Warning != "" {
 		warning, wrapErr := wrap(screen.Warning, 1120)
 		if wrapErr != nil {

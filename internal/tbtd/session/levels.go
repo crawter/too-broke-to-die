@@ -145,6 +145,7 @@ func (service *Service) stepLevel(ctx context.Context, input simulation.PlayerCo
 	if err != nil {
 		return err
 	}
+	service.collectSoundEvents(ctx)
 	if service.world.PlayerStatus().Dead {
 		return service.policy.Transition(ctx, PlayerDefeated, "")
 	}

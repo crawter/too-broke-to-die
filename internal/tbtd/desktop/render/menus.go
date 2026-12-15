@@ -149,24 +149,24 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		if err != nil {
 			return Screen{}, err
 		}
-		if ui.values.Interface.SoundCaptions {
-			// Live warnings precede feedback; expired, undisplayed warnings are
-			// explicitly historical rather than announcing a fictitious attack.
-			for priority := 0; priority < 3; priority++ {
-				for _, caption := range ui.captions {
-					live := caption.warning && ui.captionSource[caption.key]
-					if (priority == 0 && !live) || (priority == 1 && (!caption.warning || live)) || (priority == 2 && caption.warning) {
-						continue
-					}
-					text := caption.text
-					if caption.warning && !live {
-						text = "Earlier: " + text
-					}
-					screen.Captions = append(screen.Captions, text)
-					screen.captionKeys = append(screen.captionKeys, caption.key)
-					if caption.warning {
-						screen.CaptionPriority++
-					}
+	}
+	if ui.values.Interface.SoundCaptions {
+		// Live warnings precede feedback; expired, undisplayed warnings are
+		// explicitly historical rather than announcing a fictitious attack.
+		for priority := 0; priority < 3; priority++ {
+			for _, caption := range ui.captions {
+				live := caption.warning && ui.captionSource[caption.key]
+				if (priority == 0 && !live) || (priority == 1 && (!caption.warning || live)) || (priority == 2 && caption.warning) {
+					continue
+				}
+				text := caption.text
+				if caption.warning && !live {
+					text = "Earlier: " + text
+				}
+				screen.Captions = append(screen.Captions, text)
+				screen.captionKeys = append(screen.captionKeys, caption.key)
+				if caption.warning {
+					screen.CaptionPriority++
 				}
 			}
 		}
@@ -679,7 +679,7 @@ func warningCaption(id string) bool {
 }
 
 // advanceCaptions copies cues out of the session's short-lived view. Timers
-// start only after a complete page was laid out, and stop for every overlay.
+// start only after a complete page was laid out; pause and ledger freeze expiry.
 func (ui *Interface) advanceCaptions(ctx context.Context, data session.FrameViewData, elapsed time.Duration) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	if !ui.values.Interface.SoundCaptions {
@@ -693,41 +693,39 @@ func (ui *Interface) advanceCaptions(ctx context.Context, data session.FrameView
 		ui.captionSource = nil
 		ui.captionGeneration = data.World.Generation
 	}
-	current := ui.captionSource
-	if data.State == session.StateActive || data.State == session.StatePause || data.State == session.StateLedger {
-		current = make(map[session.TextView]bool)
-		for _, item := range data.Texts {
-			id := string(item.ID)
-			if item.Kind != content.UnitCaption && !strings.HasPrefix(id, "CAP-") {
-				continue
+	current := make(map[session.TextView]bool)
+	for _, item := range data.Texts {
+		id := string(item.ID)
+		if item.Kind != content.UnitCaption && !strings.HasPrefix(id, "CAP-") {
+			continue
+		}
+		current[item] = true
+		if ui.captionSource[item] {
+			continue
+		}
+		found := false
+		for _, caption := range ui.captions {
+			if caption.key == item {
+				found = true
+				break
 			}
-			current[item] = true
-			if ui.captionSource[item] {
-				continue
-			}
-			found := false
-			for _, caption := range ui.captions {
-				if caption.key == item {
-					found = true
-					break
-				}
-			}
-			if found {
-				continue
-			}
-			_, texts, textErr := ui.hudExtras(ctx, session.FrameViewData{Texts: []session.TextView{item}})
-			if textErr != nil {
-				return textErr
-			}
-			if len(texts) == 1 {
-				ui.captions = append(ui.captions, queuedCaption{key: item, text: texts[0], warning: warningCaption(id), remaining: 6 * time.Second})
-			}
+		}
+		if found {
+			continue
+		}
+		_, texts, textErr := ui.hudExtras(ctx, session.FrameViewData{Texts: []session.TextView{item}})
+		if textErr != nil {
+			return textErr
+		}
+		if len(texts) == 1 {
+			ui.captions = append(ui.captions, queuedCaption{key: item, text: texts[0], warning: warningCaption(id), remaining: 6 * time.Second})
 		}
 	}
 	ui.captionSource = current
 	var waiting, rotated []queuedCaption
+	clockRuns := data.State == session.StateActive || data.State == session.StateScene || data.State == session.StateError
 	for _, caption := range ui.captions {
-		if caption.visible && data.State == session.StateActive && ui.captionState == session.StateActive {
+		if caption.visible && clockRuns && ui.captionState == data.State {
 			caption.remaining -= min(elapsed, caption.remaining)
 		}
 		caption.visible = false
@@ -767,9 +765,15 @@ func (ui *Interface) Advance(ctx context.Context, view session.FrameView, elapse
 	if ui.initialized && ui.previous.Campaign != data.Progress.Campaign {
 		ui.captions, ui.captionSource = nil, nil
 	}
-	data.Texts = append(data.Texts, ui.pendingCaptions...)
+	captionData := data
+	if data.State != session.StateActive && data.State != session.StatePause && data.State != session.StateLedger {
+		// Scene prose has its own panel; only external sound cues enter the
+		// timed queue while that panel or a recovery screen is open.
+		captionData.Texts = nil
+	}
+	captionData.Texts = append(slices.Clone(captionData.Texts), ui.pendingCaptions...)
 	ui.pendingCaptions = nil
-	if err = ui.advanceCaptions(ctx, data, elapsed); err != nil {
+	if err = ui.advanceCaptions(ctx, captionData, elapsed); err != nil {
 		return err
 	}
 	if data.State == session.StateActive {
@@ -988,8 +992,10 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 	wrap := func(text string, width float64) ([]string, error) {
 		return wrapText(text, width, func(value string) float64 { return measure(value, size) })
 	}
-	var rows []LayoutRow
-	y := 24.0
+	rows, y, err := ui.menuCaptionRows(ctx, screen, measure)
+	if err != nil {
+		return nil, err
+	}
 	if screen.Warning != "" {
 		lines, wrapErr := wrap(screen.Warning, 560)
 		if wrapErr != nil {
@@ -1132,69 +1138,10 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 			y += step
 		}
 	}
-	if screen.CaptionPriority < 0 || screen.CaptionPriority > len(screen.Captions) {
-		return nil, content.ErrInvalid.New("invalid caption priority")
-	}
-	if len(screen.captionKeys) == len(screen.Captions) {
-		for i := range ui.captions {
-			ui.captions[i].visible = false
-		}
-	}
 	captionCap := min(6, int(216/step))
-	// Standalone layout callers do not supply the interface's admission
-	// queue. Rotate their overflowing warnings rather than truncating the tail.
-	indices := make([]int, 0, len(screen.Captions))
-	startWarning := 0
-	if len(screen.captionKeys) != len(screen.Captions) && screen.CaptionPriority > 0 {
-		warningLines, wrapErr := wrap(screen.Captions[:screen.CaptionPriority], 560)
-		if wrapErr != nil {
-			return nil, wrapErr
-		}
-		if len(warningLines) > captionCap {
-			startWarning = ui.activePage % screen.CaptionPriority
-		}
-	}
-	for i := 0; i < screen.CaptionPriority; i++ {
-		indices = append(indices, (startWarning+i)%screen.CaptionPriority)
-	}
-	for i := screen.CaptionPriority; i < len(screen.Captions); i++ {
-		indices = append(indices, i)
-	}
-	var captionLines []string
-	for _, index := range indices {
-		lines, wrapErr := wrap([]string{screen.Captions[index]}, 560)
-		if wrapErr != nil {
-			return nil, wrapErr
-		}
-		var queued *queuedCaption
-		if len(screen.captionKeys) == len(screen.Captions) {
-			for i := range ui.captions {
-				if ui.captions[i].key == screen.captionKeys[index] {
-					queued = &ui.captions[i]
-					break
-				}
-			}
-		}
-		pages := max(1, (len(lines)+captionCap-1)/captionCap)
-		page := ui.activePage % pages
-		if queued != nil {
-			if queued.size != ui.values.Interface.TextSize || queued.pages != pages {
-				queued.page, queued.remaining = 0, 6*time.Second
-				queued.size, queued.pages = ui.values.Interface.TextSize, pages
-			}
-			page = queued.page
-		}
-		start := page * captionCap
-		part := lines[start:min(len(lines), start+captionCap)]
-		if len(part) > captionCap-len(captionLines) {
-			// Keep the entire cue waiting; a partly displayed cue must not
-			// start its clock or displace an earlier warning.
-			break
-		}
-		captionLines = append(captionLines, part...)
-		if queued != nil {
-			queued.visible = true
-		}
+	captionLines, err := ui.captionLines(ctx, screen, 560, captionCap, measure)
+	if err != nil {
+		return nil, err
 	}
 	captionCount := len(captionLines)
 	captionY := 696 - float64(captionCount)*step

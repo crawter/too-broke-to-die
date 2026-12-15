@@ -2,7 +2,7 @@
 
 This directory intentionally contains no media or production provenance. The generator
 and tests are preparation, not generated assets, listening approval, playback evidence
-or runtime integration. Audio production is a separate outstanding production step;
+or verified device playback. Audio production is a separate outstanding production step;
 no executor has been assigned to it.
 
 From the repository root, on a production machine:
@@ -86,7 +86,21 @@ the test fails. A skipped test is not evidence of Ogg production.
 
 Ogg production, qualitative listening and actual device playback remain unexecuted
 unless their corresponding commands/tests are actually run and results recorded.
-Later integration registers only files that exist and verify; absent cues remain silent
-proxies in development-proxy mode with captions available. Release remains fail-closed
-on missing, proxy or invalid assets. This generator does not register records, regenerate
-the manifest, change the mixer or complete integration or release qualification.
+The game resolves events and captions through `content/data/audio/bindings.json`.
+Manifest generation registers a file as accepted only after checking its recorded
+recipe, hash, native decode, dimensions, loops and decoded signal measurements.
+Present but invalid files fail; absent cues remain silent proxies in explicit
+`development-proxy` mode, with captions independent of the device and volume controls.
+Release remains fail-closed on missing, proxy or invalid assets.
+
+After a production bundle is installed, refresh the generated release artifact explicitly:
+
+```sh
+go run ./cmd/tbtdcontent generate
+go run ./cmd/tbtdcontent verify -mode development-proxy
+```
+
+`verify` is read-only; its default mode is `release`, which also requires accepted
+visual assets, fonts and dependency notices. Generating a manifest is not listening
+approval or evidence that audio production or native playback ran. No audio executor
+has been assigned. The manual font offer does not assign audio production to the person.

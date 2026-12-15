@@ -176,6 +176,8 @@ func fixture(t *testing.T) (fstest.MapFS, []content.ManifestRecord, *fakeDevice)
 	var records []content.ManifestRecord
 	for _, spec := range []struct{ id, kind, group string }{
 		{"SFX-BODY-IMPACT", "effect", "shared"},
+		{"sfx-hit-body", "effect", "shared"},
+		{"sfx-service-saved", "effect", "shared"},
 		{"SFX-WARN-ENEMY", "effect", "shared"},
 		{"SFX-UI-SAVED", "effect", "shared"},
 		{"STG-CREDIT", "stinger", "shared"},
@@ -314,7 +316,7 @@ func TestAuthoritativeEffectCue(t *testing.T) {
 	if fake.plays != 1 {
 		t.Fatalf("effect replayed: %d", fake.plays)
 	}
-	if cue, ok := effectCue(session.EffectEvent{Kind: "hit", Entity: "player"}); !ok || eventAsset(cue) != "SFX-BODY-HURT" {
+	if cue, ok := effectCue(session.EffectEvent{Kind: "hit", Entity: "player"}); !ok || eventAsset(cue) != "sfx-hit-body" {
 		t.Fatal("player damage did not select hurt")
 	}
 	if _, ok := effectCue(session.EffectEvent{Kind: "bounce"}); ok {

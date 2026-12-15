@@ -266,12 +266,12 @@ func applyComponents(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 }
 
 func safeNoticePath(path string) bool {
-	return path == "THIRD-PARTY-NOTICES.txt" || (strings.HasPrefix(path, "licenses/") && safeContentPath(path))
+	return path == "THIRD-PARTY-NOTICES.txt" || path == fontNotice || (strings.HasPrefix(path, "licenses/") && safeContentPath(path))
 }
 
 func hasLicenseNotice(provenance *Provenance) bool {
 	for _, path := range provenance.Notices {
-		if strings.HasPrefix(path, "licenses/") {
+		if path == fontNotice || strings.HasPrefix(path, "licenses/") {
 			return true
 		}
 	}

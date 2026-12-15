@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -21,6 +22,7 @@ import (
 	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/contenttest"
+	"too-broke-to-die/internal/tbtd/desktop/audio"
 	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/desktop/render"
 	"too-broke-to-die/internal/tbtd/session"
@@ -95,6 +97,189 @@ func (device *queuedFrames) Draw(ctx context.Context, view session.FrameView, wi
 }
 
 func (device *queuedFrames) SetFPS(int32) {}
+
+func TestFrameLoopKeepsSoundCaptionsWhenMuted(t *testing.T) {
+	program := recoveryProgram(t)
+	program.texts = endingCatalogue(t)
+	var err error
+	program.ui, err = render.NewLevelInterface(t.Context(), program.texts, program.definitions, program.sampler, program.values)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program.sound, err = audio.NewDirector(t.Context(), os.DirFS("../../.."), program.definitions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program.values.Audio.Master = 0
+	if err = program.ui.SetSettings(t.Context(), program.values); err != nil {
+		t.Fatal(err)
+	}
+	device := &queuedFrames{program: program, packets: []nativePacket{
+		{selections: []session.MenuSelection{{Action: "continue"}}},
+		{},
+		{selections: []session.MenuSelection{{Action: "resume"}}},
+		{},
+	}}
+
+	err = program.runFramesWith(t.Context(), device)
+	if !errors.Is(err, errFramesComplete) {
+		t.Fatal(err)
+	}
+
+	if !program.values.Interface.SoundCaptions {
+		t.Fatal("meaningful-sound captions are not default-on")
+	}
+	// The same device-independent path remains usable with no mixer at all.
+	data := session.FrameViewData{State: session.StateActive, World: session.WorldView{Location: content.LevelLanternQuay, Generation: 900, Tick: 1}}
+	view, err := session.NewFrameView(t.Context(), data, campaign.Snapshot{}, "campaign", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, captions, err := program.sound.Advance(t.Context(), view, 0, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = program.ui.SetSoundCaptions(t.Context(), captions); err != nil {
+		t.Fatal(err)
+	}
+	if err = program.ui.Advance(t.Context(), view, 0); err != nil {
+		t.Fatal(err)
+	}
+	screen, err := program.ui.Plan(t.Context(), view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(screen.Captions, "Water and quay machinery.") {
+		t.Fatalf("muted captions did not reach runtime UI: %v", screen.Captions)
+	}
+	rows, err := program.ui.ActiveLayout(t.Context(), screen, nil, nil, device.Measure)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range rows {
+		if row.X < 0 || row.Y < 0 || row.X+row.Width > 1280 || row.Y >= 720 {
+			t.Fatalf("caption layout leaves minimum window: %+v", row)
+		}
+	}
+}
+
+func TestSoundCaptionsVisibleInMutedScenesAndErrors(t *testing.T) {
+	program := recoveryProgram(t)
+	owner, err := campaign.New(t.Context(), program.definitions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	committed, err := owner.Checkpoint(t.Context(), campaign.Snapshot{}, "quay-start")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, test := range []struct {
+		name  string
+		state session.AppState
+		scene session.SceneView
+		text  session.TextView
+		prime bool
+		want  string
+	}{
+		{name: "opening caption", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-strap-caption", Kind: content.UnitCaption, Paused: true}, text: session.TextView{ID: "CAP-LANTERN-QUAY-STRAP", Kind: content.UnitCaption, Perceiver: "CHR-SOL"}, want: "Water and quay machinery."},
+		{name: "dialogue", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-worker-offer", Kind: content.UnitDialogue, Paused: true}, text: session.TextView{ID: "DLG-LANTERN-QUAY-WORKER-01", Kind: content.UnitDialogue, Speaker: "CHR-WORKER"}, want: "Water and quay machinery."},
+		{name: "document", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-remove-tutorial", Kind: content.UnitDocument, Paused: true}, text: session.TextView{ID: "TUT-LANTERN-QUAY-REMOVE", Kind: content.UnitDocument}, want: "Water and quay machinery."},
+		{name: "failed save", state: session.StateError, prime: true, want: "Save failed"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			for _, size := range []int{100, 125, 150} {
+				t.Run(strconv.Itoa(size), func(t *testing.T) {
+					values := settings.Defaults(t.Context())
+					values.Audio.Master, values.Interface.TextSize = 0, size
+					ui, err := render.NewLevelInterface(t.Context(), program.texts, program.definitions, program.sampler, values)
+					if err != nil {
+						t.Fatal(err)
+					}
+					director, err := audio.NewDirector(t.Context(), os.DirFS("../../.."), program.definitions)
+					if err != nil {
+						t.Fatal(err)
+					}
+					data := session.FrameViewData{State: session.StateActive, World: session.WorldView{Location: content.LevelLanternQuay, Generation: 1, Tick: 1}}
+					if test.prime {
+						previous, viewErr := session.NewFrameView(t.Context(), data, committed, "campaign", 0)
+						if viewErr != nil {
+							t.Fatal(viewErr)
+						}
+						if _, _, err = director.Advance(t.Context(), previous, 0, true); err != nil {
+							t.Fatal(err)
+						}
+						data.Save, data.Error = session.SaveError, session.StorageFull
+						data.Choices = []session.RecoveryChoice{session.RetrySave, session.ReloadSaved, session.ExitUnsaved}
+					}
+					data.State, data.Scene = test.state, test.scene
+					if test.text.ID != "" {
+						data.Texts = []session.TextView{test.text}
+					}
+					view, err := session.NewFrameView(t.Context(), data, committed, "campaign", 0)
+					if err != nil {
+						t.Fatal(err)
+					}
+					_, captions, err := director.Advance(t.Context(), view, 0, true)
+					if err != nil {
+						t.Fatal(err)
+					}
+					measure := (&queuedFrames{}).Measure
+
+					if err = ui.SetSoundCaptions(t.Context(), captions); err != nil {
+						t.Fatal(err)
+					}
+					if err = ui.Advance(t.Context(), view, 0); err != nil {
+						t.Fatal(err)
+					}
+					screen, err := ui.Plan(t.Context(), view)
+					if err != nil {
+						t.Fatal(err)
+					}
+					rows, err := ui.MenuLayout(t.Context(), screen, measure)
+					if err != nil {
+						t.Fatal(err)
+					}
+
+					if !values.Interface.SoundCaptions || !slices.Contains(screen.Captions, test.want) || !slices.ContainsFunc(rows, func(row render.LayoutRow) bool { return row.Text == test.want }) {
+						t.Fatalf("muted feedback not visibly laid out: %v %+v", screen.Captions, rows)
+					}
+					if !slices.ContainsFunc(rows, func(row render.LayoutRow) bool { return row.Focused }) {
+						t.Fatal("caption displaced the focused scene or recovery control")
+					}
+					height := 30 * float64(size) / 100
+					for i, row := range rows {
+						if row.X < 0 || row.Y < 0 || row.X+row.Width > 1280 || row.Y+height > 720 {
+							t.Fatalf("caption or panel leaves minimum window: %+v", row)
+						}
+						for _, other := range rows[i+1:] {
+							if row.X < other.X+other.Width && other.X < row.X+row.Width && row.Y < other.Y+height && other.Y < row.Y+height {
+								t.Fatalf("caption or panel overlaps another row: %+v %+v", row, other)
+							}
+						}
+					}
+					if err = ui.Advance(t.Context(), view, 0); err != nil {
+						t.Fatal(err)
+					}
+					retained, err := ui.Plan(t.Context(), view)
+					if err != nil || !slices.Contains(retained.Captions, test.want) {
+						t.Fatalf("caption disappeared on the next silent frame: %v %v", retained.Captions, err)
+					}
+					if _, err = ui.MenuLayout(t.Context(), retained, measure); err != nil {
+						t.Fatal(err)
+					}
+					if err = ui.Advance(t.Context(), view, 6*time.Second); err != nil {
+						t.Fatal(err)
+					}
+					expired, err := ui.Plan(t.Context(), view)
+					if err != nil || slices.Contains(expired.Captions, test.want) {
+						t.Fatalf("caption did not expire after visible reading time: %v %v", expired.Captions, err)
+					}
+				})
+			}
+		})
+	}
+}
 
 func TestFrameLoopDeliversEachSampledEdgeOnce(t *testing.T) {
 	program := recoveryProgram(t)
@@ -249,11 +434,14 @@ func endingCatalogue(t *testing.T) *content.Text {
 	entries := make(map[string]content.TextEntry)
 	files := make(fstest.MapFS)
 	for _, filesystem := range []fs.FS{contenttest.FS(), os.DirFS(testConfig(t).ContentDir)} {
-		names, err := fs.Glob(filesystem, "content/catalogue/en/*.json")
+		names, err := content.EnglishCatalogueFiles(t.Context(), filesystem)
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, name := range names {
+			if strings.Contains(name, "/levels/") {
+				continue
+			}
 			data, readErr := fs.ReadFile(filesystem, name)
 			if readErr != nil {
 				t.Fatal(readErr)

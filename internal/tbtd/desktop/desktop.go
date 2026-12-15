@@ -32,8 +32,9 @@ import (
 )
 
 var (
-	_ windowBoundary = raylibWindow{}
-	_ audioOutput    = (*audio.Mixer)(nil)
+	_ windowBoundary       = raylibWindow{}
+	_ audioOutput          = (*audio.Mixer)(nil)
+	_ render.AssetResolver = (*content.AssetBindings)(nil)
 )
 
 // WindowTitle is the product identity used by the native window.
@@ -58,6 +59,7 @@ type Program struct {
 	ui               *render.Interface
 	renderer         *render.Renderer
 	mixer            audioOutput
+	sound            *audio.Director
 	audioFailed      bool
 	assetMode        content.VerifyMode
 	preferences      session.SettingsStore
@@ -146,12 +148,20 @@ func newWithAssetLoader(ctx context.Context, config Config, files filesystemBoun
 	if err != nil {
 		return nil, err
 	}
-	program.renderer, err = render.New(ctx, program.cache, nativeThreadID, program.ui)
+	bindings, err := content.NewAssetBindings(ctx, program.manifest)
+	if err != nil {
+		return nil, err
+	}
+	program.sound, err = audio.NewDirector(ctx, filesystem, program.definitions)
+	if err != nil {
+		return nil, err
+	}
+	program.renderer, err = render.New(ctx, program.cache, nativeThreadID, program.ui, render.WithAssetResolver(bindings))
 	if err != nil {
 		return nil, err
 	}
 	if err = program.openAudio(ctx, func(ctx context.Context) (audioOutput, error) {
-		mixer, openErr := audio.New(ctx, filesystem, program.manifest, nativeThreadID, "shared")
+		mixer, openErr := audio.NewWithMode(ctx, filesystem, program.manifest, nativeThreadID, "shared", config.AssetMode)
 		if mixer == nil {
 			return nil, openErr
 		}
@@ -496,7 +506,7 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 			}
 			group = nextGroup
 		}
-		if nextGroup != audioGroup && !program.audioFailed {
+		if nextGroup != audioGroup && program.mixer != nil && !program.audioFailed {
 			if err = program.audioResult(ctx, program.mixer.LoadGroup(ctx, nextGroup)); err != nil {
 				return err
 			}
@@ -505,7 +515,18 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 			}
 		}
 		focused := screen.focused && !screen.hidden
-		if err = program.updateAudio(ctx, view, audio.Frame{Elapsed: elapsed, Focused: focused, Dialogue: data.State == session.StateScene, Settings: program.values.Audio}); err != nil {
+		var cues []session.SemanticEvent
+		if program.sound != nil {
+			var captions []session.TextView
+			cues, captions, err = program.sound.Advance(ctx, view, elapsed, focused && !program.recovering())
+			if err != nil {
+				return err
+			}
+			if err = program.ui.SetSoundCaptions(ctx, captions); err != nil {
+				return err
+			}
+		}
+		if err = program.updateAudio(ctx, view, audio.Frame{Elapsed: elapsed, Focused: focused, Dialogue: data.State == session.StateScene, Settings: program.values.Audio, Cues: cues}); err != nil {
 			return err
 		}
 		fps := int32(60)
