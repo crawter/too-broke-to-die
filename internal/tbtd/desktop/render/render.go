@@ -26,7 +26,8 @@ var mon = monkit.Package()
 // Renderer borrows cache resources; its owner must keep the OS thread locked
 // and the cache alive until Close. Draw does not begin or end the window frame.
 type Renderer struct {
-	cache       *assets.Cache
+	cache       renderResources
+	graphics    graphicsAPI
 	thread      assets.ThreadID
 	owner       uint64
 	camera      Camera
@@ -41,10 +42,18 @@ type Renderer struct {
 // New constructs a renderer without allocating native resources.
 func New(ctx context.Context, cache *assets.Cache, thread assets.ThreadID, ui *Interface, options ...Option) (_ *Renderer, err error) {
 	defer mon.Task()(&ctx)(&err)
+	if cache == nil {
+		return nil, content.ErrInvalid.New("missing renderer cache")
+	}
+	return newRenderer(ctx, cache, nativeGraphics(), thread, ui, options...)
+}
+
+func newRenderer(ctx context.Context, cache renderResources, graphics graphicsAPI, thread assets.ThreadID, ui *Interface, options ...Option) (_ *Renderer, err error) {
+	defer mon.Task()(&ctx)(&err)
 	if cache == nil || thread == nil || thread() == 0 || ui == nil {
 		return nil, content.ErrInvalid.New("missing renderer cache, thread or interface")
 	}
-	renderer := &Renderer{cache: cache, thread: thread, owner: thread(), interfaceUI: ui}
+	renderer := &Renderer{cache: cache, graphics: graphics, thread: thread, owner: thread(), interfaceUI: ui}
 	for _, option := range options {
 		if option == nil {
 			return nil, content.ErrInvalid.New("nil renderer option")
@@ -359,11 +368,15 @@ func terrainEdge(view input.Viewport, bounds session.WorldRect) (rl.Vector2, rl.
 }
 
 func drawTerrainEdge(view input.Viewport, bounds session.WorldRect) {
+	drawTerrainEdgeOn(nativeGraphics(), view, bounds)
+}
+
+func drawTerrainEdgeOn(graphics graphicsAPI, view input.Viewport, bounds session.WorldRect) {
 	if bounds.Width <= 0 || bounds.Height <= 0 {
 		return
 	}
 	left, right := terrainEdge(view, bounds)
-	rl.DrawLineEx(left, right, float32(2*view.Width/LogicalWidth), rl.Color{R: 220, G: 220, B: 220, A: 180})
+	graphics.line(left, right, float32(2*view.Width/LogicalWidth), rl.Color{R: 220, G: 220, B: 220, A: 180})
 }
 
 // spriteGeometry mirrors around the entity's bottom-centre anchor, not the

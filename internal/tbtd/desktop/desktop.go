@@ -290,8 +290,15 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 	}
 	filesystem := program.contentRoot.FS()
 	manifest, err := content.GenerateManifest(ctx, filesystem)
+	if errors.Is(err, content.ErrSourceOmitted) {
+		var committedBytes []byte
+		committedBytes, err = fs.ReadFile(filesystem, "content/manifest.json")
+		if err == nil {
+			manifest, err = content.LoadInstalledManifest(ctx, filesystem, committedBytes, config.AssetMode)
+		}
+	}
 	if err != nil {
-		return nil, fmt.Errorf("load content inventory: %w", err)
+		return nil, err
 	}
 	manifestBytes, err := content.ManifestBytes(ctx, manifest)
 	if err != nil {

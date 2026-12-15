@@ -5,11 +5,16 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
+	"image"
+	"image/color"
+	"image/png"
 	"io"
 	"os"
 	"path/filepath"
 	"testing"
+	"testing/fstest"
 
 	"too-broke-to-die/internal/tbtd/content"
 )
@@ -101,6 +106,106 @@ func TestNoticeCollectionFailsWithoutLicence(t *testing.T) {
 	if err == nil {
 		t.Fatal("dependency without notices was silently accepted")
 	}
+}
+
+func TestSourcePreflightChecksSeparateCanvasReadOnly(t *testing.T) {
+	cases := []struct {
+		name   string
+		mutate func(fstest.MapFS)
+		valid  bool
+	}{
+		{name: "valid separate canvas", mutate: func(fstest.MapFS) {}, valid: true},
+		{name: "missing canvas", mutate: func(files fstest.MapFS) { delete(files, "content/source/visual.xcf") }, valid: false},
+		{name: "altered canvas", mutate: func(files fstest.MapFS) { files["content/source/visual.xcf"].Data = []byte("Changed synthetic canvas") }, valid: false},
+		{name: "missing export", mutate: func(files fstest.MapFS) { delete(files, "content/runtime/visual.png") }, valid: false},
+		{name: "invalid export", mutate: func(files fstest.MapFS) { files["content/runtime/visual.png"].Data = []byte("Not PNG") }, valid: false},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			files := commandVisualFixture(t)
+			committed := bytes.Clone(files["content/manifest.json"].Data)
+			test.mutate(files)
+
+			err := verifySource(t.Context(), files, content.VerifyRelease)
+
+			if (err == nil) != test.valid {
+				t.Errorf("pre-build source verification: %v; valid=%v", err, test.valid)
+			}
+			if !bytes.Equal(committed, files["content/manifest.json"].Data) {
+				t.Error("pre-build verification rewrote the manifest")
+			}
+		})
+	}
+}
+
+// commandVisualFixture supplies synthetic codec and rights data, not accepted
+// production artwork. No checked-out manifest or generated media is used.
+func commandVisualFixture(t *testing.T) fstest.MapFS {
+	t.Helper()
+	files := fstest.MapFS{}
+	putCommandJSON(t, files, "content/catalogue/visuals.json", map[string]any{
+		"schema_version": 1,
+		"records":        []content.VisualRecord{{ID: "ART-FIXTURE", Kind: "prop", Direction: "Synthetic codec fixture, not delivered artwork.", Bindings: []string{}, Status: content.AssetProxy, Technical: content.VisualTechnical{ExportFormat: "RGBA PNG"}}},
+	})
+	for _, register := range []string{"audio", "fonts"} {
+		putCommandJSON(t, files, "content/catalogue/"+register+".json", map[string]any{"schema_version": 1, "records": []any{}})
+	}
+	picture := image.NewNRGBA(image.Rect(0, 0, 2, 2))
+	picture.SetNRGBA(0, 0, color.NRGBA{R: 100, A: 128})
+	var encoded bytes.Buffer
+	if err := png.Encode(&encoded, picture); err != nil {
+		t.Fatal(err)
+	}
+	files["content/runtime/visual.png"] = &fstest.MapFile{Data: encoded.Bytes()}
+	files["content/source/visual.xcf"] = &fstest.MapFile{Data: []byte("Synthetic editable canvas, not production artwork")}
+	files["content/fixture/evidence.txt"] = &fstest.MapFile{Data: []byte("Synthetic rights fixture, not actual approval")}
+	files["licenses/fixture.txt"] = &fstest.MapFile{Data: []byte("Synthetic licence inclusion fixture, not production rights")}
+	rights := func() map[string]any {
+		return map[string]any{"authorship": "fixture", "source_material": "fixture", "license": "fixture", "permission": "fixture", "performer_consent": "Not applicable: no performer", "attribution": "fixture", "evidence": []string{"content/fixture/evidence.txt"}, "notices": []string{"licenses/fixture.txt"}, "review": "Synthetic fixture, not rights approval", "review_status": "reviewed"}
+	}
+	visualRights := rights()
+	visualRights["asset_id"], visualRights["status"], visualRights["final"] = "ART-FIXTURE", "accepted", true
+	visualRights["model"], visualRights["prompt"] = "synthetic-test-model", "Synthetic pixels, not delivered artwork."
+	provenance := map[string]any{
+		"schema_version": 1, "review_policy": "Synthetic fixture, not production approval", "sources": []any{visualRights}, "components": []any{},
+		"deliveries": []any{map[string]any{
+			"asset_id": "ART-FIXTURE", "source_path": "content/source/visual.xcf", "export_path": "content/runtime/visual.png", "additional_exports": []string{},
+			"visual_handoff": []content.VisualHandoff{{LogicalWidth: 2, LogicalHeight: 2, Pivot: "fixture", Sockets: []content.HandoffSocket{}}},
+			"inspection":     []content.VisualInspection{{Result: content.InspectionPass, InspectedBy: "synthetic fixture", Notes: "Test data, not actual visual approval"}},
+		}},
+	}
+	putCommandJSON(t, files, "content/catalogue/provenance.json", provenance)
+	manifest, err := content.GenerateManifest(t.Context(), files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	components := make([]map[string]any, 0, len(manifest.Components))
+	for _, component := range manifest.Components {
+		entry := rights()
+		entry["id"], entry["kind"], entry["name"] = component.ID, component.Kind, component.Name
+		components = append(components, entry)
+	}
+	provenance["components"] = components
+	putCommandJSON(t, files, "content/catalogue/provenance.json", provenance)
+	manifest, err = content.GenerateManifest(t.Context(), files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	committed, err := content.ManifestBytes(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files["content/manifest.json"] = &fstest.MapFile{Data: committed}
+	return files
+}
+
+func putCommandJSON(t *testing.T, files fstest.MapFS, name string, value any) {
+	t.Helper()
+	data, err := json.Marshal(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files[name] = &fstest.MapFile{Data: data}
 }
 
 func fixtureWrite(t *testing.T, root, name string, data []byte) {

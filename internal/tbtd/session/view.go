@@ -388,6 +388,8 @@ type WorldView struct {
 	Effects    []EffectEvent
 	Markers    []WorldMarker
 	Landings   []WorldRect
+	// TutorialStrapReleased is true after the dock tutorial frees Sol's coat.
+	TutorialStrapReleased bool
 }
 
 // TextView presents a semantic dialogue, objective, notice or sound caption.

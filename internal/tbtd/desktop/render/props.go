@@ -21,6 +21,7 @@ const (
 	propEmptyRelease   propKind = "empty-release"
 	propGrille         propKind = "maintenance-grille"
 	propInterlock      propKind = "interlock"
+	propRestingHook    propKind = "resting-hook"
 )
 
 // propIdentity describes visible construction, never eligibility or collision.
@@ -34,6 +35,8 @@ func propIdentity(key content.PresentationID, asset string) propKind {
 		return propGrille
 	case "TXT-CLOSING-SEAL-INTERLOCK":
 		return propInterlock
+	case "TXT-COUNTING-HOUSE-GATE-HOOK-RESTING", "ART-OBJECT-ROOK-HOOK-RESTING":
+		return propRestingHook
 	}
 	switch asset {
 	case "item-gate-pier":
@@ -58,6 +61,10 @@ func propParts(item directedItem) []rigPart {
 		parts = append(parts, rigPart{bounds: rect, color: color})
 	}
 	switch item.prop {
+	case propRestingHook:
+		add(session.WorldRect{X: bounds.X, Y: bounds.Y, Width: bounds.Width, Height: 3}, brass)
+		add(session.WorldRect{X: bounds.X, Y: bounds.Y, Width: 3, Height: bounds.Height}, brass)
+		add(session.WorldRect{X: bounds.X, Y: bounds.Y + bounds.Height - 3, Width: bounds.Width / 3, Height: 3}, brass)
 	case propHistoricalGate:
 		add(bounds, ink)
 		for i := 0; i < 3; i++ {
@@ -101,10 +108,10 @@ func propParts(item directedItem) []rigPart {
 	return parts
 }
 
-func drawDirectedProp(view input.Viewport, item directedItem) bool {
+func drawDirectedProp(graphics graphicsAPI, view input.Viewport, item directedItem) bool {
 	parts := propParts(item)
 	for _, part := range parts {
-		drawProxyRect(view, part.bounds, part.color)
+		drawProxyRect(graphics, view, part.bounds, part.color)
 	}
 	return len(parts) > 0
 }

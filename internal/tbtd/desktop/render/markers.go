@@ -39,6 +39,7 @@ const (
 	shapeDotted   markerShape = "dotted"
 	shapePending  markerShape = "pending"
 	shapeSaved    markerShape = "saved"
+	shapeLine     markerShape = "line"
 )
 
 func markerFor(marker session.WorldMarker) markerShape {
@@ -91,6 +92,9 @@ func markerFor(marker session.WorldMarker) markerShape {
 			return shapeCorners
 		}
 	case "relay":
+		if marker.Key == content.StateDefeated {
+			return shapeSaved
+		}
 		return shapeRelay
 	}
 	return ""
@@ -141,15 +145,23 @@ func reticlePoint(view input.Viewport, aim session.AimView, player session.Point
 }
 
 func drawReticle(point rl.Vector2, scale float32) {
-	rl.DrawCircleLinesV(point, 9*scale, rl.Black)
-	rl.DrawCircleLinesV(point, 7*scale, rl.White)
-	rl.DrawLineEx(rl.Vector2{X: point.X - 12*scale, Y: point.Y}, rl.Vector2{X: point.X + 12*scale, Y: point.Y}, 2*scale, rl.White)
-	rl.DrawLineEx(rl.Vector2{X: point.X, Y: point.Y - 12*scale}, rl.Vector2{X: point.X, Y: point.Y + 12*scale}, 2*scale, rl.White)
+	drawReticleOn(nativeGraphics(), point, scale)
+}
+
+func drawReticleOn(graphics graphicsAPI, point rl.Vector2, scale float32) {
+	graphics.ring(point, 9*scale, rl.Black)
+	graphics.ring(point, 7*scale, rl.White)
+	graphics.line(rl.Vector2{X: point.X - 12*scale, Y: point.Y}, rl.Vector2{X: point.X + 12*scale, Y: point.Y}, 2*scale, rl.White)
+	graphics.line(rl.Vector2{X: point.X, Y: point.Y - 12*scale}, rl.Vector2{X: point.X, Y: point.Y + 12*scale}, 2*scale, rl.White)
 }
 
 // drawMarker is called only after every asset and coordinate has been checked.
 // Its shapes and labels sit above actors and decorations, with no world shake.
 func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast bool) {
+	drawMarkerOn(nativeGraphics(), view, font, item, highContrast)
+}
+
+func drawMarkerOn(graphics graphicsAPI, view input.Viewport, font rl.Font, item drawItem, highContrast bool) {
 	scale := float32(view.Width / LogicalWidth)
 	color := paper
 	if item.shape == shapeActive || item.shape == shapeSerrated {
@@ -160,9 +172,17 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 		thickness = 4 * scale
 	}
 	if len(item.path) > 0 {
+		if item.shape == shapeLine {
+			for i := 1; i < len(item.path); i++ {
+				start, end := screenPoint(view, item.path[i-1]), screenPoint(view, item.path[i])
+				graphics.line(start, end, thickness+2*scale, ink)
+				graphics.line(start, end, thickness, color)
+			}
+			return
+		}
 		for i, point := range item.path {
 			if i%4 == 0 || i == len(item.path)-1 {
-				rl.DrawCircleV(screenPoint(view, point), 2.5*scale, color)
+				graphics.circle(screenPoint(view, point), 2.5*scale, color)
 			}
 		}
 		return
@@ -182,12 +202,12 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 	left, right, upper, lower := top.X, top.X+w, top.Y, top.Y+h
 	line := func(x1, y1, x2, y2 float32) {
 		start, end := rl.Vector2{X: x1, Y: y1}, rl.Vector2{X: x2, Y: y2}
-		rl.DrawLineEx(start, end, thickness+2*scale, ink)
-		rl.DrawLineEx(start, end, thickness, color)
+		graphics.line(start, end, thickness+2*scale, ink)
+		graphics.line(start, end, thickness, color)
 	}
 	switch item.shape {
 	case shapeSerrated:
-		drawMarker(view, font, drawItem{bounds: bounds, shape: shapeDormant}, highContrast)
+		drawMarkerOn(graphics, view, font, drawItem{bounds: bounds, shape: shapeDormant}, highContrast)
 		for i := 0; i < 4; i++ {
 			x := left + float32(i+1)*w/5
 			staff := float32(i+1) * 5 * scale
@@ -197,7 +217,7 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 			line(left, lower+4*scale, right, lower+4*scale)
 		}
 	case shapeActive:
-		rl.DrawRectangleLinesEx(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
+		graphics.outline(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
 		count := min(maxMarkerSegments, max(1, int(math.Ceil(float64(w/(24*scale))))))
 		for i := 0; i < count; i++ {
 			x := left + float32(i)*w/float32(count)
@@ -228,11 +248,11 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 			line(right, y1, right, y2)
 		}
 	case shapeSafe:
-		rl.DrawRectangleLinesEx(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
+		graphics.outline(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
 		line(left, upper+h/2, right, upper+h/2)
 	case shapeDoorway:
-		rl.DrawRectangleLinesEx(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
-		rl.DrawRectangleLinesEx(rl.Rectangle{X: left + 4*scale, Y: upper + 4*scale, Width: max(1, w-8*scale), Height: max(1, h-8*scale)}, thickness, color)
+		graphics.outline(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
+		graphics.outline(rl.Rectangle{X: left + 4*scale, Y: upper + 4*scale, Width: max(1, w-8*scale), Height: max(1, h-8*scale)}, thickness, color)
 	case shapeCorners, shapeBroken:
 		corner := 8 * scale
 		line(left, upper, left+corner, upper)
@@ -246,8 +266,8 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 	case shapeRing, shapeHold:
 		center := rl.Vector2{X: left + w/2, Y: upper + h/2}
 		radius := max(w, h) / 2
-		rl.DrawCircleLinesV(center, radius+2*scale, ink)
-		rl.DrawCircleLinesV(center, radius, color)
+		graphics.ring(center, radius+2*scale, ink)
+		graphics.ring(center, radius, color)
 		if item.shape == shapeHold {
 			line(center.X, center.Y-radius-4*scale, center.X, center.Y-radius+4*scale)
 		}
@@ -268,8 +288,8 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 		line(right, upper, right, lower)
 		line(right, lower, right-8*scale, lower)
 	case shapeRelay:
-		rl.DrawRectangleLinesEx(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
-		rl.DrawCircleLinesV(rl.Vector2{X: left + w/2, Y: upper + h/2}, min(w, h)/3, color)
+		graphics.outline(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
+		graphics.ring(rl.Vector2{X: left + w/2, Y: upper + h/2}, min(w, h)/3, color)
 	case shapeHexagon:
 		for i := 0; i < 6; i++ {
 			a, b := float64(i)*math.Pi/3, float64(i+1)*math.Pi/3
@@ -280,20 +300,20 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 		yCount := min(maxMarkerSegments, max(1, int(math.Ceil(float64(h/(8*scale))))))
 		for i := 0; i <= xCount; i++ {
 			x := left + float32(i)*w/float32(xCount)
-			rl.DrawCircleV(rl.Vector2{X: x, Y: upper}, thickness+scale, ink)
-			rl.DrawCircleV(rl.Vector2{X: x, Y: lower}, thickness+scale, ink)
-			rl.DrawCircleV(rl.Vector2{X: x, Y: upper}, thickness, color)
-			rl.DrawCircleV(rl.Vector2{X: x, Y: lower}, thickness, color)
+			graphics.circle(rl.Vector2{X: x, Y: upper}, thickness+scale, ink)
+			graphics.circle(rl.Vector2{X: x, Y: lower}, thickness+scale, ink)
+			graphics.circle(rl.Vector2{X: x, Y: upper}, thickness, color)
+			graphics.circle(rl.Vector2{X: x, Y: lower}, thickness, color)
 		}
 		for i := 0; i <= yCount; i++ {
 			y := upper + float32(i)*h/float32(yCount)
-			rl.DrawCircleV(rl.Vector2{X: left, Y: y}, thickness+scale, ink)
-			rl.DrawCircleV(rl.Vector2{X: right, Y: y}, thickness+scale, ink)
-			rl.DrawCircleV(rl.Vector2{X: left, Y: y}, thickness, color)
-			rl.DrawCircleV(rl.Vector2{X: right, Y: y}, thickness, color)
+			graphics.circle(rl.Vector2{X: left, Y: y}, thickness+scale, ink)
+			graphics.circle(rl.Vector2{X: right, Y: y}, thickness+scale, ink)
+			graphics.circle(rl.Vector2{X: left, Y: y}, thickness, color)
+			graphics.circle(rl.Vector2{X: right, Y: y}, thickness, color)
 		}
 	case shapePending:
-		rl.DrawRectangleLinesEx(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
+		graphics.outline(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
 		line(left+w/3, upper+h/4, left+w/3, lower-h/4)
 		line(left+2*w/3, upper+h/4, left+2*w/3, lower-h/4)
 	case shapeSaved:
@@ -308,7 +328,7 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 		line(left, upper, right, lower)
 		line(left, lower, right, upper)
 	case shapeHatch:
-		rl.DrawRectangleLinesEx(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
+		graphics.outline(rl.Rectangle{X: left, Y: upper, Width: w, Height: h}, thickness, color)
 		line(left, lower, right, upper)
 		line(left, upper, right, lower)
 	case shapeArrow:
@@ -322,8 +342,8 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 	}
 	if item.label != "" {
 		position := rl.Vector2{X: left, Y: upper - 22*scale}
-		size := rl.MeasureTextEx(font, item.label, 20*scale, scale)
-		rl.DrawRectangleRec(rl.Rectangle{X: position.X - 2*scale, Y: position.Y, Width: size.X + 4*scale, Height: size.Y}, rl.Black)
-		rl.DrawTextEx(font, item.label, position, 20*scale, scale, color)
+		size := graphics.measure(font, item.label, 20*scale, scale)
+		graphics.rectangle(rl.Rectangle{X: position.X - 2*scale, Y: position.Y, Width: size.X + 4*scale, Height: size.Y}, rl.Black)
+		graphics.text(font, item.label, position, 20*scale, scale, color)
 	}
 }

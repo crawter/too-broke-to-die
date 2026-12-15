@@ -7,6 +7,8 @@ import (
 	"context"
 	"io/fs"
 	"math"
+	"slices"
+	"strings"
 	"time"
 
 	"too-broke-to-die/internal/tbtd/content"
@@ -67,8 +69,9 @@ func NewDirector(ctx context.Context, filesystem fs.FS, campaign *content.Campai
 	return director, nil
 }
 
-// Advance emits cues only at visible state edges. Background selections are
-// explicit and can be restored without replaying historical action or save cues.
+// Advance emits cues only at visible state edges and keeps live warnings in
+// its caption packet. Background selections are explicit and can be restored
+// without replaying historical action or save cues.
 func (director *Director) Advance(ctx context.Context, view session.FrameView, elapsed time.Duration, focused bool) (_ []session.SemanticEvent, _ []session.TextView, err error) {
 	defer mon.Task()(&ctx)(&err)
 
@@ -94,6 +97,9 @@ func (director *Director) Advance(ctx context.Context, view session.FrameView, e
 		captions = append(captions, caption)
 	}
 	if focused && (data.State == session.StateActive || data.State == session.StateScene) {
+		if data.Boss.ID != "" && data.Boss.Telegraph && (fresh || old.Boss.ID != data.Boss.ID || !old.Boss.Telegraph) {
+			emit(content.SoundLethal)
+		}
 		if director.backgroundLevel != data.World.Location || director.backgroundGeneration != data.World.Generation {
 			if ambience, _, ok := levelSound(data.World.Location); ok {
 				emit(ambience)
@@ -149,6 +155,16 @@ func (director *Director) Advance(ctx context.Context, view session.FrameView, e
 		// The scene pauses future ticks, not the feedback for that action.
 		if old.State == session.StateActive && data.World.Tick > old.World.Tick {
 			director.actionCues(ctx, old, data, emit)
+		}
+	}
+	if data.Boss.ID != "" && data.Boss.Telegraph && (data.State == session.StateActive || data.State == session.StateScene || data.State == session.StatePause || data.State == session.StateLedger) {
+		// Captions describe the live warning even between sound edges or while
+		// paused; otherwise the interface would present it as historical.
+		if cue, ok := director.bindings.Cue(content.SoundLethal); ok {
+			caption := session.TextView{Kind: content.UnitCaption, ID: cue.Caption}
+			if !slices.Contains(captions, caption) {
+				captions = append(captions, caption)
+			}
 		}
 	}
 	if fresh || !data.Player.Grounded || !focused || data.State != session.StateActive {
@@ -229,11 +245,18 @@ func (director *Director) actionCues(ctx context.Context, old, data session.Fram
 			continue
 		}
 		switch marker.Kind {
-		case "hazard", "danger", "boss-attack":
+		case "danger":
+			// Boss envelopes share the danger kind with ordinary enemies, but
+			// their warning sound is driven by the encounter's telegraph edge.
+			bossDanger := data.Boss.ID != "" && strings.HasPrefix(marker.ID, string(data.Boss.ID)+":danger:")
+			if marker.Key == content.StateTelegraph && !bossDanger {
+				emit(content.SoundLethal)
+			}
+		case "hazard":
 			if marker.Key == content.StateTelegraph {
 				emit(content.SoundLethal)
 			}
-			if marker.Kind == "hazard" && data.World.Location == content.LevelDrownedPumps && marker.Key == content.StateWaiting && previous == content.StateActive {
+			if data.World.Location == content.LevelDrownedPumps && marker.Key == content.StateWaiting && previous == content.StateActive {
 				emit(content.SoundPump)
 			}
 		case "gate":

@@ -32,6 +32,8 @@ type levelSession struct {
 
 	departing bool
 
+	tutorialStrapReleased bool
+
 	seen map[string]bool
 
 	inspected map[string]bool
@@ -104,6 +106,7 @@ func (service *Service) resetLevelPlayback(ctx context.Context) {
 	service.levels.queue, service.levels.current = nil, nil
 	service.levels.unit, service.levels.pressed = 0, false
 	service.levels.rereading, service.levels.departing = false, false
+	service.levels.tutorialStrapReleased = false
 	service.levels.seen = make(map[string]bool)
 	service.levels.inspected = make(map[string]bool)
 }

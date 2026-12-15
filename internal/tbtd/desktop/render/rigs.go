@@ -65,7 +65,7 @@ func actorIdentity(key content.PresentationID, asset string) actorKind {
 	switch key {
 	case "CHR-SOL":
 		return actorSol
-	case "CHR-ROOK", "TXT-LANTERN-QUAY-ROOK", "TXT-BRASS-STAIRS-ROOK", "TXT-COUNTING-HOUSE-GATE-ROOK", "TXT-COUNTING-HOUSE-HALL-ROOK", "TXT-CLOSING-SEAL-ROOK":
+	case "CHR-ROOK", "TXT-LANTERN-QUAY-ROOK", "TXT-BRASS-STAIRS-ROOK", "TXT-COUNTING-HOUSE-GATE-ROOK", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED", "TXT-COUNTING-HOUSE-HALL-ROOK", "TXT-CLOSING-SEAL-ROOK":
 		return actorRook
 	case "CHR-GUARD", "TXT-LANTERN-QUAY-GUARD", "TXT-BRASS-STAIRS-GUARD", "TXT-TALLY-LOFT-GUARD":
 		return actorGuard
@@ -201,6 +201,27 @@ func rigParts(actor actorKind, mask, bright [4]bool, facing int, state content.S
 		}
 	}
 	return parts
+}
+
+// directedRigParts is per-actor geometry measured by drawLevel. The placed
+// winded presentation has a separately authored hook object, not a held hook.
+func directedRigParts(item directedItem) []rigPart {
+	state := item.state
+	winded := item.key == "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"
+	if winded {
+		state = content.StateDefeated
+	}
+	parts := rigParts(item.actor, item.mask, item.bright, item.facing, state)
+	if !winded {
+		return parts
+	}
+	visible := parts[:0]
+	for _, part := range parts {
+		if part.slot != slotHook {
+			visible = append(visible, part)
+		}
+	}
+	return visible
 }
 
 // publishedMask is per-actor work measured by directedPlan. An absent part
