@@ -10,6 +10,26 @@ bundle remain outstanding. Development proxies do not complete that work.
 Release packaging fails closed until required exports and rights evidence pass.
 Native and human qualification are not established by scripted session tests.
 
+## Where things are
+
+- [Architecture overview](docs/architecture.md): packages, the frame and save flow,
+  the ten-level route, the visual asset path and the gaps before generated art can
+  appear, with diagrams.
+- [The Last Receipt PDD, revision 4](docs/the-last-receipt-pdd-r4.md): the
+  requirements authority.
+- [Screenplay](docs/the-last-receipt/screenplay.md),
+  [direction](docs/the-last-receipt/direction.md) and
+  [image production schedule](docs/the-last-receipt/asset-schedule.md).
+- [Engine contracts](docs/engine/README.md), [verification](docs/verification.md),
+  [release](docs/release.md), [qualification](docs/qualification.md) and
+  [Steam templates](docs/steam.md).
+- Content: levels and bosses in `content/data/`, English text in
+  `content/catalogue/en/`, the visual, audio, font and provenance registers in
+  `content/catalogue/`, and the generated `content/manifest.json`.
+
+`docs/requirements.md`, `docs/phases.md` and `docs/production-dependencies.md` still
+describe the retired TOO BROKE TO DIE game.
+
 ## Play an extracted package
 
 Keep the executable beside its content directory. From the extracted directory:
