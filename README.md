@@ -28,7 +28,7 @@ Native and human qualification are not established by scripted session tests.
   `content/catalogue/`, and the generated `content/manifest.json`.
 
 `docs/requirements.md`, `docs/phases.md` and `docs/production-dependencies.md` still
-describe the retired TOO BROKE TO DIE game.
+describe the retired predecessor game, not The Last Receipt.
 
 ## Play an extracted package
 

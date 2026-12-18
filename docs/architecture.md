@@ -192,6 +192,6 @@ flowchart LR
 ## Documents still describing the retired game
 
 `docs/requirements.md`, `docs/phases.md` and `docs/production-dependencies.md` still
-describe TOO BROKE TO DIE (Russian text, hospital/church/ministry/institute, 100
-credits). The current authority is `docs/the-last-receipt-pdd-r4.md` with the
+describe the retired predecessor game (Russian text, hospital/church/ministry/institute,
+100 credits). The current authority is `docs/the-last-receipt-pdd-r4.md` with the
 documents in `docs/the-last-receipt/` and `docs/engine/`.
