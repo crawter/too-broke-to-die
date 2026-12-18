@@ -23,6 +23,8 @@ import (
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
+var _ device = (*fakeDevice)(nil)
+
 type fakeDevice struct {
 	available  bool
 	opened     bool
@@ -174,18 +176,20 @@ func fixture(t *testing.T) (fstest.MapFS, []content.ManifestRecord, *fakeDevice)
 	var records []content.ManifestRecord
 	for _, spec := range []struct{ id, kind, group string }{
 		{"SFX-BODY-IMPACT", "effect", "shared"},
+		{"sfx-hit-body", "effect", "shared"},
+		{"sfx-service-saved", "effect", "shared"},
 		{"SFX-WARN-ENEMY", "effect", "shared"},
 		{"SFX-UI-SAVED", "effect", "shared"},
 		{"STG-CREDIT", "stinger", "shared"},
 		{"STG-VICTORY", "stinger", "shared"},
-		{"VOC-TRE-LEVEL", "vocal", "location-ins"},
-		{"MUS-INS-EXP", "music", "location-ins"},
-		{"MUS-INS-CBT", "music", "location-ins"},
-		{"MUS-INS-EXP-TAIL", "audio-tail", "location-ins"},
-		{"MUS-PRO", "music", "shared"},
-		{"MUS-FUNERAL", "music", "shared"},
-		{"MUS-CEREMONY", "music", "ending"},
-		{"MUS-CEREMONY-TAIL", "audio-tail", "ending"},
+		{"VOC-TEST-CALLOUT", "vocal", "level-vault"},
+		{"music-exploration", "music", "level-vault"},
+		{"music-combat", "music", "level-vault"},
+		{"music-exploration-TAIL", "audio-tail", "level-vault"},
+		{"music-intro", "music", "shared"},
+		{"music-interlude", "music", "shared"},
+		{"music-outro", "music", "level-closing-seal"},
+		{"music-outro-TAIL", "audio-tail", "level-closing-seal"},
 	} {
 		path := "content/" + spec.id
 		body := []byte(spec.id)
@@ -193,17 +197,17 @@ func fixture(t *testing.T) (fstest.MapFS, []content.ManifestRecord, *fakeDevice)
 		files[path] = &fstest.MapFile{Data: body}
 		requirement := &content.AudioRequirement{Variations: 1, SampleRate: 48000}
 		if spec.kind == "music" {
-			if spec.id != "MUS-PRO" && spec.id != "MUS-CEREMONY" {
+			if spec.id != "music-intro" && spec.id != "music-outro" {
 				start, end := int64(48000), int64(96000)
 				requirement.LoopStartSample, requirement.LoopEndSample = &start, &end
 			}
 			name := "transition"
 			switch spec.id {
-			case "MUS-PRO":
-				name = "heart_attack_break"
-			case "MUS-FUNERAL":
-				name = "resurrection_stop"
-			case "MUS-CEREMONY":
+			case "music-intro":
+				name = "intro-break"
+			case "music-interlude":
+				name = "interlude-stop"
+			case "music-outro":
 				name = "held_chord"
 			}
 			requirement.Markers = []content.TransitionMarker{{Name: name, Sample: 72000, Resolved: true}}
@@ -217,7 +221,7 @@ func fixture(t *testing.T) (fstest.MapFS, []content.ManifestRecord, *fakeDevice)
 func makeMixer(t *testing.T) (*Mixer, *fakeDevice) {
 	t.Helper()
 	files, records, fake := fixture(t)
-	mixer, err := newMixer(context.Background(), files, records, func() uint64 { return 1 }, "location-ins", fake)
+	mixer, err := newMixer(context.Background(), files, records, func() uint64 { return 1 }, "level-vault", fake)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -264,11 +268,11 @@ func TestCueIdentitiesAndAcknowledgment(t *testing.T) {
 		t.Fatalf("different ordinal: %d %v", fake.plays, err)
 	}
 	data := session.FrameViewData{State: session.StateActive, Progress: session.ProgressView{Revision: 7}}
-	durable := session.SemanticEvent{Kind: "receipt", Durable: true, Revision: 7, Operation: session.OperationID{Event: "D-HOS-SUP-01", Sequence: 1}}
+	durable := session.SemanticEvent{Kind: "receipt", Durable: true, Revision: 7, Operation: session.OperationID{Event: "t-freight-quay", Sequence: 1}}
 	if !mixer.acceptEvent(durable, data) || mixer.acceptEvent(durable, data) {
 		t.Fatal("durable identity not deduplicated")
 	}
-	durable.Operation.Event = "D-HOS-SUP-02"
+	durable.Operation.Event = "t-freight-pumps"
 	if !mixer.acceptEvent(durable, data) {
 		t.Fatal("distinct event identity suppressed")
 	}
@@ -312,7 +316,7 @@ func TestAuthoritativeEffectCue(t *testing.T) {
 	if fake.plays != 1 {
 		t.Fatalf("effect replayed: %d", fake.plays)
 	}
-	if cue, ok := effectCue(session.EffectEvent{Kind: "hit", Entity: "player"}); !ok || eventAsset(cue) != "SFX-BODY-HURT" {
+	if cue, ok := effectCue(session.EffectEvent{Kind: "hit", Entity: "player"}); !ok || eventAsset(cue) != "sfx-hit-body" {
 		t.Fatal("player damage did not select hurt")
 	}
 	if _, ok := effectCue(session.EffectEvent{Kind: "bounce"}); ok {
@@ -349,10 +353,10 @@ func TestGroupReplacementAndSilentValidation(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = mixer.LoadGroup(ctx, "location-ins"); err != nil {
+	if err = mixer.LoadGroup(ctx, "level-vault"); err != nil {
 		t.Fatal(err)
 	}
-	if mixer.assets["MUS-INS-EXP"] == nil || mixer.group != "location-ins" {
+	if mixer.assets["music-exploration"] == nil || mixer.group != "level-vault" {
 		t.Fatal("location resources not loaded")
 	}
 	fake.available = false
@@ -369,7 +373,7 @@ func TestGroupReplacementAndSilentValidation(t *testing.T) {
 		t.Fatal(err)
 	}
 	delete(files, records[0].ExportPath)
-	if err = mixer.LoadGroup(ctx, "shared"); !errors.Is(err, session.ContentInvalid) || mixer.group != "location-ins" {
+	if err = mixer.LoadGroup(ctx, "shared"); !errors.Is(err, session.ContentInvalid) || mixer.group != "level-vault" {
 		t.Fatalf("silent fallback accepted missing content: %v", err)
 	}
 	if err = mixer.Close(ctx); err != nil {
@@ -385,7 +389,7 @@ func TestFailedGroupCanReloadPreviousGroup(t *testing.T) {
 		t.Fatal(err)
 	}
 	fake.failLoad = fake.loads + 2
-	if err = mixer.LoadGroup(ctx, "location-ins"); !errors.Is(err, session.ContentInvalid) || mixer.assets != nil {
+	if err = mixer.LoadGroup(ctx, "level-vault"); !errors.Is(err, session.ContentInvalid) || mixer.assets != nil {
 		t.Fatalf("group failure: %v", err)
 	}
 	fake.failLoad = 0
@@ -413,12 +417,12 @@ func TestVoicePriorityAndChant(t *testing.T) {
 		t.Fatal("warning did not replace lower priority")
 	}
 	mixer.releaseVoice(0)
-	if err := mixer.playEvent(ctx, event("VOC-TRE-LEVEL", 35), data, frame(), false); err != nil {
+	if err := mixer.playEvent(ctx, event("VOC-TEST-CALLOUT", 35), data, frame(), false); err != nil {
 		t.Fatal(err)
 	}
 	before := fake.plays
 	mixer.clock = 10 * time.Second
-	if err := mixer.playEvent(ctx, event("VOC-TRE-LEVEL", 36), data, frame(), false); err != nil || fake.plays != before {
+	if err := mixer.playEvent(ctx, event("VOC-TEST-CALLOUT", 36), data, frame(), false); err != nil || fake.plays != before {
 		t.Fatal("overlapping chant")
 	}
 	for i, voice := range mixer.voices {
@@ -427,11 +431,11 @@ func TestVoicePriorityAndChant(t *testing.T) {
 		}
 	}
 	mixer.clock = 4*time.Second - time.Nanosecond
-	if err := mixer.playEvent(ctx, event("VOC-TRE-LEVEL", 37), data, frame(), false); err != nil || fake.plays != before {
+	if err := mixer.playEvent(ctx, event("VOC-TEST-CALLOUT", 37), data, frame(), false); err != nil || fake.plays != before {
 		t.Fatal("chant interval too short")
 	}
 	mixer.clock = 4 * time.Second
-	if err := mixer.playEvent(ctx, event("VOC-TRE-LEVEL", 38), data, frame(), false); err != nil || fake.plays != before+1 {
+	if err := mixer.playEvent(ctx, event("VOC-TEST-CALLOUT", 38), data, frame(), false); err != nil || fake.plays != before+1 {
 		t.Fatal("chant at boundary suppressed")
 	}
 }
@@ -439,35 +443,35 @@ func TestVoicePriorityAndChant(t *testing.T) {
 func TestStreamsMixPauseAndFocus(t *testing.T) {
 	mixer, fake := makeMixer(t)
 	ctx := context.Background()
-	if err := mixer.startStream(ctx, "MUS-INS-EXP"); err != nil {
+	if err := mixer.startStream(ctx, "music-exploration"); err != nil {
 		t.Fatal(err)
 	}
 	f := frame()
 	f.Elapsed = 500 * time.Millisecond
-	if err := mixer.advanceStreams(f, false); err != nil || mixer.streams["MUS-INS-EXP"].gain != 0.5 {
+	if err := mixer.advanceStreams(f, false); err != nil || mixer.streams["music-exploration"].gain != 0.5 {
 		t.Fatal("initial fade")
 	}
-	if err := mixer.startStream(ctx, "MUS-INS-CBT"); err != nil {
+	if err := mixer.startStream(ctx, "music-combat"); err != nil {
 		t.Fatal(err)
 	}
 	f.Elapsed = time.Second
-	if err := mixer.advanceStreams(f, false); err != nil || mixer.streams["MUS-INS-EXP"] != nil || mixer.streams["MUS-INS-CBT"].gain != 1 {
+	if err := mixer.advanceStreams(f, false); err != nil || mixer.streams["music-exploration"] != nil || mixer.streams["music-combat"].gain != 1 {
 		t.Fatal("combat crossfade")
 	}
-	item := mixer.assets["MUS-INS-CBT"].stream
+	item := mixer.assets["music-combat"].stream
 	fake.positions[item] = 2
 	if err := mixer.advanceStreams(f, false); err != nil || fake.positions[item] != 1 {
 		t.Fatal("loop did not wrap at the authored boundary")
 	}
 	f.Focused = false
-	if err := mixer.advanceStreams(f, false); err != nil || !mixer.streams["MUS-INS-CBT"].paused {
+	if err := mixer.advanceStreams(f, false); err != nil || !mixer.streams["music-combat"].paused {
 		t.Fatal("focus did not pause stream")
 	}
 	f.Focused = true
-	if err := mixer.advanceStreams(f, true); err != nil || !mixer.streams["MUS-INS-CBT"].paused {
+	if err := mixer.advanceStreams(f, true); err != nil || !mixer.streams["music-combat"].paused {
 		t.Fatal("ledger did not pause stream")
 	}
-	if err := mixer.advanceStreams(f, false); err != nil || mixer.streams["MUS-INS-CBT"].paused {
+	if err := mixer.advanceStreams(f, false); err != nil || mixer.streams["music-combat"].paused {
 		t.Fatal("stream did not resume")
 	}
 	if validLevels(settings.Audio{Master: -1}) || validLevels(settings.Audio{Music: 101}) || !validLevels(f.Settings) {
@@ -820,7 +824,7 @@ func TestStreamCallbackAndControlsAreSynchronized(t *testing.T) {
 func TestMixerSchedulesSampleBoundaryBeforeOutput(t *testing.T) {
 	mixer, fake := makeMixer(t)
 	ctx := context.Background()
-	id := "MUS-INS-EXP"
+	id := "music-exploration"
 	item := mixer.assets[id]
 	start, end := int64(2), int64(6)
 	item.record.Audio.LoopStartSample, item.record.Audio.LoopEndSample = &start, &end
@@ -851,13 +855,13 @@ func TestStreamCrossfadeReversal(t *testing.T) {
 	mixer, fake := makeMixer(t)
 	f := frame()
 	f.Elapsed = time.Second
-	if err := mixer.startStream(ctx, "MUS-INS-EXP"); err != nil {
+	if err := mixer.startStream(ctx, "music-exploration"); err != nil {
 		t.Fatal(err)
 	}
 	if err := mixer.advanceStreams(f, false); err != nil {
 		t.Fatal(err)
 	}
-	if err := mixer.startStream(ctx, "MUS-INS-CBT"); err != nil {
+	if err := mixer.startStream(ctx, "music-combat"); err != nil {
 		t.Fatal(err)
 	}
 	f.Elapsed = 250 * time.Millisecond
@@ -865,14 +869,14 @@ func TestStreamCrossfadeReversal(t *testing.T) {
 		t.Fatal(err)
 	}
 	before := len(fake.calls)
-	if err := mixer.startStream(ctx, "MUS-INS-EXP"); err != nil {
+	if err := mixer.startStream(ctx, "music-exploration"); err != nil {
 		t.Fatal(err)
 	}
-	if len(fake.calls) != before || mixer.streams["MUS-INS-EXP"].target != 1 || mixer.streams["MUS-INS-CBT"].target != 0 {
+	if len(fake.calls) != before || mixer.streams["music-exploration"].target != 1 || mixer.streams["music-combat"].target != 0 {
 		t.Fatal("reversal must reuse exploration and fade combat out")
 	}
 	f.Elapsed = time.Second
-	if err := mixer.advanceStreams(f, false); err != nil || mixer.streams["MUS-INS-CBT"] != nil || mixer.streams["MUS-INS-EXP"].gain != 1 {
+	if err := mixer.advanceStreams(f, false); err != nil || mixer.streams["music-combat"] != nil || mixer.streams["music-exploration"].gain != 1 {
 		t.Fatal("reversed fade did not complete")
 	}
 }
@@ -885,7 +889,7 @@ func TestTransitionCommands(t *testing.T) {
 	ctx := context.Background()
 	mixer, fake := makeMixer(t)
 	f := frame()
-	id := "MUS-INS-EXP"
+	id := "music-exploration"
 	if err := mixer.Update(ctx, frameView(t, session.StateActive, event(id, 1)), f); err != nil {
 		t.Fatal(err)
 	}
@@ -922,7 +926,7 @@ func TestMusicTailPausesOnFocusLoss(t *testing.T) {
 	ctx := context.Background()
 	mixer, fake := makeMixer(t)
 	f := frame()
-	id := "MUS-INS-EXP"
+	id := "music-exploration"
 	if err := mixer.Update(ctx, frameView(t, session.StateActive, event(id, 1)), f); err != nil {
 		t.Fatal(err)
 	}
@@ -951,9 +955,9 @@ func TestNarrativeTransitionMarkers(t *testing.T) {
 		action string
 		group  string
 	}{
-		{"MUS-PRO", "heart_attack_break", "hold", "shared"},
-		{"MUS-FUNERAL", "resurrection_stop", "stop", "shared"},
-		{"MUS-CEREMONY", "held_chord", "tail", "ending"},
+		{"music-intro", "intro-break", "hold", "shared"},
+		{"music-interlude", "interlude-stop", "stop", "shared"},
+		{"music-outro", "held_chord", "tail", "level-closing-seal"},
 	} {
 		t.Run(tc.id, func(t *testing.T) {
 			ctx := context.Background()
@@ -987,7 +991,7 @@ func TestNarrativeTransitionMarkers(t *testing.T) {
 			}
 			if tc.action == "hold" {
 				if mixer.streams[tc.id] == nil || !mixer.streams[tc.id].held {
-					t.Fatal("heart attack did not hold music")
+					t.Fatal("stream marker did not hold music")
 				}
 			} else if tc.action == "tail" {
 				if mixer.streams[tc.id] == nil || !mixer.streams[tc.id].tailing || fake.plays != 1 {
@@ -1004,25 +1008,25 @@ func TestTransitionInterruptionAndValidation(t *testing.T) {
 	ctx := context.Background()
 	mixer, fake := makeMixer(t)
 	f := frame()
-	if err := mixer.startStream(ctx, "MUS-INS-EXP"); err != nil {
+	if err := mixer.startStream(ctx, "music-exploration"); err != nil {
 		t.Fatal(err)
 	}
-	if err := mixer.scheduleTransition(ctx, transitionEvent("MUS-INS-EXP", "missing", "stop", 1)); !errors.Is(err, session.ContentInvalid) {
+	if err := mixer.scheduleTransition(ctx, transitionEvent("music-exploration", "missing", "stop", 1)); !errors.Is(err, session.ContentInvalid) {
 		t.Fatalf("missing marker: %v", err)
 	}
-	if err := mixer.scheduleTransition(ctx, transitionEvent("MUS-INS-EXP", "transition", "invalid", 1)); !errors.Is(err, session.InvalidAction) {
+	if err := mixer.scheduleTransition(ctx, transitionEvent("music-exploration", "transition", "invalid", 1)); !errors.Is(err, session.InvalidAction) {
 		t.Fatalf("invalid action: %v", err)
 	}
-	if err := mixer.scheduleTransition(ctx, transitionEvent("MUS-INS-EXP", "transition", "tail", 1)); err != nil {
+	if err := mixer.scheduleTransition(ctx, transitionEvent("music-exploration", "transition", "tail", 1)); err != nil {
 		t.Fatal(err)
 	}
-	if err := mixer.startStream(ctx, "MUS-INS-CBT"); err != nil {
+	if err := mixer.startStream(ctx, "music-combat"); err != nil {
 		t.Fatal(err)
 	}
-	if mixer.streams["MUS-INS-EXP"].transition != nil {
+	if mixer.streams["music-exploration"].transition != nil {
 		t.Fatal("interrupted transition remained scheduled")
 	}
-	fake.positions[mixer.assets["MUS-INS-EXP"].stream] = 1.5
+	fake.positions[mixer.assets["music-exploration"].stream] = 1.5
 	if err := mixer.advanceStreams(f, false); err != nil || fake.plays != 0 {
 		t.Fatal("interrupted transition played its tail")
 	}
@@ -1043,18 +1047,18 @@ func TestSuspendedStreamSelections(t *testing.T) {
 			mixer, fake := makeMixer(t)
 			f := frame()
 			f.Focused = scenario.focused
-			view := frameView(t, scenario.state, event("MUS-INS-EXP", 1), event("MUS-INS-CBT", 2))
+			view := frameView(t, scenario.state, event("music-exploration", 1), event("music-combat", 2))
 			if err := mixer.Update(ctx, view, f); err != nil {
 				t.Fatal(err)
 			}
-			if len(mixer.streams) != 0 || mixer.desired["music"] != "MUS-INS-CBT" || slices.Contains(fake.calls, "play-stream") {
+			if len(mixer.streams) != 0 || mixer.desired["music"] != "music-combat" || slices.Contains(fake.calls, "play-stream") {
 				t.Fatal("suspended selection played early or lost latest choice")
 			}
 			f.Focused = true
 			if err := mixer.Update(ctx, frameView(t, session.StateActive), f); err != nil {
 				t.Fatal(err)
 			}
-			if mixer.streams["MUS-INS-CBT"] == nil || mixer.streams["MUS-INS-EXP"] != nil {
+			if mixer.streams["music-combat"] == nil || mixer.streams["music-exploration"] != nil {
 				t.Fatal("resume did not select only the latest track")
 			}
 		})
@@ -1075,7 +1079,7 @@ func TestSuspendedSelectionAndTransition(t *testing.T) {
 			mixer, fake := makeMixer(t)
 			f := frame()
 			f.Focused = tc.focused
-			id := "MUS-INS-EXP"
+			id := "music-exploration"
 			view := frameView(t, tc.state, event(id, 1), transitionEvent(id, "transition", "hold", 2))
 			if err := mixer.Update(ctx, view, f); err != nil {
 				t.Fatal(err)
@@ -1103,16 +1107,16 @@ func TestDeferredSelectionCancelsSupersededTransition(t *testing.T) {
 	ctx := context.Background()
 	mixer, _ := makeMixer(t)
 	view := frameView(t, session.StatePause,
-		event("MUS-INS-EXP", 1),
-		transitionEvent("MUS-INS-EXP", "transition", "hold", 2),
-		event("MUS-INS-CBT", 3))
+		event("music-exploration", 1),
+		transitionEvent("music-exploration", "transition", "hold", 2),
+		event("music-combat", 3))
 	if err := mixer.Update(ctx, view, frame()); err != nil {
 		t.Fatal(err)
 	}
-	if mixer.desired["music"] != "MUS-INS-CBT" || mixer.streamState["MUS-INS-EXP"].transition != nil {
+	if mixer.desired["music"] != "music-combat" || mixer.streamState["music-exploration"].transition != nil {
 		t.Fatal("superseded command survived a new selection")
 	}
-	if err := mixer.Update(ctx, frameView(t, session.StateActive), frame()); err != nil || mixer.streams["MUS-INS-CBT"] == nil || mixer.streams["MUS-INS-EXP"] != nil {
+	if err := mixer.Update(ctx, frameView(t, session.StateActive), frame()); err != nil || mixer.streams["music-combat"] == nil || mixer.streams["music-exploration"] != nil {
 		t.Fatal("resumption opened the wrong stream")
 	}
 }
@@ -1121,13 +1125,13 @@ func TestResumeFrameUsesLatestSelection(t *testing.T) {
 	ctx := context.Background()
 	mixer, fake := makeMixer(t)
 	f := frame()
-	if err := mixer.Update(ctx, frameView(t, session.StatePause, event("MUS-INS-CBT", 1)), f); err != nil {
+	if err := mixer.Update(ctx, frameView(t, session.StatePause, event("music-combat", 1)), f); err != nil {
 		t.Fatal(err)
 	}
-	if err := mixer.Update(ctx, frameView(t, session.StateActive, event("MUS-INS-EXP", 2)), f); err != nil {
+	if err := mixer.Update(ctx, frameView(t, session.StateActive, event("music-exploration", 2)), f); err != nil {
 		t.Fatal(err)
 	}
-	if mixer.streams["MUS-INS-EXP"] == nil || mixer.streams["MUS-INS-CBT"] != nil || mixer.desired["music"] != "MUS-INS-EXP" {
+	if mixer.streams["music-exploration"] == nil || mixer.streams["music-combat"] != nil || mixer.desired["music"] != "music-exploration" {
 		t.Fatal("resumption started a superseded selection")
 	}
 	plays := 0
@@ -1247,7 +1251,7 @@ func TestSilentCompletedTailDoesNotReplay(t *testing.T) {
 	mixer, fake := makeMixer(t)
 	f := frame()
 	f.Elapsed = 0
-	id := "MUS-INS-EXP"
+	id := "music-exploration"
 	if err := mixer.Update(ctx, frameView(t, session.StateActive, event(id, 1)), f); err != nil {
 		t.Fatal(err)
 	}
@@ -1276,7 +1280,7 @@ func TestSilentHoldSurvivesRetry(t *testing.T) {
 	mixer, fake := makeMixer(t)
 	f := frame()
 	f.Elapsed = 0
-	id := "MUS-INS-EXP"
+	id := "music-exploration"
 	if err := mixer.Update(ctx, frameView(t, session.StateActive, event(id, 1)), f); err != nil {
 		t.Fatal(err)
 	}
@@ -1310,7 +1314,7 @@ func TestPendingTransitionSurvivesSilentRetry(t *testing.T) {
 	mixer, fake := makeMixer(t)
 	f := frame()
 	f.Elapsed = 0
-	id := "MUS-INS-EXP"
+	id := "music-exploration"
 	if err := mixer.Update(ctx, frameView(t, session.StateActive, event(id, 1)), f); err != nil {
 		t.Fatal(err)
 	}
@@ -1350,7 +1354,7 @@ func TestTransitionQueuedDuringSilentPlaySurvivesRetry(t *testing.T) {
 	mixer, fake := makeMixer(t)
 	f := frame()
 	f.Elapsed = 0
-	id := "MUS-INS-EXP"
+	id := "music-exploration"
 	if err := mixer.Update(ctx, frameView(t, session.StateActive, event(id, 1)), f); err != nil {
 		t.Fatal(err)
 	}
@@ -1379,7 +1383,7 @@ func TestAlreadyHeldOrStoppedBeforeRetry(t *testing.T) {
 			mixer, fake := makeMixer(t)
 			f := frame()
 			f.Elapsed = 0
-			id := "MUS-INS-EXP"
+			id := "music-exploration"
 			if err := mixer.Update(ctx, frameView(t, session.StateActive, event(id, 1)), f); err != nil {
 				t.Fatal(err)
 			}
@@ -1413,7 +1417,7 @@ func TestSilentSelectionAndStop(t *testing.T) {
 	ctx := context.Background()
 	files, records, fake := fixture(t)
 	fake.available = false
-	mixer, err := newMixer(ctx, files, records, func() uint64 { return 1 }, "location-ins", fake)
+	mixer, err := newMixer(ctx, files, records, func() uint64 { return 1 }, "level-vault", fake)
 	if mixer == nil || !errors.Is(err, session.AudioUnavailable) {
 		t.Fatalf("initial device loss: %v", err)
 	}
@@ -1422,7 +1426,7 @@ func TestSilentSelectionAndStop(t *testing.T) {
 	}
 	f := frame()
 	f.Elapsed = 2 * time.Second
-	id := "MUS-INS-EXP"
+	id := "music-exploration"
 	if err = mixer.Update(ctx, frameView(t, session.StateActive, event(id, 1), transitionEvent(id, "transition", "stop", 2)), f); err != nil || mixer.desired["music"] != "" {
 		t.Fatalf("silent selection/stop: %v", err)
 	}
@@ -1450,15 +1454,15 @@ func TestSilentTransitionAcrossLoopBoundaries(t *testing.T) {
 		held       bool
 		wantQueued bool
 	}{
-		{"before marker", "MUS-INS-EXP", 1.1, 72000, 200 * time.Millisecond, 1.3, false, true},
-		{"exact marker", "MUS-INS-EXP", 1.25, 72000, 250 * time.Millisecond, 1.5, true, false},
-		{"passed marker waits for next loop", "MUS-INS-EXP", 1.75, 72000, 500 * time.Millisecond, 1.25, false, true},
-		{"passed marker on next loop", "MUS-INS-EXP", 1.75, 72000, 750 * time.Millisecond, 1.5, true, false},
-		{"several loops", "MUS-INS-EXP", 1.75, 72000, 4 * time.Second, 1.5, true, false},
-		{"marker at loop end", "MUS-INS-EXP", 1.75, 96000, 250 * time.Millisecond, 2, true, false},
-		{"marker at loop start", "MUS-INS-EXP", 1.75, 48000, 250 * time.Millisecond, 1, true, false},
-		{"outro is not reachable", "MUS-INS-EXP", 1.75, 120000, 4 * time.Second, 1.75, false, true},
-		{"one shot already passed", "MUS-PRO", 1.75, 72000, 0, 1.5, true, false},
+		{"before marker", "music-exploration", 1.1, 72000, 200 * time.Millisecond, 1.3, false, true},
+		{"exact marker", "music-exploration", 1.25, 72000, 250 * time.Millisecond, 1.5, true, false},
+		{"passed marker waits for next loop", "music-exploration", 1.75, 72000, 500 * time.Millisecond, 1.25, false, true},
+		{"passed marker on next loop", "music-exploration", 1.75, 72000, 750 * time.Millisecond, 1.5, true, false},
+		{"several loops", "music-exploration", 1.75, 72000, 4 * time.Second, 1.5, true, false},
+		{"marker at loop end", "music-exploration", 1.75, 96000, 250 * time.Millisecond, 2, true, false},
+		{"marker at loop start", "music-exploration", 1.75, 48000, 250 * time.Millisecond, 1, true, false},
+		{"outro is not reachable", "music-exploration", 1.75, 120000, 4 * time.Second, 1.75, false, true},
+		{"one shot already passed", "music-intro", 1.75, 72000, 0, 1.5, true, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			mixer, _ := makeMixer(t)
@@ -1480,7 +1484,7 @@ func TestCallbackCompletionSurvivesDeviceLossBeforePoll(t *testing.T) {
 		t.Run(result, func(t *testing.T) {
 			mixer, fake := makeMixer(t)
 			ctx := context.Background()
-			id := "MUS-INS-EXP"
+			id := "music-exploration"
 			if err := mixer.Update(ctx, frameView(t, session.StateActive, event(id, 1)), frame()); err != nil {
 				t.Fatal(err)
 			}
@@ -1508,7 +1512,7 @@ func TestCallbackCompletionSurvivesDeviceLossBeforePoll(t *testing.T) {
 func TestStreamDecodeFailureIsNotDeviceLoss(t *testing.T) {
 	mixer, fake := makeMixer(t)
 	ctx := context.Background()
-	if err := mixer.startStream(ctx, "MUS-INS-EXP"); err != nil {
+	if err := mixer.startStream(ctx, "music-exploration"); err != nil {
 		t.Fatal(err)
 	}
 	fake.streamErr = fmt.Errorf("%w: truncated stream", session.ContentInvalid)
@@ -1524,11 +1528,11 @@ func TestStreamFailureAndOwnerThread(t *testing.T) {
 	ctx := context.Background()
 	files, records, fake := fixture(t)
 	thread := uint64(1)
-	mixer, err := newMixer(ctx, files, records, func() uint64 { return thread }, "location-ins", fake)
+	mixer, err := newMixer(ctx, files, records, func() uint64 { return thread }, "level-vault", fake)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err = mixer.startStream(ctx, "MUS-INS-EXP"); err != nil {
+	if err = mixer.startStream(ctx, "music-exploration"); err != nil {
 		t.Fatal(err)
 	}
 	fake.failStream = true
@@ -1548,7 +1552,7 @@ func TestStreamFailureAndOwnerThread(t *testing.T) {
 	if err = mixer.Update(ctx, frameView(t, session.StatePause), frame()); err != nil || len(mixer.streams) != 0 {
 		t.Fatal("retry resumed music before gameplay resumed")
 	}
-	if err = mixer.Update(ctx, frameView(t, session.StateActive), frame()); err != nil || mixer.streams["MUS-INS-EXP"] == nil {
+	if err = mixer.Update(ctx, frameView(t, session.StateActive), frame()); err != nil || mixer.streams["music-exploration"] == nil {
 		t.Fatal("retry did not restore the selected stream")
 	}
 	if err = mixer.Close(ctx); err != nil {

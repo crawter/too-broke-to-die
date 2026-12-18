@@ -13,38 +13,38 @@ import (
 func playerClip(player session.PlayerView) content.PresentationID {
 	switch player.Action {
 	case "dead":
-		return "AN-GRI-DEAD"
+		return "AN-PLAYER-DEAD"
 	case "hurt":
-		return "AN-GRI-HURT"
+		return "AN-PLAYER-HURT"
 	case "evade":
-		return "AN-GRI-EVADE"
+		return "AN-PLAYER-EVADE"
 	case "remove":
 		if (player.SelectedSocket == "LIM-LA" && !player.Limbs[1]) || (player.SelectedSocket == "LIM-RA" && !player.Limbs[0]) {
-			return "AN-GRI-TEETH"
+			return "AN-PLAYER-TEETH"
 		}
-		return "AN-GRI-REMOVE"
+		return "AN-PLAYER-REMOVE"
 	case "interact":
 		switch player.Channel {
 		case "regenerate":
-			return "AN-GRI-REGEN"
+			return "AN-PLAYER-REGEN"
 		case "replace":
-			return "AN-GRI-REPLACE"
+			return "AN-PLAYER-REPLACE"
 		default:
-			return "AN-GRI-INTERACT"
+			return "AN-PLAYER-INTERACT"
 		}
 	case "throw":
-		return "AN-GRI-THROW"
+		return "AN-PLAYER-THROW"
 	case "melee":
 		if !player.Limbs[0] && !player.Limbs[1] {
-			return "AN-GRI-MELEE-HEADBUTT"
+			return "AN-PLAYER-MELEE-HEADBUTT"
 		}
-		return "AN-GRI-MELEE"
+		return "AN-PLAYER-MELEE"
 	}
 	if !player.Grounded {
-		return "AN-GRI-JUMP"
+		return "AN-PLAYER-JUMP"
 	}
 	if player.Velocity.X == 0 {
-		return "AN-GRI-IDLE"
+		return "AN-PLAYER-IDLE"
 	}
 	legs := 0
 	if player.Limbs[2] {
@@ -55,10 +55,10 @@ func playerClip(player session.PlayerView) content.PresentationID {
 	}
 	switch legs {
 	case 0:
-		return "AN-GRI-CRAWL"
+		return "AN-PLAYER-CRAWL"
 	case 1:
-		return "AN-GRI-HOP"
+		return "AN-PLAYER-HOP"
 	default:
-		return "AN-GRI-RUN"
+		return "AN-PLAYER-RUN"
 	}
 }

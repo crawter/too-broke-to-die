@@ -40,6 +40,9 @@ type Cache struct {
 	threadID   ThreadID
 	owner      uint64
 	native     nativeResources
+	mode       content.VerifyMode
+	loaded     map[string]content.AssetStatus
+	fontOwned  map[string]bool
 	records    []content.ManifestRecord
 	glyphs     []rune
 	textures   map[string]rl.Texture2D
@@ -49,28 +52,48 @@ type Cache struct {
 	closed     bool
 }
 
-// New validates the authored manifest and acquires the shared set. filesystem
+// New validates release delivery and acquires the shared set. filesystem
 // must confine symlinks to its root (for example os.Root.FS). AdditionalText
 // contains any dynamically supplied player-facing strings, such as bindings.
 // Thread identity must come from the OS, not from a goroutine identity.
 func New(ctx context.Context, filesystem fs.FS, manifest *content.Manifest, threadID ThreadID, additionalText []string) (_ *Cache, err error) {
 	defer mon.Task()(&ctx)(&err)
 
+	return NewWithMode(ctx, filesystem, manifest, threadID, additionalText, content.VerifyRelease)
+}
+
+// NewWithMode explicitly selects the delivery policy. Only development-proxy
+// permits code-drawn assets and a borrowed built-in font in place of proxy media.
+func NewWithMode(ctx context.Context, filesystem fs.FS, manifest *content.Manifest, threadID ThreadID, additionalText []string, mode content.VerifyMode) (_ *Cache, err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	if filesystem == nil || manifest == nil || threadID == nil || threadID() == 0 {
 		return nil, content.ErrInvalid.New("missing asset filesystem, manifest or thread identity")
 	}
-	if err = content.ValidateManifest(ctx, filesystem, manifest, content.VerifyDevelopmentProxy); err != nil {
-		return nil, err
+	if err = content.ValidateManifest(ctx, filesystem, manifest, mode); err != nil {
+		return nil, content.ErrInvalid.Wrap(err)
 	}
 	glyphs, err := glyphInventory(ctx, filesystem, manifest, additionalText)
 	if err != nil {
 		return nil, err
 	}
-	return newCache(ctx, filesystem, manifest.Records, threadID, glyphs, raylibResources{})
+	return newCache(ctx, filesystem, manifest.Records, threadID, glyphs, raylibResources{}, mode)
 }
 
-func newCache(ctx context.Context, filesystem fs.FS, records []content.ManifestRecord, threadID ThreadID, glyphs []rune, native nativeResources) (_ *Cache, err error) {
+func newCache(ctx context.Context, filesystem fs.FS, records []content.ManifestRecord, threadID ThreadID, glyphs []rune, native nativeResources, mode content.VerifyMode) (_ *Cache, err error) {
 	defer mon.Task()(&ctx)(&err)
+
+	if err = mode.Validate(); err != nil {
+		return nil, err
+	}
+	if filesystem == nil || threadID == nil || threadID() == 0 || native == nil {
+		return nil, content.ErrInvalid.New("missing asset dependencies")
+	}
+	for _, record := range records {
+		if err = record.ValidateStatus(mode); err != nil {
+			return nil, err
+		}
+	}
 
 	// Copy the metadata we consume: the validated caller-owned manifest may be
 	// reused or discarded after construction, but cannot alter this cache.
@@ -80,6 +103,10 @@ func newCache(ctx context.Context, filesystem fs.FS, records []content.ManifestR
 		if record.File != nil {
 			file := *record.File
 			owned[i].File = &file
+		}
+		if record.Provenance != nil {
+			provenance := *record.Provenance
+			owned[i].Provenance = &provenance
 		}
 		if record.Font != nil {
 			font := *record.Font
@@ -98,7 +125,21 @@ func newCache(ctx context.Context, filesystem fs.FS, records []content.ManifestR
 			}
 		}
 	}
-	cache := &Cache{filesystem: filesystem, threadID: threadID, owner: threadID(), native: native, records: owned, glyphs: append([]rune(nil), glyphs...), textures: make(map[string]rl.Texture2D), bindings: make(map[string][]string), fonts: make(map[string]rl.Font), targets: make(map[string]rl.RenderTexture2D)}
+	cache := &Cache{
+		filesystem: filesystem,
+		threadID:   threadID,
+		owner:      threadID(),
+		native:     native,
+		mode:       mode,
+		loaded:     make(map[string]content.AssetStatus),
+		fontOwned:  make(map[string]bool),
+		records:    owned,
+		glyphs:     append([]rune(nil), glyphs...),
+		textures:   make(map[string]rl.Texture2D),
+		bindings:   make(map[string][]string),
+		fonts:      make(map[string]rl.Font),
+		targets:    make(map[string]rl.RenderTexture2D),
+	}
 	defer func() {
 		if err != nil {
 			err = errors.Join(err, cache.Close(ctx))
@@ -107,7 +148,7 @@ func newCache(ctx context.Context, filesystem fs.FS, records []content.ManifestR
 	if err = cache.loadFonts(ctx); err != nil {
 		return nil, err
 	}
-	if err = cache.replaceGroup(ctx, "shared", false); err != nil {
+	if err = cache.replaceGroup(ctx, "shared"); err != nil {
 		return nil, err
 	}
 	return cache, nil
@@ -121,6 +162,20 @@ func (cache *Cache) check() error {
 		return ErrClosed
 	}
 	return nil
+}
+
+// Status returns the delivery state of an asset in the loaded groups. A proxy
+// has no textures; its status is the renderer's signal to draw it in code.
+func (cache *Cache) Status(ctx context.Context, id string) (_ content.AssetStatus, err error) {
+	defer mon.Task()(&ctx)(&err)
+	if err = cache.check(); err != nil {
+		return "", err
+	}
+	status, ok := cache.loaded[id]
+	if !ok {
+		return "", content.ErrInvalid.New("%s: asset not loaded", id)
+	}
+	return status, nil
 }
 
 // Texture returns all exported textures for an asset ID, in manifest order.
@@ -140,7 +195,8 @@ func (cache *Cache) Texture(ctx context.Context, id string) (_ []rl.Texture2D, e
 	return result, nil
 }
 
-// Font borrows one Noto Sans face. The regular face also serves recovery UI.
+// Font borrows a Noto Sans face, or the built-in development face when the
+// font register is empty or declares proxies. Status distinguishes the fallback.
 func (cache *Cache) Font(ctx context.Context, id string) (_ rl.Font, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if err = cache.check(); err != nil {
@@ -173,12 +229,16 @@ func (cache *Cache) Close(ctx context.Context) (err error) {
 		cache.native.unloadTexture(cache.textures[key])
 	}
 	for _, key := range sortedKeys(cache.fonts) {
-		cache.native.unloadFont(cache.fonts[key])
+		if cache.fontOwned[key] {
+			cache.native.unloadFont(cache.fonts[key])
+		}
 	}
 	cache.targets = nil
 	cache.textures = nil
 	cache.bindings = nil
 	cache.fonts = nil
+	cache.fontOwned = nil
+	cache.loaded = nil
 	return nil
 }
 

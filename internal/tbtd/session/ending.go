@@ -7,44 +7,40 @@ import (
 	"context"
 	"fmt"
 
-	"too-broke-to-die/internal/tbtd/campaign"
-	"too-broke-to-die/internal/tbtd/simulation"
+	"too-broke-to-die/internal/tbtd/content"
 )
 
-// permitCandidate consumes only a completed interaction from the protected
-// review counter; the campaign decides whether the ledger qualifies.
-func (service *Service) permitCandidate(ctx context.Context) (err error) {
-	defer mon.Task()(&ctx)(&err)
-	if service.world == nil || service.replay || service.committed.Data(ctx).Permit {
-		return nil
-	}
-	for _, event := range service.world.InteractionView(ctx).Events {
-		if event.Kind == "completed" && event.Target == simulation.PermitReviewTarget {
-			return service.commitStory(ctx, campaign.StoryChange{Action: campaign.StoryPermit}, StateActive, "permit")
-		}
-	}
-	return nil
-}
+// ReplayLevelEnding opens the authored final receipt without a campaign write.
+const ReplayLevelEnding MenuAction = "replay_ending"
 
-// advanceReplay changes only transient presentation. In particular it never
-// calls the campaign transition or storage boundary, including at the tableau.
-func (service *Service) advanceReplay(ctx context.Context) (err error) {
+func (service *Service) replayLevelEnding(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
-	if !service.replay {
-		return fmt.Errorf("%w: replay is not active", InvalidAction)
+
+	if service.policy.State() != StateEnd || service.pending != nil || service.world == nil || service.levels.current != nil || len(service.levels.queue) != 0 {
+		return fmt.Errorf("%w: ending replay unavailable", InvalidAction)
 	}
-	switch campaign.EndingStage(service.scene.definition.Ending) {
-	case campaign.EndingDeath:
-		return service.loadScene(ctx, string(campaign.EndingHell), "")
-	case campaign.EndingHell:
-		return service.loadScene(ctx, string(campaign.EndingCeremony), "")
-	case campaign.EndingCeremony:
-		return service.loadScene(ctx, string(campaign.EndingTableau), "")
-	case campaign.EndingTableau:
-		service.replay = false
-		service.scene = scenePlayback{}
-		return service.policy.Transition(ctx, EndReplay, "")
-	default:
-		return fmt.Errorf("%w: invalid replay stage", ContentInvalid)
+	replay, err := service.campaign.ReplayEnding(ctx, service.committed)
+	if err != nil {
+		return err
 	}
+	document, err := service.world.LevelContent(ctx)
+	if err != nil {
+		return err
+	}
+	ending := document.Level.Ending
+	if ending == nil || ending.ID != replay.CampaignEnding {
+		return fmt.Errorf("%w: sealed ending unavailable", ContentInvalid)
+	}
+	for _, scene := range document.Scenes {
+		if scene.ID != ending.Scene {
+			continue
+		}
+		if scene.Trigger.Kind != content.TriggerReceiptCommitted || scene.Trigger.Receipt != ending.Closing {
+			return fmt.Errorf("%w: ending receipt scene binding", ContentInvalid)
+		}
+		service.levels.queue = append(service.levels.queue, scene)
+		service.levels.rereading = true
+		return service.openNextLevelScene(ctx)
+	}
+	return fmt.Errorf("%w: ending scene unavailable", ContentInvalid)
 }

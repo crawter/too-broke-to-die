@@ -16,8 +16,19 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-func dataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
+func productDataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
 	defer mon.Task()(&ctx)(&err)
+
+	base, err := userDataDirectory(ctx, inputs)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(base, "hexforge", "the-last-receipt"), nil
+}
+
+func userDataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	getenv := inputs.Getenv
 	if getenv == nil {
 		getenv = os.Getenv
@@ -40,7 +51,7 @@ func dataDirectory(ctx context.Context, inputs DirectoryInputs) (_ string, err e
 	if !filepath.IsAbs(base) {
 		return "", ErrInvalidPath
 	}
-	return filepath.Join(base, "hexforge", "too-broke-to-die"), nil
+	return base, nil
 }
 
 func lockFile(ctx context.Context, file *os.File) (err error) {

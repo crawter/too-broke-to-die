@@ -15,8 +15,9 @@ import (
 	"too-broke-to-die/internal/tbtd/session"
 )
 
-// Store owns the profile lock and one serialized worker. Call Run under the
-// application supervisor, and Close before releasing any related resources.
+// Store owns one serialized worker and the profile lock unless ownership is
+// transferred through TakeProfileLock. Call Run under the application supervisor,
+// and Close before releasing any related resources.
 // Poll consumes a completed result, allowing the original request ID to be
 // reused for its retry, resolution, or confirmed discard. An unclean exit
 // before the acknowledged selection's recovery fence is cleared requires an
@@ -79,6 +80,23 @@ func Open(ctx context.Context, path string, codec *Codec, queueSize int, budget 
 	return &Store{files: root, root: root, lock: lock, listing: listing, codec: codec,
 		queue: make(chan work, queueSize), done: make(chan struct{}), capacity: budget,
 		progress: make(map[session.RequestID]session.ProgressResult), settings: make(map[session.RequestID]session.SettingsResult), ids: make(map[session.RequestID]bool), revisions: make(map[session.CampaignID]*Revisions)}, nil
+}
+
+// TakeProfileLock transfers exclusive profile ownership to the caller before
+// the worker starts. The caller must retain the lock until the worker and all
+// other profile users have stopped, then close it. Transfer is allowed once,
+// before either Run or Close; otherwise it returns session.InvalidAction.
+func (store *Store) TakeProfileLock(ctx context.Context) (_ *platform.ProfileLock, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	if store.started || store.stopping || store.finished || store.lock == nil {
+		return nil, session.InvalidAction
+	}
+	lock := store.lock
+	store.lock = nil
+	return lock, nil
 }
 
 // Submit transfers a progress request to the worker without waiting for I/O.
@@ -351,7 +369,11 @@ func (store *Store) failWork(item work, interrupted bool) {
 func (store *Store) finish() (err error) {
 	ctx := context.Background()
 	defer mon.Task()(&ctx)(&err)
-	closeErr := errors.Join(store.listing.Close(), store.lock.Close(), store.root.Close())
+	var lockErr error
+	if store.lock != nil {
+		lockErr = store.lock.Close()
+	}
+	closeErr := errors.Join(store.listing.Close(), lockErr, store.root.Close())
 	store.mu.Lock()
 	defer store.mu.Unlock()
 	if store.drain != nil && errors.Is(store.drain.Err(), context.DeadlineExceeded) && store.drainErr == nil {

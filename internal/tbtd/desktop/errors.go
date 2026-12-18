@@ -56,7 +56,7 @@ func PresentContentError(ctx context.Context, cause error, manifest *content.Man
 	if !found {
 		return ErrorPresentation{}, fmt.Errorf("unknown content diagnostic identity")
 	}
-	result.Message += " Идентификатор: " + id
+	result.Message += " Identifier: " + id
 	return result, nil
 }
 

@@ -21,6 +21,9 @@ import (
 
 func glyphInventory(ctx context.Context, filesystem fs.FS, manifest *content.Manifest, extra []string) (_ []rune, err error) {
 	defer mon.Task()(&ctx)(&err)
+	if err = ctx.Err(); err != nil {
+		return nil, err
+	}
 	set := make(map[rune]bool)
 	add := func(text string) {
 		for _, r := range text {
@@ -32,10 +35,6 @@ func glyphInventory(ctx context.Context, filesystem fs.FS, manifest *content.Man
 	for r := rune(32); r <= 126; r++ {
 		set[r] = true
 	}
-	for r := 'А'; r <= 'я'; r++ {
-		set[r] = true
-	}
-	add("Ёё«»№₽$")
 	for _, text := range extra {
 		add(text)
 	}
@@ -72,23 +71,29 @@ func glyphInventory(ctx context.Context, filesystem fs.FS, manifest *content.Man
 		return nil
 	}
 	for _, record := range manifest.Records {
-		if record.Kind == "text" {
+		if record.Kind == "text" && record.Status.Runtime() {
 			if err = readText(record.ID, record.ExportPath, record.File); err != nil {
 				return nil, err
 			}
 		}
 	}
-	for _, identity := range manifest.Campaign {
-		for _, file := range identity.SourceFiles {
-			if file != nil && file.Path == "content/data/ru-services.json" {
-				if err = readText(identity.ID, file.Path, file); err != nil {
-					return nil, err
-				}
-			}
-		}
+	names, discoverErr := content.EnglishCatalogueFiles(ctx, filesystem)
+	if discoverErr != nil && !errors.Is(discoverErr, fs.ErrNotExist) {
+		return nil, discoverErr
 	}
-	if !seen["content/data/ru-services.json"] {
-		return nil, content.ErrInvalid.New("missing service text glyph source")
+	for _, name := range names {
+		if err = ctx.Err(); err != nil {
+			return nil, err
+		}
+		data, readErr := fs.ReadFile(filesystem, name)
+		if readErr != nil {
+			return nil, assetFailure(name, readErr)
+		}
+		var value any
+		if decodeErr := json.Unmarshal(data, &value); decodeErr != nil {
+			return nil, assetFailure(name, decodeErr)
+		}
+		collect(value)
 	}
 	glyphs := make([]rune, 0, len(set))
 	for r := range set {
@@ -103,8 +108,19 @@ func (cache *Cache) loadFonts(ctx context.Context) (err error) {
 	if err = cache.check(); err != nil {
 		return err
 	}
-	for _, weight := range []string{"Regular", "SemiBold", "Bold"} {
-		id := "FONT-NOTO-" + strings.ToUpper(weight)
+	hasRegisteredFonts := false
+	for _, record := range cache.records {
+		if record.Kind == "font" {
+			hasRegisteredFonts = true
+			break
+		}
+	}
+	for _, face := range []struct{ id, weight string }{
+		{id: "FONT-NOTO-REGULAR", weight: "Regular"},
+		{id: "FONT-NOTO-SEMIBOLD", weight: "SemiBold"},
+		{id: "FONT-NOTO-BOLD", weight: "Bold"},
+	} {
+		id, weight := face.id, face.weight
 		var found *content.ManifestRecord
 		for i := range cache.records {
 			if cache.records[i].ID == id {
@@ -112,8 +128,33 @@ func (cache *Cache) loadFonts(ctx context.Context) (err error) {
 				break
 			}
 		}
-		if found == nil || found.Kind != "font" || found.LoadGroup != "shared" || !found.Final || found.Font == nil || found.Font.Family != "Noto Sans" || found.Font.Weight != weight {
-			return assetFailure(id, errors.New("required final Noto Sans face unresolved"))
+		// The two-face production bundle uses Bold for the optional emphasis
+		// slot. A separately registered SemiBold face remains independently owned.
+		if found == nil && id == "FONT-NOTO-SEMIBOLD" {
+			for i := range cache.records {
+				if cache.records[i].ID == "FONT-NOTO-BOLD" {
+					found, weight = &cache.records[i], "Bold"
+					break
+				}
+			}
+		}
+		fallback := found == nil && !hasRegisteredFonts && cache.mode == content.VerifyDevelopmentProxy
+		if !fallback {
+			if found == nil || found.Kind != "font" || found.LoadGroup != "shared" || found.Font == nil || found.Font.Family != "Noto Sans" || found.Font.Weight != weight || !found.Status.Runtime() {
+				return assetFailure(id, errors.New("required Noto Sans face unresolved"))
+			}
+			if err = found.ValidateStatus(cache.mode); err != nil {
+				return err
+			}
+		}
+		if fallback || found.Status == content.AssetProxy {
+			font, fallbackErr := cache.native.defaultFont()
+			if fallbackErr != nil {
+				return assetFailure(id, fallbackErr)
+			}
+			cache.fonts[id] = font
+			cache.loaded[id] = content.AssetProxy
+			continue
 		}
 		extension := strings.ToLower(path.Ext(found.ExportPath))
 		if extension != ".ttf" && extension != ".otf" {
@@ -134,11 +175,13 @@ func (cache *Cache) loadFonts(ctx context.Context) (err error) {
 			return assetFailure(id, loadErr)
 		}
 		cache.fonts[id] = font
+		cache.fontOwned[id] = true
+		cache.loaded[id] = found.Status
 	}
 	return nil
 }
 
-// checkFontName rejects a different face even if it happens to cover Cyrillic.
+// checkFontName rejects a different face even when its glyph coverage matches.
 func checkFontName(data []byte, weight string) error {
 	if len(data) < 12 {
 		return errors.New("missing font name table")

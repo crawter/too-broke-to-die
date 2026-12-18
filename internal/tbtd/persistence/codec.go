@@ -23,7 +23,7 @@ import (
 	"too-broke-to-die/internal/tbtd/session"
 )
 
-// Encode produces a complete schema-one revision and its exact payload digest.
+// Encode produces a complete revision in the codec's product save format.
 // It validates a private copy and never publishes or modifies the proposal.
 func (codec *Codec) Encode(ctx context.Context, revision Revision) (_ []byte, _ Revision, err error) {
 	defer mon.Task()(&ctx)(&err)
@@ -59,7 +59,7 @@ func (codec *Codec) Encode(ctx context.Context, revision Revision) (_ []byte, _ 
 	guidance := revision.Guidance
 	guidance.Tutorials = slices.Clone(guidance.Tutorials)
 	slices.Sort(guidance.Tutorials)
-	value := payload{State: state, Operation: operation{Event: revision.Operation.Event, Sequence: revision.Operation.Sequence}, Recovery: recovery{Location: plan.Location, Anchor: plan.Anchor, Mode: plan.State, SceneEntry: plan.SceneEntry}, Guidance: guidance, Metadata: revision.Metadata}
+	value := payload{State: state, Operation: operation{Event: revision.Operation.Event, Sequence: revision.Operation.Sequence}, Recovery: recovery{Location: plan.Location, Anchor: plan.Anchor}, Guidance: guidance, Metadata: revision.Metadata}
 	for _, id := range revision.Operations {
 		value.Operations = append(value.Operations, operation{Event: id.Event, Sequence: id.Sequence})
 	}
@@ -72,7 +72,7 @@ func (codec *Codec) Encode(ctx context.Context, revision Revision) (_ []byte, _ 
 		return nil, Revision{}, fmt.Errorf("encode payload: %w", err)
 	}
 	sum := sha256.Sum256(payloadBytes)
-	env := envelope{Magic: magic, Schema: SchemaVersion, CampaignID: revision.CampaignID, Revision: revision.Number, PayloadLength: uint64(len(payloadBytes)), PayloadDigest: hex.EncodeToString(sum[:]), Compatibility: revision.Compatibility, Payload: payloadBytes}
+	env := envelope{Magic: codec.format.magic, Schema: codec.format.schema, CampaignID: revision.CampaignID, Revision: revision.Number, PayloadLength: uint64(len(payloadBytes)), PayloadDigest: hex.EncodeToString(sum[:]), Compatibility: revision.Compatibility, Payload: payloadBytes}
 	encoded, err := json.Marshal(env)
 	if err != nil {
 		return nil, Revision{}, fmt.Errorf("encode envelope: %w", err)
@@ -87,6 +87,28 @@ func (codec *Codec) Encode(ctx context.Context, revision Revision) (_ []byte, _ 
 		return nil, Revision{}, err
 	}
 	return encoded, checked, nil
+}
+
+// matchesProposal compares complete revisions in the current canonical format.
+// Optional empty wire fields do not change snapshot identity; the installed
+// revision retains its original bytes and digest for acknowledgment.
+func (codec *Codec) matchesProposal(ctx context.Context, saved Revision, proposal campaign.Snapshot) (_ bool, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	candidate := saved
+	candidate.Compatibility = codec.current
+	candidate.Snapshot = proposal
+	_, checked, err := codec.Encode(ctx, candidate)
+	if err != nil {
+		return false, err
+	}
+
+	saved.Compatibility = codec.current
+	_, normalized, err := codec.Encode(ctx, saved)
+	if err != nil {
+		return false, err
+	}
+	return checked.PayloadDigest == normalized.PayloadDigest, nil
 }
 
 // Decode checks exactly one bounded revision. It never consults another slot,
@@ -108,7 +130,7 @@ func (codec *Codec) Decode(ctx context.Context, encoded []byte) (_ Revision, err
 		return fail(err)
 	}
 	// First inspect generic JSON so an unknown future schema can be identified
-	// without requiring it to have schema one's fields or payload layout.
+	// without requiring it to have the current fields or payload layout.
 	if err = checkJSON(encoded, nil); err != nil {
 		return fail(err)
 	}
@@ -118,13 +140,23 @@ func (codec *Codec) Decode(ctx context.Context, encoded []byte) (_ Revision, err
 	}
 	var headerMagic, campaignID string
 	var schema int
-	if json.Unmarshal(header["magic"], &headerMagic) != nil || json.Unmarshal(header["schema_version"], &schema) != nil || json.Unmarshal(header["campaign_id"], &campaignID) != nil || headerMagic != magic || schema < 1 || !validCampaignID(campaignID) {
+	if json.Unmarshal(header["magic"], &headerMagic) != nil || json.Unmarshal(header["schema_version"], &schema) != nil || json.Unmarshal(header["campaign_id"], &campaignID) != nil || schema < 1 || !validCampaignID(campaignID) {
 		return fail(fmt.Errorf("invalid revision header"))
 	}
 	failure.Schema, failure.CampaignID = schema, campaignID
-	if schema > SchemaVersion {
+	if headerMagic != codec.format.magic {
+		if codec.format.contentVersion != "" {
+			failure.Code = session.ContentIncompatible
+		}
+		return fail(fmt.Errorf("incompatible save product"))
+	}
+	if schema > codec.format.schema {
 		failure.Code = session.SaveTooNew
 		return fail(fmt.Errorf("unsupported schema %d", schema))
+	}
+	if schema != codec.format.schema {
+		failure.Code = session.ContentIncompatible
+		return fail(fmt.Errorf("incompatible save schema %d", schema))
 	}
 	if err = checkJSON(encoded, reflect.TypeOf(envelope{})); err != nil {
 		return fail(err)
@@ -144,6 +176,25 @@ func (codec *Codec) Decode(ctx context.Context, encoded []byte) (_ Revision, err
 	if !codec.compatible[contentIdentity(env.Compatibility)] {
 		failure.Code = session.ContentIncompatible
 		return fail(fmt.Errorf("content requires an explicit mapping"))
+	}
+	// Schema-2 development revisions can carry campaign fields whose rules
+	// are not part of this campaign. Refuse them as incompatible, not damaged:
+	// recovery must never replace such a file, even beside a valid slot.
+	var development struct {
+		State map[string]json.RawMessage `json:"state"`
+	}
+	if err = json.Unmarshal(env.Payload, &development); err != nil {
+		return fail(fmt.Errorf("invalid payload: %w", err))
+	}
+	for _, field := range []string{
+		"narratives", "encounter_events", "consequences", "emergencies",
+		"incidents", "debt_cents", "critical_items", "permit", "consent",
+		"ending", "donation_theft", "scene_entry", "scene_unit", "tableau_acknowledged",
+	} {
+		if _, exists := development.State[field]; exists {
+			failure.Code = session.ContentIncompatible
+			return fail(fmt.Errorf("unsupported schema-2 development campaign state field %q", field))
+		}
 	}
 	if err = checkJSON(env.Payload, reflect.TypeOf(payload{})); err != nil {
 		return fail(err)
@@ -169,7 +220,7 @@ func (codec *Codec) Decode(ctx context.Context, encoded []byte) (_ Revision, err
 	if err = restoreOrder(ctx, &value.State, value.Order); err != nil {
 		return fail(err)
 	}
-	// Failed work is transient; a stored failure incident remains durable.
+	// Partial attempt evidence is transient and cannot be restored as saved work.
 	for _, attempt := range value.State.Attempts {
 		if attempt.Failed != "" {
 			return fail(fmt.Errorf("transient attempt work in revision"))
@@ -192,7 +243,7 @@ func (codec *Codec) Decode(ctx context.Context, encoded []byte) (_ Revision, err
 	if err != nil {
 		return fail(err)
 	}
-	if value.Recovery != (recovery{Location: plan.Location, Anchor: plan.Anchor, Mode: plan.State, SceneEntry: plan.SceneEntry}) {
+	if value.Recovery != (recovery{Location: plan.Location, Anchor: plan.Anchor}) {
 		return fail(fmt.Errorf("recovery does not match campaign"))
 	}
 	return Revision{CampaignID: env.CampaignID, Number: env.Revision, Compatibility: env.Compatibility, Snapshot: snapshot, Operation: operationID, Operations: operations, Guidance: value.Guidance, Metadata: value.Metadata, PayloadDigest: env.PayloadDigest, PayloadLength: env.PayloadLength}, nil
@@ -288,16 +339,6 @@ func sorted[T any](ctx context.Context, items []T, less func(T, T) bool, preserv
 	return indexes
 }
 
-func occurrenceLess(left, right campaign.OccurrenceID) bool {
-	if left.CampaignID != right.CampaignID {
-		return left.CampaignID < right.CampaignID
-	}
-	if left.Sequence != right.Sequence {
-		return left.Sequence < right.Sequence
-	}
-	return left.Ordinal < right.Ordinal
-}
-
 func sortState(ctx context.Context, state *campaign.State, preserve bool) ordering {
 	defer mon.Task()(&ctx)(nil)
 	// Receipt ordinals are the authoritative certification chronology. Other
@@ -306,13 +347,8 @@ func sortState(ctx context.Context, state *campaign.State, preserve bool) orderi
 		return state.Receipts[i].Certification.Deed < state.Receipts[j].Certification.Deed
 	})
 	return ordering{
-		Consequences:    sorted(ctx, state.Consequences, func(a, b content.ConsequenceID) bool { return a < b }, true),
-		Emergencies:     sorted(ctx, state.Emergencies, func(a, b campaign.Emergency) bool { return a.ID < b.ID }, true),
-		Attempts:        sorted(ctx, state.Attempts, func(a, b campaign.Attempt) bool { return a.Deed < b.Deed }, preserve),
-		Defeated:        sorted(ctx, state.Defeated, func(a, b content.EncounterID) bool { return a < b }, preserve),
-		EncounterEvents: sorted(ctx, state.EncounterEvents, func(a, b campaign.EncounterEvent) bool { return a.Encounter < b.Encounter }, preserve),
-		Incidents:       sorted(ctx, state.Incidents, func(a, b campaign.Incident) bool { return occurrenceLess(a.ID, b.ID) }, preserve),
-		CriticalItems:   sorted(ctx, state.CriticalItems, func(a, b campaign.CriticalItemRecord) bool { return a.Item < b.Item }, preserve),
+		Attempts: sorted(ctx, state.Attempts, func(a, b campaign.Attempt) bool { return a.Deed < b.Deed }, preserve),
+		Defeated: sorted(ctx, state.Defeated, func(a, b content.EncounterID) bool { return a < b }, preserve),
 	}
 }
 
@@ -341,13 +377,11 @@ func restoreSlice[T any](ctx context.Context, items []T, indexes []int, required
 
 func restoreOrder(ctx context.Context, state *campaign.State, order ordering) (err error) {
 	defer mon.Task()(&ctx)(&err)
+	if len(order.ReservedConsequences) != 0 || len(order.ReservedEmergencies) != 0 || len(order.ReservedEncounterEvents) != 0 || len(order.ReservedIncidents) != 0 || len(order.ReservedCriticalItems) != 0 {
+		return fmt.Errorf("nonempty reserved ordering metadata")
+	}
+
 	sort.Slice(state.Receipts, func(i, j int) bool { return state.Receipts[i].Ordinal < state.Receipts[j].Ordinal })
-	if err = restoreSlice(ctx, state.Consequences, order.Consequences, true); err != nil {
-		return err
-	}
-	if err = restoreSlice(ctx, state.Emergencies, order.Emergencies, true); err != nil {
-		return err
-	}
 	required := state.LatestOperation != nil
 	if err = restoreSlice(ctx, state.Attempts, order.Attempts, required); err != nil {
 		return err
@@ -355,13 +389,7 @@ func restoreOrder(ctx context.Context, state *campaign.State, order ordering) (e
 	if err = restoreSlice(ctx, state.Defeated, order.Defeated, required); err != nil {
 		return err
 	}
-	if err = restoreSlice(ctx, state.EncounterEvents, order.EncounterEvents, required); err != nil {
-		return err
-	}
-	if err = restoreSlice(ctx, state.Incidents, order.Incidents, required); err != nil {
-		return err
-	}
-	return restoreSlice(ctx, state.CriticalItems, order.CriticalItems, required)
+	return nil
 }
 
 var rawType = reflect.TypeOf(json.RawMessage{})

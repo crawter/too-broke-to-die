@@ -25,16 +25,22 @@ import (
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
+var (
+	_ windowBoundary        = (*recordingWindow)(nil)
+	_ session.ProgressStore = (*delayedFrameStore)(nil)
+)
+
 func testConfig(t *testing.T) Config {
 	t.Helper()
 	root, err := filepath.Abs("../../..")
 	if err != nil {
 		t.Fatal(err)
 	}
-	return Config{ContentDir: root, DataDir: t.TempDir(), ProductVersion: "test", Sensitive: []string{"private-user"}, DrainBudget: 5 * time.Second}
+	return Config{ContentDir: root, DataDir: t.TempDir(), ProductVersion: "test", Sensitive: []string{"private-user"}, AssetMode: content.VerifyRelease, DrainBudget: 5 * time.Second}
 }
 
 type recordingWindow struct {
+	title    string
 	opened   int
 	closed   int
 	applied  []settings.Display
@@ -54,7 +60,8 @@ func (window *recordingWindow) record(event string) {
 	}
 }
 
-func (window *recordingWindow) Open(context.Context) error {
+func (window *recordingWindow) Open(_ context.Context, title string) error {
+	window.title = title
 	window.record("open")
 	if window.openErr != nil {
 		return window.openErr
@@ -126,6 +133,8 @@ func TestConfigValidation(t *testing.T) {
 		"empty term":  func(c *Config) { c.Sensitive = []string{""} },
 		"budget":      func(c *Config) { c.DrainBudget = 0 },
 		"long budget": func(c *Config) { c.DrainBudget = 11 * time.Second },
+		"asset mode":  func(c *Config) { c.AssetMode = "other" },
+		"empty mode":  func(c *Config) { c.AssetMode = "" },
 	} {
 		t.Run(name, func(t *testing.T) {
 			invalid := config
@@ -520,7 +529,7 @@ func (store *delayedFrameStore) Poll(ctx context.Context, id session.RequestID) 
 func TestSessionFramesRemainResponsiveDuringPendingRestore(t *testing.T) {
 	ctx := t.Context()
 	filesystem := os.DirFS(testConfig(t).ContentDir)
-	definitions, err := content.LoadCampaign(ctx, filesystem, "content/data/campaign.json", "content/data/ru-services.json")
+	definitions, texts, err := loadLevelContent(ctx, filesystem)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -528,12 +537,8 @@ func TestSessionFramesRemainResponsiveDuringPendingRestore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bays, err := content.LoadServiceBays(ctx, filesystem, "content/data/encounters/templates.json", "content/data/encounters/variants.json", definitions)
-	if err != nil {
-		t.Fatal(err)
-	}
 	store := &delayedFrameStore{}
-	service, err := session.New(ctx, owner, definitions, bays, store)
+	service, err := session.NewWithLevels(ctx, owner, definitions, store, texts)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -567,8 +572,17 @@ func TestSessionFramesRemainResponsiveDuringPendingRestore(t *testing.T) {
 		t.Fatalf("cancel unexpectedly resumed: %+v", view)
 	}
 	view = frame(session.FrameInput{Selections: []session.MenuSelection{{Action: "resume"}}})
+	if view.State != session.StateScene {
+		t.Fatalf("explicit resume did not open the queued level scene: %+v", view)
+	}
+	for range 16 {
+		if view.State != session.StateScene {
+			break
+		}
+		view = frame(session.FrameInput{Selections: []session.MenuSelection{{Action: "scene_advance"}}})
+	}
 	if view.State != session.StateActive {
-		t.Fatalf("explicit resume: %+v", view)
+		t.Fatalf("level scene did not finish: %+v", view)
 	}
 	view = frame(session.FrameInput{Elapsed: 100 * time.Millisecond, Focus: session.FocusLost, Edges: []session.ActionEdge{{Action: settings.Melee, Kind: session.Pressed}}})
 	if view.State != session.StatePause || view.World.Tick != 0 {
@@ -594,11 +608,11 @@ func TestSettingsFramesPreserveRecoveryDisplayAndWaitForSave(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	texts, err := content.LoadRussian(ctx, program.contentRoot.FS(), program.definitions)
+	texts, err := content.LoadEnglish(ctx, program.contentRoot.FS())
 	if err != nil {
 		t.Fatal(err)
 	}
-	program.ui, err = render.NewInterface(ctx, texts, program.definitions, program.sampler, program.values)
+	program.ui, err = render.NewLevelInterface(ctx, texts, program.definitions, program.sampler, program.values)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -703,11 +717,7 @@ func TestRendererClosedBeforeWindowAndCleanupErrorsCombined(t *testing.T) {
 	ctx := t.Context()
 	config := testConfig(t)
 	filesystem := os.DirFS(config.ContentDir)
-	definitions, err := content.LoadCampaign(ctx, filesystem, "content/data/campaign.json", "content/data/ru-services.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	texts, err := content.LoadRussian(ctx, filesystem, definitions)
+	definitions, texts, err := loadLevelContent(ctx, filesystem)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -715,7 +725,7 @@ func TestRendererClosedBeforeWindowAndCleanupErrorsCombined(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ui, err := render.NewInterface(ctx, texts, definitions, sampler, settings.Defaults(ctx))
+	ui, err := render.NewLevelInterface(ctx, texts, definitions, sampler, settings.Defaults(ctx))
 	if err != nil {
 		t.Fatal(err)
 	}

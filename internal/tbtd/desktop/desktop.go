@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"sync"
 	"time"
@@ -30,6 +31,15 @@ import (
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
+var (
+	_ windowBoundary       = raylibWindow{}
+	_ audioOutput          = (*audio.Mixer)(nil)
+	_ render.AssetResolver = (*content.AssetBindings)(nil)
+)
+
+// WindowTitle is the product identity used by the native window.
+const WindowTitle = "The Last Receipt"
+
 // ErrRuntimeUnavailable means the program has no initialized native renderer.
 var ErrRuntimeUnavailable = errors.New("native desktop runtime not yet wired")
 
@@ -43,13 +53,24 @@ type Program struct {
 	ownerThread      uint64
 	manifest         *content.Manifest
 	definitions      *content.Campaign
+	texts            *content.Text
 	cache            *assets.Cache
 	sampler          *input.Sampler
 	ui               *render.Interface
 	renderer         *render.Renderer
-	mixer            *audio.Mixer
+	mixer            audioOutput
+	sound            *audio.Director
+	audioFailed      bool
+	assetMode        content.VerifyMode
+	preferences      session.SettingsStore
+	settingsWork     *session.SettingsInput
+	settingsFailure  session.ErrorCode
+	desktopExit      bool
+	restoreFocus     bool
+	recoveryFocus    session.FocusChange
 	contentRoot      *os.Root
 	profileRoot      *os.Root
+	profileLock      *platform.ProfileLock
 	store            *persistence.Store
 	recorder         *diagnostics.Recorder
 	session          *session.Service
@@ -91,6 +112,18 @@ func New(ctx context.Context, config Config) (_ *Program, err error) {
 // The cache and mixer own their handles; the renderer only borrows the cache.
 func newWithNative(ctx context.Context, config Config, files filesystemBoundary, window windowBoundary) (_ *Program, err error) {
 	defer mon.Task()(&ctx)(&err)
+	return newWithAssetLoader(ctx, config, files, window, assets.NewWithMode)
+}
+
+// assetLoader is an external native-resource factory at the composition root.
+type assetLoader func(context.Context, fs.FS, *content.Manifest, assets.ThreadID, []string, content.VerifyMode) (*assets.Cache, error)
+
+func newWithAssetLoader(ctx context.Context, config Config, files filesystemBoundary, window windowBoundary, load assetLoader) (_ *Program, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if load == nil {
+		return nil, errors.New("missing asset loader")
+	}
 	program, err := newWithWindow(ctx, config, files, window)
 	if err != nil {
 		return nil, err
@@ -102,30 +135,38 @@ func newWithNative(ctx context.Context, config Config, files filesystemBoundary,
 		}
 	}()
 	filesystem := program.contentRoot.FS()
-	texts, err := content.LoadRussian(ctx, filesystem, program.definitions)
-	if err != nil {
-		return nil, err
-	}
-	program.cache, err = assets.New(ctx, filesystem, program.manifest, nativeThreadID, nil)
+	program.cache, err = load(ctx, filesystem, program.manifest, nativeThreadID, nil, config.AssetMode)
 	if err != nil {
 		return nil, err
 	}
 	values := settings.Defaults(ctx)
-	program.sampler, err = input.New(ctx, values, nativeThreadID)
+	program.sampler, err = input.NewNative(ctx, values, nativeThreadID)
 	if err != nil {
 		return nil, err
 	}
-	program.ui, err = render.NewInterface(ctx, texts, program.definitions, program.sampler, values)
+	program.ui, err = render.NewLevelInterface(ctx, program.texts, program.definitions, program.sampler, values)
 	if err != nil {
 		return nil, err
 	}
-	program.renderer, err = render.New(ctx, program.cache, nativeThreadID, program.ui)
+	bindings, err := content.NewAssetBindings(ctx, program.manifest)
 	if err != nil {
 		return nil, err
 	}
-	// AudioUnavailable may return an owned mixer as well as an error.
-	program.mixer, err = audio.New(ctx, filesystem, program.manifest, nativeThreadID, "shared")
+	program.sound, err = audio.NewDirector(ctx, filesystem, program.definitions)
 	if err != nil {
+		return nil, err
+	}
+	program.renderer, err = render.New(ctx, program.cache, nativeThreadID, program.ui, render.WithAssetResolver(bindings))
+	if err != nil {
+		return nil, err
+	}
+	if err = program.openAudio(ctx, func(ctx context.Context) (audioOutput, error) {
+		mixer, openErr := audio.NewWithMode(ctx, filesystem, program.manifest, nativeThreadID, "shared", config.AssetMode)
+		if mixer == nil {
+			return nil, openErr
+		}
+		return mixer, openErr
+	}); err != nil {
 		return nil, err
 	}
 	return program, nil
@@ -134,20 +175,20 @@ func newWithNative(ctx context.Context, config Config, files filesystemBoundary,
 // windowBoundary is the operating-system window boundary. Its owner calls all
 // methods on the locked initial thread. Open must clean up on failure.
 type windowBoundary interface {
-	Open(context.Context) error
+	Open(context.Context, string) error
 	Apply(context.Context, settings.Display) error
 	Close(context.Context) error
 }
 
 type raylibWindow struct{}
 
-func (raylibWindow) Open(ctx context.Context) (err error) {
+func (raylibWindow) Open(ctx context.Context, title string) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	if err = ctx.Err(); err != nil {
 		return err
 	}
-	rl.SetConfigFlags(rl.FlagWindowResizable | rl.FlagWindowHighdpi | rl.FlagVsyncHint)
-	rl.InitWindow(1280, 720, "TOO BROKE TO DIE")
+	rl.SetConfigFlags(rl.FlagWindowResizable | rl.FlagWindowHighdpi | rl.FlagVsyncHint | rl.FlagWindowAlwaysRun)
+	rl.InitWindow(1280, 720, title)
 	if !rl.IsWindowReady() {
 		return session.GraphicsUnavailable
 	}
@@ -211,7 +252,7 @@ func newWithWindow(ctx context.Context, config Config, files filesystemBoundary,
 			err = errs.Combine(err, program.Close())
 		}
 	}()
-	if err = window.Open(ctx); err != nil {
+	if err = window.Open(ctx, WindowTitle); err != nil {
 		return nil, fmt.Errorf("open window: %w", err)
 	}
 	program.window = window
@@ -234,7 +275,7 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 	if err = config.Validate(ctx); err != nil {
 		return nil, err
 	}
-	program := &Program{windowed: config.Windowed, reset: config.ResetSettings, closeRoot: files.close}
+	program := &Program{windowed: config.Windowed, reset: config.ResetSettings, closeRoot: files.close, assetMode: config.AssetMode}
 	defer func() {
 		if err != nil {
 			err = errs.Combine(err, program.Close())
@@ -249,8 +290,15 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 	}
 	filesystem := program.contentRoot.FS()
 	manifest, err := content.GenerateManifest(ctx, filesystem)
+	if errors.Is(err, content.ErrSourceOmitted) {
+		var committedBytes []byte
+		committedBytes, err = fs.ReadFile(filesystem, "content/manifest.json")
+		if err == nil {
+			manifest, err = content.LoadInstalledManifest(ctx, filesystem, committedBytes, config.AssetMode)
+		}
+	}
 	if err != nil {
-		return nil, fmt.Errorf("load content inventory: %w", err)
+		return nil, err
 	}
 	manifestBytes, err := content.ManifestBytes(ctx, manifest)
 	if err != nil {
@@ -258,22 +306,18 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 	}
 	digest := sha256.Sum256(manifestBytes)
 	manifestDigest := hex.EncodeToString(digest[:])
-	definitions, err := content.LoadCampaign(ctx, filesystem, "content/data/campaign.json", "content/data/ru-services.json")
+	definitions, texts, err := loadLevelContent(ctx, filesystem)
 	if err != nil {
 		return nil, err
 	}
-	program.manifest, program.definitions = manifest, definitions
-	bays, err := content.LoadServiceBays(ctx, filesystem, "content/data/encounters/templates.json", "content/data/encounters/variants.json", definitions)
-	if err != nil {
-		return nil, err
-	}
+	program.manifest, program.definitions, program.texts = manifest, definitions, texts
 	owner, err := campaign.New(ctx, definitions)
 	if err != nil {
 		return nil, err
 	}
-	codec, err := persistence.NewCodec(ctx, owner, definitions, persistence.Compatibility{
+	codec, err := persistence.NewLevelCodec(ctx, owner, definitions, persistence.Compatibility{
 		ProductVersion: config.ProductVersion,
-		ContentVersion: manifest.ContentVersion,
+		ContentVersion: content.ProductContentVersion,
 		ManifestDigest: manifestDigest,
 	}, nil)
 	if err != nil {
@@ -293,6 +337,13 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 	if err != nil {
 		return nil, fmt.Errorf("open profile: %w", errors.Join(session.StorageDenied, err))
 	}
+	// The program owns exclusivity beyond the worker's drain, through native
+	// cleanup. A stopped store must not allow a second desktop to take over.
+	program.profileLock, err = program.store.TakeProfileLock(ctx)
+	if err != nil {
+		return nil, err
+	}
+	program.preferences = program.store.Settings()
 	program.profileRoot, err = files.open(config.DataDir)
 	if err != nil {
 		return nil, fmt.Errorf("open diagnostics root: %w", err)
@@ -309,7 +360,7 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 	if err != nil {
 		return nil, fmt.Errorf("open diagnostics: %w", err)
 	}
-	program.session, err = session.New(ctx, owner, definitions, bays, program.store)
+	program.session, err = session.NewWithLevels(ctx, owner, definitions, program.store, texts)
 	if err != nil {
 		return nil, err
 	}
@@ -341,7 +392,12 @@ func (program *Program) Run(ctx context.Context) (err error) {
 	defer close(runDone)
 	defer cancelLoop()
 
-	loopErr := program.loadSettings(loopCtx, done)
+	var loopErr error
+	if program.renderer == nil {
+		loopErr = program.loadSettings(loopCtx, done)
+	} else {
+		loopErr = program.beginSettings(loopCtx)
+	}
 	if loopErr == nil && program.window != nil {
 		loopErr = program.window.Apply(loopCtx, program.values.Display)
 	}
@@ -364,10 +420,25 @@ func (program *Program) Run(ctx context.Context) (err error) {
 // published by this adapter.
 func (program *Program) runFrames(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
+
+	font, err := program.cache.Font(ctx, "FONT-NOTO-REGULAR")
+	if err != nil {
+		return err
+	}
+	status, err := program.cache.Status(ctx, "FONT-NOTO-REGULAR")
+	if err != nil {
+		return err
+	}
+	return program.runFramesWith(ctx, &raylibFrames{program: program, font: font, fontStatus: status})
+}
+
+func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	var view session.FrameView
-	var haveView, closeSeen bool
+	var haveView bool
 	var viewport input.Viewport
-	group := "shared"
+	group, audioGroup := "shared", "shared"
 	last := time.Now()
 	targetFPS := int32(60)
 	for {
@@ -377,11 +448,12 @@ func (program *Program) runFrames(ctx context.Context) (err error) {
 		started := time.Now()
 		elapsed := started.Sub(last)
 		last = started
-		rl.PollInputEvents()
-		closeNow := rl.WindowShouldClose()
-		closeRequest := closeNow && !closeSeen
-		closeSeen = closeNow
-		width, height := rl.GetScreenWidth(), rl.GetScreenHeight()
+		screen, screenErr := native.Screen(ctx)
+		if screenErr != nil {
+			return screenErr
+		}
+		closeRequest := screen.close
+		width, height := screen.width, screen.height
 		if width <= 0 || height <= 0 {
 			return session.GraphicsUnavailable
 		}
@@ -400,27 +472,21 @@ func (program *Program) runFrames(ctx context.Context) (err error) {
 				}
 			}
 		}
-		command, sampleErr := program.sampler.Sample(ctx, input.Frame{Elapsed: elapsed, View: geometry, ThrowOrigin: origin, Facing: facing, CloseRequested: closeRequest})
+		command, sampleErr := native.Sample(ctx, input.Frame{Elapsed: elapsed, View: geometry, ThrowOrigin: origin, Facing: facing, CloseRequested: closeRequest})
 		if sampleErr != nil {
 			return sampleErr
 		}
 		if haveView {
-			font, fontErr := program.cache.Font(ctx, "FONT-NOTO-REGULAR")
-			if fontErr != nil {
-				return fontErr
-			}
 			pointer, valid := program.sampler.Pointer()
 			if !valid {
 				pointer = input.Point{X: -1, Y: -1}
 			}
-			command, err = program.ui.Navigate(ctx, view, command, pointer, func(text string, size float64) float64 {
-				return float64(rl.MeasureTextEx(font, text, float32(size), 1).X)
-			})
+			command, err = program.ui.Navigate(ctx, view, command, pointer, native.Measure)
 			if err != nil {
 				return err
 			}
 		}
-		if closeRequest && (!haveView || view.Data(ctx).State == session.StateTitle) {
+		if closeRequest && !program.recovering() && (!haveView || view.Data(ctx).State == session.StateTitle) {
 			frame := command.Data(ctx)
 			frame.Selections = []session.MenuSelection{{Action: "exit_game"}}
 			command, err = session.NewFrameCommand(ctx, frame)
@@ -428,51 +494,57 @@ func (program *Program) runFrames(ctx context.Context) (err error) {
 				return err
 			}
 		}
-		view, err = program.session.HandleFrame(ctx, command)
+		view, err = program.handleFrame(ctx, command)
 		if err != nil {
 			return err
 		}
 		haveView = true
 		data := view.Data(ctx)
-		if err = program.updateSettings(ctx, data); err != nil {
-			return err
-		}
-		if data.ExitRequested {
+		if data.ExitRequested || program.desktopExit {
 			return nil
 		}
-		nextGroup := string(data.World.Location)
-		if data.Scene.Ending != "" || data.State == session.StateEnd {
-			nextGroup = "ending"
-		}
-		if nextGroup == "" {
-			nextGroup = "shared"
+		nextGroup, groupErr := program.levelLoadGroup(ctx, data.World.Location)
+		if groupErr != nil {
+			return groupErr
 		}
 		if nextGroup != group {
-			if err = program.cache.LoadLocation(ctx, nextGroup); err != nil {
-				return err
-			}
-			audioGroup := map[string]string{"shared": "shared", "ending": "ending", "LOC-HOS": "location-hos", "LOC-CHU": "location-chu", "LOC-MIN": "location-min", "LOC-INS": "location-ins"}[nextGroup]
-			if err = program.mixer.LoadGroup(ctx, audioGroup); err != nil {
+			if err = native.LoadLevel(ctx, data.World.Location); err != nil {
 				return err
 			}
 			group = nextGroup
 		}
-		focused := rl.IsWindowFocused() && !rl.IsWindowMinimized() && !rl.IsWindowHidden()
-		if err = program.mixer.Update(ctx, view, audio.Frame{Elapsed: elapsed, Focused: focused, Dialogue: data.State == session.StateScene, Settings: program.values.Audio}); err != nil {
+		if nextGroup != audioGroup && program.mixer != nil && !program.audioFailed {
+			if err = program.audioResult(ctx, program.mixer.LoadGroup(ctx, nextGroup)); err != nil {
+				return err
+			}
+			if !program.audioFailed {
+				audioGroup = nextGroup
+			}
+		}
+		focused := screen.focused && !screen.hidden
+		var cues []session.SemanticEvent
+		if program.sound != nil {
+			var captions []session.TextView
+			cues, captions, err = program.sound.Advance(ctx, view, elapsed, focused && !program.recovering())
+			if err != nil {
+				return err
+			}
+			if err = program.ui.SetSoundCaptions(ctx, captions); err != nil {
+				return err
+			}
+		}
+		if err = program.updateAudio(ctx, view, audio.Frame{Elapsed: elapsed, Focused: focused, Dialogue: data.State == session.StateScene, Settings: program.values.Audio, Cues: cues}); err != nil {
 			return err
 		}
 		fps := int32(60)
-		if rl.IsWindowMinimized() || rl.IsWindowHidden() {
+		if screen.hidden {
 			fps = 15
 		}
 		if fps != targetFPS {
-			rl.SetTargetFPS(fps)
+			native.SetFPS(fps)
 			targetFPS = fps
 		}
-		rl.BeginDrawing()
-		rl.ClearBackground(rl.Black)
-		viewport, err = program.renderer.Draw(ctx, view, width, height, elapsed, program.values.Accessibility)
-		rl.EndDrawing()
+		viewport, err = native.Draw(ctx, view, width, height, elapsed, program.values.Accessibility)
 		if err != nil {
 			return err
 		}
@@ -482,73 +554,6 @@ func (program *Program) runFrames(ctx context.Context) (err error) {
 			}
 		}
 	}
-}
-
-// updateSettings keeps player preferences separate from campaign commits. A
-// recovery display override is applied in memory, never written to the store.
-func (program *Program) updateSettings(ctx context.Context, view session.FrameViewData) (err error) {
-	defer mon.Task()(&ctx)(&err)
-	if draft, ok := program.ui.TakeSettingsDraft(ctx); ok {
-		if program.windowed {
-			draft.Display = program.savedDisplay
-		}
-		program.settingsDraft = &draft
-	}
-	store := program.store.Settings()
-	if program.settingsPending != "" {
-		result, pollErr := store.Poll(ctx, program.settingsPending)
-		if pollErr != nil {
-			return pollErr
-		}
-		data := result.Data(ctx)
-		if data.Status != session.StoragePending {
-			program.settingsPending = ""
-			if data.Status != session.StorageSucceeded {
-				if data.Code == "" {
-					return session.Internal
-				}
-				return data.Code
-			}
-			program.savedDisplay = data.Values.Display
-			values := data.Values
-			if program.windowed {
-				values.Display = settings.Display{Mode: settings.Windowed, Width: 1280, Height: 720, VSync: values.Display.VSync}
-			}
-			if values.Display != program.values.Display {
-				if err = program.window.Apply(ctx, values.Display); err != nil {
-					return err
-				}
-			}
-			if err = program.sampler.SetBindings(ctx, values); err != nil {
-				return err
-			}
-			if err = program.ui.SetSettings(ctx, values); err != nil {
-				return err
-			}
-			if err = program.ui.NotifySettingsResult(ctx, result); err != nil {
-				return err
-			}
-			program.values = values
-		}
-	}
-	if program.settingsPending != "" || program.settingsDraft == nil || view.Save == session.SavePending {
-		return nil
-	}
-	if program.settingsSequence == ^uint64(0) {
-		return session.Internal
-	}
-	program.settingsSequence++
-	id := session.RequestID(fmt.Sprintf("desktop-settings-%d", program.settingsSequence))
-	request, err := session.NewSettingsRequest(ctx, session.SettingsInput{ID: id, Kind: session.SaveSettings, Values: *program.settingsDraft})
-	if err != nil {
-		return err
-	}
-	if err = store.Submit(ctx, request); err != nil {
-		return err
-	}
-	program.settingsDraft = nil
-	program.settingsPending = id
-	return nil
 }
 
 // ShutdownStarted is closed before the program waits for owned work to drain.
@@ -721,9 +726,6 @@ func (program *Program) close(ctx context.Context) (err error) {
 			failures = append(failures, program.writerErr)
 			program.mu.Unlock()
 		}
-		if program.store != nil {
-			failures = append(failures, program.store.Close())
-		}
 		if program.mixer != nil {
 			failures = append(failures, program.mixer.Close(ctx))
 		}
@@ -733,11 +735,22 @@ func (program *Program) close(ctx context.Context) (err error) {
 		if program.cache != nil {
 			failures = append(failures, program.cache.Close(ctx))
 		}
+		if program.sampler != nil {
+			failures = append(failures, program.sampler.Close(ctx))
+		}
 		if program.window != nil {
 			failures = append(failures, program.window.Close(ctx))
 		}
+		// The joined writer has drained, but the exclusive profile remains
+		// owned until every native handle has been released.
+		if program.store != nil {
+			failures = append(failures, program.store.Close())
+		}
 		if program.recorder != nil {
 			failures = append(failures, program.recorder.Close())
+		}
+		if program.profileLock != nil {
+			failures = append(failures, program.profileLock.Close())
 		}
 		closeRoot := program.closeRoot
 		if closeRoot == nil {

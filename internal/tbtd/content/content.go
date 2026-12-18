@@ -29,73 +29,104 @@ var (
 	ErrInvalid = errs.Class("content invalid")
 	// ErrMissingReference identifies an unresolved authored content identity.
 	ErrMissingReference = errors.New("missing content reference")
+	// ErrSourceOmitted identifies an absent editable visual canvas. Source-tree
+	// generation and verification still require that canvas.
+	ErrSourceOmitted = errors.New("editable visual source is omitted")
 )
 
 const maxDocumentBytes = 8 << 20
 
-// Load reads one UTF-8 JSON document from the supplied read-only filesystem.
-// The path is only a source location; it never forms a gameplay identity.
-func Load(ctx context.Context, filesystem fs.FS, name string, mode Mode) (_ *Catalogue, err error) {
+type jsonNullPolicy uint8
+
+const (
+	rejectJSONNull jsonNullPolicy = iota
+	allowJSONNil
+)
+
+// LoadCompleteCampaign loads the shipped campaign and English catalogue. Partial
+// installations remain available through LoadLevels for isolated authoring, but
+// cannot pass this startup and packaging boundary.
+func LoadCompleteCampaign(ctx context.Context, filesystem fs.FS) (_ *Campaign, _ *Text, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	set, err := LoadLevels(ctx, filesystem)
+	if err != nil {
+		return nil, nil, err
+	}
+	text, err := LoadEnglish(ctx, filesystem)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err = set.Validate(Complete, text); err != nil {
+		return nil, nil, err
+	}
+	if err = text.ValidateSharedKeys(ctx); err != nil {
+		return nil, nil, err
+	}
+	if err = text.ValidateLevelKeys(ctx, set); err != nil {
+		return nil, nil, err
+	}
+	definitions, err := NewLevelCampaign(ctx, set)
+	if err != nil {
+		return nil, nil, err
+	}
+	return definitions, text, nil
+}
+
+// readCampaignDocument checks exact spelling and duplicate fields while allowing
+// omitted delivery metadata. Required level fields use readLevelDocument.
+func readCampaignDocument(ctx context.Context, filesystem fs.FS, name string, target any) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	if filesystem == nil || !fs.ValidPath(name) {
-		return nil, ErrInvalid.New("invalid content filesystem or path %q", name)
+		return ErrInvalid.New("invalid content filesystem or path %q", name)
 	}
 	if err = ctx.Err(); err != nil {
-		return nil, err
+		return err
 	}
 	file, err := filesystem.Open(name)
 	if err != nil {
-		return nil, Error.Wrap(fmt.Errorf("open content %q: %w", name, err))
+		return Error.Wrap(fmt.Errorf("open %q: %w", name, err))
 	}
 	data, readErr := io.ReadAll(io.LimitReader(file, maxDocumentBytes+1))
 	closeErr := file.Close()
 	if readErr != nil || closeErr != nil {
-		return nil, Error.Wrap(fmt.Errorf("read content %q: %w", name, errs.Combine(readErr, closeErr)))
+		return Error.Wrap(fmt.Errorf("read or close %q: %w", name, errors.Join(readErr, closeErr)))
 	}
-	if len(data) > maxDocumentBytes {
-		return nil, ErrInvalid.New("%s: content exceeds %d bytes", name, maxDocumentBytes)
-	}
-	if !utf8.Valid(data) {
-		return nil, ErrInvalid.New("%s: invalid UTF-8", name)
-	}
-	if err = checkJSON(ctx, data); err != nil {
-		return nil, ErrInvalid.Wrap(fmt.Errorf("%s: %w", name, err))
-	}
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.DisallowUnknownFields()
-	var definitions Definitions
-	if err = decoder.Decode(&definitions); err != nil {
-		return nil, ErrInvalid.Wrap(fmt.Errorf("%s: invalid definitions: %w", name, err))
-	}
-	return Validate(ctx, definitions, mode)
+
+	return decodeDocument(ctx, data, name, target, rejectJSONNull)
 }
 
-// checkJSON checks exact field spelling and duplicate object keys at every depth.
-// Reflection is limited to the authored DTO schema; no runtime domain decisions
-// or unchecked conversion depend on it.
-func checkJSON(ctx context.Context, data []byte) (err error) {
+func decodeDocument(ctx context.Context, data []byte, name string, target any, nullPolicy jsonNullPolicy) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	if err := checkSurrogates(data); err != nil {
+	if err = ctx.Err(); err != nil {
 		return err
+	}
+	if len(data) > maxDocumentBytes || !utf8.Valid(data) {
+		return ErrInvalid.New("%s: invalid UTF-8 or oversized document", name)
+	}
+	if err = checkSurrogates(data); err != nil {
+		return ErrInvalid.Wrap(fmt.Errorf("%s: %w", name, err))
 	}
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.UseNumber()
-	if err := checkValue(decoder, reflect.TypeOf(Definitions{}), "$", 0); err != nil {
-		return err
+	if err = checkJSONValue(decoder, reflect.TypeOf(target).Elem(), "$", 0, nullPolicy); err != nil {
+		return ErrInvalid.Wrap(fmt.Errorf("%s: %w", name, err))
 	}
-	if _, err := decoder.Token(); err != io.EOF {
-		if err == nil {
-			return fmt.Errorf("trailing JSON value")
-		}
-		return fmt.Errorf("trailing input: %w", err)
+	if _, err = decoder.Token(); err != io.EOF {
+		return ErrInvalid.New("%s: trailing or malformed JSON", name)
+	}
+	decoder = json.NewDecoder(bytes.NewReader(data))
+	decoder.DisallowUnknownFields()
+	if err = decoder.Decode(target); err != nil {
+		return ErrInvalid.Wrap(fmt.Errorf("%s: %w", name, err))
 	}
 	return nil
 }
 
 // checkSurrogates prevents encoding/json from silently replacing malformed
-// UTF-16 escape sequences with U+FFFD. Other syntax is checked by the decoder.
+// UTF-16 escape sequences with U+FFFD. The decoder checks other syntax.
 func checkSurrogates(data []byte) error {
 	inString := false
 	for i := 0; i < len(data); i++ {
@@ -159,20 +190,32 @@ func hexCodeUnit(data []byte) (uint16, bool) {
 	return value, true
 }
 
-func checkValue(decoder *json.Decoder, schema reflect.Type, path string, depth int) error {
+// checkJSONValue walks exact field names and collection lengths. The enclosing
+// reader measures this per-token helper; the typed decoder checks scalars.
+func checkJSONValue(decoder *json.Decoder, schema reflect.Type, path string, depth int, nullPolicy jsonNullPolicy) error {
 	if depth > 64 {
 		return fmt.Errorf("%s: nesting too deep", path)
+	}
+	nilCapable := schema.Kind() == reflect.Pointer || schema.Kind() == reflect.Slice
+	for schema.Kind() == reflect.Pointer {
+		schema = schema.Elem()
 	}
 	token, err := decoder.Token()
 	if err != nil {
 		return fmt.Errorf("%s: %w", path, err)
 	}
 	if token == nil {
+		if nullPolicy == allowJSONNil && nilCapable {
+			return nil
+		}
 		return fmt.Errorf("%s: null is not an authored value", path)
 	}
 	delimiter, ok := token.(json.Delim)
 	if !ok {
-		return nil // The typed decoder checks scalar types.
+		if schema.Kind() == reflect.Struct || schema.Kind() == reflect.Slice || schema.Kind() == reflect.Array {
+			return fmt.Errorf("%s: expected structured value", path)
+		}
+		return nil
 	}
 	switch delimiter {
 	case '{':
@@ -182,7 +225,14 @@ func checkValue(decoder *json.Decoder, schema reflect.Type, path string, depth i
 		fields := make(map[string]reflect.Type, schema.NumField())
 		for i := 0; i < schema.NumField(); i++ {
 			field := schema.Field(i)
-			fields[strings.Split(field.Tag.Get("json"), ",")[0]] = field.Type
+			name := strings.Split(field.Tag.Get("json"), ",")[0]
+			if !field.IsExported() || name == "-" {
+				continue
+			}
+			if name == "" {
+				name = field.Name
+			}
+			fields[name] = field.Type
 		}
 		seen := make(map[string]bool)
 		for decoder.More() {
@@ -202,20 +252,25 @@ func checkValue(decoder *json.Decoder, schema reflect.Type, path string, depth i
 			if !exists {
 				return fmt.Errorf("%s: unknown field %q", path, key)
 			}
-			if err := checkValue(decoder, fieldType, path+"."+key, depth+1); err != nil {
+			if err := checkJSONValue(decoder, fieldType, path+"."+key, depth+1, nullPolicy); err != nil {
 				return err
 			}
 		}
 		_, err = decoder.Token()
 		return err
 	case '[':
-		if schema.Kind() != reflect.Slice {
+		if schema.Kind() != reflect.Slice && schema.Kind() != reflect.Array {
 			return fmt.Errorf("%s: unexpected array", path)
 		}
-		for index := 0; decoder.More(); index++ {
-			if err := checkValue(decoder, schema.Elem(), fmt.Sprintf("%s[%d]", path, index), depth+1); err != nil {
+		count := 0
+		for decoder.More() {
+			if err := checkJSONValue(decoder, schema.Elem(), fmt.Sprintf("%s[%d]", path, count), depth+1, nullPolicy); err != nil {
 				return err
 			}
+			count++
+		}
+		if schema.Kind() == reflect.Array && count != schema.Len() {
+			return fmt.Errorf("%s: expected %d elements, got %d", path, schema.Len(), count)
 		}
 		_, err = decoder.Token()
 		return err

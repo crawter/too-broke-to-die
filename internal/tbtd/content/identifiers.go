@@ -8,10 +8,10 @@ import (
 	"strings"
 )
 
-// LocationID identifies a campaign location independently of its display name.
+// LocationID identifies a campaign level independently of its display name.
 type LocationID string
 
-// EncounterID identifies an authored encounter independently of its filename.
+// EncounterID identifies an authored section or boss.
 type EncounterID string
 
 // ObjectID identifies an authored interactive object or actor.
@@ -20,40 +20,47 @@ type ObjectID string
 // AnchorID identifies a named recovery point.
 type AnchorID string
 
-// NarrativeID identifies a durable story milestone.
-type NarrativeID string
-
-// DeedID identifies one non-repeatable credit source.
+// DeedID identifies one non-repeatable task receipt.
 type DeedID string
 
-// ConsequenceID identifies the aftermath associated with a deed.
-type ConsequenceID string
-
-// EmergencyID identifies a shared batch emergency.
-type EmergencyID string
-
-// EndingID identifies a canonical ending stage.
+// EndingID identifies the sealed campaign ending.
 type EndingID string
 
-// GateID identifies a campaign access or progression gate.
+// GateID identifies an authored route gate.
 type GateID string
 
 // PresentationID identifies a presentation resource independently of its path.
 type PresentationID string
 
+// ObservationID identifies replay-safe recorded evidence.
+type ObservationID string
+
+// CheckpointID identifies durable progress between levels.
+type CheckpointID string
+
+// EvidenceID identifies one ordered clue in the campaign.
+type EvidenceID string
+
+// PrerequisiteID is interpreted only together with its PrerequisiteKind.
+type PrerequisiteID string
+
+// LoadGroupID identifies shared assets or one level's asset group.
+type LoadGroupID string
+
 var (
-	identifierPattern = regexp.MustCompile(`^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$`)
-	deedPattern       = regexp.MustCompile(`^D-(HOS|CHU|MIN|INS)-(END|(SUP|RES|UTL|PRV)-0[1-6])$`)
-	locationPattern   = regexp.MustCompile(`^LOC-(HOS|CHU|MIN|INS)$`)
-	encounterPattern  = regexp.MustCompile(`^ENC-((HOS|CHU|MIN|INS)-0[1-5]|PRO-0[1-3])$`)
-	anchorPattern     = regexp.MustCompile(`^ANC-((HOS|CHU|MIN|INS)-(0[1-5]|OUT)|PRO-0[1-3]|MIN-PERMIT|END-(DEATH|HELL|CEREMONY|TABLEAU))$`)
-	narrativePattern  = regexp.MustCompile(`^NAR-(0[1-9]|1[0-2])$`)
-	emergencyPattern  = regexp.MustCompile(`^EM-(HOS|CHU|MIN|INS)-(SUP|RES|UTL|PRV)$`)
-	endingPattern     = regexp.MustCompile(`^END-(REVIEW|CONSENT|DEATH|HELL|CEREMONY|TABLEAU)$`)
-	gatePattern       = regexp.MustCompile(`^G-((HOS|CHU|MIN|INS)-IN|INS-FINAL|PERMIT|DEATH)$`)
+	identifierPattern         = regexp.MustCompile(`^[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+$`)
+	campaignIdentifierPattern = regexp.MustCompile(`^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$`)
 )
 
+// ValidCampaignID reports lowercase authored identity syntax, not membership.
+func ValidCampaignID(id string) bool {
+	return len(id) <= 160 && campaignIdentifierPattern.MatchString(id)
+}
+
 func validID(id, prefix string) bool {
+	if prefix == "OBJ" || prefix == "CON" {
+		return ValidCampaignID(id)
+	}
 	return len(id) <= 160 && strings.HasPrefix(id, prefix+"-") && identifierPattern.MatchString(id)
 }
 

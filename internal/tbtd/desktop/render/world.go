@@ -6,7 +6,6 @@ package render
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/session"
@@ -17,21 +16,27 @@ type layer uint8
 const (
 	layerBackground layer = iota
 	layerTerrain
+	layerStatic
+	layerInteractive
 	layerActor
+	layerLoose
 	layerEffects
 	layerEssential
+	layerUI
 )
 
 type drawItem struct {
-	layer  layer
-	asset  content.PresentationID
-	entity string
-	state  string
-	shape  markerShape
-	label  string
-	bounds session.WorldRect
-	point  session.Point
-	path   []session.Point
+	layer    layer
+	asset    content.PresentationID
+	entity   string
+	state    string
+	shape    markerShape
+	label    string
+	bounds   session.WorldRect
+	point    session.Point
+	path     []session.Point
+	progress float64
+	pulse    bool
 }
 
 // validateScenery requires explicit placement for every background export.
@@ -76,13 +81,7 @@ func planWorld(ctx context.Context, data session.FrameViewData) (_ []drawItem, e
 		switch entity.Kind {
 		case "player":
 			asset = playerClip(data.Player)
-		case "enemy":
-			state := strings.ToUpper(entity.State)
-			if state == "DEFEATED" {
-				state = "DEFEAT"
-			}
-			asset = content.PresentationID("AN-EN-" + strings.TrimPrefix(string(entity.Asset), "ART-EN-") + "-" + state)
-		case "object", "rescue", "boss", "projectile", "limb":
+		case "enemy", "object", "rescue", "boss", "projectile", "limb":
 			if entity.Asset == "" {
 				return nil, content.ErrInvalid.New("%s: missing %s asset binding (%s)", entity.ID, entity.Kind, entity.Variant)
 			}

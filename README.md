@@ -1,17 +1,75 @@
-# too-broke-to-die
+# The Last Receipt
 
-TOO BROKE TO DIE is planned as a complete, offline, single-player Go/raylib desktop game for Linux x86-64, with Russian player-facing text. The attached `too-broke-to-die-pdd-linux.md` is the requirements authority subject to the revised Linux-only scope; these records summarize it, not replace it. Implementation from `main` has been authorized, but no game implementation or qualification is established by this baseline. A vertical slice is not the finished game.
+An English, offline single-player industrial-noir game for Linux x86-64.
+Play Sol Varga through ten levels in Marrow Bay: practical paid work, removable
+grafts, seven ordinary receipts, two encounters and one fixed ending. Progress
+becomes durable only when its save is acknowledged.
 
-- [Requirements](docs/requirements.md): full-game scope and PDD traceability.
-- [Phases](docs/phases.md): ordered dependencies, exits, and progress.
-- [Production dependencies](docs/production-dependencies.md): final media, rights, and open risks.
-- [Verification](docs/verification.md): evidence statuses, scenarios, and qualification boundaries.
+Final generated images, their integration, real cue audio and the Noto Sans
+bundle remain outstanding. Development proxies do not complete that work.
+Release packaging fails closed until required exports and rights evidence pass.
+Native and human qualification are not established by scripted session tests.
 
-This documentation-only bootstrap uses `git diff --check`; the dependent source-gates change will introduce the full display-free Linux `scripts/check.sh` gate. Manual desktop and device qualification does not gate implementation changes. Publication, release, signing, storefront submission, and spending on external providers are outside this task.
+## Play an extracted package
+
+Keep the executable beside its content directory. From the extracted directory:
+
+```sh
+./launch.sh
+./launch.sh -windowed
+```
+
+No game account, backend, telemetry requirement, Steam client or network connection
+is required to play. A local writable profile and a working Linux graphics/audio
+stack are needed. The minimum supported window is 1280×720. Development packages
+have a `-proxy` archive suffix and show the persistent **DEV PROXY ART** label;
+missing audio is silent and missing Noto Sans uses the built-in development font.
+Linux x86-64 is the only distribution target. Other operating systems,
+architectures and non-GLFW backends are not qualified release targets. When native
+ordered-event attachment is unavailable, input uses per-frame polling; a tap
+wholly between polls cannot be reconstructed. That fallback is not target approval.
+
+Default keyboard/mouse controls: A/D or arrows move; Space jumps; Down plus jump
+drops through; Shift evades; mouse aims; left click strikes; right click throws;
+Q or wheel selects payload; 1–4 select a socket; hold R removes a graft; hold F
+regenerates; hold E interacts, replaces a nearby graft or refills at a chest.
+Tab opens the ledger; Escape pauses. Read Controls in the menu for controller
+bindings and remapping. Settings include captions, mixer levels and reduced
+flash, shake and motion. Captions are on by default; clues do not require sound.
+
+Accept work at its terminal, perform the objective, certify, and wait for the
+saved state. Pending or failed saves are not receipts. Reset or abandon a failed
+attempt through its normal controls. Unsaved graft proof on a bound holder
+cannot be regenerated: save it first. Inspect evidence from safety and reread it
+in the ledger. Restarting a level is distinct from restarting the campaign.
+
+## Build from source
+
+Use Go 1.26.0 and a native Linux x86-64 C toolchain. On Debian-family build hosts,
+the native development dependencies are build-essential, pkg-config,
+libgl1-mesa-dev, libxi-dev, libxcursor-dev, libxrandr-dev, libxinerama-dev,
+libwayland-dev and libxkbcommon-dev. Populate the module cache before an offline
+build (`go mod download` is an explicitly networked preparation step).
+
+```sh
+go run ./cmd/tbtdcontent generate
+go run ./cmd/tbtdcontent verify -mode development-proxy
+./scripts/package.sh --mode development-proxy --output /tmp/receipt-packages
+```
+
+`generate` alone writes the manifest; verification and packaging never repair it.
+The default package mode is `release`, not proxy. `PACKAGE_MODE` supplies a default
+that `--mode` overrides. See `docs/release.md` for reproducibility, licences,
+profile recovery, final-media handoffs and checks. See `docs/steam.md` for the
+credential-free Steam templates; no upload is included.
+
+Design targets, not measurements: **USD 4** and **45–75 minutes** for a first clear,
+including reading and ordinary retries. Human duration and reference-hardware
+performance remain unverified.
 
 ## Source headers
 
-Each new Go file must begin with the repository-defined header:
+Each new non-generated Go source file begins with:
 
 ```go
 // Copyright (C) 2026 crawter

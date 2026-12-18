@@ -6,12 +6,10 @@ package simulation
 import (
 	"context"
 	"math"
-	"os"
 	"reflect"
 	"slices"
 	"testing"
 
-	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
 )
 
@@ -155,7 +153,7 @@ func platformWorld(t *testing.T, crusher bool, wall bool) *World {
 	}
 	grid := gridFixture(t, terrain...)
 	state := State{
-		Encounter: "ENC-HOS-01", HasPlayer: true,
+		Encounter: "quay-dock", HasPlayer: true,
 		Player:    Body{ID: "player", Bounds: Rect{X: 2, Y: 2, Width: 2, Height: 2}, Support: "platform"},
 		Platforms: []Platform{{Collider: Collider{ID: "platform", Kind: Solid, Bounds: Rect{Width: 10, Height: 2}}, Velocity: Vector{X: 240}, Crusher: crusher}},
 	}
@@ -245,7 +243,7 @@ func TestTickSharesContactBudgetAcrossPlatformsAndActor(t *testing.T) {
 	ctx := context.Background()
 	for _, move := range []bool{false, true} {
 		grid := gridFixture(t, Collider{ID: "wall", Kind: Solid, Bounds: Rect{X: 5, Y: -1, Width: 1, Height: 10}})
-		state := State{Encounter: "ENC-HOS-01", HasPlayer: true}
+		state := State{Encounter: "quay-dock", HasPlayer: true}
 		state.Player = Body{ID: "player", Bounds: Rect{X: 2, Width: 2, Height: 8}}
 		state.Platforms = []Platform{
 			{Collider: Collider{ID: "a", Kind: Solid, Bounds: Rect{Width: 1, Height: 1}}, Velocity: Vector{X: 360}},
@@ -264,7 +262,7 @@ func TestTickSharesContactBudgetAcrossPlatformsAndActor(t *testing.T) {
 			t.Fatalf("unresolved platform movement crossed wall: %+v", got)
 		}
 		if move {
-			want := []Diagnostic{{Name: CollisionIterationLimit, Encounter: "ENC-HOS-01", Entity: "player"}}
+			want := []Diagnostic{{Name: CollisionIterationLimit, Encounter: "quay-dock", Entity: "player"}}
 			if !reflect.DeepEqual(got.Diagnostics, want) {
 				t.Fatalf("missing tick-wide limit diagnostic: %+v", got.Diagnostics)
 			}
@@ -274,7 +272,7 @@ func TestTickSharesContactBudgetAcrossPlatformsAndActor(t *testing.T) {
 	}
 
 	grid := gridFixture(t, Collider{ID: "wall", Kind: Solid, Bounds: Rect{X: 5, Y: -1, Width: 1, Height: 10}})
-	state := State{Encounter: "ENC-HOS-01", HasPlayer: true}
+	state := State{Encounter: "quay-dock", HasPlayer: true}
 	state.Player = Body{ID: "player", Bounds: Rect{X: 2, Width: 2, Height: 8}}
 	state.Platforms = []Platform{
 		{Collider: Collider{ID: "a", Kind: Solid, Bounds: Rect{Width: 1, Height: 1}}, Velocity: Vector{X: 360}},
@@ -297,7 +295,7 @@ func TestTickContactBudgetIncludesCarryAndReverse(t *testing.T) {
 		Collider{ID: "left", Kind: Solid, Bounds: Rect{X: 1, Y: 3, Width: 1, Height: 1}},
 		Collider{ID: "right", Kind: Solid, Bounds: Rect{X: 5, Y: 2, Width: 1, Height: 2}},
 	)
-	state := State{Encounter: "ENC-HOS-01", HasPlayer: true}
+	state := State{Encounter: "quay-dock", HasPlayer: true}
 	state.Player = Body{ID: "player", Bounds: Rect{X: 2, Y: 2, Width: 2, Height: 2}, Support: "a-ride"}
 	state.Platforms = []Platform{
 		{Collider: Collider{ID: "a-ride", Kind: Solid, Bounds: Rect{Width: 10, Height: 2}}, Velocity: Vector{X: 240}},
@@ -336,459 +334,13 @@ func TestDropExcludesOnlyCurrentOneWay(t *testing.T) {
 	}
 }
 
-func campaignFixture(t *testing.T) (*campaign.Campaign, *content.Campaign, []content.ServiceBay) {
-	t.Helper()
-	ctx := context.Background()
-	fsys := os.DirFS("../../..")
-	manifest, err := content.LoadCampaign(ctx, fsys, "content/data/campaign.json", "content/data/ru-services.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	owner, err := campaign.New(ctx, manifest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	bays, err := content.LoadServiceBays(ctx, fsys, "content/data/encounters/templates.json", "content/data/encounters/variants.json", manifest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return owner, manifest, bays
-}
-
-func certifyFixture(t *testing.T, owner *campaign.Campaign, manifest *content.Campaign, snapshot campaign.Snapshot, id content.DeedID) campaign.Snapshot {
-	t.Helper()
-	ctx := context.Background()
-	active, err := owner.Accept(ctx, snapshot, id)
-	if err != nil {
-		t.Fatalf("accept %s: %v", id, err)
-	}
-	objects := make(map[content.ObjectID]content.Object)
-	for _, object := range manifest.Objects(ctx) {
-		objects[object.ID] = object
-	}
-	for _, deed := range manifest.Deeds(ctx) {
-		if deed.Deed.ID != id {
-			continue
-		}
-		attempt, ok := active.ActiveAttempt()
-		if !ok {
-			t.Fatal("no active attempt")
-		}
-		event := campaign.Certification{Deed: id, Attempt: attempt.Number, Evidence: deed.Evidence, Trigger: deed.Trigger, HoldMilliseconds: deed.Deed.HoldMilliseconds}
-		for _, objectID := range deed.Deed.Objects {
-			object := objects[objectID]
-			if object.Deed == id {
-				event.EvidenceObjects = append(event.EvidenceObjects, objectID)
-			}
-			if object.Role == content.RoleTerminal {
-				event.Terminal = objectID
-			}
-		}
-		result, _, applyErr := owner.Apply(ctx, active, event)
-		if applyErr != nil {
-			t.Fatalf("certify %s: %v", id, applyErr)
-		}
-		return result
-	}
-	t.Fatalf("missing deed %s", id)
-	return campaign.Snapshot{}
-}
-
-func TestWorldRestorationAndIsolation(t *testing.T) {
-	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	world, err := NewWorld(ctx, owner, manifest, campaign.Snapshot{}, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, initial := world.Snapshot(ctx).Data(ctx)
-	if initial.Anchor != "ANC-PRO-01" || initial.Player.Bounds != (Rect{X: 18, Width: 28, Height: 58}) || initial.Health != 100 || initial.Limbs != 4 || initial.Feces != 5 || initial.Mode != "ST-PAU" {
-		t.Fatalf("prologue spawn: %+v", initial)
-	}
-	permuted := slices.Clone(bays)
-	slices.Reverse(permuted)
-	other, err := NewWorld(ctx, owner, manifest, campaign.Snapshot{}, permuted, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, otherState := other.Snapshot(ctx).Data(ctx)
-	if !reflect.DeepEqual(initial, otherState) {
-		t.Fatal("world construction depends on insertion order")
-	}
-	if _, err := NewWorld(ctx, owner, manifest, campaign.Snapshot{}, bays, []Platform{{Collider: Collider{ID: "overlap", Kind: Solid, Bounds: Rect{X: 18, Width: 5, Height: 5}}}}); err == nil {
-		t.Fatal("overlapping platform spawn accepted")
-	}
-	if err := world.Step(ctx, TickInput{Velocity: Vector{X: 120}}); err != nil {
-		t.Fatal(err)
-	}
-	prev, current := world.Snapshot(ctx).Data(ctx)
-	if prev.Player.Bounds.X != 18 || current.Player.Bounds.X != 19 || current.Tick != 1 {
-		t.Fatalf("authoritative snapshots: %+v %+v", prev, current)
-	}
-	snapshot := world.Snapshot(ctx)
-	prev.Player.Bounds.X = 999
-	current.Player.Bounds.X = 999
-	_, again := snapshot.Data(ctx)
-	if again.Player.Bounds.X != 19 {
-		t.Fatal("snapshot alias")
-	}
-	bad := bays[0].Institution.Prologue[0].Spawn
-	bays[0].Institution.Prologue[0].Spawn.X = 1
-	if _, err := NewWorld(ctx, owner, manifest, campaign.Snapshot{}, bays, nil); err == nil {
-		t.Fatal("spawn intersecting boundary accepted")
-	}
-	bays[0].Institution.Prologue[0].Spawn = bad
-	broken := slices.Clone(bays)
-	for i := range broken {
-		if broken[i].Institution.Location != "LOC-HOS" {
-			continue
-		}
-		layout := broken[i].Institution
-		layout.Prologue = slices.Clone(layout.Prologue)
-		layout.Prologue[0].Solids = append(slices.Clone(layout.Prologue[0].Solids), content.Rect{X: 20, Y: 0, Width: 4, Height: 4})
-		broken[i].Institution = layout
-	}
-	if _, err := NewWorld(ctx, owner, manifest, campaign.Snapshot{}, broken, nil); err == nil {
-		t.Fatal("solid overlapping the spawn accepted")
-	}
-	hit, found, err := world.SweepTargets(ctx, Rect{X: 40, Y: 10}, Vector{X: 100}, []Collider{{ID: "target", Kind: ProjectileTarget, Bounds: Rect{X: 60, Y: 8, Width: 1, Height: 4}}}, SweepOptions{Projectile: true})
-	if err != nil || !found || hit.Collider.ID != "target" {
-		t.Fatalf("world projectile target: %+v %v %v", hit, found, err)
-	}
-	saved, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, id := range manifest.Batches(ctx)[0].Deeds {
-		saved = certifyFixture(t, owner, manifest, saved, id)
-	}
-	world, err = NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, current = world.Snapshot(ctx).Data(ctx)
-	if current.Anchor != "ANC-HOS-01" || len(current.Receipts) != 6 || len(current.Emergencies) != 1 || current.Emergencies[0].WarningTicks != 180 || !current.Emergencies[0].SafeBoundary || !current.Emergencies[0].BypassUsable || len(current.Routes) == 0 {
-		t.Fatalf("emergency restoration: %+v", current)
-	}
-	current.Receipts[0] = "BAD"
-	current.Emergencies[0].WarningTicks = 1
-	_, again = world.Snapshot(ctx).Data(ctx)
-	if again.Receipts[0] == "BAD" || again.Emergencies[0].WarningTicks != 180 {
-		t.Fatal("nested snapshot alias")
-	}
-	if err := world.Step(ctx, TickInput{}); err != nil {
-		t.Fatal(err)
-	}
-	_, current = world.Snapshot(ctx).Data(ctx)
-	if current.Emergencies[0].WarningTicks != 179 {
-		t.Fatal("warning did not start on first tick")
-	}
-	restored, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, current = restored.Snapshot(ctx).Data(ctx)
-	if current.Tick != 0 || current.Emergencies[0].WarningTicks != 180 || current.Player.Bounds.Y != 0 {
-		t.Fatalf("transient state survived restoration: %+v", current)
-	}
-}
-
-func TestActiveAttemptReconstruction(t *testing.T) {
-	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	saved, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, id := range manifest.Batches(ctx)[0].Deeds {
-		saved = certifyFixture(t, owner, manifest, saved, id)
-	}
-	saved, err = owner.Accept(ctx, saved, "D-HOS-RES-01")
-	if err != nil {
-		t.Fatal(err)
-	}
-	saved, err = owner.Checkpoint(ctx, saved, "ANC-HOS-02")
-	if err != nil {
-		t.Fatal(err)
-	}
-	world, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, state := world.Snapshot(ctx).Data(ctx)
-	var actor, terminal, crate, enemy bool
-	for i, entity := range state.Entities {
-		if i > 0 && state.Entities[i-1].ID >= entity.ID {
-			t.Fatalf("unstable entity order: %+v", state.Entities)
-		}
-		switch {
-		case entity.Role == content.RoleActor && entity.Ticket == "D-HOS-RES-01":
-			actor = entity.Protected
-		case entity.Role == content.RoleTerminal:
-			terminal = entity.Protected
-		case entity.Role == content.RoleCrate:
-			crate = entity.Position.X == 352
-		case entity.Kind == "MELEE":
-			enemy = entity.Position.X == 960
-		}
-	}
-	if !actor || !terminal || !crate || !enemy {
-		t.Fatalf("missing restored attempt components: %+v", state.Entities)
-	}
-	state.Entities[0].Position.X = 9999
-	_, fresh := world.Snapshot(ctx).Data(ctx)
-	if fresh.Entities[0].Position.X == 9999 {
-		t.Fatal("entities alias live world")
-	}
-	if err := world.Step(ctx, TickInput{Velocity: Vector{X: 120}}); err != nil {
-		t.Fatal(err)
-	}
-	again, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, reset := again.Snapshot(ctx).Data(ctx)
-	if !reflect.DeepEqual(fresh, reset) {
-		t.Fatalf("restoration retained partial excursion: %+v", reset)
-	}
-}
-
-func TestPRVRefillsRestoredAndIsolated(t *testing.T) {
-	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	saved, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, batch := range manifest.Batches(ctx)[:3] {
-		for _, id := range batch.Deeds {
-			saved = certifyFixture(t, owner, manifest, saved, id)
-		}
-	}
-	other, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, otherState := other.Snapshot(ctx).Data(ctx)
-	var otherRefills int
-	for _, entity := range otherState.Entities {
-		if entity.Role == content.RoleRefill {
-			otherRefills++
-		}
-	}
-	if otherRefills != 1 {
-		t.Fatalf("non-PRV bay has %d refills", otherRefills)
-	}
-	saved, err = owner.Checkpoint(ctx, saved, "ANC-HOS-04")
-	if err != nil {
-		t.Fatal(err)
-	}
-	world, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	snapshot := world.Snapshot(ctx)
-	_, state := snapshot.Data(ctx)
-	refills := make(map[content.ObjectID]Vector)
-	for i, entity := range state.Entities {
-		if entity.Role == content.RoleRefill {
-			if !entity.Protected {
-				t.Fatalf("unprotected refill: %+v", entity)
-			}
-			refills[entity.ID] = entity.Position
-			state.Entities[i].Position.X = -1
-		}
-	}
-	want := map[content.ObjectID]Vector{
-		"station-ENC-HOS-04-REFILL":     {X: 208},
-		"station-ENC-HOS-04-REFILL-BAY": {X: 608},
-	}
-	if !reflect.DeepEqual(refills, want) {
-		t.Fatalf("PRV refills: %+v", refills)
-	}
-	_, again := snapshot.Data(ctx)
-	_, live := world.Snapshot(ctx).Data(ctx)
-	for _, view := range []State{again, live} {
-		for _, entity := range view.Entities {
-			if position, ok := want[entity.ID]; ok && entity.Position != position {
-				t.Fatalf("refill changes escaped snapshot copy: %+v", entity)
-			}
-		}
-	}
-	if !reflect.DeepEqual(again, live) {
-		t.Fatal("snapshot differs from live world")
-	}
-	permuted := slices.Clone(bays)
-	slices.Reverse(permuted)
-	rebuilt, err := NewWorld(ctx, owner, manifest, saved, permuted, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, rebuiltState := rebuilt.Snapshot(ctx).Data(ctx)
-	if !reflect.DeepEqual(again, rebuiltState) {
-		t.Fatal("refill reconstruction is not stable")
-	}
-	active, err := owner.Accept(ctx, saved, "D-HOS-PRV-02")
-	if err != nil {
-		t.Fatal(err)
-	}
-	activeWorld, err := NewWorld(ctx, owner, manifest, active, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, activeState := activeWorld.Snapshot(ctx).Data(ctx)
-	activeRefills := make(map[content.ObjectID]Vector)
-	for _, entity := range activeState.Entities {
-		if entity.Role == content.RoleRefill {
-			activeRefills[entity.ID] = entity.Position
-		}
-	}
-	if !reflect.DeepEqual(activeRefills, want) {
-		t.Fatalf("active variant changed refills: %+v", activeRefills)
-	}
-}
-
-func TestPermanentItemRouteChangesCollision(t *testing.T) {
-	ctx := context.Background()
-	_, manifest, bays := campaignFixture(t)
-	item := campaign.CriticalItemDefinition{ID: "ITEM-TEST-KEY", AcquireAnchor: "ANC-HOS-01", ConsumeAnchor: "ANC-HOS-02", Route: "OBJ-HOS-RES-GATE"}
-	owner, err := campaign.NewWithInventory(ctx, manifest, []campaign.CriticalItemDefinition{item})
-	if err != nil {
-		t.Fatal(err)
-	}
-	saved, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	acquire := campaign.Transition{CampaignID: "01234567-89ab-4cde-8fab-0123456789ab", Sequence: 1, CriticalItems: []campaign.CriticalItemCandidate{{Item: item.ID, Action: campaign.CriticalAcquire, Completed: true}}}
-	saved, err = owner.Prepare(ctx, saved, acquire)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, id := range manifest.Batches(ctx)[0].Deeds {
-		saved = certifyFixture(t, owner, manifest, saved, id)
-	}
-	saved, err = owner.Checkpoint(ctx, saved, "ANC-HOS-02")
-	if err != nil {
-		t.Fatal(err)
-	}
-	before, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	body := Rect{X: 640, Width: 28, Height: 58}
-	hit, found, err := before.Sweep(ctx, body, Vector{X: 100}, SweepOptions{})
-	if err != nil || !found || hit.Collider.ID != "terrain-GATE" {
-		t.Fatalf("closed gate: %+v %v %v", hit, found, err)
-	}
-	consume := campaign.Transition{CampaignID: acquire.CampaignID, Sequence: saved.Data(ctx).OperationSequence + 1, CriticalItems: []campaign.CriticalItemCandidate{{Item: item.ID, Action: campaign.CriticalConsume, Completed: true}}}
-	saved, err = owner.Prepare(ctx, saved, consume)
-	if err != nil {
-		t.Fatal(err)
-	}
-	after, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, state := after.Snapshot(ctx).Data(ctx)
-	if !slices.Contains(state.ItemRoutes, item.Route) || len(state.OwnedItems) != 0 {
-		t.Fatalf("item route not applied: %+v", state)
-	}
-	if hit, found, err = after.Sweep(ctx, body, Vector{X: 100}, SweepOptions{}); err != nil || found {
-		t.Fatalf("opened gate remained blocked: %+v %v %v", hit, found, err)
-	}
-}
-
-func TestDefeatedInstalledAndEndingRestoration(t *testing.T) {
-	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	saved, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	batches := manifest.Batches(ctx)
-	deeds := manifest.Deeds(ctx)
-	for institution := 0; institution < 4; institution++ {
-		for family := 0; family < 4; family++ {
-			for _, id := range batches[institution*4+family].Deeds {
-				saved = certifyFixture(t, owner, manifest, saved, id)
-			}
-		}
-		boss := deeds[institution*25+24]
-		saved, err = owner.DefeatBoss(ctx, saved, boss.Deed.Encounter)
-		if err != nil {
-			t.Fatal(err)
-		}
-		world, constructErr := NewWorld(ctx, owner, manifest, saved, bays, nil)
-		if constructErr != nil {
-			t.Fatal(constructErr)
-		}
-		_, state := world.Snapshot(ctx).Data(ctx)
-		terminal := false
-		for _, entity := range state.Entities {
-			if entity.Role == content.RoleTerminal && entity.Protected {
-				terminal = true
-			}
-		}
-		if state.Encounter != boss.Deed.Encounter || !slices.Contains(state.Defeated, boss.Deed.Encounter) || state.BossActive || state.Player.Bounds.Width != PlayerWidth || state.Player.Bounds.Height != PlayerHeight || !terminal {
-			t.Fatalf("defeated boss restoration: %+v", state)
-		}
-		if institution == 3 && (!slices.Contains(state.Installed, content.DeedID("D-INS-SUP-06")) || !slices.Contains(state.Installed, content.DeedID("D-INS-UTL-06")) || len(state.Receipts) != 99) {
-			t.Fatalf("installed equipment or receipts missing: %+v", state)
-		}
-		saved = certifyFixture(t, owner, manifest, saved, boss.Deed.ID)
-	}
-	if saved.Credits() != 100 {
-		t.Fatal("wrong receipt count")
-	}
-	saved, err = owner.IssuePermit(ctx, saved)
-	if err != nil {
-		t.Fatal(err)
-	}
-	saved, err = owner.ConsentDecision(ctx, saved, true)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, stage := range []campaign.EndingStage{campaign.EndingDeath, campaign.EndingHell, campaign.EndingCeremony, campaign.EndingTableau} {
-		world, constructErr := NewWorld(ctx, owner, manifest, saved, bays, nil)
-		if constructErr != nil {
-			t.Fatal(constructErr)
-		}
-		_, state := world.Snapshot(ctx).Data(ctx)
-		if state.HasPlayer || state.Mode != "ST-SCN" || state.Ending != stage || len(state.Receipts) != 100 {
-			t.Fatalf("ending was reconstructed as gameplay: %+v", state)
-		}
-		if err := world.Step(ctx, TickInput{}); err == nil {
-			t.Fatal("ending allowed gameplay tick")
-		}
-		saved, err = owner.AdvanceEnding(ctx, saved, stage)
-		if err != nil {
-			t.Fatal(err)
-		}
-	}
-	world, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, state := world.Snapshot(ctx).Data(ctx)
-	if state.HasPlayer || state.Mode != "ST-END" || len(state.Receipts) != 100 {
-		t.Fatalf("completed ending: %+v", state)
-	}
-}
-
 func TestDeterministicTicksAndInvalidInputs(t *testing.T) {
-	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	first, err := NewWorld(ctx, owner, manifest, campaign.Snapshot{}, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	second, err := NewWorld(ctx, owner, manifest, campaign.Snapshot{}, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	ctx := t.Context()
+	first, _ := levelWorldFixture(t, content.LevelLanternQuay, false, nil)
+	second, _ := levelWorldFixture(t, content.LevelLanternQuay, false, nil)
 	inputs := []TickInput{{Velocity: Vector{X: 240}}, {Velocity: Vector{X: -120, Y: 120}}, {Velocity: Vector{Y: -240}}, {}}
-	for i := 0; i < 40; i++ {
+
+	for i := range 40 {
 		for _, world := range []*World{first, second} {
 			if err := world.Step(ctx, inputs[i%len(inputs)]); err != nil {
 				t.Fatal(err)
@@ -800,6 +352,7 @@ func TestDeterministicTicksAndInvalidInputs(t *testing.T) {
 			t.Fatal("identical input diverged")
 		}
 	}
+
 	_, before := first.Snapshot(ctx).Data(ctx)
 	if err := first.Step(ctx, TickInput{Velocity: Vector{X: math.NaN()}}); err == nil {
 		t.Fatal("accepted invalid velocity")

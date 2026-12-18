@@ -1,0 +1,17 @@
+{
+ "schema_version":1,
+ "level":{"id":"lantern-quay","order":1,"name":"TXT-FIXTURE-NAME","goal":"TXT-FIXTURE-GOAL","load_group":"level-lantern-quay","prerequisites":[],
+ "sections":[
+ {"id":"quay-work","name":"TXT-FIXTURE-NAME","risk":"TXT-FIXTURE-RISK","geometry":{"bounds":{"x":0,"y":-20,"width":1200,"height":520},"floor":{"x":0,"y":-20,"width":1200,"height":20},"solids":[],"one_way":[],"lethal":[],"hazards":[],"features":[{"id":"quay-gap","x":300,"y":0,"width":80,"height":20}],"colliders":[],"routes":[{"feature":"quay-gap","action":"gap","recovery":"quay-start"}]},"placements":[],"enemies":[],"pickups":[],"gates":[],"recovery":[{"anchor":"quay-start","bounds":{"x":0,"y":0,"width":150,"height":120},"methods":["retrieve","regenerate","reset"]}]},
+ {"id":"quay-exit","name":"TXT-FIXTURE-NAME","risk":"TXT-FIXTURE-RISK","geometry":{"bounds":{"x":0,"y":-20,"width":1200,"height":520},"floor":{"x":0,"y":-20,"width":1200,"height":20},"solids":[],"one_way":[],"lethal":[],"hazards":[],"features":[],"colliders":[],"routes":[]},"placements":[],"gates":[{"object":"quay-toll","bounds":{"x":900,"y":0,"width":20,"height":100},"prerequisites":[{"kind":"receipt","id":"t-freight-quay"}]}],"recovery":[]}],
+ "objects":[
+ {"id":"quay-crate","section":"quay-work","role":"TROLLEY","position":{"x":200,"y":0},"bounds":{"x":180,"y":0,"width":40,"height":40},"presentation":"TXT-FIXTURE-OBJECT"},
+ {"id":"quay-pad","section":"quay-work","role":"PAD","position":{"x":700,"y":0},"bounds":{"x":660,"y":0,"width":80,"height":10},"presentation":"TXT-FIXTURE-OBJECT"},
+ {"id":"quay-terminal","section":"quay-work","role":"TERMINAL","position":{"x":800,"y":0},"bounds":{"x":790,"y":0,"width":20,"height":40},"presentation":"TXT-FIXTURE-OBJECT"},
+ {"id":"quay-toll","section":"quay-exit","role":"GATE","position":{"x":900,"y":0},"bounds":{"x":900,"y":0,"width":20,"height":100},"presentation":"TXT-FIXTURE-OBJECT"}],
+ "safe_anchors":[{"id":"quay-start","encounter":"quay-work","x":40,"y":0},{"id":"quay-out","encounter":"quay-exit","x":40,"y":0}],"links":[{"from":"quay-work","to":"quay-exit","region":{"x":1100,"y":0,"width":100,"height":120},"anchor":"quay-out","prerequisites":[]}],"task_ids":["t-freight-quay"],
+ "exit":{"section":"quay-exit","region":{"x":1100,"y":0,"width":100,"height":120},"next_level":"brass-stairs","next_anchor":"stairs-start","checkpoint":"cp-lantern-quay-exit","prerequisites":[{"kind":"receipt","id":"t-freight-quay"}],"observations":["o-lantern-quay-evidence"]}},
+ "tasks":[{"id":"t-freight-quay","kind":"ordinary","family":"SUP","section":"quay-work","anchor":"quay-start","title":"TXT-FIXTURE-TITLE","objective":"TXT-FIXTURE-GOAL","bindings":[{"role":"TROLLEY","object":"quay-crate"},{"role":"PAD","object":"quay-pad"},{"role":"TERMINAL","object":"quay-terminal"}],"prerequisites":[],"evidence":"delivery","receipt_key":"t-freight-quay","receipt_text":"TXT-FIXTURE-RECEIPT"}],
+ "observations":[{"id":"o-lantern-quay-evidence","key":"o-lantern-quay-evidence","section":"quay-exit","title":"TXT-FIXTURE-TITLE","evidence":["k01","k02"],"scenes":["quay-proof"],"prerequisites":[]}],
+ "scenes":[{"id":"quay-proof","trigger":{"kind":"section-entered","section":"quay-exit"},"observation":"o-lantern-quay-evidence","units":[{"id":"quay-first","kind":"evidence","text":"TXT-LANTERN-QUAY-EVIDENCE","evidence":"k01"},{"id":"quay-second","kind":"evidence","text":"TXT-FIXTURE-EVIDENCE","evidence":"k02"}]}]
+}

@@ -1080,3 +1080,264 @@ func TestStickThresholdsAndWheelPulses(t *testing.T) {
 		}
 	}
 }
+
+func TestEnglishPromptsPreservePortableBindings(t *testing.T) {
+	sampler := newSampler(t)
+	sampler.bindings = []settings.Binding{
+		{Device: settings.Keyboard, Control: "Space", Action: settings.Jump},
+		{Device: settings.Keyboard, Control: "LeftShift", Action: settings.Evade},
+		{Device: settings.Mouse, Control: "Left", Action: settings.Melee},
+		{Device: settings.Controller, Control: "A", Action: settings.Jump},
+	}
+	expected := []Token{
+		{Device: settings.Keyboard, Control: "Space", Label: "Space"},
+		{Device: settings.Keyboard, Control: "LeftShift", Label: "Left Shift"},
+		{Device: settings.Mouse, Control: "Left", Label: "Left mouse"},
+		{Device: settings.Controller, Control: "A", Label: "A"},
+	}
+	var got []Token
+
+	for _, request := range []struct {
+		action settings.Action
+		device settings.Device
+	}{
+		{action: settings.Jump, device: settings.Keyboard},
+		{action: settings.Evade, device: settings.Keyboard},
+		{action: settings.Melee, device: settings.Mouse},
+		{action: settings.Jump, device: settings.Controller},
+	} {
+		got = append(got, sampler.Tokens(t.Context(), request.action, request.device)...)
+	}
+
+	if !slices.Equal(expected, got) {
+		t.Fatalf("English prompts changed portable control identities: %+v", got)
+	}
+	got[0].Label = "changed"
+	if fresh := sampler.Tokens(t.Context(), settings.Jump, settings.Keyboard); len(fresh) != 1 || fresh[0] != expected[0] {
+		t.Fatal("prompt caller changed the stored binding")
+	}
+}
+
+func TestBetweenSampleButtonEventsReachOneSessionTickInOrder(t *testing.T) {
+	sampler, policy := newSampler(t), activePolicy(t)
+	begin(t, policy, sample(t, sampler, frame(), neutral()))
+	snapshot := neutral()
+	snapshot.Events = []ButtonEvent{
+		{Control: Control{Device: settings.Keyboard, Name: "E"}, Kind: session.Pressed},
+		{Control: Control{Device: settings.Mouse, Name: "Right"}, Kind: session.Pressed},
+		{Control: Control{Device: settings.Keyboard, Name: "E"}, Kind: session.Released},
+		{Control: Control{Device: settings.Mouse, Name: "Right"}, Kind: session.Released},
+		{Control: Control{Device: settings.Mouse, Name: "Right"}, Kind: session.Pressed},
+		{Control: Control{Device: settings.Mouse, Name: "Right"}, Kind: session.Released},
+	}
+	short := frame()
+	short.Elapsed = time.Millisecond
+	want := []simulation.PlayerEdge{
+		{Action: settings.Interact, Pressed: true},
+		{Action: settings.Throw, Pressed: true},
+		{Action: settings.Interact, Pressed: false},
+		{Action: settings.Throw, Pressed: false},
+		{Action: settings.Throw, Pressed: true},
+		{Action: settings.Throw, Pressed: false},
+	}
+
+	command := sample(t, sampler, short, snapshot)
+	begin(t, policy, command)
+
+	if _, _, ok := policy.NextTick(t.Context()); ok {
+		t.Fatal("short frame unexpectedly advanced gameplay")
+	}
+	data := command.Data(t.Context())
+	if value(data, settings.Interact).X != 0 || value(data, settings.Throw).X != 0 || sampler.ActiveDevice() != settings.Mouse {
+		t.Fatalf("quick taps changed final held state or lost their device: %+v", data)
+	}
+	full := frame()
+	full.Elapsed = 25 * time.Millisecond
+	begin(t, policy, sample(t, sampler, full, neutral()))
+	for tick := range 3 {
+		_, got, ok := policy.NextTick(t.Context())
+		if !ok {
+			t.Fatal("expected gameplay tick")
+		}
+		if tick == 0 {
+			if !slices.Equal(got.Edges, want) {
+				t.Fatalf("ordered taps did not reach the first eligible session tick: %+v", got.Edges)
+			}
+		} else if len(got.Edges) != 0 {
+			t.Fatalf("events repeated on tick %d: %+v", tick, got.Edges)
+		}
+	}
+	if _, _, ok := policy.NextTick(t.Context()); ok {
+		t.Fatal("extra gameplay tick")
+	}
+	if got := sample(t, sampler, frame(), neutral()).Data(t.Context()); len(got.Edges) != 0 {
+		t.Fatalf("native events repeated in another sampled frame: %+v", got.Edges)
+	}
+}
+
+func TestButtonEventAliasesPreserveAggregateHolds(t *testing.T) {
+	for _, alias := range []Control{
+		{Device: settings.Keyboard, Name: "Z"},
+		{Device: settings.Mouse, Name: "Middle"},
+	} {
+		t.Run(string(alias.Device)+"/"+alias.Name, func(t *testing.T) {
+			sampler := newSampler(t)
+			values := settings.Defaults(t.Context())
+			values.Bindings = append(values.Bindings, settings.Binding{Context: settings.Gameplay, Action: settings.Interact, Device: alias.Device, Control: alias.Name})
+			if err := sampler.SetBindings(t.Context(), values); err != nil {
+				t.Fatal(err)
+			}
+			sample(t, sampler, frame(), neutral())
+			primary := Control{Device: settings.Keyboard, Name: "E"}
+			snapshot := neutral()
+			snapshot.Buttons[alias] = true
+			snapshot.Events = []ButtonEvent{{Control: primary, Kind: session.Pressed}, {Control: alias, Kind: session.Pressed}, {Control: primary, Kind: session.Released}}
+
+			got := sample(t, sampler, frame(), snapshot).Data(t.Context())
+
+			if !slices.Equal(got.Edges, []session.ActionEdge{{Action: settings.Interact, Kind: session.Pressed}}) || value(got, settings.Interact).X != 1 {
+				t.Fatalf("releasing an alias interrupted a held action: %+v", got)
+			}
+			released := neutral()
+			released.Events = []ButtonEvent{{Control: alias, Kind: session.Released}}
+			got = sample(t, sampler, frame(), released).Data(t.Context())
+			if !slices.Equal(got.Edges, []session.ActionEdge{{Action: settings.Interact, Kind: session.Released}}) || value(got, settings.Interact).X != 0 {
+				t.Fatalf("last physical release was lost or duplicated: %+v", got)
+			}
+		})
+	}
+}
+
+func TestButtonEventsDoNotReplayAcrossFocusLoss(t *testing.T) {
+	sampler := newSampler(t)
+	sample(t, sampler, frame(), neutral())
+	snapshot := neutral()
+	snapshot.Focused = false
+	snapshot.Events = []ButtonEvent{
+		{Control: Control{Device: settings.Mouse, Name: "Right"}, Kind: session.Pressed},
+		{Control: Control{Device: settings.Mouse, Name: "Right"}, Kind: session.Released},
+	}
+
+	lost := sample(t, sampler, frame(), snapshot).Data(t.Context())
+
+	if lost.Focus != session.FocusLost || len(lost.Edges) != 0 {
+		t.Fatalf("unfocused tap became an action: %+v", lost)
+	}
+	if gained := sample(t, sampler, frame(), neutral()).Data(t.Context()); gained.Focus != session.FocusGained || len(gained.Edges) != 0 {
+		t.Fatalf("focus recovery replayed a stale tap: %+v", gained)
+	}
+}
+
+func TestMalformedButtonEventDoesNotConsumeSamplerState(t *testing.T) {
+	for _, event := range []ButtonEvent{
+		{Control: Control{Device: settings.Keyboard, Name: "E"}, Kind: session.EdgeKind("invalid")},
+		{Control: Control{Device: settings.Device("unknown"), Name: "E"}, Kind: session.Pressed},
+		{Control: Control{Device: settings.Keyboard}, Kind: session.Pressed},
+	} {
+		t.Run(string(event.Control.Device)+"/"+event.Control.Name+"/"+string(event.Kind), func(t *testing.T) {
+			sampler := newSampler(t)
+			snapshot := neutral()
+			snapshot.Events = []ButtonEvent{event}
+
+			_, err := sampler.SampleSnapshot(t.Context(), frame(), snapshot)
+			if !errors.Is(err, session.InvalidAction) {
+				t.Fatalf("malformed event accepted: %v", err)
+			}
+
+			snapshot.Events = []ButtonEvent{
+				{Control: Control{Device: settings.Keyboard, Name: "E"}, Kind: session.Pressed},
+				{Control: Control{Device: settings.Keyboard, Name: "E"}, Kind: session.Released},
+			}
+			got := sample(t, sampler, frame(), snapshot).Data(t.Context())
+			if !slices.Equal(got.Edges, []session.ActionEdge{{Action: settings.Interact, Kind: session.Pressed}, {Action: settings.Interact, Kind: session.Released}}) {
+				t.Fatalf("malformed input changed the next valid tap: %+v", got.Edges)
+			}
+		})
+	}
+}
+
+func TestNativeEventBufferFailsClosedAtCapacity(t *testing.T) {
+	queue := &eventQueue{}
+	for range maxButtonEvents {
+		queue.record(nativeKeyboard, 'E', nativePress)
+	}
+
+	queue.record(nativeKeyboard, 'E', nativeRelease)
+	_, err := queue.take()
+	if !errors.Is(err, errEventOverflow) {
+		t.Fatalf("overflow silently delivered a partial native event sequence: %v", err)
+	}
+
+	if len(queue.events) != maxButtonEvents {
+		t.Fatal("native callback queue exceeded its memory bound")
+	}
+}
+
+func TestNativeSamplerDetachesOnlyOnOwnerThread(t *testing.T) {
+	thread, detached := uint64(1), 0
+	sampler, err := newNativeSampler(t.Context(), settings.Defaults(t.Context()), func() uint64 { return thread }, func(context.Context, *eventQueue) (func(), error) {
+		return func() { detached++ }, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		thread = 1
+		if closeErr := sampler.Close(t.Context()); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+	thread = 2
+
+	err = sampler.Close(t.Context())
+	if !errors.Is(err, ErrThread) {
+		t.Fatalf("callback detachment ran on another thread: %v", err)
+	}
+
+	if detached != 0 || sampler.events == nil {
+		t.Fatal("wrong-thread close released the callback owner")
+	}
+	thread = 1
+	for range 2 {
+		if err = sampler.Close(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if detached != 1 || sampler.events != nil {
+		t.Fatal("native callbacks were not detached exactly once")
+	}
+}
+
+func TestNativeSamplerRollsBackFailedAttachment(t *testing.T) {
+	failure := errors.New("callback acquisition failed")
+	for _, test := range []struct {
+		name     string
+		partial  bool
+		failure  error
+		want     error
+		detached int
+	}{
+		{name: "acquisition failure", failure: failure, want: failure},
+		{name: "partial acquisition", partial: true, failure: failure, want: failure, detached: 1},
+		{name: "missing callback owner", want: errNativeEvents},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			detached := 0
+			attach := func(context.Context, *eventQueue) (func(), error) {
+				if test.partial {
+					return func() { detached++ }, test.failure
+				}
+				return nil, test.failure
+			}
+
+			sampler, err := newNativeSampler(t.Context(), settings.Defaults(t.Context()), func() uint64 { return 1 }, attach)
+			if !errors.Is(err, test.want) {
+				t.Fatalf("acquisition error identity: %v", err)
+			}
+
+			if sampler != nil || detached != test.detached {
+				t.Fatalf("partial native acquisition leaked: sampler %v, detach count %d", sampler, detached)
+			}
+		})
+	}
+}

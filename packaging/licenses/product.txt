@@ -1,0 +1,8 @@
+The Last Receipt
+Copyright (C) 2026 crawter. All rights reserved.
+
+This notice does not grant redistribution rights to the game or its artwork.
+Third-party software and any delivered fonts retain their own licence terms;
+see the accompanying notices in licenses/ and content/fonts/OFL.txt when the
+verified Noto Sans bundle is included. Original cue synthesis uses no recordings.
+A development-proxy package is not a final-media release or rights clearance.

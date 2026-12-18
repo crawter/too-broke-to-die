@@ -19,12 +19,14 @@ import (
 var mon = monkit.Package()
 
 const (
-	// SchemaVersion is the only supported save schema.
-	SchemaVersion = 1
+	// ProductSchemaVersion is The Last Receipt's isolated save schema.
+	ProductSchemaVersion = 2
+
+	// ProductSaveMagic identifies The Last Receipt revisions before payload decoding.
+	ProductSaveMagic = "THE-LAST-RECEIPT-SAVE"
 
 	// MaxRevisionBytes bounds a complete revision; it does not truncate history.
 	MaxRevisionBytes = 64 << 20
-	magic            = "TBTD-SAVE"
 )
 
 // Compatibility identifies the content and migration contract used to write a revision.
@@ -115,7 +117,9 @@ type recovery struct {
 
 	Mode string `json:"mode"`
 
-	SceneEntry string `json:"scene_entry"`
+	// ReservedSceneEntry accepts the empty field in schema-2 product saves.
+	// Level recovery never persists transient playback positions.
+	ReservedSceneEntry string `json:"scene_entry,omitempty"`
 }
 
 // ordering preserves the campaign's operation-result digest, which currently
@@ -126,15 +130,17 @@ type ordering struct {
 
 	Defeated []int `json:"defeated"`
 
-	Consequences []int `json:"consequences"`
+	// Schema-2 product saves may contain these empty ordering fields. They
+	// carry no level-campaign state and must remain empty when decoding.
+	ReservedConsequences []int `json:"consequences,omitempty"`
 
-	Emergencies []int `json:"emergencies"`
+	ReservedEmergencies []int `json:"emergencies,omitempty"`
 
-	EncounterEvents []int `json:"encounter_events"`
+	ReservedEncounterEvents []int `json:"encounter_events,omitempty"`
 
-	Incidents []int `json:"incidents"`
+	ReservedIncidents []int `json:"incidents,omitempty"`
 
-	CriticalItems []int `json:"critical_items"`
+	ReservedCriticalItems []int `json:"critical_items,omitempty"`
 }
 
 type operation struct {

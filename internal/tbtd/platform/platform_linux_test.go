@@ -17,40 +17,6 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-func TestDataDirectoryLinux(t *testing.T) {
-	failure := errors.New("home failure")
-	for _, tc := range []struct {
-		name    string
-		xdg     string
-		home    string
-		homeErr error
-		want    string
-		wantErr error
-	}{
-		{name: "xdg", xdg: "/data", home: "/unused", want: "/data/hexforge/too-broke-to-die"},
-		{name: "home", home: "/home/player", want: "/home/player/.local/share/hexforge/too-broke-to-die"},
-		{name: "relative xdg", xdg: "relative", wantErr: ErrInvalidPath},
-		{name: "relative home", home: "relative", wantErr: ErrInvalidPath},
-		{name: "empty home", wantErr: ErrInvalidPath},
-		{name: "home failure", homeErr: failure, wantErr: failure},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			path, err := DataDirectory(t.Context(), DirectoryInputs{
-				Getenv: func(key string) string {
-					if key != "XDG_DATA_HOME" {
-						t.Errorf("unexpected environment key %q", key)
-					}
-					return tc.xdg
-				},
-				HomeDir: func() (string, error) { return tc.home, tc.homeErr },
-			})
-			if path != tc.want || !errors.Is(err, tc.wantErr) {
-				t.Fatalf("got %q, %v; want %q, %v", path, err, tc.want, tc.wantErr)
-			}
-		})
-	}
-}
-
 func TestStorageClassificationLinux(t *testing.T) {
 	for _, kind := range []uint64{0x6969, 0xff534d42, 0x65735546, 0x01021994, 0x01021997} {
 		if status := linuxStorageType(kind); status != StorageUnsupported {

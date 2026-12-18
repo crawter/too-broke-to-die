@@ -1,0 +1,19 @@
+{
+  "schema_version":1,
+  "id":"b-rook", "level":"counting-house-gate", "section":"gate-arena", "anchor":"gate-arena-start",
+  "name":"TXT-COUNTING-HOUSE-GATE-ROOK", "body":"actor", "target_object":"gate-boss",
+  "victory_key":"b-rook", "victory":"exact-save",
+  "prerequisites":[{"kind":"receipt","id":"t-freight-quay"},{"kind":"receipt","id":"t-deposit-stairs"},{"kind":"receipt","id":"t-witness-loft"},{"kind":"receipt","id":"t-passage-pier"}],
+  "health":120, "thresholds":[80,40], "threshold_policy":"interrupt-attack", "transition_ms":500,
+  "target_lock":"telegraph-end", "guard":"protected",
+  "attacks":[
+    {"id":"rook-hook","behavior":"hook-sweep","target":"area","marker":"TXT-COUNTING-HOUSE-GATE-HOOK-WARNING","bounds":{"x":440,"y":0,"width":320,"height":90},"telegraph_ms":1200,"active_ms":300,"damage":20,"release_count":1,"recovery":{"duration_ms":1800,"exposure":"exposed","required_relays":[]}},
+    {"id":"rook-weight","behavior":"thrown-weight","target":"position","marker":"TXT-COUNTING-HOUSE-GATE-WEIGHT-WARNING","bounds":{"x":440,"y":0,"width":100,"height":100},"telegraph_ms":1200,"active_ms":600,"damage":25,"projectile_speed":500,"release_count":1,"recovery":{"duration_ms":1800,"exposure":"exposed","required_relays":[]}}
+  ],
+  "relays":[{"object":"gate-relay","health":22,"marker":"TXT-COUNTING-HOUSE-GATE-RELAY-WARNING","actions":["melee","thrown-limb"]}],
+  "phases":[
+    {"attacks":["rook-hook"],"order":"repeat","required_relays":[]},
+    {"attacks":["rook-weight"],"order":"repeat","required_relays":[]},
+    {"attacks":["rook-hook","rook-weight"],"order":"alternate","barrier":"restraint-barrier","required_relays":["gate-relay"]}
+  ]
+}

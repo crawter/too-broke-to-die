@@ -35,7 +35,7 @@ const (
 	// StateSaving freezes gameplay while a durable event is processed.
 	StateSaving AppState = "ST-SAV"
 
-	// StateDead displays the acknowledged temporary-death result.
+	// StateDead freezes a transient gameplay death until recovery is selected.
 	StateDead AppState = "ST-DEAD"
 
 	// StateRestoring loads a committed campaign and recovery location.
@@ -91,6 +91,10 @@ const (
 
 // ReceiptView is presentation data derived from a committed receipt.
 type ReceiptView struct {
+	TextID content.PresentationID
+
+	Text string
+
 	Deed content.DeedID
 
 	Title string
@@ -104,21 +108,6 @@ type ReceiptView struct {
 	Ordinal int
 }
 
-// IncidentView is an acknowledged penalty or failed-attempt record.
-type IncidentView struct {
-	ID campaign.OccurrenceID
-
-	Kind campaign.IncidentKind
-
-	Deed content.DeedID
-
-	Victim string
-
-	Detail string
-
-	Cents int64
-}
-
 // ProgressView contains no mutable campaign state or independent credit
 // balance. Credits is derived from the acknowledged snapshot's receipt set.
 type ProgressView struct {
@@ -128,29 +117,21 @@ type ProgressView struct {
 
 	Credits int
 
-	DebtCents int64
-
 	Anchor content.AnchorID
 
 	Receipts []ReceiptView
 
-	Consequences []content.ConsequenceID
-
-	Emergencies []campaign.Emergency
-
-	Incidents []IncidentView
-
 	Active content.DeedID
 
-	Narratives []content.NarrativeID
-
-	Ending campaign.EndingStage
-
-	Permit bool
-
-	Consent bool
-
 	Completed bool
+
+	Level content.LocationID
+
+	Observations []campaign.ObservationRecord
+
+	Checkpoints []campaign.CheckpointRecord
+
+	SealedEnding content.EndingID
 }
 
 // VisualPart is a renderer-facing attachment or animation selection.
@@ -238,9 +219,21 @@ type SemanticEvent struct {
 
 // PlayerView is permitted transient status, never a durable combat snapshot.
 type PlayerView struct {
+	ObjectiveKey content.ObjectiveKey
+
+	RejectionKey content.RejectionKey
+
+	StateKeys []content.StateKey
+
 	Health int
 
 	Limbs [4]bool
+
+	// LimbGeneration identifies the loose-limb generation, not individual tint.
+	LimbGeneration uint64
+
+	// RegrownLimbs preserves anatomical socket tint independently of facing.
+	RegrownLimbs [4]bool
 
 	SelectedPayload string
 
@@ -313,6 +306,25 @@ type BossView struct {
 	Phase int
 
 	Protected bool
+
+	// Thresholds are authored health values, not percentages.
+	Thresholds []int
+
+	// Telegraph is true exactly during the encounter's warning stage.
+	Telegraph bool
+
+	Relays []BossRelayView
+}
+
+// BossRelayView describes a relay without exposing simulation-owned state.
+type BossRelayView struct {
+	ID string
+
+	Bounds WorldRect
+
+	Health int
+
+	Required bool
 }
 
 // WorldRect uses world coordinates with positive Y upward.
@@ -322,8 +334,13 @@ type WorldRect struct {
 
 // WorldMarker describes an authoritative, non-decorative world indication.
 type WorldMarker struct {
+	Key content.StateKey
+
+	TextID content.PresentationID
+
 	ID, Kind, State, Label string
-	Bounds                 WorldRect
+
+	Bounds WorldRect
 }
 
 // EffectEvent records a transient simulation event, not gameplay state.
@@ -371,10 +388,18 @@ type WorldView struct {
 	Effects    []EffectEvent
 	Markers    []WorldMarker
 	Landings   []WorldRect
+	// TutorialStrapReleased is true after the dock tutorial frees Sol's coat.
+	TutorialStrapReleased bool
 }
 
 // TextView presents a semantic dialogue, objective, notice or sound caption.
 type TextView struct {
+	Kind content.SceneUnitKind
+
+	Perceiver string
+
+	Evidence content.EvidenceID
+
 	ID content.PresentationID
 
 	Speaker string
@@ -386,7 +411,12 @@ type TextView struct {
 
 // MenuItem describes focus and a disabled reason without native UI objects.
 type MenuItem struct {
-	ID string
+	// Action and Target are offered by the session, never inferred from Label.
+	Action MenuAction
+
+	Target string
+
+	ID content.PresentationID
 
 	Label string
 
@@ -401,22 +431,25 @@ type PendingEvent struct {
 	Operation OperationID
 
 	Label string
-
-	// SceneName and UnitText are taken from the validated authored scene for a
-	// pending scene-unit transition, not from storage diagnostics.
-	SceneName string
-	UnitText  string
 }
 
 // SceneView identifies the current authored unit and its fixed-clock time.
 type SceneView struct {
+	Observation content.ObservationID
+
+	Kind content.SceneUnitKind
+
+	Evidence content.EvidenceID
+
+	Perceiver string
+
+	CanSkip bool
+
+	Paused bool
+
 	ID string
 
 	Unit string
-
-	Narrative content.NarrativeID
-
-	Ending content.EndingID
 
 	Ticks uint64
 
@@ -429,11 +462,34 @@ type SceneView struct {
 
 // TicketView contains authoritative eligibility and the current attempt status.
 type TicketView struct {
+	StateKey content.StateKey
+
 	Deed      content.DeedID
 	Status    string
 	Missing   []string
 	FailureID content.PresentationID
 }
+
+// NoticeKind identifies a recovery outcome independently of display text.
+type NoticeKind string
+
+const (
+	NoticeNone         NoticeKind = ""
+	NoticeDiscarded    NoticeKind = "discarded"
+	NoticeAlreadySaved NoticeKind = "already-saved"
+)
+
+// NoticeKey identifies an outcome without depending on its displayed wording.
+type NoticeKey string
+
+const (
+	NoticeNoMessage            NoticeKey = ""
+	NoticeAttemptWorkReset     NoticeKey = "attempt-work-reset"
+	NoticeLiveWorkReset        NoticeKey = "live-work-reset"
+	NoticeNextLevelUnavailable NoticeKey = "next-level-unavailable"
+	NoticeEventDiscarded       NoticeKey = "event-discarded"
+	NoticeEventAlreadySaved    NoticeKey = "event-already-saved"
+)
 
 // FrameViewData contains application, recovery, world and cue data. Progress
 // passed in this structure is ignored by NewFrameView: the constructor derives
@@ -461,7 +517,11 @@ type FrameViewData struct {
 	Slow bool
 
 	// Notice describes a resolved recovery or rollback without claiming unsaved success.
-	Notice string
+	// A structured outcome carries an opaque event label that presentation must resolve.
+	Notice      string
+	NoticeKey   NoticeKey
+	NoticeKind  NoticeKind
+	NoticeEvent string
 
 	// ExitRequested becomes true only after a confirmed safe exit.
 	ExitRequested bool
@@ -493,13 +553,12 @@ type FrameViewData struct {
 	// ObjectiveID is the validated catalogue identity for the live next action.
 	ObjectiveID content.PresentationID
 
+	ObjectiveKey content.ObjectiveKey
+
+	StateKeys []content.StateKey
+
 	// ServiceStatus is the authoritative transient attempt state.
 	ServiceStatus string
-
-	// Emergency identifies the current live danger, including its warning interval.
-	Emergency content.EmergencyID
-
-	EmergencyWarning bool
 
 	Tickets []TicketView
 
@@ -527,28 +586,19 @@ func NewFrameView(ctx context.Context, data FrameViewData, committed campaign.Sn
 			return FrameView{}, fmt.Errorf("%w: unacknowledged durable event", InvalidAction)
 		}
 	}
-	debt, err := committed.Debt(ctx)
-	if err != nil {
-		return FrameView{}, err
-	}
-	progress := ProgressView{Campaign: id, Revision: revision, Credits: committed.Credits(), DebtCents: debt, Anchor: state.Anchor}
+	progress := ProgressView{Campaign: id, Revision: revision, Credits: committed.Credits(), Anchor: state.Anchor}
 	for _, receipt := range state.Receipts {
 		progress.Receipts = append(progress.Receipts, ReceiptView{
 			Deed: receipt.Certification.Deed, Title: receipt.Title, Institution: receipt.Institution,
 			InstitutionName: receipt.InstitutionName, Evidence: receipt.Certification.Evidence, Ordinal: receipt.Ordinal,
 		})
 	}
-	progress.Consequences = slices.Clone(state.Consequences)
-	progress.Emergencies = slices.Clone(state.Emergencies)
 	progress.Active = state.Active
-	progress.Narratives = slices.Clone(state.Narratives)
-	progress.Ending = state.Ending
-	progress.Permit = state.Permit
-	progress.Consent = state.Consent
 	progress.Completed = state.Completed
-	for _, incident := range state.Incidents {
-		progress.Incidents = append(progress.Incidents, IncidentView{ID: incident.ID, Kind: incident.Kind, Deed: incident.Deed, Victim: incident.Victim, Detail: incident.Detail, Cents: incident.Cents})
-	}
+	progress.Level = state.Level
+	progress.Observations = state.Observations
+	progress.Checkpoints = state.Checkpoints
+	progress.SealedEnding = state.SealedEnding
 	data.Progress = progress
 	return FrameView{data: cloneFrameView(data)}, nil
 }
@@ -561,11 +611,17 @@ func (view FrameView) Data(ctx context.Context) FrameViewData {
 }
 
 func cloneFrameView(data FrameViewData) FrameViewData {
+	data.Boss.Thresholds = slices.Clone(data.Boss.Thresholds)
+	data.Boss.Relays = slices.Clone(data.Boss.Relays)
+	data.StateKeys = slices.Clone(data.StateKeys)
+	data.Player.StateKeys = slices.Clone(data.Player.StateKeys)
+	data.Progress.Checkpoints = slices.Clone(data.Progress.Checkpoints)
+	data.Progress.Observations = slices.Clone(data.Progress.Observations)
+	for i := range data.Progress.Observations {
+		data.Progress.Observations[i].Evidence = slices.Clone(data.Progress.Observations[i].Evidence)
+		data.Progress.Observations[i].Scenes = slices.Clone(data.Progress.Observations[i].Scenes)
+	}
 	data.Progress.Receipts = slices.Clone(data.Progress.Receipts)
-	data.Progress.Consequences = slices.Clone(data.Progress.Consequences)
-	data.Progress.Emergencies = slices.Clone(data.Progress.Emergencies)
-	data.Progress.Incidents = slices.Clone(data.Progress.Incidents)
-	data.Progress.Narratives = slices.Clone(data.Progress.Narratives)
 	data.Aim.Trajectory = slices.Clone(data.Aim.Trajectory)
 	data.World.Terrain = slices.Clone(data.World.Terrain)
 	data.World.Scenery = slices.Clone(data.World.Scenery)

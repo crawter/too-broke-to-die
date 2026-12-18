@@ -42,35 +42,35 @@ func (sampler *Sampler) Tokens(ctx context.Context, action settings.Action, devi
 			case "Down":
 				label = "↓"
 			case "Space":
-				label = "Пробел"
+				label = "Space"
 			case "Escape":
 				label = "Esc"
 			case "LeftShift":
-				label = "Левый Shift"
+				label = "Left Shift"
 			case "RightShift":
-				label = "Правый Shift"
+				label = "Right Shift"
 			case "LeftControl":
-				label = "Левый Ctrl"
+				label = "Left Ctrl"
 			case "RightControl":
-				label = "Правый Ctrl"
+				label = "Right Ctrl"
 			case "LeftAlt":
-				label = "Левый Alt"
+				label = "Left Alt"
 			case "RightAlt":
-				label = "Правый Alt"
+				label = "Right Alt"
 			}
 		}
 		if binding.Device == settings.Mouse {
 			switch binding.Control {
 			case "Left":
-				label = "ЛКМ"
+				label = "Left mouse"
 			case "Right":
-				label = "ПКМ"
+				label = "Right mouse"
 			case "Middle":
-				label = "СКМ"
+				label = "Middle mouse"
 			case "Wheel":
-				label = "Колесо мыши"
+				label = "Mouse wheel"
 			case "Motion":
-				label = "Мышь"
+				label = "Mouse"
 			}
 		}
 		tokens = append(tokens, Token{Device: binding.Device, Control: binding.Control, Label: label})

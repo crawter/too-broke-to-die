@@ -2,6 +2,10 @@
 
 This record distinguishes source checks from native startup, campaign qualification, production assets and human review. The accepted Revision 4 digest governs; its PDD is unavailable in this checkout and this record does not claim to have read it. See [G0 baseline](g0-baseline.md) for candidate identities, attributed upstream evidence, unexecuted commands and deviations.
 
+## Check prerequisites
+
+Before running `scripts/check.sh`, install Go 1.26.0 (including `gofmt`) and **golangci-lint v2.16.0**, with both `go` and `golangci-lint` available on `PATH`. Check availability with `go version` and `golangci-lint version`. Installing Go alone does not install golangci-lint. The script invokes `golangci-lint run ./...` directly; lint is required, not an optional check or a substitute for vet. The native Linux build dependencies are listed in the README's Build from source section. Prepare the module cache before offline checks; the script runs `go mod tidy`.
+
 ## Manifest commands
 
 From the repository root:
@@ -12,7 +16,9 @@ go run ./cmd/tbtdcontent verify -mode development-proxy
 go run ./cmd/tbtdcontent verify -mode release
 ```
 
-There are exactly two subcommands. Only `generate` writes `content/manifest.json`, using an exclusive staging file and atomic rename. It loads and validates current authored inputs, fingerprints actual files and encodes deterministic bytes. Generation is not final-media acceptance. A failed generation preserves the installed manifest; a staging-file collision fails without deleting another generator's file.
+There are exactly two subcommands. Only `generate` writes `content/manifest.json`, using a uniquely named, exclusively created `content/.manifest-<random>.tmp` staging file and atomic rename in the same directory. It loads and validates current authored inputs, fingerprints actual files and encodes deterministic bytes. Generation is not final-media acceptance. A failed generation preserves the installed manifest and attempts cleanup only of its own staging file if it acquired one; cleanup failures are returned alongside the generation error. A creation collision fails without deleting another generator's file. Concurrent generators use separate staging files and each installs complete bytes atomically; the last successful rename wins. Keep authored inputs stable during generation.
+
+After an interrupted attempt, retry `generate` normally. An abandoned `.manifest-<random>.tmp` or the fixed `.manifest.tmp` does not block the retry and is neither read nor removed. No age or PID heuristic is used to decide whether another file is abandoned. Optional housekeeping must wait until all generators have stopped and ownership of each abandoned file has been confirmed; recovery does not require deleting any staging file. Never remove another active generator's staging file. Verification does not perform staging cleanup either.
 
 `verify` defaults to **release** when `-mode` is omitted. It reads the committed artifact, regenerates in memory, compares bytes exactly (including whitespace), and validates the selected delivery mode. It never writes or repairs the artifact. Missing files, stale/malformed bytes, invalid mode values, missing flag values and invalid final exports fail with a nonzero exit. An absent or unknown subcommand prints usage and fails without writing. `generate` accepts no arguments and `verify` accepts no positional arguments.
 
@@ -22,11 +28,73 @@ The content contract is `VerifyMode`, `VerifyDevelopmentProxy`, `VerifyRelease`,
 
 ## Generated-artifact ownership
 
-The artifact inherited from lint-fix stays untouched here. Upstream lint-fix's generation and independent match check were not executed by this writer; its handoff reported only the fast-check result. Later authorized regeneration owners run in this order: engine-campaign, asset-binding, audio-integration, release-packaging. Level authors do not regenerate. Between those handoffs, stale committed bytes are possible and read-only verification must report them, not repair them.
+For this handoff, the person will regenerate the combined manifest and run the
+remaining checks separately. The current implementation and tests are retained;
+command execution is unavailable to this writer and is not being retried.
+`content/manifest.json` is left untouched, not manually reconstructed. Generation,
+read-only verification and byte comparisons remain pending, with no fabricated
+exit codes or results. The procedures below are available for that separate run,
+not evidence that it occurred. Release readiness remains unestablished.
 
-`go test` does not require a fresh repository manifest and must never refresh it as a side effect. Content tests snapshot inputs independently of `content/manifest.json`; command tests write only in `t.TempDir()`. Complete synthetic final-media fixtures prove release success and failures independently of stale bytes; they do not ship or claim production media. The runtime derives its content digest from generated in-memory bytes, not by trusting the artifact.
+Upstream lint-fix's generation and independent match check were not executed by this writer; its handoff reported only the fast-check result. That omission remains a baseline deviation. For the combined release candidate there is one final manifest owner: release verification, after all reconciled inputs are final. Level authors and ordinary fast-check tests do not regenerate the checkout artifact. Its empty inventory is still stale until explicit generation executes. Read-only verification must report that, not repair it.
 
-When explicitly authorized to refresh an artifact, retain the generation command and result, run it again, and compare the two files byte-for-byte. Do not infer that comparison from a test silently repairing the repository. No regeneration or comparison is claimed in this record.
+`go test` does not require a fresh repository manifest and must never refresh it as a side effect. Content tests snapshot inputs independently of `content/manifest.json`; command tests write only in `t.TempDir()`. Complete synthetic final-media fixtures prove release success and failures independently of stale bytes; they do not ship or claim production media. Source startup derives its content digest from generated in-memory bytes. An installation missing an editable visual canvas may use only the canonical, validated `LoadInstalledManifest` result after the omitted-source error; that result retains the source provenance and exact packaged bytes for its digest. This is not a general fallback for malformed or missing runtime inputs.
+
+For the final combined artifact, execute `go run ./cmd/tbtdcontent generate` once after inputs are final, retain the generated bytes outside the checkout, and compare that copy after each read-only verification. Isolated tests cover deterministic repeated generation without writing the checkout. Do not infer an actual candidate match from those tests or from a test repairing the repository. No candidate regeneration or byte comparison is claimed in this record.
+
+## Explicit release maintenance
+
+After all combined inputs are final, use **either** the individual generation and
+verification commands above **or** this single explicit maintenance entrypoint,
+not both in the same candidate run:
+
+```sh
+sh scripts/release-verify.sh --output /tmp
+```
+
+The output parent must already exist outside the checkout; symlinks are resolved
+before accepting it. The script creates a private `receipt-release-*` evidence
+directory there. Unlike the read-only qualification runner, this entrypoint
+intentionally invokes `go run ./cmd/tbtdcontent generate` **once**, after module
+tidying. It saves the generated bytes externally, performs proxy and default
+release verification separately, and compares the frozen bytes after each,
+including a failed release check. It never regenerates to hide a mismatch.
+
+Formatting, full lint, vet, build, tests, race tests, the original check script,
+the qualification runner and development-proxy packaging each receive separate
+records. The independent full-suite commands are `go test -json -count=1 ./...`
+and `go test -race -json -count=1 ./...`: they disable successful-result caching
+and retain individual pass, fail and skip events in `tests.log` and `race.log`.
+The original `scripts/check.sh` remains a separate, unchanged command; its plain
+summary cannot identify all skipped procedures. Independent commands continue
+after a failure, and any failed or
+unavailable command makes the overall exit nonzero. Qualification's own full
+source check can still stop early; the independent original-check records show
+what actually ran outside it. No production image, font or audio command is
+invoked. The script does not edit release records or grant approvals.
+
+For each command, `.argv` contains NUL-delimited exact arguments, `.log` contains
+combined output, and `.status` records `PASS`, `FAIL`, `UNEXECUTED` or `RUNNING`.
+Started commands also receive UTC `.started`, `.finished` and numeric `.exit`
+files when those observations are available. `RUNNING` without a completion is
+an interrupted/uncompleted observation, not a pass. An unavailable executable
+has no fabricated start or exit. A snapshot/comparison dependent on failed
+generation stays unexecuted. `PASS` describes the command exit only: a zero-exit
+test command can include skips. Record every skipped/display-dependent procedure
+as unexecuted using `tests.log`, `race.log` and the qualification test-event logs;
+never copy the command-level status to every contained test. Preserve
+the start/end source status/diff, untracked-file list, frozen manifest and hashes
+with the exact candidate source artifact, including untracked source bytes.
+Do not put these execution artifacts in maintained source.
+
+`TestReleaseMaintenanceFreezesGeneratedBytesAndRecordsFailures`,
+`TestReleaseMaintenanceRetainsUncachedTestEvents` and
+`TestReleaseMaintenanceRejectsCheckoutEvidencePaths` exercise the actual
+maintenance script only in test-owned directories, with fake command boundaries.
+They do not invoke the real full check script, recursively run tests, package a
+candidate or produce media. Their existence is not a candidate execution result.
+This writer has not executed the entrypoint or these tests; the manifest remains
+stale until an actual command-capable run performs explicit generation.
 
 ## Focused source verification
 

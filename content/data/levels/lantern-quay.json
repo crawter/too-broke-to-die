@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "level": {
+    "id": "lantern-quay",
+    "order": 1,
+    "name": "TXT-LANTERN-QUAY-NAME",
+    "goal": "TXT-LANTERN-QUAY-GOAL",
+    "load_group": "level-lantern-quay",
+    "prerequisites": [],
+    "sections": [
+      {
+        "id": "quay-dock",
+        "name": "TXT-LANTERN-QUAY-DOCK",
+        "risk": "TXT-LANTERN-QUAY-DOCK-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 800, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 800, "height": 20},
+          "solids": [],
+          "one_way": [{"x": 260, "y": 100, "width": 220, "height": 8}],
+          "lethal": [], "hazards": [],
+          "features": [{"id": "quay-practice-jump", "x": 260, "y": 0, "width": 220, "height": 108}],
+          "colliders": [],
+          "routes": [{"feature": "quay-practice-jump", "action": "gap", "recovery": "quay-start"}]
+        },
+        "placements": [{"actor": "quay-worker", "position": {"x": 190, "y": 0}, "state": "placed"}],
+        "gates": [],
+        "recovery": [{"anchor": "quay-start", "bounds": {"x": 20, "y": 0, "width": 220, "height": 120}, "methods": ["retrieve", "regenerate"]}]
+      },
+      {
+        "id": "quay-freight",
+        "name": "TXT-LANTERN-QUAY-FREIGHT",
+        "risk": "TXT-LANTERN-QUAY-FREIGHT-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 1240, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 1240, "height": 20},
+          "solids": [], "one_way": [], "lethal": [], "hazards": [], "features": [], "colliders": [], "routes": []
+        },
+        "placements": [{"actor": "quay-clerk", "position": {"x": 480, "y": 0}, "state": "waiting"}],
+        "enemies": [{"actor": "quay-guard", "kind": "melee", "bounds": {"x": 230, "y": 0, "width": 28, "height": 64}}],
+        "gates": [{"object": "quay-toll", "bounds": {"x": 1100, "y": 0, "width": 20, "height": 380}, "prerequisites": [{"kind": "receipt", "id": "t-freight-quay"}]}],
+        "recovery": [{"anchor": "quay-work", "bounds": {"x": 520, "y": 0, "width": 560, "height": 180}, "methods": ["retrieve", "regenerate", "reset"]}]
+      },
+      {
+        "id": "quay-exit",
+        "name": "TXT-LANTERN-QUAY-EXIT",
+        "risk": "TXT-LANTERN-QUAY-EXIT-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 800, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 800, "height": 20},
+          "solids": [], "one_way": [{"x": 360, "y": 180, "width": 220, "height": 12}],
+          "lethal": [], "hazards": [], "features": [], "colliders": [], "routes": []
+        },
+        "placements": [{"actor": "quay-rook", "position": {"x": 470, "y": 192}, "state": "waiting"}],
+        "gates": [], "recovery": []
+      }
+    ],
+    "objects": [
+      {"id": "quay-worker", "section": "quay-dock", "role": "ACTOR", "position": {"x": 190, "y": 0}, "bounds": {"x": 176, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-LANTERN-QUAY-WORKER"},
+      {"id": "quay-steady-crate", "section": "quay-dock", "role": "CRATE", "position": {"x": 150, "y": 0}, "bounds": {"x": 130, "y": 0, "width": 40, "height": 40}, "presentation": "TXT-LANTERN-QUAY-STEADY-CRATE"},
+      {"id": "quay-freight-strap", "section": "quay-dock", "role": "PAD", "position": {"x": 108, "y": 48}, "bounds": {"x": 82, "y": 47, "width": 52, "height": 2}, "presentation": "TXT-LANTERN-QUAY-STRAP"},
+      {"id": "quay-guard", "section": "quay-freight", "role": "ACTOR", "position": {"x": 244, "y": 0}, "bounds": {"x": 230, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-LANTERN-QUAY-GUARD"},
+      {"id": "quay-clerk", "section": "quay-freight", "role": "ACTOR", "position": {"x": 480, "y": 0}, "bounds": {"x": 466, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-LANTERN-QUAY-CLERK"},
+      {"id": "quay-crate", "section": "quay-freight", "role": "TROLLEY", "position": {"x": 760, "y": 0}, "bounds": {"x": 740, "y": 0, "width": 40, "height": 40}, "presentation": "TXT-LANTERN-QUAY-CRATE"},
+      {"id": "quay-pad", "section": "quay-freight", "role": "PAD", "position": {"x": 980, "y": 0}, "bounds": {"x": 930, "y": 0, "width": 100, "height": 10}, "presentation": "TXT-LANTERN-QUAY-PAD"},
+      {"id": "quay-terminal", "section": "quay-freight", "role": "TERMINAL", "position": {"x": 640, "y": 0}, "bounds": {"x": 630, "y": 0, "width": 20, "height": 40}, "presentation": "TXT-LANTERN-QUAY-TERMINAL"},
+      {"id": "quay-toll", "section": "quay-freight", "role": "GATE", "position": {"x": 1100, "y": 0}, "bounds": {"x": 1100, "y": 0, "width": 20, "height": 380}, "presentation": "TXT-LANTERN-QUAY-TOLL"},
+      {"id": "quay-rook", "section": "quay-exit", "role": "ACTOR", "position": {"x": 470, "y": 192}, "bounds": {"x": 456, "y": 192, "width": 28, "height": 64}, "presentation": "TXT-LANTERN-QUAY-ROOK"}
+    ],
+    "safe_anchors": [
+      {"id": "quay-start", "encounter": "quay-dock", "x": 80, "y": 0},
+      {"id": "quay-approach", "encounter": "quay-freight", "x": 80, "y": 0},
+      {"id": "quay-work", "encounter": "quay-freight", "x": 600, "y": 0},
+      {"id": "quay-out", "encounter": "quay-exit", "x": 80, "y": 0}
+    ],
+    "links": [
+      {"from": "quay-dock", "to": "quay-freight", "region": {"x": 680, "y": 0, "width": 120, "height": 120}, "anchor": "quay-approach", "prerequisites": []},
+      {"from": "quay-freight", "to": "quay-exit", "region": {"x": 1150, "y": 0, "width": 90, "height": 120}, "anchor": "quay-out", "prerequisites": [{"kind": "receipt", "id": "t-freight-quay"}]}
+    ],
+    "task_ids": ["t-freight-quay"],
+    "exit": {"section": "quay-exit", "region": {"x": 700, "y": 0, "width": 100, "height": 120}, "next_level": "brass-stairs", "next_anchor": "stairs-start", "checkpoint": "cp-lantern-quay-exit", "prerequisites": [{"kind": "receipt", "id": "t-freight-quay"}], "observations": ["o-lantern-quay-evidence"]}
+  },
+  "tasks": [{"id": "t-freight-quay", "kind": "ordinary", "family": "SUP", "section": "quay-freight", "anchor": "quay-work", "title": "TXT-LANTERN-QUAY-TICKET", "objective": "TXT-LANTERN-QUAY-GOAL", "bindings": [{"role": "TROLLEY", "object": "quay-crate"}, {"role": "PAD", "object": "quay-pad"}, {"role": "TERMINAL", "object": "quay-terminal"}], "prerequisites": [], "evidence": "delivery", "receipt_key": "t-freight-quay", "receipt_text": "TXT-LANTERN-QUAY-RECEIPT"}],
+  "observations": [{"id": "o-lantern-quay-evidence", "key": "o-lantern-quay-evidence", "section": "quay-exit", "title": "TXT-LANTERN-QUAY-PAPER", "evidence": ["k01", "k02"], "scenes": ["quay-proof"], "prerequisites": [{"kind": "receipt", "id": "t-freight-quay"}]}],
+  "scenes": [
+    {"id": "quay-caught-strap", "trigger": {"kind": "section-entered", "section": "quay-dock"}, "units": [
+      {"id": "quay-strap-caption", "kind": "caption", "text": "CAP-LANTERN-QUAY-STRAP", "perceiver": "CHR-SOL"},
+      {"id": "quay-worker-offer", "kind": "dialogue", "text": "DLG-LANTERN-QUAY-WORKER-01", "speaker": "CHR-WORKER"},
+      {"id": "quay-sol-crate", "kind": "dialogue", "text": "DLG-LANTERN-QUAY-SOL-01", "speaker": "CHR-SOL"},
+      {"id": "quay-remove-tutorial", "kind": "document", "text": "TUT-LANTERN-QUAY-REMOVE"}
+    ]},
+    {"id": "quay-arm-free", "trigger": {"kind": "limb-removed", "section": "quay-dock"}, "units": [{"id": "quay-replace-tutorial", "kind": "document", "text": "TUT-LANTERN-QUAY-REPLACE"}]},
+    {"id": "quay-arm-fitted", "trigger": {"kind": "limb-replaced", "section": "quay-dock"}, "units": [
+      {"id": "quay-worker-steady", "kind": "caption", "text": "CAP-LANTERN-QUAY-STEADY", "perceiver": "CHR-SOL"},
+      {"id": "quay-motion-tutorial", "kind": "document", "text": "TUT-LANTERN-QUAY-MOTION"}
+    ]},
+    {"id": "quay-strike-warning", "trigger": {"kind": "section-entered", "section": "quay-freight"}, "units": [{"id": "quay-evade-tutorial", "kind": "document", "text": "TUT-LANTERN-QUAY-EVADE"}]},
+    {"id": "quay-work-order", "trigger": {"kind": "region-entered", "section": "quay-freight", "region": {"x": 560, "y": 0, "width": 130, "height": 120}}, "units": [{"id": "quay-freight-instructions", "kind": "document", "text": "TXT-LANTERN-QUAY-WORK-ORDER"}]},
+    {"id": "quay-paid-paper", "trigger": {"kind": "receipt-committed", "section": "quay-freight", "receipt": "t-freight-quay"}, "units": [
+      {"id": "quay-receipt-card", "kind": "document", "text": "TXT-LANTERN-QUAY-RECEIPT"},
+      {"id": "quay-sol-deduction", "kind": "dialogue", "text": "DLG-LANTERN-QUAY-SOL-02", "speaker": "CHR-SOL"},
+      {"id": "quay-clerk-witness", "kind": "dialogue", "text": "DLG-LANTERN-QUAY-CLERK-01", "speaker": "CHR-CLERK"},
+      {"id": "quay-sol-number", "kind": "dialogue", "text": "DLG-LANTERN-QUAY-SOL-03", "speaker": "CHR-SOL"}
+    ]},
+    {"id": "quay-proof", "trigger": {"kind": "section-entered", "section": "quay-exit"}, "observation": "o-lantern-quay-evidence", "units": [
+      {"id": "quay-rook-landing", "kind": "caption", "text": "CAP-LANTERN-QUAY-ROOK", "perceiver": "CHR-SOL"},
+      {"id": "quay-clearance-reference", "kind": "evidence", "text": "TXT-LANTERN-QUAY-K01", "evidence": "k01"},
+      {"id": "quay-named-witness", "kind": "evidence", "text": "TXT-LANTERN-QUAY-K02", "evidence": "k02"},
+      {"id": "quay-clerk-question", "kind": "dialogue", "text": "DLG-LANTERN-QUAY-CLERK-02", "speaker": "CHR-CLERK"},
+      {"id": "quay-pocket-paper", "kind": "caption", "text": "CAP-LANTERN-QUAY-POCKET", "perceiver": "CHR-SOL"}
+    ]}
+  ]
+}

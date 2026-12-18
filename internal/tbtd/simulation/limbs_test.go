@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"too-broke-to-die/internal/tbtd/campaign"
+	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
@@ -253,6 +253,33 @@ func TestRegenerationBoundariesAndStaleObjects(t *testing.T) {
 	}
 	if err := world.SetPlayerLimbs(context.Background(), AllLimbs); err != nil || len(world.limbs.objects) != 0 {
 		t.Fatal("attached socket retained an obsolete object")
+	}
+}
+
+func TestRegenerationTracksTintPerSocket(t *testing.T) {
+	world := combatWorld(t)
+	removeSocket(t, world, settings.SelectLeftLeg)
+
+	limbStep(t, world, LimbCommand{Combat: CombatCommand{Player: PlayerCommand{Edges: []PlayerEdge{press(settings.Regenerate)}}}})
+	limbTicks(t, world, 179)
+
+	if view := world.LimbView(t.Context()); view.Regrown != LeftLeg || view.Attached != AllLimbs {
+		t.Fatalf("one regeneration brightened older sockets: %+v", view)
+	}
+	removeSocket(t, world, settings.SelectRightArm)
+	if view := world.LimbView(t.Context()); view.Regrown != LeftLeg {
+		t.Fatal("detachment changed brass age")
+	}
+	limbStep(t, world, LimbCommand{Combat: CombatCommand{Player: PlayerCommand{Edges: []PlayerEdge{release(settings.Regenerate), press(settings.Regenerate)}}}})
+	limbTicks(t, world, 179)
+	if view := world.LimbView(t.Context()); view.Regrown != LeftLeg|RightArm || view.Attached != AllLimbs {
+		t.Fatalf("later regeneration lost the first socket's tint: %+v", view)
+	}
+	removeSocket(t, world, settings.SelectLeftLeg)
+	limbStep(t, world, LimbCommand{Combat: CombatCommand{Player: PlayerCommand{Edges: []PlayerEdge{press(settings.Interact)}}}})
+	limbTicks(t, world, 47)
+	if view := world.LimbView(t.Context()); view.Regrown != LeftLeg|RightArm || view.Attached != AllLimbs {
+		t.Fatalf("replacing a regrown limb changed its tint: %+v", view)
 	}
 }
 
@@ -743,27 +770,12 @@ func TestLimbPreviewMatchesRealSweeps(t *testing.T) {
 
 func TestLimbRestoration(t *testing.T) {
 	ctx := context.Background()
-	owner, manifest, bays := campaignFixture(t)
-	saved, err := owner.Start(ctx, campaign.Snapshot{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, id := range manifest.Batches(ctx)[0].Deeds {
-		saved = certifyFixture(t, owner, manifest, saved, id)
-	}
-	saved, err = owner.Checkpoint(ctx, saved, "ANC-HOS-02")
-	if err != nil {
-		t.Fatal(err)
-	}
-	world, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	world, saved := levelWorldFixture(t, content.LevelLanternQuay, false, nil)
 	removeSocket(t, world, settings.SelectLeftArm)
 	if len(world.limbs.objects) != 1 {
 		t.Fatal("fixture did not remove limb")
 	}
-	restored, err := NewWorld(ctx, owner, manifest, saved, bays, nil)
+	restored, err := NewLevelWorld(ctx, world.level.owner, world.level.manifest, saved)
 	if err != nil {
 		t.Fatal(err)
 	}

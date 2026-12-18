@@ -1,0 +1,12 @@
+"AppBuild"
+{
+    "AppID" "@APP_ID@"
+    "Desc" "The Last Receipt Linux x86-64"
+    "Preview" "1"
+    "ContentRoot" "@CONTENT_ROOT@"
+    "BuildOutput" "@BUILD_OUTPUT@"
+    "Depots"
+    {
+        "@DEPOT_ID@" "depot_build.vdf"
+    }
+}

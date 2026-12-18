@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	"too-broke-to-die/internal/tbtd/campaign"
+	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
@@ -239,14 +239,11 @@ func TestRetainedLimbChannelBoundaries(t *testing.T) {
 }
 
 func TestRetainedHealthAndMedicalPickup(t *testing.T) {
-	owner, manifest, bays := campaignFixture(t)
+	world, _ := levelWorldFixture(t, content.LevelLanternQuay, false, nil)
 
-	world, err := NewWorld(t.Context(), owner, manifest, campaign.Snapshot{}, bays, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	_, initial := world.Snapshot(t.Context()).Data(t.Context())
 
-	if world.state.Health != 100 || world.state.Feces != 5 {
+	if initial.Health != 100 || initial.Feces != 5 {
 		t.Fatal("initial health/resource capacity must be 100/5")
 	}
 	for _, test := range []struct {

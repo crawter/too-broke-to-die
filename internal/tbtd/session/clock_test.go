@@ -6,13 +6,13 @@ package session
 import (
 	"context"
 	"errors"
-	"os"
 	"reflect"
 	"testing"
 	"time"
 
 	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
+	"too-broke-to-die/internal/tbtd/contenttest"
 	"too-broke-to-die/internal/tbtd/settings"
 	"too-broke-to-die/internal/tbtd/simulation"
 )
@@ -20,8 +20,11 @@ import (
 func frameWorld(t *testing.T) *simulation.World {
 	t.Helper()
 	ctx := context.Background()
-	fsys := os.DirFS("../../..")
-	manifest, err := content.LoadCampaign(ctx, fsys, "content/data/campaign.json", "content/data/ru-services.json")
+	set, err := contenttest.Complete(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := content.NewLevelCampaign(ctx, set)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,11 +32,7 @@ func frameWorld(t *testing.T) *simulation.World {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bays, err := content.LoadServiceBays(ctx, fsys, "content/data/encounters/templates.json", "content/data/encounters/variants.json", manifest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	world, err := simulation.NewWorld(ctx, owner, manifest, campaign.Snapshot{}, bays, nil)
+	world, err := simulation.NewLevelWorld(ctx, owner, manifest, campaign.Snapshot{})
 	if err != nil {
 		t.Fatal(err)
 	}

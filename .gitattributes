@@ -1,0 +1,2 @@
+# Generated inventory: verify with tbtdcontent; avoid expanding its machine-generated diff.
+content/manifest.json -diff linguist-generated=true

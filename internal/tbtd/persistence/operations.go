@@ -4,6 +4,7 @@
 package persistence
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -11,10 +12,13 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"time"
 
 	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/session"
 )
+
+const revisionRollbackTimeout = 5 * time.Second
 
 type preparedCommit struct {
 	expected       uint64
@@ -51,14 +55,11 @@ func (store *Revisions) Commit(ctx context.Context, expected uint64, expectedDig
 			err = fmt.Errorf("%w: another operation is unresolved", errConflict())
 			return resultForError(err), err
 		}
-		candidate := pending.revision
-		candidate.Compatibility = store.codec.current
-		candidate.Snapshot = proposal
-		_, checked, encodeErr := store.codec.Encode(ctx, candidate)
+		matches, encodeErr := store.codec.matchesProposal(ctx, pending.revision, proposal)
 		if encodeErr != nil && ctx.Err() != nil {
 			return CommitResult{Status: session.StorageAmbiguous, Code: storageCode(encodeErr), PayloadDigest: pending.revision.PayloadDigest}, encodeErr
 		}
-		if encodeErr != nil || checked.PayloadDigest != pending.revision.PayloadDigest {
+		if encodeErr != nil || !matches {
 			err = fmt.Errorf("%w: changed pending payload", errConflict())
 			return resultForError(err), err
 		}
@@ -79,8 +80,10 @@ func (store *Revisions) Commit(ctx context.Context, expected uint64, expectedDig
 		err = fmt.Errorf("%w: proposal identity", errConflict())
 		return conflictAt(base), err
 	}
-	// A lost acknowledgment can be retried after restarting the store. Build
-	// the same payload from the installed metadata and compare its exact digest.
+	// A lost acknowledgment can be retried after restarting the store. Compare
+	// canonical encodings of the exact snapshots, so optional empty schema-2
+	// fields do not change proposal identity. Confirm the original installed
+	// bytes and return their digest without rewriting the revision.
 	if base.Number == expected+1 && base.Operation == operation {
 		predecessor := inspection.Slots[1-selected]
 		if predecessor.Err == nil {
@@ -99,14 +102,11 @@ func (store *Revisions) Commit(ctx context.Context, expected uint64, expectedDig
 				return conflictAt(base), err
 			}
 		}
-		candidate := base
-		candidate.Compatibility = store.codec.current
-		candidate.Snapshot = proposal
-		_, checked, encodeErr := store.codec.Encode(ctx, candidate)
+		matches, encodeErr := store.codec.matchesProposal(ctx, base, proposal)
 		if encodeErr != nil && ctx.Err() != nil {
 			return resultForError(encodeErr), encodeErr
 		}
-		if encodeErr != nil || checked.PayloadDigest != base.PayloadDigest {
+		if encodeErr != nil || !matches {
 			err = fmt.Errorf("%w: changed committed payload", errConflict())
 			return conflictAt(base), err
 		}
@@ -147,17 +147,65 @@ func (store *Revisions) Commit(ctx context.Context, expected uint64, expectedDig
 func (store *Revisions) writePending(ctx context.Context) (_ CommitResult, err error) {
 	defer mon.Task()(&ctx)(&err)
 	pending := store.pending
-	if err = store.install(ctx, pending.target, pending.data, pending.revision); err != nil {
-		return CommitResult{Status: session.StorageAmbiguous, Code: storageCode(err), PayloadDigest: pending.revision.PayloadDigest}, err
+	err = store.install(ctx, pending.target, pending.data, pending.revision)
+	if err == nil && store.ack != nil {
+		err = store.ack()
 	}
-	if store.ack != nil {
-		if err = store.ack(); err != nil {
-			return CommitResult{Status: session.StorageAmbiguous, Code: storageCode(err), PayloadDigest: pending.revision.PayloadDigest}, err
-		}
+	if err != nil {
+		err = errors.Join(err, store.restoreAcknowledged(ctx))
+		return CommitResult{Status: session.StorageAmbiguous, Code: storageCode(err), PayloadDigest: pending.revision.PayloadDigest}, err
 	}
 	store.pending = nil
 	store.recovery = nil
 	return confirmed(pending.revision), nil
+}
+
+// restoreAcknowledged compensates a failed tint-changing installation as a
+// whole snapshot, never by changing a mask inside a digest-bound proposal.
+// Only the exact bytes this writer installed may be replaced. The private
+// pending proposal remains available for exact retry. Successful compensation
+// makes restart select the acknowledged progress; compensation errors remain
+// part of the failed result. Already acknowledged revisions are not rolled back
+// when a later confirmation of the same operation fails.
+func (store *Revisions) restoreAcknowledged(ctx context.Context) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	pending := store.pending
+	if pending.previous.Snapshot.Data(ctx).Regrown == pending.revision.Snapshot.Data(ctx).Regrown {
+		return nil
+	}
+	rollbackCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), revisionRollbackTimeout)
+	defer cancel()
+
+	data, err := store.files.ReadFile(rollbackCtx, pending.target, MaxRevisionBytes)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("inspect failed tint installation: %w", err)
+	}
+	if !bytes.Equal(data, pending.data) {
+		return nil
+	}
+	replacement := pending.oldTarget
+	if replacement.Err != nil || len(replacement.data) == 0 {
+		for _, slot := range store.inspect(rollbackCtx).Slots {
+			if slot.Err == nil && sameRevision(slot.Revision, pending.previous) {
+				replacement = slot
+				break
+			}
+		}
+	}
+	if replacement.Err != nil {
+		return fmt.Errorf("acknowledged revision unavailable for tint rollback: %w", replacement.Err)
+	}
+	if len(replacement.data) == 0 {
+		return fmt.Errorf("acknowledged revision bytes unavailable for tint rollback")
+	}
+	if err = store.install(rollbackCtx, pending.target, replacement.data, replacement.Revision); err != nil {
+		return fmt.Errorf("restore acknowledged tint revision: %w", err)
+	}
+	return nil
 }
 
 // Resolve inspects both slots before retry, reload, or discard. With retry
@@ -252,14 +300,17 @@ func extendsHistory(ctx context.Context, before, after campaign.Snapshot) bool {
 	defer mon.Task()(&ctx)(nil)
 	old := before.Data(ctx)
 	next := after.Data(ctx)
-	if len(next.Receipts) < len(old.Receipts) || !reflect.DeepEqual(old.Receipts, next.Receipts[:len(old.Receipts)]) ||
-		len(next.Incidents) < len(old.Incidents) || !slices.Equal(old.Incidents, next.Incidents[:len(old.Incidents)]) ||
-		len(next.Narratives) < len(old.Narratives) || !slices.Equal(old.Narratives, next.Narratives[:len(old.Narratives)]) ||
+	if old.SealedEnding != "" {
+		return reflect.DeepEqual(old, next)
+	}
+	if len(next.Observations) < len(old.Observations) || !slices.EqualFunc(old.Observations, next.Observations[:len(old.Observations)], sameObservation) ||
+		len(next.Checkpoints) < len(old.Checkpoints) || !slices.Equal(old.Checkpoints, next.Checkpoints[:len(old.Checkpoints)]) ||
+		len(next.Progress) < len(old.Progress) || !slices.Equal(old.Progress, next.Progress[:len(old.Progress)]) {
+		return false
+	}
+	if len(next.Receipts) < len(old.Receipts) || !slices.EqualFunc(old.Receipts, next.Receipts[:len(old.Receipts)], func(left, right campaign.Receipt) bool { return reflect.DeepEqual(left, right) }) ||
 		len(next.Defeated) < len(old.Defeated) || !slices.Equal(old.Defeated, next.Defeated[:len(old.Defeated)]) ||
-		len(next.EncounterEvents) < len(old.EncounterEvents) || !slices.Equal(old.EncounterEvents, next.EncounterEvents[:len(old.EncounterEvents)]) ||
-		len(next.Consequences) < len(old.Consequences) || !slices.Equal(old.Consequences, next.Consequences[:len(old.Consequences)]) ||
-		(old.Permit && !next.Permit) || (old.Consent && !next.Consent) ||
-		(old.Completed && !next.Completed) || (old.TableauAcknowledged && !next.TableauAcknowledged) {
+		(old.Completed && !next.Completed) {
 		return false
 	}
 	for _, attempt := range old.Attempts {
@@ -273,29 +324,12 @@ func extendsHistory(ctx context.Context, before, after campaign.Snapshot) bool {
 			return false
 		}
 	}
-	for _, emergency := range old.Emergencies {
-		found := false
-		for _, current := range next.Emergencies {
-			if current.ID == emergency.ID && (current.Stage == emergency.Stage || (emergency.Stage == campaign.EmergencyActive && current.Stage == campaign.EmergencyAftermath)) {
-				found = true
-			}
-		}
-		if !found {
-			return false
-		}
-	}
-	for _, item := range old.CriticalItems {
-		found := false
-		for _, current := range next.CriticalItems {
-			if current.Item == item.Item && current.Acquired == item.Acquired && (item.Consumed.Sequence == 0 || current.Consumed == item.Consumed) {
-				found = true
-			}
-		}
-		if !found {
-			return false
-		}
-	}
 	return true
+}
+
+// sameObservation is a per-record comparison measured by extendsHistory.
+func sameObservation(left, right campaign.ObservationRecord) bool {
+	return left.ID == right.ID && slices.Equal(left.Evidence, right.Evidence) && slices.Equal(left.Scenes, right.Scenes)
 }
 
 // Discard clears a pending operation only after a fresh inspection proves that

@@ -79,6 +79,9 @@ const (
 
 	// ReturnTitle returns to the title menu without starting a save.
 	ReturnTitle StateEvent = "return_title"
+
+	// PlayerDefeated freezes a transient level death without inventing a saved fact.
+	PlayerDefeated StateEvent = "player_defeated"
 )
 
 // StatePolicy tracks overlay and save return states independently. Its zero
@@ -188,6 +191,9 @@ func (policy *StatePolicy) Transition(ctx context.Context, event StateEvent, des
 	case ReturnTitle:
 		valid = state == StatePause || state == StateDead || state == StateEnd
 		next.state = StateTitle
+	case PlayerDefeated:
+		valid = state == StateActive
+		next.state = StateDead
 	default:
 		valid = false
 	}

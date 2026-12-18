@@ -25,21 +25,28 @@ type Provenance struct {
 	NoticeFiles      []*FileMetadata `json:"notice_files"`
 	Review           string          `json:"review"`
 	ReviewStatus     string          `json:"review_status"`
+	Model            string          `json:"model,omitempty"`
+	Prompt           string          `json:"prompt,omitempty"`
+	ReferenceIDs     []string        `json:"reference_ids,omitempty"`
 }
 
 type provenanceEntry struct {
-	AssetID          string   `json:"asset_id"`
-	Notices          []string `json:"notices,omitempty"`
-	Final            bool     `json:"final"`
-	Authorship       string   `json:"authorship"`
-	SourceMaterial   string   `json:"source_material"`
-	License          string   `json:"license"`
-	Permission       string   `json:"permission"`
-	PerformerConsent string   `json:"performer_consent"`
-	Attribution      string   `json:"attribution"`
-	Evidence         []string `json:"evidence"`
-	Review           string   `json:"review"`
-	ReviewStatus     string   `json:"review_status"`
+	AssetID          string      `json:"asset_id"`
+	Notices          []string    `json:"notices,omitempty"`
+	Status           AssetStatus `json:"status,omitempty"`
+	Final            bool        `json:"final"`
+	Authorship       string      `json:"authorship"`
+	SourceMaterial   string      `json:"source_material"`
+	License          string      `json:"license"`
+	Permission       string      `json:"permission"`
+	PerformerConsent string      `json:"performer_consent"`
+	Attribution      string      `json:"attribution"`
+	Evidence         []string    `json:"evidence"`
+	Review           string      `json:"review"`
+	ReviewStatus     string      `json:"review_status"`
+	Model            string      `json:"model,omitempty"`
+	Prompt           string      `json:"prompt,omitempty"`
+	ReferenceIDs     []string    `json:"reference_ids,omitempty"`
 }
 
 type deliveryEntry struct {
@@ -50,6 +57,7 @@ type deliveryEntry struct {
 	LoopStartSample   int64              `json:"loop_start_sample"`
 	LoopEndSample     int64              `json:"loop_end_sample"`
 	VisualHandoff     []VisualHandoff    `json:"visual_handoff,omitempty"`
+	Inspection        []VisualInspection `json:"inspection,omitempty"`
 	Markers           []TransitionMarker `json:"markers,omitempty"`
 }
 
@@ -117,6 +125,12 @@ func applyProvenance(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 		if len(delivery.VisualHandoff) == 1 {
 			record.VisualHandoff = &delivery.VisualHandoff[0]
 		}
+		if len(delivery.Inspection) > 1 || (len(delivery.Inspection) > 0 && record.Visual == nil) {
+			return ErrInvalid.New("%s: invalid inspection handoff", record.ID)
+		}
+		if len(delivery.Inspection) == 1 {
+			record.Inspection = &delivery.Inspection[0]
+		}
 		record.SourcePath, record.ExportPath = delivery.SourcePath, delivery.ExportPath
 		record.AdditionalExports = append([]string(nil), delivery.AdditionalExports...)
 		seen := map[string]bool{delivery.ExportPath: true}
@@ -126,7 +140,7 @@ func applyProvenance(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 			}
 			seen[path] = true
 		}
-		if delivery.LoopStartSample < 0 || delivery.LoopEndSample < 0 || (delivery.LoopEndSample == 0 && delivery.LoopStartSample != 0) || (delivery.LoopEndSample > 0 && (record.Audio == nil || (record.Kind != "music" && record.Kind != "ambience") || record.ID == "MUS-PRO" || record.ID == "MUS-CEREMONY" || delivery.LoopStartSample >= delivery.LoopEndSample || (record.Audio.DurationSeconds > 0 && delivery.LoopEndSample > int64(record.Audio.DurationSeconds)*int64(record.Audio.SampleRate)))) {
+		if delivery.LoopStartSample < 0 || delivery.LoopEndSample < 0 || (delivery.LoopEndSample == 0 && delivery.LoopStartSample != 0) || (delivery.LoopEndSample > 0 && (record.Audio == nil || (record.Kind != "music" && record.Kind != "ambience") || delivery.LoopStartSample >= delivery.LoopEndSample || (record.Audio.DurationSeconds > 0 && delivery.LoopEndSample > int64(record.Audio.DurationSeconds)*int64(record.Audio.SampleRate)))) {
 			return ErrInvalid.New("%s: invalid delivered loop boundaries", record.ID)
 		}
 		if delivery.LoopEndSample > 0 {
@@ -160,7 +174,12 @@ func applyProvenance(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 		}
 		entries[entry.AssetID] = true
 		manifest.Records[index].Final = entry.Final
-		manifest.Records[index].Provenance = &Provenance{Authorship: entry.Authorship, SourceMaterial: entry.SourceMaterial, License: entry.License, Permission: entry.Permission, PerformerConsent: entry.PerformerConsent, Attribution: entry.Attribution, Evidence: entry.Evidence, Notices: entry.Notices, Review: entry.Review, ReviewStatus: entry.ReviewStatus}
+		if entry.Status != "" {
+			manifest.Records[index].Status = entry.Status
+		} else if entry.Final {
+			manifest.Records[index].Status = AssetAccepted
+		}
+		manifest.Records[index].Provenance = &Provenance{Authorship: entry.Authorship, SourceMaterial: entry.SourceMaterial, License: entry.License, Permission: entry.Permission, PerformerConsent: entry.PerformerConsent, Attribution: entry.Attribution, Evidence: entry.Evidence, Notices: entry.Notices, Review: entry.Review, ReviewStatus: entry.ReviewStatus, Model: entry.Model, Prompt: entry.Prompt, ReferenceIDs: entry.ReferenceIDs}
 	}
 	if err = applyComponents(ctx, filesystem, manifest, source.Components); err != nil {
 		return err
@@ -176,8 +195,17 @@ func applyProvenance(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 				return err
 			}
 		}
+		if record.Visual != nil && record.SourcePath != "" && record.SourceFile == nil {
+			return fmt.Errorf("%s: %s: %w", record.ID, record.SourcePath, ErrSourceOmitted)
+		}
 		if record.ExportPath != "" {
 			record.File, err = fingerprint(ctx, filesystem, record.ExportPath)
+			if err != nil {
+				return err
+			}
+		}
+		if record.Visual != nil && record.File != nil {
+			record.Measurements, err = measureImage(ctx, filesystem, record.ExportPath)
 			if err != nil {
 				return err
 			}
@@ -204,7 +232,6 @@ func applyComponents(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 		{ID: "COMP-MONKIT", Kind: "dependency", Name: "monkit"},
 		{ID: "COMP-ERRS", Kind: "dependency", Name: "errs"},
 		{ID: "COMP-XSYS", Kind: "dependency", Name: "golang.org/x/sys"},
-		{ID: "COMP-NOTO", Kind: "font", Name: "Noto Sans"},
 	} {
 		component.Provenance = &Provenance{Evidence: []string{}}
 		components[component.ID] = component
@@ -242,12 +269,12 @@ func applyComponents(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 }
 
 func safeNoticePath(path string) bool {
-	return path == "THIRD-PARTY-NOTICES.txt" || (strings.HasPrefix(path, "licenses/") && safeContentPath(path))
+	return path == "THIRD-PARTY-NOTICES.txt" || path == fontNotice || (strings.HasPrefix(path, "licenses/") && safeContentPath(path))
 }
 
 func hasLicenseNotice(provenance *Provenance) bool {
 	for _, path := range provenance.Notices {
-		if strings.HasPrefix(path, "licenses/") {
+		if path == fontNotice || strings.HasPrefix(path, "licenses/") {
 			return true
 		}
 	}

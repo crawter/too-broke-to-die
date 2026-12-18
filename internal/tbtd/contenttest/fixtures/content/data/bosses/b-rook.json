@@ -1,0 +1,10 @@
+{
+ "schema_version":1,"id":"b-rook","level":"counting-house-gate","section":"gate-arena","anchor":"gate-arena-start","name":"TXT-FIXTURE-NAME","body":"actor","target_object":"gate-boss","victory_key":"b-rook","victory":"exact-save",
+ "prerequisites":[{"kind":"receipt","id":"t-freight-quay"},{"kind":"receipt","id":"t-deposit-stairs"},{"kind":"receipt","id":"t-witness-loft"},{"kind":"receipt","id":"t-passage-pier"}],
+ "health":120,"thresholds":[80,40],"threshold_policy":"interrupt-attack","transition_ms":500,"target_lock":"telegraph-end","guard":"protected",
+ "attacks":[
+ {"id":"hook","behavior":"hook-sweep","target":"area","marker":"TXT-FIXTURE-MARKER","bounds":{"x":300,"y":0,"width":200,"height":100},"telegraph_ms":700,"active_ms":100,"damage":20,"release_count":1,"recovery":{"duration_ms":1000,"exposure":"exposed","required_relays":[]}},
+ {"id":"weight","behavior":"thrown-weight","target":"position","marker":"TXT-FIXTURE-MARKER","bounds":{"x":300,"y":0,"width":200,"height":100},"telegraph_ms":900,"active_ms":100,"damage":25,"projectile_speed":500,"release_count":1,"recovery":{"duration_ms":1000,"exposure":"exposed","required_relays":[]}}],
+ "relays":[{"object":"gate-relay","health":20,"marker":"TXT-FIXTURE-MARKER","actions":["melee","projectile","thrown-limb"]}],
+ "phases":[{"attacks":["hook"],"order":"repeat","required_relays":[]},{"attacks":["weight"],"order":"repeat","required_relays":[]},{"attacks":["hook","weight"],"order":"repeat","barrier":"restraint-barrier","required_relays":["gate-relay"]}]
+}

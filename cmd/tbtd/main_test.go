@@ -17,26 +17,27 @@ import (
 	"testing"
 	"time"
 
+	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/platform"
 	"too-broke-to-die/internal/tbtd/session"
 )
 
 func TestParseFlags(t *testing.T) {
 	var output bytes.Buffer
-	got, err := parseFlags([]string{"--windowed", "--reset-settings", "--diagnostics"}, &output)
+	got, err := parseFlags(t.Context(), []string{"--windowed", "--reset-settings", "--diagnostics"}, &output)
 	if err != nil || !got.windowed || !got.resetSettings || !got.diagnostics {
 		t.Fatalf("flags: %+v %v", got, err)
 	}
-	got, err = parseFlags(nil, &output)
-	if err != nil || got != (flags{}) {
+	got, err = parseFlags(t.Context(), nil, &output)
+	if err != nil || got != (flags{assetMode: content.VerifyRelease}) {
 		t.Fatalf("defaults: %+v %v", got, err)
 	}
 	for _, args := range [][]string{{"--unknown"}, {"extra"}, {"--windowed=invalid"}} {
-		if _, err = parseFlags(args, &output); err == nil {
+		if _, err = parseFlags(t.Context(), args, &output); err == nil {
 			t.Fatalf("accepted %v", args)
 		}
 	}
-	if _, err = parseFlags([]string{"--help"}, &output); !errors.Is(err, flag.ErrHelp) {
+	if _, err = parseFlags(t.Context(), []string{"--help"}, &output); !errors.Is(err, flag.ErrHelp) {
 		t.Fatalf("help: %v", err)
 	}
 }
@@ -60,7 +61,7 @@ func TestStartupFatalPresentation(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, text := range []string{stderr.String(), log.String(), box} {
-			if !strings.Contains(text, string(tc.class)) || strings.Contains(text, "private") || !strings.Contains(text, "Не удалось") {
+			if !strings.Contains(text, string(tc.class)) || strings.Contains(text, "private") || !strings.Contains(text, "Could not") {
 				t.Fatalf("unsafe or missing fatal message: %q", text)
 			}
 		}
@@ -94,7 +95,7 @@ func TestStartupLogRotation(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	logs := filepath.Join(dataDir, "hexforge", "too-broke-to-die", "logs")
+	logs := filepath.Join(dataDir, "hexforge", "the-last-receipt", "logs")
 	for slot, want := range []string{"3", "2", "1"} {
 		data, err := os.ReadFile(filepath.Join(logs, fmt.Sprintf("startup.%d.log", slot)))
 		if err != nil || string(data) != want {

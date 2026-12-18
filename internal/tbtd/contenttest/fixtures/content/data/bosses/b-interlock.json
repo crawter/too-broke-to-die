@@ -1,0 +1,10 @@
+{
+ "schema_version":1,"id":"b-interlock","level":"closing-seal","section":"seal-arena","anchor":"seal-arena-start","name":"TXT-FIXTURE-NAME","body":"equipment","target_object":"seal-housing","victory_key":"b-interlock","victory":"exact-save",
+ "prerequisites":[{"kind":"receipt","id":"t-freight-quay"},{"kind":"receipt","id":"t-deposit-stairs"},{"kind":"receipt","id":"t-witness-loft"},{"kind":"receipt","id":"t-passage-pier"},{"kind":"receipt","id":"t-passage-gate"},{"kind":"receipt","id":"t-freight-pumps"},{"kind":"receipt","id":"t-witness-vault"},{"kind":"observation","id":"o-vault-documents"}],
+ "health":150,"thresholds":[100,50],"threshold_policy":"interrupt-attack","transition_ms":500,"target_lock":"telegraph-end","guard":"protected",
+ "attacks":[
+ {"id":"sweep","behavior":"powered-sweep","target":"area","marker":"TXT-FIXTURE-MARKER","bounds":{"x":300,"y":0,"width":200,"height":100},"telegraph_ms":700,"active_ms":100,"damage":20,"release_count":1,"recovery":{"duration_ms":1000,"exposure":"exposed","required_relays":[]}},
+ {"id":"ranged","behavior":"ranged","target":"position","marker":"TXT-FIXTURE-MARKER","bounds":{"x":300,"y":0,"width":200,"height":100},"telegraph_ms":900,"active_ms":100,"damage":25,"projectile_speed":500,"release_count":1,"recovery":{"duration_ms":1000,"exposure":"exposed","required_relays":["seal-relay"]}}],
+ "relays":[{"object":"seal-relay","health":20,"marker":"TXT-FIXTURE-MARKER","actions":["melee","projectile","thrown-limb"]}],
+ "phases":[{"attacks":["sweep"],"order":"repeat","required_relays":[]},{"attacks":["ranged"],"order":"repeat","required_relays":["seal-relay"]},{"attacks":["sweep","ranged"],"order":"alternate","required_relays":[]}]
+}

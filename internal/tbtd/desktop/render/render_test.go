@@ -15,10 +15,11 @@ func TestRendererConstructionOwnsInterfaceDependency(t *testing.T) {
 	cache := &assets.Cache{}
 	thread := func() uint64 { return 7 }
 	ui, _ := interfaceFixture(t)
-	for _, interfaces := range [][]*Interface{nil, {nil}, {ui, ui}} {
-		if _, err := New(ctx, cache, thread, interfaces...); err == nil {
-			t.Fatalf("accepted interface dependencies %v", interfaces)
-		}
+	if _, err := New(ctx, cache, thread, nil); err == nil {
+		t.Fatal("accepted missing interface dependency")
+	}
+	if _, err := New(ctx, cache, thread, ui, nil); err == nil {
+		t.Fatal("accepted nil option")
 	}
 	renderer, err := New(ctx, cache, thread, ui)
 	if err != nil || renderer.interfaceUI != ui {

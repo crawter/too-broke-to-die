@@ -26,7 +26,8 @@ var mon = monkit.Package()
 // Renderer borrows cache resources; its owner must keep the OS thread locked
 // and the cache alive until Close. Draw does not begin or end the window frame.
 type Renderer struct {
-	cache       *assets.Cache
+	cache       renderResources
+	graphics    graphicsAPI
 	thread      assets.ThreadID
 	owner       uint64
 	camera      Camera
@@ -35,17 +36,31 @@ type Renderer struct {
 	generation  uint64
 	closed      bool
 	interfaceUI *Interface
+	resolver    AssetResolver
 }
 
-// New constructs a renderer without allocating native resources. Exactly one
-// interface is required; the checked variadic preserves existing callers while
-// rejecting construction before the dependency is supplied.
-func New(ctx context.Context, cache *assets.Cache, thread assets.ThreadID, interfaces ...*Interface) (_ *Renderer, err error) {
+// New constructs a renderer without allocating native resources.
+func New(ctx context.Context, cache *assets.Cache, thread assets.ThreadID, ui *Interface, options ...Option) (_ *Renderer, err error) {
 	defer mon.Task()(&ctx)(&err)
-	if cache == nil || thread == nil || thread() == 0 || len(interfaces) != 1 || interfaces[0] == nil {
+	if cache == nil {
+		return nil, content.ErrInvalid.New("missing renderer cache")
+	}
+	return newRenderer(ctx, cache, nativeGraphics(), thread, ui, options...)
+}
+
+func newRenderer(ctx context.Context, cache renderResources, graphics graphicsAPI, thread assets.ThreadID, ui *Interface, options ...Option) (_ *Renderer, err error) {
+	defer mon.Task()(&ctx)(&err)
+	if cache == nil || thread == nil || thread() == 0 || ui == nil {
 		return nil, content.ErrInvalid.New("missing renderer cache, thread or interface")
 	}
-	return &Renderer{cache: cache, thread: thread, owner: thread(), interfaceUI: interfaces[0]}, nil
+	renderer := &Renderer{cache: cache, graphics: graphics, thread: thread, owner: thread(), interfaceUI: ui}
+	for _, option := range options {
+		if option == nil {
+			return nil, content.ErrInvalid.New("nil renderer option")
+		}
+		option(renderer)
+	}
+	return renderer, nil
 }
 
 // Close drops borrowed references; it never unloads cache-owned handles.
@@ -92,16 +107,19 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 		return input.Viewport{}, err
 	}
 	// Recovery must remain usable even when the world or an asset failed to
-	// load. It needs only the already validated emergency UI font.
-	if data.State == session.StateActive && data.World.Background == "" {
+	// load. It needs only the already validated recovery UI font.
+	if renderer.interfaceUI.nativeRecovery.Kind == RecoveryNone && data.State == session.StateActive && data.World.Background == "" && data.World.Location == "" {
 		return input.Viewport{}, content.ErrInvalid.New("world: missing background")
 	}
-	if interfaceOnly(data) {
+	if renderer.interfaceUI.nativeRecovery.Kind != RecoveryNone || interfaceOnly(data) {
 		viewport := renderer.camera.Viewport(width, height)
 		if err = renderer.drawInterface(ctx, view, viewport); err != nil {
 			return viewport, err
 		}
 		return viewport, nil
+	}
+	if data.World.Location != "" {
+		return renderer.drawLevel(ctx, view, width, height, elapsed, access)
 	}
 	items, err := planWorld(ctx, data)
 	if err != nil {
@@ -284,7 +302,7 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 
 // interfaceOnly keeps recovery independent of damaged or unavailable world art.
 func interfaceOnly(data session.FrameViewData) bool {
-	return data.State == session.StateError || data.World.Background == ""
+	return data.State == session.StateError || (data.State != session.StateActive && data.World.Background == "" && data.World.Location == "")
 }
 
 // enterWorld drops camera and decorative state after any reconstruction, even
@@ -350,11 +368,15 @@ func terrainEdge(view input.Viewport, bounds session.WorldRect) (rl.Vector2, rl.
 }
 
 func drawTerrainEdge(view input.Viewport, bounds session.WorldRect) {
+	drawTerrainEdgeOn(nativeGraphics(), view, bounds)
+}
+
+func drawTerrainEdgeOn(graphics graphicsAPI, view input.Viewport, bounds session.WorldRect) {
 	if bounds.Width <= 0 || bounds.Height <= 0 {
 		return
 	}
 	left, right := terrainEdge(view, bounds)
-	rl.DrawLineEx(left, right, float32(2*view.Width/LogicalWidth), rl.Color{R: 220, G: 220, B: 220, A: 180})
+	graphics.line(left, right, float32(2*view.Width/LogicalWidth), rl.Color{R: 220, G: 220, B: 220, A: 180})
 }
 
 // spriteGeometry mirrors around the entity's bottom-centre anchor, not the

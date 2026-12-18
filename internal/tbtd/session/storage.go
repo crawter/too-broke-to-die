@@ -23,7 +23,7 @@ type RequestID string
 type CampaignID string
 
 // OperationID identifies a prepared campaign transition. Event is a stable
-// deed, milestone, emergency-stage or occurrence identity; Sequence is the
+// ticket, boss, observation or checkpoint identity; Sequence is the
 // campaign's once-assigned operation sequence.
 type OperationID struct {
 	Event string

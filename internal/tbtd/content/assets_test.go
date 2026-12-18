@@ -4,12 +4,12 @@
 package content
 
 import (
-	"context"
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
-	"fmt"
 	"math"
-	"os"
-	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -17,406 +17,794 @@ import (
 	"testing/fstest"
 )
 
-func visualFiles(t *testing.T) fstest.MapFS {
-	t.Helper()
-	files := fstest.MapFS{}
-	for _, name := range []string{"characters", "environments", "animations", "interface"} {
-		path := "content/catalogue/" + name + ".json"
-		data, err := os.ReadFile(filepath.Join("..", "..", "..", filepath.FromSlash(path)))
-		if err != nil {
-			t.Fatal(err)
-		}
-		files[path] = &fstest.MapFile{Data: data}
+var _ interface {
+	ResolveAsset(string, PresentationID) (string, bool, bool)
+} = (*AssetBindings)(nil)
+
+func visualRequirement() VisualRecord {
+	return VisualRecord{
+		ID: "ART-FIXTURE", Kind: "prop", Direction: "Synthetic requirement, not production artwork.",
+		Bindings: []string{}, States: []string{}, Palette: []string{},
+		Technical: VisualTechnical{ExportFormat: "RGBA PNG"},
 	}
+}
+
+func visualInputs(t *testing.T, records ...VisualRecord) fstest.MapFS {
+	t.Helper()
+	if records == nil {
+		records = []VisualRecord{}
+	}
+	files := fstest.MapFS{}
+	putJSON(t, files, "content/catalogue/visuals.json", visualRegister{SchemaVersion: 1, Records: records})
+
 	return files
 }
 
-func visualFixture(t *testing.T) (*VisualAssets, *Campaign, *RussianText) {
-	t.Helper()
-	text, campaign := russianFixture(t)
-	assets, err := LoadVisualAssets(context.Background(), visualFiles(t), campaign, text)
+func TestVisualRegisterEmpty(t *testing.T) {
+	files := visualInputs(t)
+
+	assets, err := LoadVisualAssets(t.Context(), files)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return assets, campaign, text
+
+	if len(assets.Records(t.Context())) != 0 {
+		t.Fatal("empty register synthesized artwork")
+	}
+	if _, ok := assets.Record("ART-UNKNOWN"); ok {
+		t.Fatal("empty inventory contains a record")
+	}
+	if !errors.Is(assets.RequireFinalMedia(t.Context()), ErrFinalMediaMissing) {
+		t.Fatal("empty visual register was treated as delivered artwork")
+	}
 }
 
-func mustVisual(t *testing.T, assets *VisualAssets, id string) VisualRecord {
-	t.Helper()
-	record, ok := assets.Record(id)
+func TestVisualRegisterIsolation(t *testing.T) {
+	record := visualRequirement()
+	record.States = []string{"idle"}
+	record.Animation = &AnimationRequirement{
+		PoseCountStatus: "unresolved", PoseRequirements: []string{"fixture pose"}, DurationMode: "event",
+		DrawingsPerSecond: 12, Markers: []AnimationMarker{{Event: "completion", Timing: "event"}},
+		Sockets: []string{}, SocketPositions: []SocketPosition{}, Layers: []string{}, Interruptions: []string{"state_change"},
+	}
+	files := visualInputs(t, record)
+
+	assets, err := LoadVisualAssets(t.Context(), files)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	original, ok := assets.Record("ART-FIXTURE")
 	if !ok {
-		t.Fatalf("missing %s", id)
+		t.Fatal("authored identity missing")
 	}
-	return record
-}
-
-func TestVisualInventoryAndIsolation(t *testing.T) {
-	ctx := context.Background()
-	assets, campaign, text := visualFixture(t)
-	repeated, err := LoadVisualAssets(ctx, visualFiles(t), campaign, text)
-	if err != nil {
-		t.Fatal(err)
+	changed, ok := assets.Record("ART-FIXTURE")
+	if !ok {
+		t.Fatal("repeated lookup failed")
 	}
-	all := assets.Records(ctx)
-	if !reflect.DeepEqual(all, repeated.Records(ctx)) {
-		t.Fatal("expansion is not deterministic")
-	}
-	counts := map[string]int{}
-	for i, record := range all {
-		if i > 0 && all[i-1].ID >= record.ID {
-			t.Fatalf("unsorted or duplicate ID %s", record.ID)
-		}
-		counts[record.Kind]++
-		if record.FinalExportPresent || record.Technical.ExportPath != "" || record.Technical.SourcePath != "" || record.Technical.LogicalWidth != 0 || record.Technical.LogicalHeight != 0 {
-			t.Fatalf("invented media for %s", record.ID)
-		}
-		if record.Technical.SourceScale != 2 || record.Technical.AtlasMax != 2048 || record.Technical.Padding != 4 || record.Technical.Extrusion != 4 || !record.Technical.CollisionOverlayPreview {
-			t.Fatalf("invalid technical requirements: %+v", record)
-		}
-	}
-	for kind, count := range map[string]int{"character-sheet": 8, "expression": 48, "enemy-set": 8, "rescue-adult": 24, "crowd-kit": 4, "service-bay": 16, "boss-arena": 4, "prologue": 3, "ending": 4, "transit": 4, "emergency": 48, "player-animation": 21, "enemy-animation": 64, "rescue-animation": 120, "boss-animation": 44, "sign-layer": 17, "effect": 4} {
-		if counts[kind] != count {
-			t.Errorf("%s: got %d want %d", kind, counts[kind], count)
-		}
-	}
-	if !errors.Is(assets.RequireFinalMedia(ctx), ErrFinalMediaMissing) {
-		t.Fatal("undelivered media must block final acceptance")
-	}
-	if _, ok := assets.Record("ART-DOES-NOT-EXIST"); ok {
-		t.Fatal("unknown record exists")
-	}
-	original := mustVisual(t, assets, "AN-GRI-THROW")
-	changed := mustVisual(t, assets, "AN-GRI-THROW")
+	changed.States[0] = "changed"
 	changed.Animation.Markers[0].Event = "changed"
-	changed.Animation.Sockets[0] = "changed"
-	changed.Bindings[0] = "changed"
-	if !reflect.DeepEqual(original, mustVisual(t, assets, original.ID)) {
-		t.Fatal("record aliases catalogue")
+	changed.Animation.PoseRequirements[0] = "changed"
+	after, _ := assets.Record("ART-FIXTURE")
+	if !reflect.DeepEqual(original, after) {
+		t.Fatal("lookup aliases catalogue")
 	}
+	all := assets.Records(t.Context())
 	all[0].ID = "changed"
-	if assets.Records(ctx)[0].ID == "changed" {
-		t.Fatal("record slice aliases catalogue")
+	if assets.Records(t.Context())[0].ID != "ART-FIXTURE" {
+		t.Fatal("inventory aliases catalogue")
+	}
+	if !errors.Is(assets.RequireFinalMedia(t.Context()), ErrFinalMediaMissing) {
+		t.Fatal("requirements were treated as delivered media")
 	}
 }
 
-func TestVisualCampaignBindings(t *testing.T) {
-	ctx := context.Background()
-	assets, campaign, text := visualFixture(t)
-	for _, deed := range campaign.Deeds(ctx) {
-		code := strings.TrimPrefix(string(deed.Location), "LOC-")
-		if deed.Family == "END" {
-			arena := mustVisual(t, assets, "ART-BOSS-"+code)
-			milestone := map[string]string{"HOS": "NAR-05", "CHU": "NAR-06", "MIN": "NAR-07", "INS": "NAR-09"}[code]
-			ids := []string{string(deed.Location), string(deed.Deed.ID), string(deed.Deed.Consequence), string(deed.Deed.Encounter), string(deed.Deed.Anchor), milestone}
-			for _, object := range deed.Deed.Objects {
-				ids = append(ids, string(object))
-			}
-			for _, id := range ids {
-				if !slices.Contains(arena.Bindings, id) {
-					t.Errorf("%s lacks %s", arena.ID, id)
-				}
-			}
-			continue
-		}
-		bay := mustVisual(t, assets, "ART-BAY-"+code+"-"+deed.Family)
-		for _, id := range []string{string(deed.Location), string(deed.Deed.Encounter), string(deed.Deed.Anchor), string(deed.Deed.ID), string(deed.Deed.Consequence)} {
-			if !slices.Contains(bay.Bindings, id) {
-				t.Errorf("%s lacks %s", bay.ID, id)
-			}
-		}
-		for _, objectID := range deed.Deed.Objects {
-			for _, object := range campaign.Objects(ctx) {
-				if object.ID != objectID {
-					continue
-				}
-				finish := mustVisual(t, assets, fmt.Sprintf("ART-OBJ-%s-%s-%s", code, deed.Family, object.Role))
-				for _, id := range []string{string(objectID), string(deed.Deed.ID), "TXT-" + string(deed.Deed.ID)} {
-					if !slices.Contains(finish.Bindings, id) {
-						t.Errorf("%s lacks %s", finish.ID, id)
-					}
-				}
-			}
-		}
-		if deed.Family == "RES" {
-			adult := mustVisual(t, assets, fmt.Sprintf("ART-RES-%s-%02d", code, deed.Variant))
-			name := "TXT-OBJ-" + string(deed.Deed.ID) + "-ACTOR"
-			entry, ok := text.Entry(name)
-			if !ok || entry.Text != deed.Label || !slices.Contains(adult.Bindings, name) {
-				t.Errorf("missing named adult for %s", deed.Deed.ID)
-			}
-			for _, state := range []string{"WAIT", "FOLLOW", "SAFESTOP", "REFUGE", "INCAPACITATED"} {
-				mustVisual(t, assets, fmt.Sprintf("AN-RES-%s-%02d-%s", code, deed.Variant, state))
-			}
-		}
-	}
-	for _, batch := range campaign.Batches(ctx) {
-		for _, stage := range []string{"WARN", "ACTIVE", "AFTER"} {
-			record := mustVisual(t, assets, "ART-"+string(batch.Emergency.ID)+"-"+stage)
-			if !slices.Contains(record.Bindings, string(batch.Emergency.ID)) || !slices.Contains(record.Bindings, string(batch.Emergency.Anchor)) {
-				t.Errorf("bad emergency binding %s", record.ID)
-			}
-		}
-	}
-	tableau := mustVisual(t, assets, "ART-END-TABLEAU")
-	if tableau.Tableau == nil || tableau.Tableau.AspectWidth != 16 || tableau.Tableau.AspectHeight != 9 || !tableau.Tableau.WingMinimumQuarter || !tableau.Tableau.RibbonAndMinisterLowerCenter || !tableau.Tableau.BossesFlankMinister || !tableau.Tableau.FlamesCrossWingWindows || !tableau.Tableau.NinaEvacuatesOpposite || !tableau.Tableau.ClosingTextClearUpperBand {
-		t.Fatal("incomplete mandatory tableau composition")
-	}
-	tableau.Tableau.WingMinimumQuarter = false
-	if !mustVisual(t, assets, "ART-END-TABLEAU").Tableau.WingMinimumQuarter {
-		t.Fatal("tableau aliases catalogue")
-	}
-	for _, binding := range []string{"END-TABLEAU", "NAR-12", "TXT-SIGN-HOS-WING", "TXT-ENDING-TABLEAU", "ART-CHR-GRI-MINISTER", "ART-CHR-POT", "ART-CHR-SAV", "ART-CHR-BLA", "ART-CHR-LEV", "ART-CHR-NIN"} {
-		if !slices.Contains(tableau.Bindings, binding) {
-			t.Errorf("tableau lacks %s", binding)
-		}
-	}
-	sign := mustVisual(t, assets, "ART-TXT-SIGN-HOS-WING")
-	if !slices.Contains(sign.Bindings, "TXT-SIGN-HOS-WING") {
-		t.Fatal("sign text is not separately addressable")
-	}
-}
-
-func TestVisualClipSynchronization(t *testing.T) {
-	assets, _, _ := visualFixture(t)
+func TestVisualRegisterInvalid(t *testing.T) {
 	for _, test := range []struct {
-		id       string
-		duration int
-		event    string
-		time     int
+		name   string
+		mutate func(*VisualRecord)
 	}{
-		{"AN-GRI-THROW", 400, "release", 100},
-		{"AN-GRI-MELEE", 450, "active_end", 200},
-		{"AN-GRI-MELEE-HEADBUTT", 500, "recovery_end", 500},
-		{"AN-GRI-REMOVE", 350, "separation", 350},
-		{"AN-GRI-REGEN", 1500, "completion", 1500},
-		{"AN-GRI-HURT", 180, "immunity_end", 800},
-		{"AN-BOSS-HOS-A-PREP", 700, "target_lock", 700},
-		{"AN-BOSS-HOS-A-RECOVER", 1400, "minimum_recovery", 1400},
+		{name: "identity", mutate: func(record *VisualRecord) { record.ID = "invalid" }},
+		{name: "direction", mutate: func(record *VisualRecord) { record.Direction = "" }},
+		{name: "export claim", mutate: func(record *VisualRecord) { record.FinalExportPresent = true }},
+		{name: "source claim", mutate: func(record *VisualRecord) { record.Technical.SourcePath = "content/source" }},
+		{name: "export path", mutate: func(record *VisualRecord) { record.Technical.ExportPath = "content/export" }},
+		{name: "palette", mutate: func(record *VisualRecord) {
+			record.Kind = "environment"
+			record.Palette = []string{"#bad"}
+		}},
+		{name: "effect", mutate: func(record *VisualRecord) { record.Kind = "effect" }},
+		{name: "animation", mutate: func(record *VisualRecord) { record.Animation = &AnimationRequirement{} }},
 	} {
-		clip := mustVisual(t, assets, test.id).Animation
-		if clip == nil || clip.DurationMS != test.duration || !slices.Contains(clip.Markers, AnimationMarker{Event: test.event, Milliseconds: test.time, Timing: "milliseconds"}) {
-			t.Errorf("incorrect clip %s: %+v", test.id, clip)
-		}
-	}
-}
+		t.Run(test.name, func(t *testing.T) {
+			record := visualRequirement()
+			test.mutate(&record)
+			files := visualInputs(t, record)
 
-func TestPrologueAndEnvironmentBindings(t *testing.T) {
-	assets, _, _ := visualFixture(t)
-	for _, test := range []struct {
-		id         string
-		narratives []string
-	}{
-		{"ART-PRO-01", []string{"NAR-01"}},
-		{"ART-PRO-02", []string{"NAR-01"}},
-		{"ART-PRO-03", []string{"NAR-02", "NAR-03"}},
-	} {
-		var narratives []string
-		for _, binding := range mustVisual(t, assets, test.id).Bindings {
-			if strings.HasPrefix(binding, "NAR-") {
-				narratives = append(narratives, binding)
-			}
-		}
-		if !slices.Equal(narratives, test.narratives) {
-			t.Errorf("%s narratives: %v", test.id, narratives)
-		}
-	}
-	for id, expected := range map[string][]string{
-		"ART-SET-HOS":  {"#DDD6BE", "#77A59A", "#A68A52", "#293D40"},
-		"ART-SET-CHU":  {"#D8BD7F", "#654358", "#30292D", "#B99A54"},
-		"ART-SET-MIN":  {"#D1C19B", "#34495B", "#7F8278", "#69543C"},
-		"ART-SET-INS":  {"#705783", "#A7C3AF", "#25262C", "#C67B8E"},
-		"ART-SET-HELL": {"#C1B4A2", "#25211F", "#A85636", "#8D7755"},
-		"ART-SET-CER":  {"#E7D4A5", "#9B3948", "#45434A", "#E58A3E"},
-	} {
-		palette := mustVisual(t, assets, id).Palette
-		if !slices.Equal(palette, expected) || !validVisualPalette(palette) {
-			t.Errorf("%s palette: %v", id, palette)
-		}
-		palette[0] = "#bad"
-		if validVisualPalette(palette) {
-			t.Errorf("%s accepted invalid swatch", id)
-		}
-	}
-	if validVisualPalette([]string{"#000000"}) {
-		t.Fatal("accepted incomplete palette")
-	}
-}
+			_, err := LoadVisualAssets(t.Context(), files)
 
-func TestAllAttackAnimationBoundaries(t *testing.T) {
-	assets, _, _ := visualFixture(t)
-	expected := map[string]int{"HOS-A": 1, "HOS-B": 338, "HOS-C": 48, "CHU-A": 1, "CHU-B": 48, "CHU-C": 436, "MIN-A": 270, "MIN-B": 72, "MIN-C": 270, "INS-A": 48, "INS-B": 72, "INS-C": 120}
-	for _, boss := range BossDefinitions(context.Background()) {
-		for _, attack := range boss.Attacks {
-			prep := mustVisual(t, assets, "AN-BOSS-"+attack.ID+"-PREP").Animation
-			active := mustVisual(t, assets, "AN-BOSS-"+attack.ID+"-ACTIVE").Animation
-			recoverClip := mustVisual(t, assets, "AN-BOSS-"+attack.ID+"-RECOVER").Animation
-			if prep.DurationMS != attack.TelegraphMS || !slices.Contains(prep.Markers, AnimationMarker{Event: "target_lock", Milliseconds: attack.TelegraphMS, Timing: "milliseconds"}) {
-				t.Errorf("%s telegraph", attack.ID)
-			}
-			if active.DurationMode != "simulation" || active.DurationMS != attack.ActiveMS || active.TickRate != 120 || active.MinimumTicks != expected[attack.ID] || !slices.Contains(active.Markers, AnimationMarker{Event: "attack_end", Timing: "event"}) {
-				t.Errorf("%s active: %+v", attack.ID, active)
-			}
-			if recoverClip.DurationMode != "minimum" || recoverClip.DurationMS != attack.RecoveryMS || !slices.Contains(recoverClip.Markers, AnimationMarker{Event: "recovery_end", Timing: "event"}) {
-				t.Errorf("%s recovery: %+v", attack.ID, recoverClip)
-			}
-		}
-	}
-	for id, ticks := range map[string][]int{"CHU-C": {0, 42, 84}, "MIN-A": {30, 60, 90}, "INS-C": {0, 0}, "HOS-B": {0}} {
-		clip := mustVisual(t, assets, "AN-BOSS-"+id+"-ACTIVE").Animation
-		for i, tick := range ticks {
-			if !slices.Contains(clip.Markers, AnimationMarker{Event: fmt.Sprintf("release-%d", i+1), Tick: tick, Timing: "ticks"}) {
-				t.Errorf("%s release %d at tick %d missing", id, i+1, tick)
-			}
-		}
-	}
-	for _, code := range []string{"HOS", "CHU", "MIN", "INS"} {
-		for _, kind := range []string{"MEL", "RNG"} {
-			telegraph := 500
-			if kind == "RNG" {
-				telegraph = 650
-			}
-			prep := mustVisual(t, assets, "AN-EN-"+code+"-"+kind+"-TELEGRAPH").Animation
-			active := mustVisual(t, assets, "AN-EN-"+code+"-"+kind+"-ACTIVE").Animation
-			if !slices.Contains(prep.Markers, AnimationMarker{Event: "strike_or_release", Milliseconds: telegraph, Timing: "milliseconds"}) || !slices.Contains(active.Markers, AnimationMarker{Event: "strike_or_release", Timing: "event"}) {
-				t.Errorf("%s %s missing release", code, kind)
-			}
-		}
-	}
-}
-
-func TestAnimationDeliveryAndValidation(t *testing.T) {
-	assets, _, _ := visualFixture(t)
-	for _, id := range []string{"AN-GRI-THROW", "AN-GRI-BOTH-ARM-LOSS", "AN-GRI-BOTH-LEG-LOSS"} {
-		record := mustVisual(t, assets, id)
-		clip := record.Animation
-		if !slices.Equal(clip.Layers, []string{"torso", "head", "sockets", "limbs"}) || len(clip.SocketPositions) != 4 {
-			t.Fatalf("%s missing modular layers or sockets", id)
-		}
-		for _, position := range clip.SocketPositions {
-			if position.Resolved || position.X != 0 || position.Y != 0 {
-				t.Errorf("%s invents delivered coordinates", id)
-			}
-		}
-		clip.SocketPositions[0] = SocketPosition{Socket: "LIM-LA", Resolved: true}
-		if err := validateVisualAnimation(record); err != nil {
-			t.Fatalf("resolved zero position must be valid: %v", err)
-		}
-		if mustVisual(t, assets, id).Animation.SocketPositions[0].Resolved {
-			t.Fatal("socket coordinates alias catalogue")
-		}
-		clip.SocketPositions[0].X = math.NaN()
-		if err := validateVisualAnimation(record); err == nil {
-			t.Fatal("non-finite position accepted")
-		}
-	}
-	for _, id := range []string{"AN-EN-HOS-MEL-ACTIVE", "AN-RES-CHU-01-REFUGE", "AN-BOSS-INS-A-PREP"} {
-		clip := mustVisual(t, assets, id).Animation
-		if clip.Poses != 0 || clip.PoseCountStatus != "unresolved" || len(clip.PoseRequirements) == 0 {
-			t.Errorf("%s lacks pose production requirement", id)
-		}
-	}
-	bad := mustVisual(t, assets, "AN-GRI-THROW")
-	bad.Animation.DurationMS = -1
-	if err := validateVisualAnimation(bad); err == nil {
-		t.Fatal("invalid duration accepted")
-	}
-	bad = mustVisual(t, assets, "AN-BOSS-CHU-C-ACTIVE")
-	bad.Animation.Markers[0].Tick = bad.Animation.MinimumTicks
-	if err := validateVisualAnimation(bad); err == nil {
-		t.Fatal("out-of-range marker accepted")
-	}
-}
-
-func TestInterfaceAndEffectRequirements(t *testing.T) {
-	ctx := context.Background()
-	assets, campaign, text := visualFixture(t)
-	directions := map[string]bool{}
-	for _, record := range assets.Records(ctx) {
-		if !slices.Contains([]string{"hud", "menu", "ledger", "recovery", "marker"}, record.Kind) {
-			continue
-		}
-		if directions[record.Direction] {
-			t.Errorf("generic repeated direction for %s", record.ID)
-		}
-		directions[record.Direction] = true
-		var found bool
-		for _, binding := range record.Bindings {
-			if strings.HasPrefix(binding, "TXT-") || strings.HasPrefix(binding, "TUT-") || strings.HasPrefix(binding, "CAP-") {
-				_, found = text.Entry(binding)
-				if !found {
-					t.Errorf("%s missing text %s", record.ID, binding)
-				}
-			}
-		}
-		if !found {
-			t.Errorf("%s lacks text binding", record.ID)
-		}
-	}
-	for id, label := range map[string]string{"UI-MENU-DISPLAY": "TXT-SET-DISPLAY", "UI-LEDGER-CERTIFIED": "TXT-LED-CERTIFIED"} {
-		if !slices.Contains(mustVisual(t, assets, id).Bindings, label) {
-			t.Errorf("%s lacks %s", id, label)
-		}
-	}
-	delete(text.entries, "TXT-SET-DISPLAY")
-	if _, err := LoadVisualAssets(ctx, visualFiles(t), campaign, text); !errors.Is(err, ErrMissingReference) {
-		t.Fatalf("missing interface text: %v", err)
-	}
-	for _, id := range []string{"FX-BODY", "FX-FEC", "FX-IMPACT", "FX-HAZARD"} {
-		record := mustVisual(t, assets, id)
-		effect := record.Effect
-		if !validEffectRequirement(effect) || effect.HitSprayMaxMS != 400 || effect.RemovalSprayMaxMS != 600 || effect.DecorativeStainLimit != 48 || effect.RoomParticleLimit != 512 {
-			t.Fatalf("%s: %+v", id, effect)
-		}
-		effect.HitSprayMaxMS = 401
-		if validEffectRequirement(effect) {
-			t.Fatal("excessive spray accepted")
-		}
-		if mustVisual(t, assets, id).Effect.HitSprayMaxMS != 400 {
-			t.Fatal("effect limits alias catalogue")
-		}
-	}
-}
-
-func TestVisualRejectsInvalidRegisters(t *testing.T) {
-	_, campaign, text := visualFixture(t)
-	cases := []struct {
-		file string
-		old  string
-		new  string
-	}{
-		{"characters", `"code":"GRI"`, `"code":"VER"`},
-		{"characters", `"crowd_heads": 6`, `"crowd_heads": 5`},
-		{"environments", `"#DDD6BE"`, `"#XYZ123"`},
-		{"environments", `"WARN","ACTIVE","AFTER"`, `"WARN","ACTIVE","ACTIVE"`},
-		{"animations", `"duration_ms":350`, `"duration_ms":-1`},
-		{"animations", `"poses":6`, `"poses":0`},
-		{"animations", `"active_start","active_end","recovery_end"`, `"active_start","active_start","recovery_end"`},
-		{"interface", `"TXT-SIGN-HOS-WING"`, `"TXT-SIGN-UNKNOWN"`},
-		{"interface", `"schema_version": 1`, `"schema_version": 1, "schema_version": 1`},
-		{"interface", `"schema_version": 1`, `"schema_version": 1, "unexpected": true`},
-	}
-	for _, test := range cases {
-		t.Run(test.file+test.old, func(t *testing.T) {
-			files := visualFiles(t)
-			path := "content/catalogue/" + test.file + ".json"
-			data := string(files[path].Data)
-			if !strings.Contains(data, test.old) {
-				t.Fatal("fixture mutation not found")
-			}
-			files[path].Data = []byte(strings.Replace(data, test.old, test.new, 1))
-			if _, err := LoadVisualAssets(context.Background(), files, campaign, text); err == nil || !ErrInvalid.Has(err) {
-				t.Fatalf("expected validation error, got %v", err)
+			if !ErrInvalid.Has(err) {
+				t.Fatalf("invalid visual requirement accepted: %v", err)
 			}
 		})
 	}
-	if _, err := LoadVisualAssets(context.Background(), visualFiles(t), nil, text); err == nil {
-		t.Fatal("missing campaign accepted")
+}
+
+func TestVisualRegisterStrictDecoding(t *testing.T) {
+	for _, data := range []string{
+		`{"schema_version":0,"records":[]}`,
+		`{"schema_version":1,"records":null}`,
+		`{"schema_version":1}`,
+		`{"schema_version":1,"records":[],"other":true}`,
+		`{"schema_version":1,"schema_version":1,"records":[]}`,
+	} {
+		t.Run(data, func(t *testing.T) {
+			files := fstest.MapFS{"content/catalogue/visuals.json": &fstest.MapFile{Data: []byte(data)}}
+
+			_, err := LoadVisualAssets(t.Context(), files)
+
+			if !ErrInvalid.Has(err) {
+				t.Fatalf("malformed register accepted: %v", err)
+			}
+		})
 	}
-	if _, err := LoadVisualAssets(context.Background(), visualFiles(t), &Campaign{}, text); err == nil {
-		t.Fatal("incomplete campaign accepted")
+}
+
+func TestVisualRegisterDuplicate(t *testing.T) {
+	files := visualInputs(t, visualRequirement(), visualRequirement())
+
+	_, err := LoadVisualAssets(t.Context(), files)
+
+	if !ErrInvalid.Has(err) {
+		t.Fatalf("duplicate identity accepted: %v", err)
 	}
-	delete(text.entries, "TXT-ENDING-TABLEAU")
-	if _, err := LoadVisualAssets(context.Background(), visualFiles(t), campaign, text); err == nil || !errors.Is(err, ErrMissingReference) {
-		t.Fatalf("missing tableau text must fail: %v", err)
+}
+
+func TestVisualSocketValidation(t *testing.T) {
+	record := visualRequirement()
+	record.Animation = &AnimationRequirement{
+		PoseCountStatus: "unresolved", PoseRequirements: []string{"fixture pose"}, DurationMode: "event",
+		DrawingsPerSecond: 12, Markers: []AnimationMarker{{Event: "completion", Timing: "event"}},
+		Sockets: []string{}, SocketPositions: []SocketPosition{}, Layers: []string{}, Interruptions: []string{"state_change"},
+	}
+	record.Animation.Markers[0].Timing = "ticks"
+	record.Animation.TickRate = 120
+	record.Animation.MinimumTicks = 1
+
+	err := validateVisualAnimation(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	record.Animation.Markers[0].Tick = 1
+	if err := validateVisualAnimation(record); err == nil {
+		t.Fatal("marker outside simulation boundary accepted")
+	}
+}
+
+func TestVisualHandoffGeometry(t *testing.T) {
+	record := visualRequirement()
+	handoff := ManifestRecord{ID: record.ID, Visual: &record, VisualHandoff: &VisualHandoff{LogicalWidth: 1, LogicalHeight: 1, Pivot: "fixture"}}
+
+	err := validateVisualHandoff(handoff, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	record.Animation = &AnimationRequirement{Sockets: []string{"fixture"}}
+	handoff.VisualHandoff.Sockets = []HandoffSocket{{Socket: "fixture", X: math.NaN(), Resolved: true}}
+	if err := validateVisualHandoff(handoff, true); err == nil {
+		t.Fatal("invalid socket geometry accepted")
+	}
+}
+
+func putJSON(t *testing.T, files fstest.MapFS, name string, value any) {
+	t.Helper()
+	data, err := json.Marshal(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+	files[name] = &fstest.MapFile{Data: data}
+}
+
+func TestCampaignVisualInventory(t *testing.T) {
+	inputs := isolatedManifestInputs(t)
+	expectedRuntime := strings.Fields(`
+		bg-quay-back bg-stairs-back bg-loft-back bg-pier-back bg-annex-ward-back bg-pumps-back bg-hall-back bg-vault-back
+		terrain-quay terrain-stairs terrain-loft terrain-pier terrain-hall terrain-dropthrough
+		char-sol-core char-sol-arm-tarnished char-sol-leg-tarnished char-rook-core char-rook-arm char-rook-leg-pale char-rook-leg-dark prop-rook-hook
+		char-bailiff-core char-bailiff-arm char-bailiff-leg char-ansel-core char-ansel-leg char-ansel-down char-wren-sheet char-hale-sheet char-thessaly-sheet char-quay-worker char-hall-clerk
+		item-console-registry item-terminal-seal item-crate-sealed item-weight-block item-weight-plate item-offering-niche item-switch item-tally-chest item-tally-projectile item-target-marked
+		item-gate-toll item-gate-service-pier item-gate-pier clue-lock-plate-insert prop-emergency-release item-relay item-pickup-medical item-rail-cart prop-counter item-seal-panel item-interlock-arm`)
+	expectedReferences := []string{"concept-quay-l1", "char-sol-sheet", "char-rook-sheet", "char-bailiff-set", "char-ansel-sheet"}
+
+	manifest, err := GenerateManifest(t.Context(), inputs)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var visuals []ManifestRecord
+	for _, record := range manifest.Records {
+		if record.Visual != nil {
+			visuals = append(visuals, record)
+		}
+	}
+	if len(expectedRuntime) != 54 || len(visuals) != 59 {
+		t.Fatalf("inventory: %d runtime expectations, %d visuals", len(expectedRuntime), len(visuals))
+	}
+	seen := make(map[string]bool)
+	for _, record := range visuals {
+		if seen[record.ID] || record.Kind != "visual" || record.Visual == nil {
+			t.Fatalf("duplicate or non-visual inventory identity: %s", record.ID)
+		}
+		seen[record.ID] = true
+		if record.Final || record.File != nil || record.ExportPath != "" || record.Measurements != nil || record.Inspection != nil {
+			t.Fatalf("undelivered image claims delivery: %s", record.ID)
+		}
+		if slices.Contains(expectedRuntime, record.ID) {
+			if record.Status != AssetProxy || len(record.Visual.Keys) == 0 {
+				t.Fatalf("runtime image is not explicitly proxy-bound: %s", record.ID)
+			}
+		} else if slices.Contains(expectedReferences, record.ID) {
+			if record.Status != AssetReferenceOnly || record.Status.Runtime() || len(record.Bindings) != 0 || len(record.Visual.Keys) != 0 {
+				t.Fatalf("reference image entered runtime inventory: %s", record.ID)
+			}
+		} else {
+			t.Fatalf("unexpected image job: %s", record.ID)
+		}
+	}
+	for _, id := range append(expectedRuntime, expectedReferences...) {
+		if !seen[id] {
+			t.Errorf("missing planned image: %s", id)
+		}
+	}
+	if err := ValidateManifest(t.Context(), inputs, manifest, VerifyDevelopmentProxy); err != nil {
+		t.Fatal(err)
+	}
+	if err := ValidateManifest(t.Context(), inputs, manifest, VerifyRelease); !errors.Is(err, ErrFinalMediaMissing) {
+		t.Fatalf("proxy inventory must not qualify for release: %v", err)
+	}
+}
+
+func TestCampaignSceneAssetResolution(t *testing.T) {
+	manifest := generated(t, isolatedManifestInputs(t))
+	table, err := NewAssetBindings(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		group      string
+		backdrop   string
+		terrain    string
+		actorKey   PresentationID
+		actorImage string
+	}{
+		{group: "level-lantern-quay", backdrop: "bg-quay-back", terrain: "terrain-quay", actorKey: "ART-OBJECT-WORKER", actorImage: "char-quay-worker"},
+		{group: "level-brass-stairs", backdrop: "bg-stairs-back", terrain: "terrain-stairs", actorKey: "ART-OBJECT-ROOK-CORE", actorImage: "char-rook-core"},
+		{group: "level-tally-loft", backdrop: "bg-loft-back", terrain: "terrain-loft", actorKey: "ART-OBJECT-WREN", actorImage: "char-wren-sheet"},
+		{group: "level-pier-nine", backdrop: "bg-pier-back", terrain: "terrain-pier", actorKey: "ART-OBJECT-ANSEL-CORE", actorImage: "char-ansel-core"},
+		{group: "level-counting-house-gate", backdrop: "bg-stairs-back", terrain: "terrain-stairs", actorKey: "ART-OBJECT-ANSEL-DOWN", actorImage: "char-ansel-down"},
+		{group: "level-suture-annex", backdrop: "bg-annex-ward-back", terrain: "terrain-hall", actorKey: "ART-OBJECT-THESSALY", actorImage: "char-thessaly-sheet"},
+		{group: "level-drowned-pumps", backdrop: "bg-pumps-back", terrain: "terrain-hall", actorKey: "ART-OBJECT-WREN", actorImage: "char-wren-sheet"},
+		{group: "level-counting-house-hall", backdrop: "bg-hall-back", terrain: "terrain-hall", actorKey: "ART-OBJECT-HALE", actorImage: "char-hale-sheet"},
+		{group: "level-vault", backdrop: "bg-vault-back", terrain: "terrain-hall", actorKey: "ART-OBJECT-CLERK", actorImage: "char-hall-clerk"},
+		{group: "level-closing-seal", backdrop: "bg-stairs-back", terrain: "terrain-stairs", actorKey: "ART-OBJECT-INTERLOCK-HOUSING", actorImage: "item-seal-panel"},
+	} {
+		t.Run(test.group, func(t *testing.T) {
+			for _, binding := range []struct {
+				key PresentationID
+				id  string
+			}{{key: "ART-WORLD-BACKDROP", id: test.backdrop}, {key: "ART-WORLD-TERRAIN", id: test.terrain}, {key: test.actorKey, id: test.actorImage}, {key: "ART-OBJECT-SOL-CORE", id: "char-sol-core"}} {
+				id, proxy, ok := table.ResolveAsset(test.group, binding.key)
+
+				if !ok || !proxy || id != binding.id {
+					t.Errorf("%s resolved to (%q, %v, %v), want proxy %s", binding.key, id, proxy, ok, binding.id)
+				}
+			}
+		})
+	}
+	for _, test := range []struct {
+		id    string
+		group string
+	}{
+		{id: "bg-quay-back", group: "level-lantern-quay"},
+		{id: "item-offering-niche", group: "level-brass-stairs"},
+		{id: "item-rail-cart", group: "level-brass-stairs"},
+		{id: "bg-stairs-back", group: "shared"},
+		{id: "bg-hall-back", group: "shared"},
+		{id: "terrain-hall", group: "shared"},
+		{id: "char-sol-core", group: "shared"},
+		{id: "prop-counter", group: "shared"},
+	} {
+		if record := manifestEntry(t, manifest, test.id); record.LoadGroup != test.group {
+			t.Errorf("%s load group = %s, want %s", test.id, record.LoadGroup, test.group)
+		}
+	}
+}
+
+func TestMediaBindingLoadGroups(t *testing.T) {
+	files := manifestFS()
+	cue := AudioRequirement{EventOwner: "fixture", Direction: "fixture", Variations: 1, SourceFormat: "PCM WAV", RuntimeFormat: "PCM WAV", Channels: "mono", SampleRate: 48000, TargetLoudness: "fixture", Transition: "fixture", Tail: "fixture"}
+	putJSON(t, files.files, "content/catalogue/audio.json", mediaRegister{SchemaVersion: 1, Records: []ManifestRecord{
+		{ID: "SFX-LOCAL", Kind: "effect", Bindings: []string{"vault"}, LoadGroup: "shared", Format: "PCM WAV", Status: AssetProxy, Audio: &cue},
+		{ID: "SFX-REUSED", Kind: "effect", Bindings: []string{"vault", "pier-nine"}, LoadGroup: "level-vault", Format: "PCM WAV", Status: AssetProxy, Audio: &cue},
+		{ID: "SFX-GLOBAL", Kind: "effect", Bindings: []string{"shared", "vault"}, LoadGroup: "level-vault", Format: "PCM WAV", Status: AssetProxy, Audio: &cue},
+	}})
+	putJSON(t, files.files, "content/catalogue/fonts.json", mediaRegister{SchemaVersion: 1, Records: []ManifestRecord{
+		{ID: "FONT-FIXTURE", Kind: "font", Bindings: []string{"vault"}, LoadGroup: "level-vault", Format: "sfnt", Status: AssetProxy, Font: &FontRequirement{Family: "fixture", Weight: "Regular", SizesPX: []int{24}}},
+	}})
+
+	manifest, err := GenerateManifest(t.Context(), files)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if record := manifestEntry(t, manifest, "SFX-LOCAL"); record.LoadGroup != "level-vault" {
+		t.Fatalf("single-level cue did not derive its scope: %s", record.LoadGroup)
+	}
+	for _, id := range []string{"SFX-REUSED", "SFX-GLOBAL", "FONT-FIXTURE"} {
+		if record := manifestEntry(t, manifest, id); record.LoadGroup != "shared" {
+			t.Errorf("reused or global media %s is not shared: %s", id, record.LoadGroup)
+		}
+	}
+}
+
+func TestAssetTransformedStatesAndDisclosure(t *testing.T) {
+	manifest := generated(t, isolatedManifestInputs(t))
+	table, err := NewAssetBindings(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		group string
+		keys  []PresentationID
+		id    string
+	}{
+		{group: "shared", keys: []PresentationID{"ART-OBJECT-SOL-ARM", "ART-OBJECT-SOL-ARM-REGROWN", "ART-OBJECT-SOL-ARM-LOOSE"}, id: "char-sol-arm-tarnished"},
+		{group: "shared", keys: []PresentationID{"ART-OBJECT-SOL-LEG", "ART-OBJECT-SOL-LEG-REGROWN", "ART-OBJECT-SOL-LEG-LOOSE"}, id: "char-sol-leg-tarnished"},
+		{group: "level-lantern-quay", keys: []PresentationID{"ART-OBJECT-TOLL-CLOSED", "ART-OBJECT-TOLL-OPEN"}, id: "item-gate-toll"},
+		{group: "level-brass-stairs", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP"}, id: "bg-hall-back"},
+		{group: "level-counting-house-gate", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP"}, id: "bg-hall-back"},
+		{group: "level-closing-seal", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP"}, id: "bg-hall-back"},
+		{group: "level-brass-stairs", keys: []PresentationID{"ART-OBJECT-RECEIVER", "ART-OBJECT-RECEIVER-HELD"}, id: "item-offering-niche"},
+		{group: "level-brass-stairs", keys: []PresentationID{"ART-OBJECT-CART", "ART-OBJECT-CART-RELEASED"}, id: "item-rail-cart"},
+		{group: "level-pier-nine", keys: []PresentationID{"ART-OBJECT-SERVICE-GATE-CLOSED", "ART-OBJECT-SERVICE-GATE-OPEN"}, id: "item-gate-service-pier"},
+		{group: "level-counting-house-gate", keys: []PresentationID{"ART-OBJECT-ROOK-CORE", "ART-OBJECT-ROOK-WINDED", "TXT-STATE-PROTECTED", "TXT-STATE-EXPOSED"}, id: "char-rook-core"},
+		{group: "level-closing-seal", keys: []PresentationID{"ART-OBJECT-INTERLOCK-ARM", "ART-OBJECT-INTERLOCK-ARM-STOPPED"}, id: "item-interlock-arm"},
+		{group: "level-lantern-quay", keys: []PresentationID{"TXT-STATE-PENDING", "TXT-STATE-FAILED", "TXT-STATE-SAVED"}, id: "item-console-registry"},
+		{group: "level-closing-seal", keys: []PresentationID{"TXT-STATE-PENDING", "TXT-STATE-FAILED", "TXT-STATE-SAVED", "TXT-STATE-SEALED"}, id: "item-terminal-seal"},
+	} {
+		for _, key := range test.keys {
+			id, proxy, ok := table.ResolveAsset(test.group, key)
+
+			if !ok || !proxy || id != test.id {
+				t.Errorf("%s/%s = (%q, %v, %v), want proxy %s", test.group, key, id, proxy, ok, test.id)
+			}
+		}
+	}
+	for _, test := range []struct {
+		key PresentationID
+		id  string
+	}{
+		{key: "ART-OBJECT-HISTORICAL-GATE-CLOSED", id: "item-gate-pier"},
+		{key: "ART-OBJECT-LOG-PLATE", id: "clue-lock-plate-insert"},
+		{key: "ART-OBJECT-EMERGENCY-HOUSING-EMPTY", id: "prop-emergency-release"},
+	} {
+		id, _, ok := table.ResolveAsset("level-pier-nine", test.key)
+		if !ok || id != test.id {
+			t.Errorf("historical evidence confused with the grille: %s = %s", test.key, id)
+		}
+	}
+	for _, test := range []struct {
+		group string
+		key   PresentationID
+	}{
+		{group: "unknown", key: "ART-OBJECT-SOL-CORE"},
+		{group: "", key: "ART-OBJECT-SOL-CORE"},
+		{group: "level-vault", key: ""},
+		{group: "level-vault", key: "char-sol-core"},
+		{group: "level-pier-nine", key: "ART-OBJECT-HISTORICAL-GATE-OPEN"},
+		{group: "level-pier-nine", key: "ART-OBJECT-KNOCK-SOURCE"},
+		{group: "level-tally-loft", key: "TXT-STATE-FOLLOWING"},
+		{group: "shared", key: "ART-WORLD-BACKDROP"},
+		{group: "level-vault", key: "ART-DOCUMENT-DECLARATION"},
+		{group: "level-lantern-quay", key: "TXT-LANTERN-QUAY-STRAP"},
+		{group: "level-pier-nine", key: PresentationID(StateRefuge)},
+		{group: "level-counting-house-gate", key: PresentationID(StateRefuge)},
+	} {
+		id, proxy, ok := table.ResolveAsset(test.group, test.key)
+		if id != "" || proxy || ok {
+			t.Errorf("unknown or prohibited binding resolved: %s/%s = (%q, %v, %v)", test.group, test.key, id, proxy, ok)
+		}
+	}
+	for _, empty := range []*AssetBindings{nil, {}} {
+		if id, proxy, ok := empty.ResolveAsset("shared", "ART-OBJECT-SOL-CORE"); id != "" || proxy || ok {
+			t.Fatal("nil or zero resolver returned an asset")
+		}
+	}
+}
+
+func TestVisualInventoryRejectsMissingBindings(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		mutate func([]VisualRecord) []VisualRecord
+	}{
+		{name: "missing image", mutate: func(records []VisualRecord) []VisualRecord { return records[1:] }},
+		{name: "duplicate image", mutate: func(records []VisualRecord) []VisualRecord { records[1] = records[0]; return records }},
+		{name: "required key", mutate: func(records []VisualRecord) []VisualRecord {
+			for i := range records {
+				if records[i].ID == "item-offering-niche" {
+					records[i].Keys = []PresentationID{"ART-OBJECT-RECEIVER-HELD"}
+				}
+			}
+			return records
+		}},
+		{name: "empty keys", mutate: func(records []VisualRecord) []VisualRecord { records[0].Keys = nil; return records }},
+		{name: "unknown state", mutate: func(records []VisualRecord) []VisualRecord {
+			for i := range records {
+				if records[i].Status == AssetProxy {
+					records[i].Keys = append(records[i].Keys, "TXT-STATE-UNAUTHORED")
+					break
+				}
+			}
+			return records
+		}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			inputs := isolatedManifestInputs(t)
+			assets, err := LoadVisualAssets(t.Context(), inputs)
+			if err != nil {
+				t.Fatal(err)
+			}
+			records := test.mutate(assets.Records(t.Context()))
+			putJSON(t, inputs, "content/catalogue/visuals.json", visualRegister{SchemaVersion: 2, Records: records})
+
+			_, err = GenerateManifest(t.Context(), inputs)
+
+			if !ErrInvalid.Has(err) {
+				t.Fatalf("invalid inventory accepted: %v", err)
+			}
+		})
+	}
+}
+
+func TestAssetBindingsRejectAmbiguity(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		mutate func(*Manifest)
+	}{
+		{name: "duplicate identity", mutate: func(manifest *Manifest) { manifest.Records = append(manifest.Records, manifest.Records[0]) }},
+		{name: "unbound runtime", mutate: func(manifest *Manifest) { manifest.Records[0].Visual.Keys = nil }},
+		{name: "duplicate scope", mutate: func(manifest *Manifest) {
+			manifest.Records[0].Bindings = append(manifest.Records[0].Bindings, manifest.Records[0].Bindings[0])
+		}},
+		{name: "unknown scope", mutate: func(manifest *Manifest) { manifest.Records[0].Bindings = []string{"unregistered-level"} }},
+		{name: "wrong group", mutate: func(manifest *Manifest) { manifest.Records[0].LoadGroup = "shared" }},
+		{name: "duplicate key", mutate: func(manifest *Manifest) {
+			manifest.Records[0].Visual.Keys = append(manifest.Records[0].Visual.Keys, manifest.Records[0].Visual.Keys[0])
+		}},
+		{name: "invalid key", mutate: func(manifest *Manifest) { manifest.Records[0].Visual.Keys = []PresentationID{"bg-quay-back"} }},
+		{name: "two images for one key", mutate: func(manifest *Manifest) {
+			record := manifest.Records[0]
+			record.ID = "fixture-second-image"
+			visual := copyVisual(*record.Visual)
+			visual.ID = record.ID
+			record.Visual = &visual
+			manifest.Records = append(manifest.Records, record)
+		}},
+		{name: "shared fallback shadowed by scoped key", mutate: func(manifest *Manifest) {
+			record := &manifest.Records[0]
+			record.Visual.ScopedKeys = []visualScopedKey{{Scope: record.Bindings[0], Key: "ART-OBJECT-SOL-CORE"}}
+		}},
+		{name: "scoped key outside asset scopes", mutate: func(manifest *Manifest) {
+			manifest.Records[0].Visual.ScopedKeys = []visualScopedKey{{Scope: "closing-seal", Key: "ART-OBJECT-FIXTURE"}}
+		}},
+		{name: "reference promoted", mutate: func(manifest *Manifest) {
+			for i := range manifest.Records {
+				if manifest.Records[i].ID == "char-sol-sheet" {
+					manifest.Records[i].Status = AssetProxy
+				}
+			}
+		}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			manifest := generated(t, isolatedManifestInputs(t))
+			manifest.Records = slices.DeleteFunc(manifest.Records, func(record ManifestRecord) bool { return record.Visual == nil })
+			test.mutate(manifest)
+
+			_, err := NewAssetBindings(t.Context(), manifest)
+
+			if !ErrInvalid.Has(err) {
+				t.Fatalf("invalid binding table accepted: %v", err)
+			}
+		})
+	}
+}
+
+func TestScopedOnlyAssetBinding(t *testing.T) {
+	visual := VisualRecord{ID: "fixture-scoped-image", Status: AssetProxy, ScopedKeys: []visualScopedKey{{Scope: "vault", Key: "ART-OBJECT-FIXTURE"}}}
+	manifest := &Manifest{Records: []ManifestRecord{{ID: visual.ID, Status: AssetProxy, Bindings: []string{"vault"}, LoadGroup: "level-vault", Visual: &visual}}}
+
+	table, err := NewAssetBindings(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if id, proxy, ok := table.ResolveAsset("level-vault", "ART-OBJECT-FIXTURE"); !ok || !proxy || id != "fixture-scoped-image" {
+		t.Fatalf("scoped-only binding did not resolve: (%q, %v, %v)", id, proxy, ok)
+	}
+	if id, proxy, ok := table.ResolveAsset("level-pier-nine", "ART-OBJECT-FIXTURE"); ok || proxy || id != "" {
+		t.Fatalf("scoped binding escaped its level: (%q, %v, %v)", id, proxy, ok)
+	}
+	manifest.Records[0].Bindings = []string{"vault", "vault"}
+	if _, err := NewAssetBindings(t.Context(), manifest); !ErrInvalid.Has(err) {
+		t.Fatalf("duplicate scope with only scoped keys accepted: %v", err)
+	}
+}
+
+func TestAssetCompositionValidation(t *testing.T) {
+	for _, test := range []struct {
+		name      string
+		rigKeys   []PresentationID
+		hookKeys  []PresentationID
+		hookScope string
+		valid     bool
+	}{
+		{name: "both parts", rigKeys: []PresentationID{"ART-OBJECT-ROOK-WINDED"}, hookKeys: []PresentationID{"ART-OBJECT-ROOK-HOOK-RESTING"}, hookScope: "counting-house-gate", valid: true},
+		{name: "missing rig", rigKeys: []PresentationID{"ART-OBJECT-OTHER"}, hookKeys: []PresentationID{"ART-OBJECT-ROOK-HOOK-RESTING"}, hookScope: "counting-house-gate", valid: false},
+		{name: "missing hook", rigKeys: []PresentationID{"ART-OBJECT-ROOK-WINDED"}, hookKeys: []PresentationID{"ART-OBJECT-OTHER"}, hookScope: "counting-house-gate", valid: false},
+		{name: "hook outside scope", rigKeys: []PresentationID{"ART-OBJECT-ROOK-WINDED"}, hookKeys: []PresentationID{"ART-OBJECT-ROOK-HOOK-RESTING"}, hookScope: "pier-nine", valid: false},
+		{name: "wrong primary", rigKeys: []PresentationID{"ART-OBJECT-OTHER"}, hookKeys: []PresentationID{"ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING"}, hookScope: "counting-house-gate", valid: false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			rig := VisualRecord{
+				ID: "fixture-rig", Status: AssetProxy, Keys: test.rigKeys,
+				ScopedKeys: []visualScopedKey{{Scope: "counting-house-gate", Key: "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"}},
+			}
+			hook := VisualRecord{ID: "fixture-hook", Status: AssetProxy, Keys: test.hookKeys}
+			manifest := &Manifest{Records: []ManifestRecord{
+				{ID: rig.ID, Status: AssetProxy, Bindings: []string{"counting-house-gate"}, LoadGroup: "level-counting-house-gate", Visual: &rig},
+				{ID: hook.ID, Status: AssetProxy, Bindings: []string{test.hookScope}, LoadGroup: "level-" + test.hookScope, Visual: &hook},
+			}}
+
+			_, err := NewAssetBindings(t.Context(), manifest)
+
+			if test.valid {
+				if err != nil {
+					t.Fatal(err)
+				}
+			} else if !ErrInvalid.Has(err) {
+				t.Fatalf("invalid composition accepted: %v", err)
+			}
+		})
+	}
+}
+
+func TestAssetCompositionIsolation(t *testing.T) {
+	manifest := generated(t, isolatedManifestInputs(t))
+
+	table, err := NewAssetBindings(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parts := table.ResolveAssetParts("level-counting-house-gate", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED")
+
+	if !slices.Equal(parts, []PresentationID{"ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING"}) {
+		t.Fatalf("composition omitted its independently bound art: %v", parts)
+	}
+	parts[0] = "ART-OBJECT-RETURNED"
+	if got := table.ResolveAssetParts("level-counting-house-gate", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"); !slices.Equal(got, []PresentationID{"ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING"}) {
+		t.Fatalf("lookup exposed table storage: %v", got)
+	}
+	for _, bindings := range []*AssetBindings{nil, {}, table} {
+		if got := bindings.ResolveAssetParts("unknown", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"); len(got) != 0 {
+			t.Fatalf("unknown group acquired a composition: %v", got)
+		}
+		if got := bindings.ResolveAssetParts("level-pier-nine", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"); len(got) != 0 {
+			t.Fatalf("scoped composition escaped its level: %v", got)
+		}
+	}
+}
+
+func TestVisualScopedKeyRejectsCompositionField(t *testing.T) {
+	inputs := fstest.MapFS{
+		"content/catalogue/visuals.json": {Data: []byte(`{"schema_version":1,"records":[{"ID":"ART-FIXTURE","Kind":"prop","Direction":"Synthetic visual.","ScopedKeys":[{"scope":"counting-house-gate","key":"TXT-COUNTING-HOUSE-GATE-ROOK-WINDED","parts":["ART-OBJECT-ROOK-WINDED","ART-OBJECT-ROOK-HOOK-RESTING"]}]}]}`)},
+	}
+
+	_, err := LoadVisualAssets(t.Context(), inputs)
+
+	if !ErrInvalid.Has(err) {
+		t.Fatalf("serialized composition changed the visual schema: %v", err)
+	}
+}
+
+func TestAcceptedAssetLookupSnapshotsDelivery(t *testing.T) {
+	_, manifest, _ := finalManifestFixture(t)
+	for i := range manifest.Records {
+		record := &manifest.Records[i]
+		if record.ID == "ART-FIXTURE" {
+			record.Bindings = []string{"vault"}
+			record.LoadGroup = "level-vault"
+			record.Visual.Bindings = []string{"vault"}
+			record.Visual.Keys = []PresentationID{"ART-OBJECT-FIXTURE"}
+		}
+	}
+
+	table, err := NewAssetBindings(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for i := range manifest.Records {
+		manifest.Records[i].Status = AssetRejected
+		if manifest.Records[i].Visual != nil {
+			manifest.Records[i].Visual.Keys[0] = "ART-OBJECT-MUTATED"
+		}
+	}
+	for range 3 {
+		id, proxy, ok := table.ResolveAsset("level-vault", "ART-OBJECT-FIXTURE")
+		if !ok || proxy || id != "ART-FIXTURE" {
+			t.Fatalf("accepted fixture lookup changed with caller metadata: (%q, %v, %v)", id, proxy, ok)
+		}
+	}
+}
+
+func TestAcceptedVisualDeliveryValidation(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		mutate func(*ManifestRecord, fstest.MapFS)
+	}{
+		{name: "missing dimensions", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Measurements = nil }},
+		{name: "forged dimensions", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Measurements.Width++ }},
+		{name: "missing inspection", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Inspection = nil }},
+		{name: "failed inspection", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Inspection.Result = InspectionFail }},
+		{name: "missing inspector", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Inspection.InspectedBy = " " }},
+		{name: "missing inspection notes", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Inspection.Notes = "" }},
+		{name: "missing generation model", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Provenance.Model = "" }},
+		{name: "missing generation inputs", mutate: func(record *ManifestRecord, _ fstest.MapFS) {
+			record.Provenance.Prompt = ""
+			record.Provenance.ReferenceIDs = nil
+		}},
+		{name: "invalid reference identity", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Provenance.ReferenceIDs = []string{"../anchor"} }},
+		{name: "duplicate reference identity", mutate: func(record *ManifestRecord, _ fstest.MapFS) {
+			record.Provenance.ReferenceIDs = []string{"char-sol-sheet", "char-sol-sheet"}
+		}},
+		{name: "missing rights basis", mutate: func(record *ManifestRecord, _ fstest.MapFS) {
+			record.Provenance.License = ""
+			record.Provenance.Permission = ""
+		}},
+		{name: "missing rights evidence", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Provenance.Evidence = nil }},
+		{name: "missing evidence file", mutate: func(record *ManifestRecord, _ fstest.MapFS) {
+			record.Provenance.Evidence = []string{"content/fixture/absent"}
+		}},
+		{name: "missing export", mutate: func(record *ManifestRecord, files fstest.MapFS) { delete(files, record.ExportPath) }},
+		{name: "invalid export", mutate: func(record *ManifestRecord, files fstest.MapFS) { files[record.ExportPath].Data = []byte("not a PNG") }},
+		{name: "truncated PNG with matching metadata", mutate: func(record *ManifestRecord, files fstest.MapFS) {
+			data := files[record.ExportPath].Data
+			data = bytes.Clone(data[:len(data)-1])
+			files[record.ExportPath].Data = data
+			sum := sha256.Sum256(data)
+			record.File = &FileMetadata{Path: record.ExportPath, Size: int64(len(data)), SHA256: hex.EncodeToString(sum[:])}
+		}},
+		{name: "wrong digest", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.File.SHA256 = strings.Repeat("0", 64) }},
+		{name: "wrong size", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.File.Size++ }},
+		{name: "wrong path", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.File.Path = "content/fixture/other" }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			files, manifest, _ := finalManifestFixture(t)
+			for i := range manifest.Records {
+				if manifest.Records[i].ID == "ART-FIXTURE" {
+					test.mutate(&manifest.Records[i], files.files)
+				}
+			}
+
+			err := validateManifest(t.Context(), files, manifest, false, nil)
+
+			if err == nil {
+				t.Fatal("accepted fixture bypassed technical or provenance acceptance")
+			}
+		})
+	}
+}
+
+func TestVisualProxyCannotClaimDelivery(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		mutate func(*ManifestRecord)
+	}{
+		{name: "source", mutate: func(record *ManifestRecord) { record.SourcePath = "content/claim" }},
+		{name: "measurements", mutate: func(record *ManifestRecord) { record.Measurements = &ImageMeasurements{Width: 1, Height: 1} }},
+		{name: "geometry", mutate: func(record *ManifestRecord) { record.VisualHandoff = &VisualHandoff{LogicalWidth: 1} }},
+		{name: "inspection", mutate: func(record *ManifestRecord) { record.Inspection = &VisualInspection{Result: InspectionPass} }},
+		{name: "model", mutate: func(record *ManifestRecord) { record.Provenance = &Provenance{Model: "claim"} }},
+		{name: "prompt", mutate: func(record *ManifestRecord) { record.Provenance = &Provenance{Prompt: "claim"} }},
+		{name: "reference", mutate: func(record *ManifestRecord) {
+			record.Provenance = &Provenance{ReferenceIDs: []string{"char-sol-sheet"}}
+		}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			record := ManifestRecord{ID: "fixture-proxy", Status: AssetProxy}
+			test.mutate(&record)
+
+			err := record.ValidateStatus(VerifyDevelopmentProxy)
+
+			if !ErrInvalid.Has(err) {
+				t.Fatalf("proxy claims accepted delivery: %v", err)
+			}
+		})
+	}
+}
+
+func TestVisualProvenanceHandoff(t *testing.T) {
+	inputs := isolatedManifestInputs(t)
+	fixtures, _, rights := finalManifestFixture(t)
+	for name, file := range fixtures.files {
+		if strings.HasPrefix(name, "content/fixture/") || name == "licenses/fixture.txt" {
+			inputs[name] = file
+		}
+	}
+	var handoff provenanceSource
+	handoff.SchemaVersion = 1
+	handoff.ReviewPolicy = "Synthetic acceptance fixture, not delivered artwork or human approval."
+	for _, entry := range rights.Sources {
+		if entry.AssetID == "ART-FIXTURE" {
+			entry.AssetID = "char-sol-core"
+			handoff.Sources = append(handoff.Sources, entry)
+		}
+	}
+	for _, delivery := range rights.Deliveries {
+		if delivery.AssetID == "ART-FIXTURE" {
+			delivery.AssetID = "char-sol-core"
+			handoff.Deliveries = append(handoff.Deliveries, delivery)
+		}
+	}
+	putJSON(t, inputs, "content/catalogue/provenance.json", handoff)
+
+	manifest, err := GenerateManifest(t.Context(), inputs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	table, err := NewAssetBindings(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	record := manifestEntry(t, manifest, "char-sol-core")
+	if record.Status != AssetAccepted || !record.Final || record.File == nil || record.File.Size <= 0 || len(record.File.SHA256) != 64 || record.Measurements == nil || record.Measurements.Width != 1 || record.Measurements.Height != 1 || record.Inspection == nil || record.Inspection.Result != InspectionPass {
+		t.Fatalf("handoff did not retain measured fixture acceptance: %+v", record)
+	}
+	if id, proxy, ok := table.ResolveAsset("level-lantern-quay", "ART-OBJECT-SOL-CORE"); !ok || proxy || id != "char-sol-core" {
+		t.Fatalf("accepted handoff not published to lookup: (%q, %v, %v)", id, proxy, ok)
+	}
+	handoff.Deliveries[0].Inspection = append(handoff.Deliveries[0].Inspection, handoff.Deliveries[0].Inspection[0])
+	putJSON(t, inputs, "content/catalogue/provenance.json", handoff)
+	if _, err := GenerateManifest(t.Context(), inputs); !ErrInvalid.Has(err) {
+		t.Fatalf("ambiguous inspection handoff accepted: %v", err)
+	}
+}
+
+func TestVisualInventoryVerificationIsReadOnly(t *testing.T) {
+	inputs := isolatedManifestInputs(t)
+	manifest := generated(t, inputs)
+	data, err := ManifestBytes(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stale := append(bytes.Clone(data), '\n')
+	inputs["content/manifest.json"] = &fstest.MapFile{Data: bytes.Clone(stale), Mode: 0444}
+	before := make(map[string][]byte, len(inputs))
+	for name, file := range inputs {
+		before[name] = bytes.Clone(file.Data)
+	}
+
+	err = VerifyManifest(t.Context(), inputs, stale, VerifyDevelopmentProxy)
+
+	if !ErrInvalid.Has(err) {
+		t.Fatalf("stale visual manifest accepted: %v", err)
+	}
+	for name, data := range before {
+		if !bytes.Equal(data, inputs[name].Data) {
+			t.Errorf("verification rewrote %s", name)
+		}
 	}
 }

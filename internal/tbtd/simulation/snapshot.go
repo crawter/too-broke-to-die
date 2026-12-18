@@ -7,19 +7,8 @@ import (
 	"context"
 	"slices"
 
-	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
 )
-
-// EmergencyState is a committed stage, not a transient certification event.
-type EmergencyState struct {
-	ID           content.EmergencyID
-	Encounter    content.EncounterID
-	Stage        string
-	WarningTicks int
-	SafeBoundary bool
-	BypassUsable bool
-}
 
 // Diagnostic associates a solver problem with the affected encounter and body.
 type Diagnostic struct {
@@ -35,8 +24,6 @@ type State struct {
 	Encounter    content.EncounterID
 	Anchor       content.AnchorID
 	Mode         string
-	SceneEntry   string
-	Ending       campaign.EndingStage
 	ActiveTicket content.DeedID
 	Objective    string
 	BossActive   bool
@@ -46,33 +33,24 @@ type State struct {
 	Limbs        int
 	Feces        int
 	Routes       []content.GateID
-	ItemRoutes   []content.ObjectID
-	OwnedItems   []campaign.CriticalItemID
-	Installed    []content.DeedID
 	Receipts     []content.DeedID
 	Defeated     []content.EncounterID
 	Entities     []Entity
 	Platforms    []Platform
-	Emergencies  []EmergencyState
 	Diagnostics  []Diagnostic
 }
 
 func cloneState(state State) State {
 	state.Routes = slices.Clone(state.Routes)
-	state.ItemRoutes = slices.Clone(state.ItemRoutes)
-	state.OwnedItems = slices.Clone(state.OwnedItems)
-	state.Installed = slices.Clone(state.Installed)
 	state.Receipts = slices.Clone(state.Receipts)
 	state.Defeated = slices.Clone(state.Defeated)
 	state.Entities = slices.Clone(state.Entities)
 	state.Platforms = slices.Clone(state.Platforms)
-	state.Emergencies = slices.Clone(state.Emergencies)
 	state.Diagnostics = slices.Clone(state.Diagnostics)
 	return state
 }
 
-// Snapshot owns the previous and current authoritative states. Data always
-// copies; visual interpolation must never be fed back into the world.
+// Snapshot owns previous and current states. Interpolation is presentation only.
 type Snapshot struct {
 	previous State
 	current  State

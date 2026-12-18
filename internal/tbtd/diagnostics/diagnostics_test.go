@@ -55,7 +55,7 @@ func TestCollectionExportAndPrivacy(t *testing.T) {
 		t.Fatalf("created export without request: %v %v", files, err)
 	}
 	revision, sequence, schema, total := uint64(7), uint64(12), uint32(1), int64(42)
-	dims := Dimensions{Location: "LOC-HOS", Encounter: "ENC-HOS-01", Entity: "player", Revision: &revision, Schema: &schema, SafeTotal: &total, Operation: "CERT-01", OperationSequence: &sequence, Class: "SaveCorrupt"}
+	dims := Dimensions{Location: "lantern-quay", Encounter: "quay-dock", Entity: "player", Revision: &revision, Schema: &schema, SafeTotal: &total, Operation: "CERT-01", OperationSequence: &sequence, Class: "SaveCorrupt"}
 	for i := 0; i < 3; i++ {
 		if err := recorder.Observe(ctx, FrameDuration, dims, 16*time.Millisecond); err != nil {
 			t.Fatal(err)
@@ -70,7 +70,7 @@ func TestCollectionExportAndPrivacy(t *testing.T) {
 	if err := recorder.Event(ctx, "save_recovered_previous", dims); err != nil {
 		t.Fatal(err)
 	}
-	if err := recorder.Event(ctx, "asset_load_failed", Dimensions{Asset: "/home/Alice/secret.txt", Class: `C:\Users\Alice\secret`, Owner: "Alice", Operation: "пароль"}); err != nil {
+	if err := recorder.Event(ctx, "asset_load_failed", Dimensions{Asset: "/home/Alice/secret.txt", Class: `C:\Users\Alice\secret`, Owner: "Alice", Operation: "private password"}); err != nil {
 		t.Fatal(err)
 	}
 	// Copies, not pointers to caller-owned mutable values.
@@ -89,7 +89,7 @@ func TestCollectionExportAndPrivacy(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, forbidden := range []string{"Alice", "/home", `C:\\Users`, "пароль", "secret", "dialogue"} {
+	for _, forbidden := range []string{"Alice", "/home", `C:\\Users`, "private password", "secret", "dialogue"} {
 		if strings.Contains(string(data), forbidden) {
 			t.Fatalf("private text %q in report: %s", forbidden, data)
 		}
@@ -118,7 +118,7 @@ func TestCollectionExportAndPrivacy(t *testing.T) {
 	found := false
 	for _, metric := range report.Aggregates {
 		if metric.Name == FrameDuration {
-			found = metric.Count == 3 && metric.SumNS == uint64(48*time.Millisecond) && metric.Buckets[3] == 3 && metric.Dimensions.Encounter == "ENC-HOS-01"
+			found = metric.Count == 3 && metric.SumNS == uint64(48*time.Millisecond) && metric.Buckets[3] == 3 && metric.Dimensions.Encounter == "quay-dock"
 		}
 	}
 	if !found {
@@ -499,7 +499,7 @@ func TestConcurrentRecordingAndClose(t *testing.T) {
 		go func() {
 			defer workers.Done()
 			for j := 0; j < 100; j++ {
-				err := recorder.Observe(context.Background(), SimulationDuration, Dimensions{Encounter: "ENC-HOS-01"}, time.Millisecond)
+				err := recorder.Observe(context.Background(), SimulationDuration, Dimensions{Encounter: "quay-dock"}, time.Millisecond)
 				if err != nil && !errors.Is(err, ErrClosed) {
 					t.Errorf("observe: %v", err)
 					return

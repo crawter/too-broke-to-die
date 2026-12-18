@@ -20,6 +20,8 @@ import (
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
+const knockSilence = 1600 * time.Millisecond
+
 var mon = monkit.Package()
 
 // Mixer is the sole owner of its device, streams, effects and voice aliases.
@@ -53,6 +55,8 @@ type Mixer struct {
 	desired     map[string]string
 	streamState map[string]*streamState
 	needsResume bool
+	mode        content.VerifyMode
+	quietUntil  time.Duration
 }
 
 // Frame supplies presentation-only inputs not carried by a session view.
@@ -63,26 +67,47 @@ type Frame struct {
 	Focused  bool
 	Dialogue bool
 	Settings settings.Audio
+	// Cues is a complete presentation packet from the device-independent director.
+	// Nil leaves translation of the view's semantic events to the mixer; an empty
+	// non-nil packet means there is no new feedback in this frame.
+	Cues []session.SemanticEvent
 }
 
-// New validates the authored manifest and loads shared audio plus group.
+// New validates release delivery and creates a device-owned mixer.
 // The filesystem must confine symlinks (for example, os.Root.FS). On device
 // failure a non-nil mixer and AudioUnavailable are returned so the caller can
 // offer explicit silent play or retry. Content failure never permits a fallback.
 func New(ctx context.Context, filesystem fs.FS, manifest *content.Manifest, thread assets.ThreadID, group string) (_ *Mixer, err error) {
 	defer mon.Task()(&ctx)(&err)
+	return NewWithMode(ctx, filesystem, manifest, thread, group, content.VerifyRelease)
+}
+
+// NewWithMode permits silent proxy audio only with explicit development opt-in.
+func NewWithMode(ctx context.Context, filesystem fs.FS, manifest *content.Manifest, thread assets.ThreadID, group string, mode content.VerifyMode) (_ *Mixer, err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	if filesystem == nil || manifest == nil || thread == nil || thread() == 0 || !validGroup(group) {
 		return nil, fmt.Errorf("%w: invalid audio dependencies", session.ContentInvalid)
 	}
-	if err = content.ValidateManifest(ctx, filesystem, manifest, content.VerifyDevelopmentProxy); err != nil {
+	if err = content.ValidateManifest(ctx, filesystem, manifest, mode); err != nil {
 		return nil, fmt.Errorf("%w: %w", session.ContentInvalid, err)
 	}
-	return newMixer(ctx, filesystem, manifest.Records, thread, group, &raylibDevice{})
+	var records []content.ManifestRecord
+	for _, record := range manifest.Records {
+		if audioKind(record.Kind) && record.Status.Runtime() {
+			records = append(records, record)
+		}
+	}
+	mixer, err := newMixer(ctx, filesystem, records, thread, group, &raylibDevice{})
+	if mixer != nil {
+		mixer.mode = mode
+	}
+	return mixer, err
 }
 
 func newMixer(ctx context.Context, filesystem fs.FS, records []content.ManifestRecord, thread assets.ThreadID, group string, native device) (_ *Mixer, err error) {
 	defer mon.Task()(&ctx)(&err)
-	if filesystem == nil || thread == nil || thread() == 0 || native == nil || !validGroup(group) || len(records) == 0 {
+	if filesystem == nil || thread == nil || thread() == 0 || native == nil || !validGroup(group) {
 		return nil, fmt.Errorf("%w: invalid audio dependencies", session.ContentInvalid)
 	}
 	owned := make([]content.ManifestRecord, len(records))
@@ -115,9 +140,18 @@ func newMixer(ctx context.Context, filesystem fs.FS, records []content.ManifestR
 		}
 	}
 	mixer := &Mixer{filesystem: filesystem, records: owned, thread: thread, owner: thread(), native: native, group: group, transient: make(map[transientID]bool), durable: make(map[durableID]bool), musicDuck: 1, ambientDuck: 1, processor: newMixProcessor(ctx), desired: make(map[string]string), streamState: make(map[string]*streamState)}
+	mixer.mode = content.VerifyDevelopmentProxy
 	data, err := mixer.readGroup(ctx, group)
 	if err != nil {
 		return nil, err
+	}
+	allProxy := len(records) > 0
+	for _, record := range records {
+		allProxy = allProxy && record.Status == content.AssetProxy
+	}
+	if allProxy {
+		mixer.silent = true
+		return mixer, nil
 	}
 	if !native.open() {
 		mixer.failed = true
@@ -139,10 +173,10 @@ func newMixer(ctx context.Context, filesystem fs.FS, records []content.ManifestR
 
 func validGroup(group string) bool {
 	switch group {
-	case "shared", "location-hos", "location-chu", "location-min", "location-ins", "ending":
+	case "shared":
 		return true
 	default:
-		return false
+		return strings.HasPrefix(group, "level-") && content.ValidCampaignID(strings.TrimPrefix(group, "level-"))
 	}
 }
 
@@ -190,6 +224,9 @@ func (mixer *Mixer) Update(ctx context.Context, view session.FrameView, frame Fr
 		mixer.failed = true
 		return session.AudioUnavailable
 	}
+	if len(mixer.records) == 0 {
+		return nil
+	}
 	paused := data.State == session.StatePause || data.State == session.StateLedger || data.State == session.StateSaving || data.State == session.StateRestoring || data.State == session.StateError
 	if frame.Focused && !paused {
 		mixer.clock += frame.Elapsed
@@ -197,10 +234,13 @@ func (mixer *Mixer) Update(ctx context.Context, view session.FrameView, frame Fr
 	if !mixer.silent {
 		mixer.advanceVoices(paused, !frame.Focused)
 	}
-	events := append([]session.SemanticEvent(nil), data.Events...)
-	for _, effect := range data.World.Effects {
-		if event, ok := effectCue(effect); ok {
-			events = append(events, event)
+	events := append([]session.SemanticEvent(nil), frame.Cues...)
+	if frame.Cues == nil {
+		events = append(events, data.Events...)
+		for _, effect := range data.World.Effects {
+			if event, ok := effectCue(effect); ok {
+				events = append(events, event)
+			}
 		}
 	}
 	for _, event := range events {
@@ -211,6 +251,12 @@ func (mixer *Mixer) Update(ctx context.Context, view session.FrameView, frame Fr
 			if err = mixer.scheduleTransition(ctx, event); err != nil {
 				return err
 			}
+			continue
+		}
+		if eventAsset(event) == "sfx-knock" {
+			mixer.quietUntil = mixer.clock + knockSilence
+		}
+		if record := mixer.groupRecord(eventAsset(event)); record != nil && record.Status == content.AssetProxy {
 			continue
 		}
 		if mixer.silent || paused || !frame.Focused {
@@ -314,14 +360,14 @@ func effectCue(effect session.EffectEvent) (session.SemanticEvent, bool) {
 	var id string
 	switch effect.Kind {
 	case "hit":
-		id = "SFX-BODY-IMPACT"
+		id = "sfx-hit-body"
 		if effect.Entity == "player" {
-			id = "SFX-BODY-HURT"
+			id = "sfx-hit-body"
 		}
 	case "removal":
-		id = "SFX-BODY-TEAR"
+		id = "sfx-limb-detach"
 	case "feces":
-		id = "SFX-FEC-HIT"
+		id = "sfx-throw-impact"
 	default:
 		return session.SemanticEvent{}, false
 	}
@@ -335,14 +381,12 @@ func eventAsset(event session.SemanticEvent) string {
 		}
 	}
 	switch event.Kind {
-	case "saved":
-		return "SFX-UI-SAVED"
-	case "receipt":
-		return "STG-CREDIT"
-	case "victory":
-		return "STG-VICTORY"
+	case "saved", "receipt", "victory":
+		return "sfx-service-saved"
+	case "save-failed":
+		return "sfx-service-save-failed"
 	case "warning":
-		return "SFX-WARN-ENEMY"
+		return "sfx-hit-lethal-warning"
 	default:
 		return ""
 	}
@@ -356,14 +400,17 @@ func (mixer *Mixer) playEvent(ctx context.Context, event session.SemanticEvent, 
 	}
 	// Reward cues must be explicitly acknowledged, never inferred from a save
 	// proposal, screen transition, animation, or a changed credit count.
-	if (id == "STG-CREDIT" || id == "STG-VICTORY" || event.Kind == "receipt" || event.Kind == "victory") && (!event.Durable || data.Save == session.SavePending) {
+	if (id == "sfx-service-saved" || id == "STG-CREDIT" || id == "STG-VICTORY" || event.Kind == "receipt" || event.Kind == "victory") && (!event.Durable || data.Save == session.SavePending) {
+		return nil
+	}
+	if record := mixer.groupRecord(id); record != nil && record.Status == content.AssetProxy && mixer.mode == content.VerifyDevelopmentProxy {
 		return nil
 	}
 	item := mixer.assets[id]
 	if item == nil {
 		return fmt.Errorf("%w: %s: audio not in current group", session.ContentInvalid, id)
 	}
-	menu := strings.HasPrefix(id, "SFX-UI-")
+	menu := id == "sfx-service-save-failed" || id == "sfx-service-saved" || strings.HasPrefix(id, "SFX-UI-")
 	if (!frame.Focused || paused) && !menu {
 		return nil
 	}
@@ -374,7 +421,7 @@ func (mixer *Mixer) playEvent(ctx context.Context, event session.SemanticEvent, 
 		return fmt.Errorf("%w: %s: no audio export", session.ContentInvalid, id)
 	}
 	priority := priorityFor(id)
-	chant := strings.HasPrefix(id, "VOC-TRE-")
+	chant := item.record.Kind == "vocal"
 	if chant {
 		if (mixer.hadChant && mixer.clock-mixer.lastChant < 4*time.Second) || mixer.foregroundChant() {
 			return nil
@@ -413,9 +460,9 @@ type voice struct {
 
 func priorityFor(id string) int {
 	switch {
-	case strings.HasPrefix(id, "SFX-WARN-"), strings.Contains(id, "-PREP"), id == "STG-CONSEQUENCE":
+	case id == "sfx-hit-lethal-warning", strings.HasPrefix(id, "SFX-WARN-"), strings.Contains(id, "-PREP"), id == "STG-CONSEQUENCE":
 		return 6
-	case strings.HasPrefix(id, "SFX-UI-"), strings.HasPrefix(id, "STG-"):
+	case id == "sfx-service-save-failed", id == "sfx-service-saved", id == "sfx-knock", strings.HasPrefix(id, "SFX-UI-"), strings.HasPrefix(id, "STG-"):
 		return 5
 	case strings.HasPrefix(id, "VOC-"):
 		return 4

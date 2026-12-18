@@ -69,7 +69,7 @@ func validatePNG(data []byte) error {
 	return nil
 }
 
-func (cache *Cache) replaceGroup(ctx context.Context, group string, transitOnly bool) (err error) {
+func (cache *Cache) replaceGroup(ctx context.Context, group string) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	if err = cache.check(); err != nil {
 		return err
@@ -77,6 +77,10 @@ func (cache *Cache) replaceGroup(ctx context.Context, group string, transitOnly 
 	next := make(map[string]rl.Texture2D)
 	bindings := make(map[string][]string)
 	acquired := make(map[string]rl.Texture2D)
+	loaded := make(map[string]content.AssetStatus)
+	for id := range cache.fonts {
+		loaded[id] = cache.loaded[id]
+	}
 	defer func() {
 		if err != nil {
 			for _, key := range sortedKeys(acquired) {
@@ -84,16 +88,16 @@ func (cache *Cache) replaceGroup(ctx context.Context, group string, transitOnly 
 			}
 		}
 	}()
-	transitFound := false
 	for _, record := range cache.records {
-		if record.Kind != "visual" || (record.LoadGroup != "shared" && record.LoadGroup != group) {
+		if record.Kind != "visual" || !record.Status.Runtime() || (record.LoadGroup != "shared" && record.LoadGroup != group) {
 			continue
 		}
-		if transitOnly && record.LoadGroup != "shared" {
-			if record.Visual == nil || record.Visual.Kind != "transit" {
-				continue
-			}
-			transitFound = true
+		if err = record.ValidateStatus(cache.mode); err != nil {
+			return err
+		}
+		loaded[record.ID] = record.Status
+		if record.Status == content.AssetProxy {
+			continue
 		}
 		if !record.Final || record.Format != "RGBA PNG" || len(record.AdditionalExports) != len(record.AdditionalFiles) {
 			return assetFailure(record.ID, errors.New("unresolved final PNG export"))
@@ -123,9 +127,6 @@ func (cache *Cache) replaceGroup(ctx context.Context, group string, transitOnly 
 			bindings[record.ID] = append(bindings[record.ID], key)
 		}
 	}
-	if transitOnly && !transitFound {
-		return content.ErrInvalid.New("%s: missing authored transit asset", group)
-	}
 	if err = ctx.Err(); err != nil {
 		return err
 	}
@@ -134,6 +135,6 @@ func (cache *Cache) replaceGroup(ctx context.Context, group string, transitOnly 
 			cache.native.unloadTexture(cache.textures[key])
 		}
 	}
-	cache.textures, cache.bindings = next, bindings
+	cache.textures, cache.bindings, cache.loaded = next, bindings, loaded
 	return nil
 }

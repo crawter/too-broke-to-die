@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "level": {
+    "id": "tally-loft", "order": 3,
+    "name": "TXT-TALLY-LOFT-NAME", "goal": "TXT-TALLY-LOFT-GOAL",
+    "load_group": "level-tally-loft",
+    "prerequisites": [{"kind": "checkpoint", "id": "cp-brass-stairs-exit"}],
+    "sections": [
+      {
+        "id": "loft-work", "name": "TXT-TALLY-LOFT-WORK", "risk": "TXT-TALLY-LOFT-WORK-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 1200, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 1200, "height": 20},
+          "solids": [], "one_way": [], "lethal": [], "hazards": [],
+          "features": [{"id": "loft-record-throw", "x": 730, "y": 0, "width": 160, "height": 100}],
+          "colliders": [],
+          "routes": [{"feature": "loft-record-throw", "action": "throw", "recovery": "loft-work-safe"}]
+        },
+        "placements": [{"actor": "loft-wren", "position": {"x": 1040, "y": 0}, "state": "waiting"}],
+        "enemies": [{"actor": "loft-guard", "kind": "melee", "bounds": {"x": 300, "y": 0, "width": 28, "height": 64}}],
+        "gates": [],
+        "recovery": [
+          {"anchor": "loft-start", "bounds": {"x": 20, "y": 0, "width": 140, "height": 96}, "methods": ["retrieve", "regenerate"]},
+          {"anchor": "loft-work-safe", "bounds": {"x": 480, "y": 0, "width": 100, "height": 96}, "methods": ["retrieve", "regenerate", "reset"]}
+        ]
+      },
+      {
+        "id": "loft-cellar", "name": "TXT-TALLY-LOFT-CELLAR", "risk": "TXT-TALLY-LOFT-CELLAR-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 1200, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 1200, "height": 20},
+          "solids": [{"x": 180, "y": 0, "width": 20, "height": 500}],
+          "one_way": [], "lethal": [], "hazards": [],
+          "features": [
+            {"id": "loft-cellar-weight-route", "x": 540, "y": 0, "width": 200, "height": 80},
+            {"id": "loft-cellar-leg-route", "x": 630, "y": 0, "width": 190, "height": 100}
+          ],
+          "colliders": [],
+          "routes": [
+            {"feature": "loft-cellar-weight-route", "action": "gap", "recovery": "loft-cellar-safe"},
+            {"feature": "loft-cellar-leg-route", "action": "throw", "recovery": "loft-cellar-safe"}
+          ]
+        },
+        "placements": [{"actor": "loft-ansel", "position": {"x": 470, "y": 0}, "state": "departing", "destination": "loft-pause", "departure_latch": "loft-cellar-latch"}],
+        "enemies": [{"actor": "loft-door-guard", "kind": "melee", "bounds": {"x": 60, "y": 0, "width": 28, "height": 64}}],
+        "gates": [],
+        "recovery": [{"anchor": "loft-cellar-safe", "bounds": {"x": 300, "y": 0, "width": 200, "height": 96}, "methods": ["retrieve", "regenerate"]}]
+      },
+      {
+        "id": "loft-exit", "name": "TXT-TALLY-LOFT-PAUSE", "risk": "TXT-TALLY-LOFT-PAUSE-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 800, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 800, "height": 20},
+          "solids": [], "one_way": [], "lethal": [], "hazards": [], "features": [], "colliders": [], "routes": []
+        },
+        "placements": [], "gates": [],
+        "recovery": [{"anchor": "loft-out", "bounds": {"x": 20, "y": 0, "width": 140, "height": 96}, "methods": ["retrieve", "regenerate"]}]
+      }
+    ],
+    "objects": [
+      {"id": "loft-refill", "section": "loft-work", "role": "REFILL", "position": {"x": 80, "y": 0}, "bounds": {"x": 70, "y": 0, "width": 20, "height": 32}, "presentation": "TXT-TALLY-LOFT-REFILL"},
+      {"id": "loft-guard", "section": "loft-work", "role": "ACTOR", "position": {"x": 314, "y": 0}, "bounds": {"x": 300, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-TALLY-LOFT-GUARD"},
+      {"id": "loft-wren", "section": "loft-work", "role": "ACTOR", "position": {"x": 1040, "y": 0}, "bounds": {"x": 1026, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-TALLY-LOFT-WREN"},
+      {"id": "loft-terminal", "section": "loft-work", "role": "TERMINAL", "position": {"x": 600, "y": 0}, "bounds": {"x": 590, "y": 0, "width": 20, "height": 40}, "presentation": "TXT-TALLY-LOFT-TERMINAL"},
+      {"id": "loft-recorder", "section": "loft-work", "role": "RECORDER", "position": {"x": 760, "y": 0}, "bounds": {"x": 750, "y": 0, "width": 20, "height": 40}, "presentation": "TXT-TALLY-LOFT-RECORDER"},
+      {"id": "loft-target", "section": "loft-work", "role": "CAMERA", "position": {"x": 860, "y": 0}, "bounds": {"x": 850, "y": 0, "width": 20, "height": 80}, "presentation": "TXT-TALLY-LOFT-TARGET"},
+      {"id": "loft-ansel", "section": "loft-cellar", "role": "ACTOR", "position": {"x": 470, "y": 0}, "bounds": {"x": 456, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-TALLY-LOFT-ANSEL"},
+      {"id": "loft-door-guard", "section": "loft-cellar", "role": "ACTOR", "position": {"x": 74, "y": 0}, "bounds": {"x": 60, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-TALLY-LOFT-DOOR-GUARD"},
+      {"id": "loft-cellar-block", "section": "loft-cellar", "role": "CRATE", "position": {"x": 590, "y": 0}, "bounds": {"x": 570, "y": 0, "width": 40, "height": 24}, "presentation": "TXT-TALLY-LOFT-BLOCK"},
+      {"id": "loft-cellar-plate", "section": "loft-cellar", "role": "PLATE", "position": {"x": 680, "y": 0}, "bounds": {"x": 630, "y": 0, "width": 100, "height": 8}, "presentation": "TXT-TALLY-LOFT-PLATE"},
+      {"id": "loft-cellar-latch", "section": "loft-cellar", "role": "LATCH", "position": {"x": 820, "y": 0}, "bounds": {"x": 810, "y": 0, "width": 20, "height": 40}, "presentation": "TXT-TALLY-LOFT-LATCH"},
+      {"id": "loft-cellar-grille", "section": "loft-cellar", "role": "GATE", "position": {"x": 900, "y": 0}, "bounds": {"x": 900, "y": 0, "width": 20, "height": 500}, "presentation": "TXT-TALLY-LOFT-GRILLE"}
+    ],
+    "safe_anchors": [
+      {"id": "loft-start", "encounter": "loft-work", "x": 80, "y": 0},
+      {"id": "loft-work-safe", "encounter": "loft-work", "x": 540, "y": 0},
+      {"id": "loft-cellar-safe", "encounter": "loft-cellar", "x": 400, "y": 0},
+      {"id": "loft-out", "encounter": "loft-exit", "x": 80, "y": 0},
+      {"id": "loft-pause", "encounter": "loft-exit", "x": 240, "y": 0}
+    ],
+    "links": [
+      {"from": "loft-work", "to": "loft-cellar", "region": {"x": 1120, "y": 0, "width": 80, "height": 120}, "anchor": "loft-cellar-safe", "prerequisites": [{"kind": "receipt", "id": "t-witness-loft"}]},
+      {"from": "loft-cellar", "to": "loft-exit", "region": {"x": 1080, "y": 0, "width": 120, "height": 120}, "anchor": "loft-out", "prerequisites": [{"kind": "receipt", "id": "t-witness-loft"}]}
+    ],
+    "task_ids": ["t-witness-loft"],
+    "exit": {"section": "loft-exit", "region": {"x": 700, "y": 0, "width": 100, "height": 120}, "next_level": "pier-nine", "next_anchor": "pier-start", "checkpoint": "cp-tally-loft-exit", "prerequisites": [{"kind": "receipt", "id": "t-witness-loft"}], "observations": ["o-tally-loft-evidence"]}
+  },
+  "tasks": [{"id": "t-witness-loft", "kind": "ordinary", "family": "PRV", "section": "loft-work", "anchor": "loft-work-safe", "title": "TXT-TALLY-LOFT-TICKET", "objective": "TXT-TALLY-LOFT-RECORD-GOAL", "bindings": [{"role": "RECORDER", "object": "loft-recorder"}, {"role": "CAMERA", "object": "loft-target"}, {"role": "TERMINAL", "object": "loft-terminal"}], "prerequisites": [], "evidence": "timed-act", "receipt_key": "t-witness-loft", "receipt_text": "TXT-TALLY-LOFT-RECEIPT", "timed": {"stamped_ticks": 120, "tolerance_ticks": 12}}],
+  "observations": [{"id": "o-tally-loft-evidence", "key": "o-tally-loft-evidence", "section": "loft-cellar", "title": "TXT-TALLY-LOFT-PAPERS", "evidence": ["k05", "k06"], "scenes": ["loft-slip-ledger"], "prerequisites": [{"kind": "receipt", "id": "t-witness-loft"}]}],
+  "scenes": [
+    {"id": "loft-work-order", "trigger": {"kind": "section-entered", "section": "loft-work"}, "units": [
+      {"id": "loft-hire", "kind": "document", "text": "TXT-TALLY-LOFT-WORK-ORDER"},
+      {"id": "loft-distraction-help", "kind": "document", "text": "TXT-TALLY-LOFT-DISTRACTION"}
+    ]},
+    {"id": "loft-fee", "trigger": {"kind": "receipt-committed", "section": "loft-work", "receipt": "t-witness-loft"}, "units": [
+      {"id": "loft-receipt-card", "kind": "document", "text": "TXT-TALLY-LOFT-RECEIPT"},
+      {"id": "loft-wren-fee", "kind": "dialogue", "text": "DLG-TALLY-LOFT-WREN-FEE", "speaker": "CHR-WREN"},
+      {"id": "loft-sol-number", "kind": "dialogue", "text": "DLG-TALLY-LOFT-SOL-NUMBER", "speaker": "CHR-SOL"},
+      {"id": "loft-wren-file", "kind": "dialogue", "text": "DLG-TALLY-LOFT-WREN-FILE", "speaker": "CHR-WREN"},
+      {"id": "loft-sol-ask", "kind": "dialogue", "text": "DLG-TALLY-LOFT-SOL-ASK", "speaker": "CHR-SOL"},
+      {"id": "loft-wren-come", "kind": "dialogue", "text": "DLG-TALLY-LOFT-WREN-COME", "speaker": "CHR-WREN"},
+      {"id": "loft-take-fee", "kind": "caption", "text": "CAP-TALLY-LOFT-FEE", "perceiver": "CHR-SOL"}
+    ]},
+    {"id": "loft-slip-ledger", "trigger": {"kind": "section-entered", "section": "loft-cellar"}, "observation": "o-tally-loft-evidence", "units": [
+      {"id": "loft-ansel-roll", "kind": "dialogue", "text": "DLG-TALLY-LOFT-ANSEL-ROLL", "speaker": "CHR-ANSEL"},
+      {"id": "loft-sol-account", "kind": "dialogue", "text": "DLG-TALLY-LOFT-SOL-ACCOUNT", "speaker": "CHR-SOL"},
+      {"id": "loft-ansel-gate", "kind": "dialogue", "text": "DLG-TALLY-LOFT-ANSEL-GATE", "speaker": "CHR-ANSEL"},
+      {"id": "loft-slip-card", "kind": "evidence", "text": "TXT-TALLY-LOFT-K05", "evidence": "k05"},
+      {"id": "loft-ledger-card", "kind": "evidence", "text": "TXT-TALLY-LOFT-K06", "evidence": "k06"}
+    ]},
+    {"id": "loft-door-arrival", "trigger": {"kind": "section-entered", "section": "loft-cellar"}, "units": [
+      {"id": "loft-door-caption", "kind": "caption", "text": "CAP-TALLY-LOFT-DOOR", "perceiver": "CHR-SOL"},
+      {"id": "loft-wren-book", "kind": "dialogue", "text": "DLG-TALLY-LOFT-WREN-BOOK", "speaker": "CHR-WREN"},
+      {"id": "loft-cellar-instructions", "kind": "document", "text": "TXT-TALLY-LOFT-CELLAR-ORDER"}
+    ]},
+    {"id": "loft-offscreen-departure", "trigger": {"kind": "interaction-completed", "section": "loft-cellar", "object": "loft-cellar-latch"}, "units": [
+      {"id": "loft-ansel-leaves", "kind": "caption", "text": "CAP-TALLY-LOFT-DEPARTURE", "perceiver": "CHR-SOL"}
+    ]},
+    {"id": "loft-safe-pause", "trigger": {"kind": "section-entered", "section": "loft-exit"}, "units": [
+      {"id": "loft-ansel-waits", "kind": "caption", "text": "CAP-TALLY-LOFT-PAUSE", "perceiver": "CHR-SOL"},
+      {"id": "loft-sol-pier", "kind": "dialogue", "text": "DLG-TALLY-LOFT-SOL-PIER", "speaker": "CHR-SOL"}
+    ]}
+  ]
+}

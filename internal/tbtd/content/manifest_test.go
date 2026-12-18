@@ -9,21 +9,59 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
-	"encoding/json"
-	"fmt"
+	"errors"
 	"image"
 	"image/png"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"reflect"
-	"slices"
-	"strings"
 	"testing"
 	"testing/fstest"
 )
 
 var _ fs.FS = overlayFS{}
+
+type overlayFS struct {
+	base  fs.FS
+	files fstest.MapFS
+}
+
+func (overlay overlayFS) Open(name string) (fs.File, error) {
+	if _, ok := overlay.files[name]; ok {
+		return overlay.files.Open(name)
+	}
+	return overlay.base.Open(name)
+}
+
+func manifestFS() overlayFS {
+	return overlayFS{base: fstest.MapFS{
+		"content/catalogue/visuals.json":    &fstest.MapFile{Data: []byte(`{"schema_version":1,"records":[]}`)},
+		"content/catalogue/audio.json":      &fstest.MapFile{Data: []byte(`{"schema_version":1,"records":[]}`)},
+		"content/catalogue/fonts.json":      &fstest.MapFile{Data: []byte(`{"schema_version":1,"records":[]}`)},
+		"content/catalogue/provenance.json": &fstest.MapFile{Data: []byte(`{"schema_version":1,"review_policy":"fixture","deliveries":[],"sources":[],"components":[]}`)},
+	}, files: fstest.MapFS{}}
+}
+
+func generated(t *testing.T, filesystem fs.FS) *Manifest {
+	t.Helper()
+	manifest, err := GenerateManifest(t.Context(), filesystem)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return manifest
+}
+
+func manifestEntry(t *testing.T, manifest *Manifest, id string) ManifestRecord {
+	t.Helper()
+	for _, record := range manifest.Records {
+		if record.ID == id {
+			return record
+		}
+	}
+	t.Fatalf("missing record %s", id)
+	return ManifestRecord{}
+}
 
 func TestGenerateManifestArtifact(t *testing.T) {
 	inputs := isolatedManifestInputs(t)
@@ -42,212 +80,170 @@ func TestGenerateManifestArtifact(t *testing.T) {
 	if !bytes.Equal(inputs["content/manifest.json"].Data, data) {
 		t.Fatal("verification changed the isolated artifact")
 	}
-}
-
-type overlayFS struct {
-	base  fs.FS
-	files fstest.MapFS
-}
-
-func (overlay overlayFS) Open(name string) (fs.File, error) {
-	if _, ok := overlay.files[name]; ok {
-		return overlay.files.Open(name)
+	if manifest.SchemaVersion != 2 || manifest.ContentVersion != "the-last-receipt-1" || len(manifest.Campaign) != 0 || len(manifest.Records) != 87 {
+		t.Fatalf("visual inventory differs from the authored campaign: %+v", manifest)
 	}
-	return overlay.base.Open(name)
-}
-
-func manifestFS() overlayFS {
-	return overlayFS{base: os.DirFS("../../.."), files: fstest.MapFS{}}
-}
-
-func generated(t *testing.T, filesystem fs.FS) *Manifest {
-	t.Helper()
-	manifest, err := GenerateManifest(context.Background(), filesystem)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return manifest
-}
-
-func manifestEntry(t *testing.T, manifest *Manifest, id string) ManifestRecord {
-	t.Helper()
-	for _, record := range manifest.Records {
-		if record.ID == id {
-			return record
+	for _, component := range manifest.Components {
+		if component.Kind == "font" {
+			t.Fatal("font provenance synthesized without a registered font")
 		}
 	}
-	t.Fatalf("missing record %s", id)
-	return ManifestRecord{}
+	if !errors.Is(ValidateManifest(t.Context(), inputs, manifest, VerifyRelease), ErrFinalMediaMissing) {
+		t.Fatal("empty registers were treated as completed release assets")
+	}
 }
 
-func TestManifestInventoryAndDeterminism(t *testing.T) {
-	ctx := context.Background()
-	filesystem := manifestFS()
-	first := generated(t, filesystem)
-	second := generated(t, filesystem)
-	a, err := ManifestBytes(ctx, first)
-	if err != nil {
-		t.Fatal(err)
+func TestManifestRejectsPreviousSchema(t *testing.T) {
+	files := manifestFS()
+	manifest := generated(t, files)
+	manifest.SchemaVersion = 1
+
+	err := validateManifest(t.Context(), files, manifest, false, nil)
+
+	if !ErrInvalid.Has(err) {
+		t.Fatalf("previous schema accepted: %v", err)
 	}
-	b, err := ManifestBytes(ctx, second)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !bytes.Equal(a, b) {
-		t.Fatal("manifest bytes differ")
-	}
-	counts := map[string]int{}
-	for i, record := range first.Records {
-		if i > 0 && first.Records[i-1].ID >= record.ID {
-			t.Fatalf("records not sorted: %s", record.ID)
-		}
-		counts[record.Kind]++
-		if record.Kind != "text" && (record.File != nil || record.ExportPath != "") {
-			t.Fatalf("fabricated export: %s", record.ID)
-		}
-		if record.Provenance == nil || record.Provenance.Authorship != "" || len(record.Provenance.Evidence) != 0 {
-			t.Fatalf("fabricated provenance: %s", record.ID)
-		}
-	}
-	for kind, want := range map[string]int{"music": 18, "stinger": 8, "ambience": 6, "effect": 100, "vocal": 35, "font": 3, "audio-tail": 18, "audio-mix": 4, "audio-score": 1} {
-		if counts[kind] != want {
-			t.Errorf("%s: got %d, want %d", kind, counts[kind], want)
-		}
-	}
-	visual, _, _ := visualFixture(t)
-	if counts["visual"] != len(visual.Records(ctx)) {
-		t.Fatal("visual register was not incorporated")
-	}
-	for _, code := range []string{"HOS", "CHU", "MIN", "INS"} {
-		for _, attack := range []string{"A", "B", "C"} {
-			for _, phase := range []string{"PREP", "ACTIVE", "RECOVER"} {
-				id := "SFX-BOSS-" + code + "-" + attack + "-" + phase
-				record := manifestEntry(t, first, id)
-				if record.Audio.Caption != "CAP-BOSS-"+code+"-"+attack+"-"+phase || record.LoadGroup != "location-"+strings.ToLower(code) {
-					t.Errorf("bad boss binding: %+v", record)
-				}
-			}
-		}
-	}
+}
+
+func TestManifestAssetStatuses(t *testing.T) {
 	for _, test := range []struct {
-		event, owner, scene string
+		name   string
+		record ManifestRecord
+		mode   VerifyMode
+		pass   bool
 	}{
-		{"DEATH", "NAR-10", "END-DEATH"},
-		{"HELL", "NAR-11", "END-HELL"},
-		{"APPOINTMENT", "NAR-11", "END-HELL"},
-		{"POWER", "NAR-12", "END-CEREMONY"},
-		{"RIBBON", "NAR-12", "END-CEREMONY"},
-		{"APPLAUSE", "NAR-12", "END-CEREMONY"},
-		{"FIRE", "NAR-12", "END-CEREMONY"},
+		{name: "proxy development", record: ManifestRecord{Status: AssetProxy}, mode: VerifyDevelopmentProxy, pass: true},
+		{name: "proxy release", record: ManifestRecord{Status: AssetProxy}, mode: VerifyRelease},
+		{name: "reference", record: ManifestRecord{Status: AssetReferenceOnly}, mode: VerifyRelease, pass: true},
+		{name: "rejected", record: ManifestRecord{Status: AssetRejected}, mode: VerifyRelease, pass: true},
+		{name: "accepted", record: ManifestRecord{Status: AssetAccepted, Final: true}, mode: VerifyRelease, pass: true},
+		{name: "missing status", mode: VerifyDevelopmentProxy},
+		{name: "unknown status", record: ManifestRecord{Status: AssetStatus("candidate")}, mode: VerifyDevelopmentProxy},
+		{name: "accepted not final", record: ManifestRecord{Status: AssetAccepted}, mode: VerifyDevelopmentProxy},
+		{name: "final proxy", record: ManifestRecord{Status: AssetProxy, Final: true}, mode: VerifyDevelopmentProxy},
+		{name: "final reference", record: ManifestRecord{Status: AssetReferenceOnly, Final: true}, mode: VerifyDevelopmentProxy},
+		{name: "final rejected", record: ManifestRecord{Status: AssetRejected, Final: true}, mode: VerifyDevelopmentProxy},
+		{name: "proxy path", record: ManifestRecord{Status: AssetProxy, ExportPath: "content/missing"}, mode: VerifyDevelopmentProxy},
+		{name: "proxy file", record: ManifestRecord{Status: AssetProxy, File: &FileMetadata{}}, mode: VerifyDevelopmentProxy},
+		{name: "proxy additional export", record: ManifestRecord{Status: AssetProxy, AdditionalExports: []string{"content/missing"}}, mode: VerifyDevelopmentProxy},
+		{name: "proxy additional metadata", record: ManifestRecord{Status: AssetProxy, AdditionalFiles: []*FileMetadata{nil}}, mode: VerifyDevelopmentProxy},
+		{name: "proxy authorship", record: ManifestRecord{Status: AssetProxy, Provenance: &Provenance{Authorship: "claim"}}, mode: VerifyDevelopmentProxy},
+		{name: "proxy rights", record: ManifestRecord{Status: AssetProxy, Provenance: &Provenance{License: "claim"}}, mode: VerifyDevelopmentProxy},
+		{name: "proxy evidence", record: ManifestRecord{Status: AssetProxy, Provenance: &Provenance{Evidence: []string{"content/claim"}}}, mode: VerifyDevelopmentProxy},
+		{name: "proxy reviewed", record: ManifestRecord{Status: AssetProxy, Provenance: &Provenance{ReviewStatus: "reviewed"}}, mode: VerifyDevelopmentProxy},
+		{name: "reference export", record: ManifestRecord{Status: AssetReferenceOnly, ExportPath: "content/missing"}, mode: VerifyDevelopmentProxy},
+		{name: "rejected export", record: ManifestRecord{Status: AssetRejected, ExportPath: "content/missing"}, mode: VerifyDevelopmentProxy},
+		{name: "reference additional export", record: ManifestRecord{Status: AssetReferenceOnly, AdditionalExports: []string{"content/missing"}}, mode: VerifyDevelopmentProxy},
+		{name: "rejected metadata", record: ManifestRecord{Status: AssetRejected, File: &FileMetadata{}}, mode: VerifyDevelopmentProxy},
 	} {
-		record := manifestEntry(t, first, "SFX-END-"+test.event)
-		if record.Audio.EventOwner != test.owner+":"+test.event || !slices.Contains(record.Bindings, test.owner) || !slices.Contains(record.Bindings, test.scene) {
-			t.Errorf("wrong ending event owner or scene: %+v", record)
-		}
-	}
-	for _, surface := range []string{"TILE", "WOOD", "CONCRETE", "METAL"} {
-		if got := manifestEntry(t, first, "SFX-MOVE-"+surface).Audio.Variations; got != 4 {
-			t.Errorf("%s variations = %d", surface, got)
-		}
-	}
-	if record := manifestEntry(t, first, "ART-END-TABLEAU"); record.Visual == nil || record.Visual.Tableau == nil {
-		t.Error("mandatory final tableau missing")
-	}
-	if record := manifestEntry(t, first, "TXT-ENDING-TABLEAU"); record.File == nil || record.SourcePath == "" {
-		t.Error("delivered text source missing its metadata")
-	}
-	if err := ValidateManifest(ctx, filesystem, first, VerifyDevelopmentProxy); err != nil {
-		t.Fatal(err)
-	}
-	if err := ValidateManifest(ctx, filesystem, first, VerifyRelease); err == nil {
-		t.Fatal("strict validation accepted missing final media and rights")
+		t.Run(test.name, func(t *testing.T) {
+			record := test.record
+			record.ID = "ART-FIXTURE"
+
+			err := record.ValidateStatus(test.mode)
+
+			if (err == nil) != test.pass {
+				t.Fatalf("validation = %v; want pass %v", err, test.pass)
+			}
+		})
 	}
 }
 
-func TestCampaignIdentityMappings(t *testing.T) {
-	ctx := context.Background()
-	filesystem := manifestFS()
-	manifest := generated(t, filesystem)
-	campaign, err := LoadCampaign(ctx, filesystem, "content/data/campaign.json", "content/data/ru-services.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	counts := make(map[string]int)
-	ids := make(map[string]CampaignIdentity)
-	for i, item := range manifest.Campaign {
-		if i > 0 && manifest.Campaign[i-1].ID >= item.ID {
-			t.Fatalf("campaign IDs not strictly sorted: %s", item.ID)
-		}
-		counts[item.Kind]++
-		ids[item.ID] = item
-		if len(item.SourceFiles) == 0 {
-			t.Fatalf("%s has no authoritative source", item.ID)
-		}
-		for _, source := range item.SourceFiles {
-			actual, err := fingerprint(ctx, filesystem, source.Path)
-			if err != nil || actual == nil || *actual != *source {
-				t.Fatalf("%s: invalid source metadata: %v", item.ID, err)
+func TestManifestStatusRegister(t *testing.T) {
+	for _, status := range []AssetStatus{AssetProxy, AssetReferenceOnly, AssetRejected, AssetStatus("unknown")} {
+		t.Run(string(status), func(t *testing.T) {
+			files := manifestFS()
+			putJSON(t, files.files, "content/catalogue/visuals.json", visualRegister{SchemaVersion: 1, Records: []VisualRecord{visualRequirement()}})
+			putJSON(t, files.files, "content/catalogue/provenance.json", provenanceSource{SchemaVersion: 1, ReviewPolicy: "fixture", Deliveries: []deliveryEntry{}, Sources: []provenanceEntry{{AssetID: "ART-FIXTURE", Status: status, Evidence: []string{}}}})
+
+			manifest, err := GenerateManifest(t.Context(), files)
+
+			if status == AssetStatus("unknown") {
+				if !ErrInvalid.Has(err) {
+					t.Fatalf("unknown authored status accepted: %v", err)
+				}
+				return
 			}
-		}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if record := manifestEntry(t, manifest, "ART-FIXTURE"); record.Status != status || record.Final || record.ExportPath != "" {
+				t.Fatalf("incorrect generated state: %+v", record)
+			}
+		})
 	}
-	for kind, want := range map[string]int{"deed": 100, "consequence": 100, "object": len(campaign.Objects(ctx)), "emergency": 16, "gate": 7, "location": 4, "encounter": 23, "anchor": 32, "narrative": 12, "ending": 6} {
-		if counts[kind] != want {
-			t.Errorf("%s count = %d, want %d", kind, counts[kind], want)
-		}
-	}
-	for _, deed := range campaign.Deeds(ctx) {
-		item, ok := ids[string(deed.Deed.ID)]
-		if !ok || item.Kind != "deed" || !slices.Contains(item.Bindings, string(deed.Deed.Consequence)) || !slices.Contains(item.Bindings, string(deed.Deed.Encounter)) || !slices.Contains(item.Bindings, string(deed.Deed.Anchor)) {
-			t.Fatalf("missing or incorrect deed mapping %s", deed.Deed.ID)
-		}
-	}
-	broken := *manifest
-	broken.Campaign = append([]CampaignIdentity(nil), manifest.Campaign...)
-	broken.Campaign[0].Bindings = []string{"D-HOS-SUP-99"}
-	if err := validateManifest(ctx, filesystem, &broken, false, nil); err == nil {
-		t.Fatal("dangling campaign reference accepted")
+}
+
+func TestManifestInvalidRegisters(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		path string
+		data string
+	}{
+		{name: "unknown provenance asset", path: "provenance", data: `{"schema_version":1,"review_policy":"fixture","deliveries":[],"sources":[{"asset_id":"ART-UNKNOWN"}]}`},
+		{name: "unknown field", path: "provenance", data: `{"schema_version":1,"review_policy":"fixture","deliveries":[],"sources":[],"other":true}`},
+		{name: "duplicate key", path: "provenance", data: `{"schema_version":1,"schema_version":1,"review_policy":"fixture","deliveries":[],"sources":[]}`},
+		{name: "audio schema", path: "audio", data: `{"schema_version":0,"records":[]}`},
+		{name: "missing audio records", path: "audio", data: `{"schema_version":1}`},
+		{name: "null fonts", path: "fonts", data: `{"schema_version":1,"records":null}`},
+		{name: "unknown font field", path: "fonts", data: `{"schema_version":1,"records":[],"family":"unregistered"}`},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			files := manifestFS()
+			files.files["content/catalogue/"+test.path+".json"] = &fstest.MapFile{Data: []byte(test.data)}
+
+			_, err := GenerateManifest(t.Context(), files)
+
+			if !ErrInvalid.Has(err) {
+				t.Fatalf("malformed register accepted: %v", err)
+			}
+		})
 	}
 }
 
 func TestManifestDeliveredFileAndProvenance(t *testing.T) {
-	ctx := context.Background()
-	filesystem := manifestFS()
-	data := waveFixture(16) // Synthetic audio is a test fixture, not production media.
-	filesystem.files["content/audio/fixture.wav"] = &fstest.MapFile{Data: data}
-	filesystem.files["content/evidence/fixture.txt"] = &fstest.MapFile{Data: []byte("fixture evidence")}
-	rights := provenanceSource{SchemaVersion: 1, ReviewPolicy: "Evidence review only", Deliveries: []deliveryEntry{{AssetID: "SFX-MOVE-TILE", SourcePath: "content/source/fixture.wav", ExportPath: "content/audio/fixture.wav", AdditionalExports: []string{}}}, Sources: []provenanceEntry{{AssetID: "SFX-MOVE-TILE", Authorship: "fixture author", SourceMaterial: "fixture", License: "fixture terms", Permission: "fixture permission", PerformerConsent: "not applicable: no performer", Attribution: "fixture credit", Review: "fixture reviewed", Evidence: []string{"content/evidence/fixture.txt"}}}}
-	encoded, err := json.Marshal(rights)
+	files, manifest, _ := finalManifestFixture(t)
+	record := manifestEntry(t, manifest, "SFX-FIXTURE")
+	sum := sha256.Sum256(files.files["content/fixture/one"].Data)
+
+	err := ValidateManifest(t.Context(), files, manifest, VerifyRelease)
 	if err != nil {
 		t.Fatal(err)
 	}
-	filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-	manifest := generated(t, filesystem)
-	record := manifestEntry(t, manifest, "SFX-MOVE-TILE")
-	sum := sha256.Sum256(data)
-	if record.File == nil || record.File.Size != int64(len(data)) || record.File.SHA256 != hex.EncodeToString(sum[:]) {
-		t.Fatalf("bad digest: %+v", record.File)
-	}
-	if err := ValidateManifest(ctx, filesystem, manifest, VerifyDevelopmentProxy); err != nil {
-		t.Fatal(err)
+
+	if record.File == nil || record.File.SHA256 != hex.EncodeToString(sum[:]) {
+		t.Fatalf("bad delivered digest: %+v", record.File)
 	}
 	for i := range manifest.Records {
 		if manifest.Records[i].ID == record.ID {
 			manifest.Records[i].File.Size++
-			break
 		}
 	}
-	if err := ValidateManifest(ctx, filesystem, manifest, VerifyDevelopmentProxy); err == nil {
-		t.Fatal("changed metadata accepted")
+	if err := ValidateManifest(t.Context(), files, manifest, VerifyDevelopmentProxy); err == nil {
+		t.Fatal("forged metadata accepted")
 	}
-	for i := range manifest.Records {
-		if manifest.Records[i].ID == record.ID {
-			manifest.Records[i].File.Size--
-			break
-		}
+}
+
+func TestManifestInventoryAndReferences(t *testing.T) {
+	files, manifest, _ := finalManifestFixture(t)
+	original := manifest.Records[0]
+
+	err := ValidateManifest(t.Context(), files, manifest, VerifyDevelopmentProxy)
+	if err != nil {
+		t.Fatal(err)
 	}
-	filesystem.files["content/audio/fixture.wav"] = &fstest.MapFile{Data: []byte("different bytes")}
-	if err := ValidateManifest(ctx, filesystem, manifest, VerifyDevelopmentProxy); err == nil {
-		t.Fatal("changed file accepted")
+
+	manifest.Records[0].Bindings = []string{"CAP-UNRESOLVED"}
+	if err := validateManifest(t.Context(), files, manifest, false, nil); err == nil {
+		t.Fatal("dangling presentation reference accepted")
+	}
+	if reflect.DeepEqual(original.Bindings, manifest.Records[0].Bindings) {
+		t.Fatal("fixture did not change")
+	}
+	manifest.Records[0] = original
+	manifest.Records = append(manifest.Records, original)
+	if err := ValidateManifest(t.Context(), files, manifest, VerifyDevelopmentProxy); err == nil {
+		t.Fatal("duplicate record accepted")
 	}
 }
 
@@ -269,69 +265,11 @@ func TestConfinedFileReferences(t *testing.T) {
 			t.Error(err)
 		}
 	})
-	if _, err := fingerprint(context.Background(), root.FS(), "content/secret"); err == nil {
-		t.Fatal("symlink escaped the root")
-	}
-}
 
-func TestManifestInvalidSourcesAndPaths(t *testing.T) {
-	ctx := context.Background()
-	for _, test := range []struct {
-		name string
-		data string
-	}{
-		{"unknown asset", `{"schema_version":1,"review_policy":"review","deliveries":[{"asset_id":"SFX-NOPE","source_path":"","export_path":"content/audio/x.wav"}],"sources":[]}`},
-		{"traversal", `{"schema_version":1,"review_policy":"review","deliveries":[{"asset_id":"SFX-MOVE-TILE","source_path":"","export_path":"content/../x"}],"sources":[]}`},
-		{"windows path", `{"schema_version":1,"review_policy":"review","deliveries":[{"asset_id":"SFX-MOVE-TILE","source_path":"","export_path":"content/\\x"}],"sources":[]}`},
-		{"duplicate key", `{"schema_version":1,"schema_version":1,"review_policy":"review","deliveries":[],"sources":[]}`},
-		{"unknown field", `{"schema_version":1,"review_policy":"review","deliveries":[],"sources":[],"other":true}`},
-		{"duplicate delivery", `{"schema_version":1,"review_policy":"review","deliveries":[{"asset_id":"SFX-MOVE-TILE","source_path":"","export_path":"content/audio/x.wav"},{"asset_id":"SFX-MOVE-TILE","source_path":"","export_path":"content/audio/y.wav"}],"sources":[]}`},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			filesystem := manifestFS()
-			filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: []byte(test.data)}
-			if _, err := GenerateManifest(ctx, filesystem); err == nil {
-				t.Fatal("invalid register accepted")
-			}
-		})
-	}
-	for _, test := range []struct {
-		name, path, old, replacement string
-	}{
-		{"duplicate music identity", "content/catalogue/audio.json", "MUS-HOS-CBT", "MUS-HOS-EXP"},
-		{"missing effect family", "content/catalogue/audio.json", `"family":"WARN"`, `"family":"WORN"`},
-		{"missing Cyrillic glyphs", "content/catalogue/fonts.json", "А–Я", "ASCII"},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			filesystem := manifestFS()
-			data, err := fs.ReadFile(filesystem, test.path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if !strings.Contains(string(data), test.old) {
-				t.Fatalf("fixture missing %q", test.old)
-			}
-			filesystem.files[test.path] = &fstest.MapFile{Data: []byte(strings.Replace(string(data), test.old, test.replacement, 1))}
-			if _, err := GenerateManifest(ctx, filesystem); err == nil {
-				t.Fatal("malformed source register accepted")
-			}
-		})
-	}
-	filesystem := manifestFS()
-	manifest := generated(t, filesystem)
-	duplicate := *manifest
-	duplicate.Records = append(append([]ManifestRecord(nil), manifest.Records...), manifest.Records[0])
-	if err := ValidateManifest(ctx, filesystem, &duplicate, VerifyDevelopmentProxy); err == nil {
-		t.Fatal("duplicate record accepted")
-	}
-	broken := *manifest
-	broken.Records = append([]ManifestRecord(nil), manifest.Records...)
-	broken.Records[0].Bindings = []string{"CAP-NOT-EXIST"}
-	if err := ValidateManifest(ctx, filesystem, &broken, VerifyDevelopmentProxy); err == nil {
-		t.Fatal("dangling caption accepted")
-	}
-	if reflect.DeepEqual(manifest.Records[0].Bindings, broken.Records[0].Bindings) {
-		t.Fatal("test mutated original")
+	_, err = fingerprint(t.Context(), root.FS(), "content/secret")
+
+	if err == nil {
+		t.Fatal("symlink escaped the root")
 	}
 }
 
@@ -353,7 +291,7 @@ func waveFixture(bits uint16) []byte {
 	return data
 }
 
-// These tiny files are synthetic, complete containers used only by tests.
+// These containers are synthetic test fixtures, not production media.
 type vorbisBits struct {
 	data []byte
 	bits uint
@@ -386,7 +324,6 @@ func oggFixtureWithGranule(granule uint64) []byte {
 	comment := append([]byte("\x03vorbis"), make([]byte, 8)...)
 	comment = append(comment, 1)
 	var bits vorbisBits
-	// One codebook, floor, empty residue, mapping and short-block mode.
 	bits.put(0, 8)
 	bits.put(0x564342, 24)
 	bits.put(1, 16)
@@ -527,335 +464,203 @@ func fontFixture() []byte {
 
 func finalManifestFixture(t *testing.T) (overlayFS, *Manifest, provenanceSource) {
 	t.Helper()
-	filesystem := manifestFS()
-	for _, name := range []string{"one", "two", "three", "four"} {
-		filesystem.files["content/fixture/"+name] = &fstest.MapFile{Data: waveFixture(16)}
+	files := manifestFS()
+	for name, data := range map[string][]byte{
+		"one": waveFixture(16), "master": waveFixture(24), "source": []byte("synthetic source"),
+		"font": fontFixture(), "ogg": oggFixtureWithGranule(48000), "evidence": []byte("synthetic evidence"),
+	} {
+		files.files["content/fixture/"+name] = &fstest.MapFile{Data: data}
 	}
-	filesystem.files["content/fixture/master"] = &fstest.MapFile{Data: waveFixture(24)}
-	filesystem.files["content/fixture/source"] = &fstest.MapFile{Data: []byte("isolated source fixture")}
-	filesystem.files["content/fixture/evidence"] = &fstest.MapFile{Data: []byte("isolated evidence fixture")}
+	files.files["licenses/fixture.txt"] = &fstest.MapFile{Data: []byte("fixture notice, not production rights")}
 	var picture bytes.Buffer
 	if err := png.Encode(&picture, image.NewRGBA(image.Rect(0, 0, 1, 1))); err != nil {
 		t.Fatal(err)
 	}
-	filesystem.files["content/fixture/image"] = &fstest.MapFile{Data: picture.Bytes()}
-	filesystem.files["content/fixture/ogg"] = &fstest.MapFile{Data: oggFixture()}
-	for _, seconds := range []int{48, 64, 96, 120} {
-		filesystem.files[fmt.Sprintf("content/fixture/%d.ogg", seconds)] = &fstest.MapFile{Data: oggFixtureWithGranule(uint64(seconds * 48000))}
-	}
-	filesystem.files["content/fixture/font"] = &fstest.MapFile{Data: fontFixture()}
-	filesystem.files["licenses/fixture.txt"] = &fstest.MapFile{Data: []byte("fixture notice, not production rights evidence")}
-	manifest := generated(t, filesystem)
-	rights := provenanceSource{SchemaVersion: 1, ReviewPolicy: "isolated fixture; not production evidence"}
+	files.files["content/fixture/image"] = &fstest.MapFile{Data: picture.Bytes()}
+	putJSON(t, files.files, "content/catalogue/visuals.json", visualRegister{SchemaVersion: 1, Records: []VisualRecord{visualRequirement()}})
+	audio := AudioRequirement{EventOwner: "fixture", Direction: "fixture", Variations: 1, SourceFormat: "PCM WAV", RuntimeFormat: "PCM WAV", Channels: "mono", SampleRate: 48000, TargetLoudness: "fixture", Transition: "fixture", Tail: "fixture"}
+	music := audio
+	music.RuntimeFormat = "Ogg Vorbis"
+	music.Channels = "stereo"
+	music.DurationSeconds = 1
+	music.Markers = []TransitionMarker{{Name: "transition"}}
+	putJSON(t, files.files, "content/catalogue/audio.json", mediaRegister{SchemaVersion: 1, Records: []ManifestRecord{
+		{ID: "SFX-FIXTURE", Kind: "effect", Bindings: []string{}, LoadGroup: "shared", Format: "PCM WAV", Status: AssetProxy, Audio: &audio},
+		{ID: "MUS-FIXTURE", Kind: "music", Bindings: []string{}, LoadGroup: "shared", Format: "Ogg Vorbis", Status: AssetProxy, Audio: &music},
+	}})
+	putJSON(t, files.files, "content/catalogue/fonts.json", mediaRegister{SchemaVersion: 1, Records: []ManifestRecord{{ID: "FONT-FIXTURE", Kind: "font", Bindings: []string{}, LoadGroup: "shared", Format: "sfnt", Status: AssetProxy, Font: &FontRequirement{Family: "fixture", Weight: "Regular", Glyphs: "fixture", SizesPX: []int{24}, IntendedLicense: "fixture", LicenseObligation: "fixture"}}}})
+	manifest := generated(t, files)
+	rights := provenanceSource{SchemaVersion: 1, ReviewPolicy: "isolated fixtures, not production evidence", Deliveries: []deliveryEntry{}, Sources: []provenanceEntry{}, Components: []componentEntry{}}
 	for _, component := range manifest.Components {
-		rights.Components = append(rights.Components, componentEntry{ID: component.ID, Kind: component.Kind, Name: component.Name, Authorship: "fixture", SourceMaterial: "fixture", License: "fixture", Permission: "fixture", PerformerConsent: "not applicable: no performer", Attribution: "fixture", Evidence: []string{"content/fixture/evidence"}, Notices: []string{"licenses/fixture.txt"}, Review: "fixture review", ReviewStatus: "reviewed"})
+		rights.Components = append(rights.Components, componentEntry{ID: component.ID, Kind: component.Kind, Name: component.Name, Authorship: "fixture", SourceMaterial: "fixture", License: "fixture", Permission: "fixture", PerformerConsent: "not applicable: no performer", Attribution: "fixture", Evidence: []string{"content/fixture/evidence"}, Notices: []string{"licenses/fixture.txt"}, Review: "fixture", ReviewStatus: "reviewed"})
 	}
 	for _, record := range manifest.Records {
-		entry := provenanceEntry{AssetID: record.ID, Final: true, Authorship: "test author", SourceMaterial: "test", License: "test", Permission: "test", PerformerConsent: "test consent", Attribution: "test", Review: "test review", ReviewStatus: "reviewed", Evidence: []string{"content/fixture/evidence"}}
-		if record.Kind == "font" {
-			entry.Notices = []string{"licenses/fixture.txt"}
-		}
-		rights.Sources = append(rights.Sources, entry)
-		if record.Kind == "text" {
-			continue
-		}
+		entry := provenanceEntry{AssetID: record.ID, Status: AssetAccepted, Final: true, Authorship: "fixture", SourceMaterial: "fixture", License: "fixture", Permission: "fixture", PerformerConsent: "not applicable: no performer", Attribution: "fixture", Evidence: []string{"content/fixture/evidence"}, Review: "fixture", ReviewStatus: "reviewed"}
 		delivery := deliveryEntry{AssetID: record.ID, SourcePath: "content/fixture/source", ExportPath: "content/fixture/one", AdditionalExports: []string{}}
 		switch record.Kind {
 		case "visual":
+			entry.Model = "synthetic-fixture-model"
+			entry.Prompt = "Synthetic codec test, not delivered artwork."
+			delivery.Inspection = []VisualInspection{{Result: InspectionPass, InspectedBy: "test fixture", Notes: "Synthetic inspection data, not human approval."}}
 			delivery.ExportPath = "content/fixture/image"
-			delivery.VisualHandoff = []VisualHandoff{{LogicalWidth: 1, LogicalHeight: 1, Pivot: "fixture pivot", Sockets: []HandoffSocket{}}}
-			if record.Visual.Animation != nil {
-				for _, socket := range record.Visual.Animation.Sockets {
-					delivery.VisualHandoff[0].Sockets = append(delivery.VisualHandoff[0].Sockets, HandoffSocket{Socket: socket, Resolved: true})
-				}
-			}
+			delivery.VisualHandoff = []VisualHandoff{{LogicalWidth: 1, LogicalHeight: 1, Pivot: "fixture", Sockets: []HandoffSocket{}}}
 		case "font":
 			delivery.ExportPath = "content/fixture/font"
-		case "audio-score":
-			delivery.ExportPath = "content/fixture/source"
-		case "music":
-			delivery.ExportPath = fmt.Sprintf("content/fixture/%d.ogg", record.Audio.DurationSeconds)
-		case "ambience":
-			delivery.ExportPath = "content/fixture/ogg"
-		}
-		if record.Audio != nil {
+			entry.Notices = []string{"licenses/fixture.txt"}
+		case "effect":
 			delivery.SourcePath = "content/fixture/master"
-			for j := 1; j < max(record.Audio.Variations, record.Audio.Takes); j++ {
-				delivery.AdditionalExports = append(delivery.AdditionalExports, "content/fixture/"+[]string{"one", "two", "three", "four"}[j])
-			}
-			if record.Kind == "ambience" {
-				delivery.LoopEndSample = 64
-			} else if record.Kind == "music" && record.ID != "MUS-PRO" && record.ID != "MUS-CEREMONY" {
-				delivery.LoopEndSample = int64(record.Audio.DurationSeconds) * 48000
-			}
-			for _, marker := range record.Audio.Markers {
-				marker.Resolved = true
-				marker.Sample = 1
-				delivery.Markers = append(delivery.Markers, marker)
-			}
+		case "music":
+			delivery.SourcePath = "content/fixture/master"
+			delivery.ExportPath = "content/fixture/ogg"
+			delivery.LoopEndSample = 48000
+			delivery.Markers = []TransitionMarker{{Name: "transition", Sample: 1, Resolved: true}}
 		}
+		rights.Sources = append(rights.Sources, entry)
 		rights.Deliveries = append(rights.Deliveries, delivery)
 	}
-	encoded, err := json.Marshal(rights)
-	if err != nil {
-		t.Fatal(err)
-	}
-	filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-	manifest = generated(t, filesystem)
-	return filesystem, manifest, rights
+	putJSON(t, files.files, "content/catalogue/provenance.json", rights)
+
+	return files, generated(t, files), rights
 }
 
 func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
-	ctx := context.Background()
-	filesystem, manifest, rights := finalManifestFixture(t)
-	var (
-		encoded []byte
-		err     error
-	)
+	files, manifest, _ := finalManifestFixture(t)
 
-	if err := ValidateManifest(ctx, filesystem, manifest, VerifyRelease); err != nil {
-		t.Fatalf("isolated complete fixture: %v", err)
-	}
-
-	for i := range rights.Components {
-		if rights.Components[i].ID != "COMP-DECODERS" {
-			continue
-		}
-		original := rights.Components[i].Notices
-		for _, paths := range [][]string{{}, {"licenses/missing.txt"}} {
-			rights.Components[i].Notices = paths
-			encoded, err = json.Marshal(rights)
-			if err != nil {
-				t.Fatal(err)
-			}
-			filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-			incomplete := generated(t, filesystem)
-			if err := ValidateManifest(ctx, filesystem, incomplete, VerifyDevelopmentProxy); err != nil {
-				t.Fatal(err)
-			}
-			if err := ValidateManifest(ctx, filesystem, incomplete, VerifyRelease); err == nil || !strings.Contains(err.Error(), "COMP-DECODERS") || !strings.Contains(err.Error(), "notice") {
-				t.Fatalf("missing component notice was not rejected: %v", err)
-			}
-		}
-		rights.Components[i].Notices = original
-		break
-	}
-	for i := range rights.Sources {
-		if rights.Sources[i].AssetID != "FONT-NOTO-BOLD" {
-			continue
-		}
-		original := rights.Sources[i].Notices
-		rights.Sources[i].Notices = nil
-		encoded, err = json.Marshal(rights)
-		if err != nil {
-			t.Fatal(err)
-		}
-		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-		incomplete := generated(t, filesystem)
-		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyDevelopmentProxy); err != nil {
-			t.Fatal(err)
-		}
-		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyRelease); err == nil || !strings.Contains(err.Error(), "FONT-NOTO-BOLD: missing required font license notice") {
-			t.Fatalf("missing font notice was not rejected: %v", err)
-		}
-		rights.Sources[i].Notices = original
-		break
-	}
-	for _, id := range []string{"MUS-SCORE-ADMIN", "MUS-MIX-HOS", "MUS-HOS-EXP-TAIL"} {
-		original := rights.Deliveries
-		filtered := make([]deliveryEntry, 0, len(original)-1)
-		for _, delivery := range original {
-			if delivery.AssetID != id {
-				filtered = append(filtered, delivery)
-			}
-		}
-		if len(filtered) != len(original)-1 {
-			t.Fatalf("missing handoff fixture %s", id)
-		}
-		rights.Deliveries = filtered
-		encoded, err = json.Marshal(rights)
-		if err != nil {
-			t.Fatal(err)
-		}
-		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-		incomplete := generated(t, filesystem)
-		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyDevelopmentProxy); err != nil {
-			t.Fatal(err)
-		}
-		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyRelease); err == nil || !strings.Contains(err.Error(), id) {
-			t.Fatalf("missing audio handoff %s was not rejected: %v", id, err)
-		}
-		rights.Deliveries = original
-	}
-	for i := range manifest.Records {
-		if manifest.Records[i].ID == "SFX-MOVE-TILE" {
-			original := manifest.Records[i].Provenance
-			forged := *original
-			forged.Authorship = "forged author"
-			manifest.Records[i].Provenance = &forged
-			if err := ValidateManifest(ctx, filesystem, manifest, VerifyRelease); err == nil {
-				t.Fatal("unregistered rights evidence accepted")
-			}
-			manifest.Records[i].Provenance = original
-			break
-		}
-	}
-	for i := range rights.Deliveries {
-		if rights.Deliveries[i].AssetID != "MUS-FUNERAL" {
-			continue
-		}
-		original := rights.Deliveries[i]
-		rights.Deliveries[i].Markers = append([]TransitionMarker(nil), original.Markers...)
-		for j := range rights.Deliveries[i].Markers {
-			if rights.Deliveries[i].Markers[j].Name == "resurrection_stop" {
-				rights.Deliveries[i].Markers[j].Resolved = false
-				rights.Deliveries[i].Markers[j].Sample = 0
-			}
-		}
-		encoded, err = json.Marshal(rights)
-		if err != nil {
-			t.Fatal(err)
-		}
-		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-		incomplete := generated(t, filesystem)
-		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyDevelopmentProxy); err != nil {
-			t.Fatal(err)
-		}
-		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyRelease); err == nil || !strings.Contains(err.Error(), "MUS-FUNERAL: unresolved transition marker resurrection_stop") {
-			t.Fatalf("missing resurrection stop not rejected: %v", err)
-		}
-		rights.Deliveries[i] = original
-		rights.Deliveries[i].LoopStartSample = 1
-		encoded, err = json.Marshal(rights)
-		if err != nil {
-			t.Fatal(err)
-		}
-		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-		shortLoop := generated(t, filesystem)
-		if err := ValidateManifest(ctx, filesystem, shortLoop, VerifyRelease); err == nil || !strings.Contains(err.Error(), "MUS-FUNERAL: loop duration differs") {
-			t.Fatalf("short loop accepted: %v", err)
-		}
-		rights.Deliveries[i] = original
-		rights.Deliveries[i].LoopEndSample = 48 * 48000
-		encoded, err = json.Marshal(rights)
-		if err != nil {
-			t.Fatal(err)
-		}
-		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-		atEnd := generated(t, filesystem)
-		if err := ValidateManifest(ctx, filesystem, atEnd, VerifyRelease); err != nil {
-			t.Fatalf("loop ending at the sample boundary rejected: %v", err)
-		}
-		rights.Deliveries[i].LoopEndSample = 48*48000 + 1
-		encoded, err = json.Marshal(rights)
-		if err != nil {
-			t.Fatal(err)
-		}
-		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-		if _, err := GenerateManifest(ctx, filesystem); err == nil || !strings.Contains(err.Error(), "MUS-FUNERAL: invalid delivered loop boundaries") {
-			t.Fatalf("out-of-bounds loop accepted: %v", err)
-		}
-		rights.Deliveries[i] = original
-		break
-	}
-	for i := range rights.Deliveries {
-		if rights.Deliveries[i].AssetID != "MUS-PRO" {
-			continue
-		}
-		originalPath := rights.Deliveries[i].ExportPath
-		for _, delta := range []int64{-1, 1} {
-			path := fmt.Sprintf("content/fixture/duration-%d.ogg", delta)
-			filesystem.files[path] = &fstest.MapFile{Data: oggFixtureWithGranule(uint64(48*48000 + delta))}
-			rights.Deliveries[i].ExportPath = path
-			encoded, err = json.Marshal(rights)
-			if err != nil {
-				t.Fatal(err)
-			}
-			filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-			incorrect := generated(t, filesystem)
-			if err := ValidateManifest(ctx, filesystem, incorrect, VerifyDevelopmentProxy); err != nil {
-				t.Fatal(err)
-			}
-			if err := ValidateManifest(ctx, filesystem, incorrect, VerifyRelease); err == nil || !strings.Contains(err.Error(), "MUS-PRO: delivered cue duration differs") {
-				t.Fatalf("cue duration delta %d accepted: %v", delta, err)
-			}
-		}
-		rights.Deliveries[i].ExportPath = originalPath
-		original := append([]TransitionMarker(nil), rights.Deliveries[i].Markers...)
-		rights.Deliveries[i].Markers = rights.Deliveries[i].Markers[:1]
-		encoded, err = json.Marshal(rights)
-		if err != nil {
-			t.Fatal(err)
-		}
-		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-		incomplete := generated(t, filesystem)
-		pro := manifestEntry(t, incomplete, "MUS-PRO")
-		if len(pro.Audio.Markers) != 2 || pro.Audio.Markers[1].Name != "heart_attack_break" || pro.Audio.Markers[1].Resolved {
-			t.Fatal("missing break did not remain explicitly unresolved")
-		}
-		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyDevelopmentProxy); err != nil {
-			t.Fatal(err)
-		}
-		if err := ValidateManifest(ctx, filesystem, incomplete, VerifyRelease); err == nil || !strings.Contains(err.Error(), "MUS-PRO: unresolved transition marker heart_attack_break") {
-			t.Fatalf("missing break not rejected: %v", err)
-		}
-		rights.Deliveries[i].Markers = append([]TransitionMarker(nil), original...)
-		for j := range rights.Deliveries[i].Markers {
-			if rights.Deliveries[i].Markers[j].Name == "heart_attack_break" {
-				rights.Deliveries[i].Markers[j].Sample = 48 * 48000
-			}
-		}
-		encoded, err = json.Marshal(rights)
-		if err != nil {
-			t.Fatal(err)
-		}
-		filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-		if _, err := GenerateManifest(ctx, filesystem); err == nil || !strings.Contains(err.Error(), "invalid transition marker") {
-			t.Fatalf("out-of-bounds marker accepted: %v", err)
-		}
-		rights.Deliveries[i].Markers = original
-		break
-	}
-	for i := range rights.Deliveries {
-		if rights.Deliveries[i].AssetID == "SFX-MOVE-TILE" {
-			rights.Deliveries[i].AdditionalExports = rights.Deliveries[i].AdditionalExports[:2]
-			break
-		}
-	}
-	encoded, err = json.Marshal(rights)
+	err := ValidateManifest(t.Context(), files, manifest, VerifyRelease)
 	if err != nil {
 		t.Fatal(err)
 	}
-	filesystem.files["content/catalogue/provenance.json"] = &fstest.MapFile{Data: encoded}
-	manifest = generated(t, filesystem)
-	if err := ValidateManifest(ctx, filesystem, manifest, VerifyDevelopmentProxy); err != nil {
-		t.Fatalf("ordinary validation rejected incomplete delivery: %v", err)
+
+	delete(files.files, "licenses/fixture.txt")
+	missing := generated(t, files)
+	if err := ValidateManifest(t.Context(), files, missing, VerifyDevelopmentProxy); err != nil {
+		t.Fatal(err)
 	}
-	if err := ValidateManifest(ctx, filesystem, manifest, VerifyRelease); err == nil || !strings.Contains(err.Error(), "SFX-MOVE-TILE: missing required variations or takes") {
-		t.Fatalf("missing fourth variation was not specifically rejected: %v", err)
+	if err := ValidateManifest(t.Context(), files, missing, VerifyRelease); err == nil {
+		t.Fatal("missing licence notice accepted")
+	}
+}
+
+func TestManifestDeliveryRequirements(t *testing.T) {
+	for _, test := range []struct {
+		name       string
+		mutate     func(*provenanceSource)
+		generation bool
+		cause      error
+	}{
+		{name: "missing source", generation: true, cause: ErrSourceOmitted, mutate: func(rights *provenanceSource) {
+			for i := range rights.Deliveries {
+				if rights.Deliveries[i].AssetID == "ART-FIXTURE" {
+					rights.Deliveries[i].SourcePath = "content/missing"
+				}
+			}
+		}},
+		{name: "missing loop", mutate: func(rights *provenanceSource) {
+			for i := range rights.Deliveries {
+				if rights.Deliveries[i].AssetID == "MUS-FIXTURE" {
+					rights.Deliveries[i].LoopEndSample = 0
+				}
+			}
+		}},
+		{name: "short loop", mutate: func(rights *provenanceSource) {
+			for i := range rights.Deliveries {
+				if rights.Deliveries[i].AssetID == "MUS-FIXTURE" {
+					rights.Deliveries[i].LoopStartSample = 1
+				}
+			}
+		}},
+		{name: "unresolved marker", mutate: func(rights *provenanceSource) {
+			for i := range rights.Deliveries {
+				if rights.Deliveries[i].AssetID == "MUS-FIXTURE" {
+					rights.Deliveries[i].Markers = nil
+				}
+			}
+		}},
+		{name: "missing evidence", generation: true, mutate: func(rights *provenanceSource) {
+			for i := range rights.Sources {
+				rights.Sources[i].Evidence = []string{"content/missing"}
+			}
+		}},
+		{name: "missing font notice", mutate: func(rights *provenanceSource) {
+			for i := range rights.Sources {
+				if rights.Sources[i].AssetID == "FONT-FIXTURE" {
+					rights.Sources[i].Notices = nil
+				}
+			}
+		}},
+		{name: "rights review pending", mutate: func(rights *provenanceSource) {
+			for i := range rights.Sources {
+				rights.Sources[i].ReviewStatus = "pending"
+			}
+		}},
+		{name: "loop beyond samples", generation: true, mutate: func(rights *provenanceSource) {
+			for i := range rights.Deliveries {
+				if rights.Deliveries[i].AssetID == "MUS-FIXTURE" {
+					rights.Deliveries[i].LoopEndSample++
+				}
+			}
+		}},
+		{name: "unsafe export", generation: true, mutate: func(rights *provenanceSource) { rights.Deliveries[0].ExportPath = "content/../outside" }},
+		{name: "duplicate delivery", generation: true, mutate: func(rights *provenanceSource) { rights.Deliveries = append(rights.Deliveries, rights.Deliveries[0]) }},
+		{name: "unsafe notice", generation: true, mutate: func(rights *provenanceSource) { rights.Sources[0].Notices = []string{"licenses/../outside"} }},
+		{name: "duplicate component", generation: true, mutate: func(rights *provenanceSource) { rights.Components = append(rights.Components, rights.Components[0]) }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			files, _, rights := finalManifestFixture(t)
+			test.mutate(&rights)
+			putJSON(t, files.files, "content/catalogue/provenance.json", rights)
+
+			manifest, err := GenerateManifest(t.Context(), files)
+
+			if test.generation {
+				if test.cause != nil {
+					if !errors.Is(err, test.cause) {
+						t.Errorf("delivery failure lost cause: %v", err)
+					}
+				} else if !ErrInvalid.Has(err) {
+					t.Errorf("invalid delivery accepted: %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := ValidateManifest(t.Context(), files, manifest, VerifyDevelopmentProxy); err != nil {
+				t.Fatal(err)
+			}
+			if err := ValidateManifest(t.Context(), files, manifest, VerifyRelease); err == nil {
+				t.Fatal("incomplete release delivery accepted")
+			}
+		})
 	}
 }
 
 func TestDeliveredTechnicalBoundaries(t *testing.T) {
 	ctx := context.Background()
-	filesystem := manifestFS()
+	files := manifestFS()
 	ogg := oggFixture()
-	filesystem.files["content/fixture/complete.ogg"] = &fstest.MapFile{Data: ogg}
-	if samples, err := vorbisSamples(ctx, filesystem, "content/fixture/complete.ogg"); err != nil || samples != 96 {
-		t.Fatalf("complete Ogg sample count = %d: %v", samples, err)
+	files.files["content/fixture/complete.ogg"] = &fstest.MapFile{Data: ogg}
+
+	samples, err := vorbisSamples(ctx, files, "content/fixture/complete.ogg")
+	if err != nil {
+		t.Fatal(err)
 	}
-	filesystem.files["content/fixture/forged.ogg"] = &fstest.MapFile{Data: oggFixtureWithGranule(97)}
-	if _, err := vorbisSamples(ctx, filesystem, "content/fixture/forged.ogg"); err == nil {
-		t.Fatal("accepted a granule exceeding the packet capacity")
+
+	if samples != 96 {
+		t.Fatalf("complete Ogg sample count = %d", samples)
+	}
+	files.files["content/fixture/forged.ogg"] = &fstest.MapFile{Data: oggFixtureWithGranule(97)}
+	if _, err := vorbisSamples(ctx, files, "content/fixture/forged.ogg"); err == nil {
+		t.Fatal("accepted granule exceeding packet capacity")
 	}
 	if err := checkVorbisPacket([]byte("\x05vorbis\x01"), 2); err == nil {
-		t.Fatal("accepted an incomplete setup packet with a fake framing bit")
+		t.Fatal("accepted incomplete setup")
 	}
 	secondPage := 27 + int(ogg[26]) + int(ogg[27])
 	setupStart := secondPage + 27 + int(ogg[secondPage+26]) + int(ogg[secondPage+27])
 	setup := ogg[setupStart : setupStart+int(ogg[secondPage+28])]
 	if err := checkVorbisPacket(setup, 2); err != nil {
-		t.Fatalf("complete setup rejected: %v", err)
+		t.Fatal(err)
 	}
 	for length := 7; length < len(setup); length++ {
 		if err := checkVorbisPacket(setup[:length], 2); err == nil {
@@ -863,29 +668,16 @@ func TestDeliveredTechnicalBoundaries(t *testing.T) {
 		}
 	}
 	for _, length := range []int{27, 58, len(ogg) - 1} {
-		filesystem.files["content/fixture/truncated.ogg"] = &fstest.MapFile{Data: ogg[:length]}
-		if _, err := vorbisSamples(ctx, filesystem, "content/fixture/truncated.ogg"); err == nil {
+		files.files["content/fixture/truncated.ogg"] = &fstest.MapFile{Data: ogg[:length]}
+		if _, err := vorbisSamples(ctx, files, "content/fixture/truncated.ogg"); err == nil {
 			t.Errorf("accepted Ogg truncated to %d bytes", length)
 		}
 	}
-	corrupt := append([]byte(nil), ogg...)
+	corrupt := bytes.Clone(ogg)
 	corrupt[len(corrupt)-1] ^= 1
-	filesystem.files["content/fixture/corrupt.ogg"] = &fstest.MapFile{Data: corrupt}
-	if _, err := vorbisSamples(ctx, filesystem, "content/fixture/corrupt.ogg"); err == nil {
-		t.Fatal("accepted Ogg with bad checksum")
-	}
-	var picture bytes.Buffer
-	if err := png.Encode(&picture, image.NewRGBA(image.Rect(0, 0, 1, 1))); err != nil {
-		t.Fatal(err)
-	}
-	imageBytes := picture.Bytes()
-	filesystem.files["content/fixture/complete.png"] = &fstest.MapFile{Data: imageBytes}
-	if err := validateMediaHeader(ctx, filesystem, "content/fixture/complete.png", "visual", "ART-TEST", false); err != nil {
-		t.Fatal(err)
-	}
-	filesystem.files["content/fixture/truncated.png"] = &fstest.MapFile{Data: imageBytes[:len(imageBytes)-12]}
-	if err := validateMediaHeader(ctx, filesystem, "content/fixture/truncated.png", "visual", "ART-TEST", false); err == nil {
-		t.Fatal("accepted truncated PNG")
+	files.files["content/fixture/corrupt.ogg"] = &fstest.MapFile{Data: corrupt}
+	if _, err := vorbisSamples(ctx, files, "content/fixture/corrupt.ogg"); err == nil {
+		t.Fatal("accepted corrupt Ogg checksum")
 	}
 	font := fontFixture()
 	if err := validateFont(font); err != nil {
@@ -896,127 +688,18 @@ func TestDeliveredTechnicalBoundaries(t *testing.T) {
 			t.Errorf("accepted font truncated to %d bytes", length)
 		}
 	}
-	wav := waveFixture(16)
-	filesystem.files["content/fixture/short.wav"] = &fstest.MapFile{Data: wav}
-	if err := validateMediaHeader(ctx, filesystem, "content/fixture/short.wav", "stinger", "STG-CREDIT", false); err != nil {
+	wav := append(waveFixture(16)[:44], make([]byte, 96000)...)
+	binary.LittleEndian.PutUint32(wav[4:8], 96036)
+	binary.LittleEndian.PutUint32(wav[40:44], 96000)
+	files.files["content/fixture/stinger.wav"] = &fstest.MapFile{Data: wav}
+
+	if err := validateMediaHeader(ctx, files, "content/fixture/stinger.wav", "stinger", false); err != nil {
 		t.Fatal(err)
 	}
-	bad := append([]byte(nil), wav...)
+	bad := bytes.Clone(wav)
 	binary.LittleEndian.PutUint32(bad[28:32], 1)
-	filesystem.files["content/fixture/bad.wav"] = &fstest.MapFile{Data: bad}
-	if err := validateMediaHeader(ctx, filesystem, "content/fixture/bad.wav", "effect", "SFX-BODY-HURT", false); err == nil {
+	files.files["content/fixture/bad.wav"] = &fstest.MapFile{Data: bad}
+	if err := validateMediaHeader(ctx, files, "content/fixture/bad.wav", "effect", false); err == nil {
 		t.Fatal("bad PCM rate accepted")
-	}
-	long := make([]byte, 44+96000)
-	copy(long, wav)
-	binary.LittleEndian.PutUint32(long[4:8], uint32(len(long)-8))
-	binary.LittleEndian.PutUint32(long[40:44], 96000)
-	filesystem.files["content/fixture/long.wav"] = &fstest.MapFile{Data: long}
-	if err := validateMediaHeader(ctx, filesystem, "content/fixture/long.wav", "stinger", "STG-CREDIT", false); err == nil {
-		t.Fatal("one-second receipt stinger accepted")
-	}
-	manifest := generated(t, filesystem)
-	visual := manifestEntry(t, manifest, "ART-END-TABLEAU")
-	if err := validateVisualHandoff(visual, false); err != nil {
-		t.Fatal(err)
-	}
-	if err := validateVisualHandoff(visual, true); err == nil {
-		t.Fatal("missing geometry accepted")
-	}
-	visual.VisualHandoff = &VisualHandoff{LogicalWidth: 1, LogicalHeight: 1, Pivot: "fixture", Sockets: []HandoffSocket{}}
-	if err := validateVisualHandoff(visual, true); err != nil {
-		t.Fatal(err)
-	}
-	visual.VisualHandoff.LogicalWidth = 0
-	if err := validateVisualHandoff(visual, false); err == nil {
-		t.Fatal("zero dimensions accepted")
-	}
-}
-
-func TestComponentProvenanceAndNotices(t *testing.T) {
-	ctx := context.Background()
-	filesystem := manifestFS()
-	tool := componentEntry{ID: "COMP-MIX-TOOL", Kind: "tool", Name: "fixture tool", Authorship: "fixture", SourceMaterial: "fixture", License: "fixture terms", Permission: "fixture", PerformerConsent: "not applicable: no performer", Attribution: "fixture", Evidence: []string{"content/fixture/evidence"}, Notices: []string{"licenses/fixture.txt", "THIRD-PARTY-NOTICES.txt"}, Review: "fixture review", ReviewStatus: "reviewed"}
-	filesystem.files["content/fixture/evidence"] = &fstest.MapFile{Data: []byte("fixture")}
-	filesystem.files["THIRD-PARTY-NOTICES.txt"] = &fstest.MapFile{Data: []byte("fixture attribution")}
-	manifest := &Manifest{}
-	if err := applyComponents(ctx, filesystem, manifest, []componentEntry{tool}); err != nil {
-		t.Fatal(err)
-	}
-	var record *ComponentProvenance
-	for i := range manifest.Components {
-		if manifest.Components[i].ID == tool.ID {
-			record = &manifest.Components[i]
-		}
-	}
-	if record == nil || record.Provenance.NoticeFiles[0] != nil {
-		t.Fatal("unknown notice must remain unresolved")
-	}
-	if err := validateProvenance(ctx, filesystem, record.Provenance, false); err != nil {
-		t.Fatal(err)
-	}
-	if err := validateProvenance(ctx, filesystem, record.Provenance, true); err == nil {
-		t.Fatal("missing notice accepted")
-	}
-	filesystem.files["licenses/fixture.txt"] = &fstest.MapFile{Data: []byte("fixture notice")}
-	manifest = &Manifest{}
-	if err := applyComponents(ctx, filesystem, manifest, []componentEntry{tool}); err != nil {
-		t.Fatal(err)
-	}
-	for _, component := range manifest.Components {
-		if component.ID == tool.ID {
-			if err := validateProvenance(ctx, filesystem, component.Provenance, true); err != nil {
-				t.Fatal(err)
-			}
-		}
-	}
-	if err := applyComponents(ctx, filesystem, &Manifest{}, []componentEntry{tool, tool}); err == nil {
-		t.Fatal("duplicate component accepted")
-	}
-	tool.Notices = []string{"licenses/../unsafe"}
-	if err := applyComponents(ctx, filesystem, &Manifest{}, []componentEntry{tool}); err == nil {
-		t.Fatal("unsafe notice accepted")
-	}
-}
-
-func TestProvenanceEvidenceAndLoops(t *testing.T) {
-	ctx := context.Background()
-	filesystem := manifestFS()
-	p := &Provenance{Authorship: "author", SourceMaterial: "original", License: "terms", Permission: "permission", PerformerConsent: "not applicable: no performer", Attribution: "credit", Review: "reviewed", ReviewStatus: "reviewed", Evidence: []string{"content/evidence/missing"}}
-	if err := validateProvenance(ctx, filesystem, p, false); err != nil {
-		t.Fatal(err)
-	}
-	if err := validateProvenance(ctx, filesystem, p, true); err == nil {
-		t.Fatal("missing evidence accepted")
-	}
-	filesystem.files["content/evidence/missing"] = &fstest.MapFile{Data: []byte("test")}
-	if err := validateProvenance(ctx, filesystem, p, true); err != nil {
-		t.Fatal(err)
-	}
-	p.PerformerConsent = "unknown"
-	if err := validateProvenance(ctx, filesystem, p, true); err == nil {
-		t.Fatal("unknown consent accepted")
-	}
-	p.PerformerConsent = "not applicable: no performer"
-	p.ReviewStatus = "concerns"
-	if err := validateProvenance(ctx, filesystem, p, true); err == nil {
-		t.Fatal("unresolved review concerns accepted")
-	}
-	p.ReviewStatus = "unsupported"
-	if err := validateProvenance(ctx, filesystem, p, false); err == nil {
-		t.Fatal("malformed review status accepted")
-	}
-	manifest := generated(t, filesystem)
-	for i := range manifest.Records {
-		if manifest.Records[i].ID == "MUS-TITLE" {
-			negative := int64(-1)
-			end := int64(10)
-			manifest.Records[i].Audio.LoopStartSample = &negative
-			manifest.Records[i].Audio.LoopEndSample = &end
-			break
-		}
-	}
-	if err := ValidateManifest(ctx, filesystem, manifest, VerifyDevelopmentProxy); err == nil {
-		t.Fatal("negative loop accepted")
 	}
 }

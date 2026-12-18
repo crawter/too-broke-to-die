@@ -29,6 +29,8 @@ import (
 	"too-broke-to-die/internal/tbtd/content"
 )
 
+var _ nativeResources = (*fakeNative)(nil)
+
 type fakeNative struct {
 	next       uint32
 	fail       string
@@ -54,6 +56,13 @@ func (fake *fakeNative) font(_ string, _ []byte, _ []rune) (rl.Font, error) {
 	}
 	fake.next++
 	return rl.Font{Texture: rl.Texture2D{ID: fake.next}}, nil
+}
+
+func (fake *fakeNative) defaultFont() (rl.Font, error) {
+	if fake.fail == "default-font" {
+		return rl.Font{}, errors.New("injected default font failure")
+	}
+	return rl.Font{Texture: rl.Texture2D{ID: 1000}}, nil
 }
 
 func (fake *fakeNative) target(_, _ int32) (rl.RenderTexture2D, error) {
@@ -147,13 +156,13 @@ func fixture(t *testing.T) (fstest.MapFS, []content.ManifestRecord) {
 		font := fontFixture(weight)
 		path := "content/fonts/" + id + ".ttf"
 		files[path] = &fstest.MapFile{Data: font}
-		records = append(records, content.ManifestRecord{ID: id, Kind: "font", LoadGroup: "shared", ExportPath: path, File: metadata(path, font), Final: true, Font: &content.FontRequirement{Family: "Noto Sans", Weight: weight}})
+		records = append(records, content.ManifestRecord{ID: id, Kind: "font", LoadGroup: "shared", ExportPath: path, File: metadata(path, font), Status: content.AssetAccepted, Final: true, Font: &content.FontRequirement{Family: "Noto Sans", Weight: weight}})
 	}
-	for i, item := range []struct{ id, group string }{{"UI-TEST", "shared"}, {"ART-HOS", "location-hos"}, {"ART-CHU", "location-chu"}, {"ART-END", "ending"}} {
+	for i, item := range []struct{ id, group string }{{"UI-TEST", "shared"}, {"art-quay", "level-lantern-quay"}, {"art-vault", "level-vault"}, {"art-closing", "level-closing-seal"}} {
 		path := "content/art/" + item.id + ".png"
 		data := pngFixture(t, uint8(i))
 		files[path] = &fstest.MapFile{Data: data}
-		records = append(records, content.ManifestRecord{ID: item.id, Kind: "visual", LoadGroup: item.group, Format: "RGBA PNG", ExportPath: path, File: metadata(path, data), Final: true})
+		records = append(records, content.ManifestRecord{ID: item.id, Kind: "visual", LoadGroup: item.group, Format: "RGBA PNG", ExportPath: path, File: metadata(path, data), Status: content.AssetAccepted, Final: true})
 	}
 	return files, records
 }
@@ -163,7 +172,7 @@ func newFixture(t *testing.T) (*Cache, fstest.MapFS, *fakeNative, *uint64) {
 	files, records := fixture(t)
 	native := &fakeNative{}
 	thread := uint64(7)
-	cache, err := newCache(t.Context(), files, records, func() uint64 { return thread }, []rune{'A', 'Я', 'Ё'}, native)
+	cache, err := newCache(t.Context(), files, records, func() uint64 { return thread }, []rune{'A', 'Y', 'Z'}, native, content.VerifyRelease)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -183,24 +192,24 @@ func TestGroupsAndOwnership(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := cache.LoadLocation(ctx, "LOC-HOS"); err != nil {
+	if err := cache.LoadLevel(ctx, "lantern-quay"); err != nil {
 		t.Fatal(err)
 	}
-	hospital, err := cache.Texture(ctx, "ART-HOS")
+	quay, err := cache.Texture(ctx, "art-quay")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := cache.LoadLocation(ctx, "LOC-CHU"); err != nil {
+	if err := cache.LoadLevel(ctx, "vault"); err != nil {
 		t.Fatal(err)
 	}
 	again, err := cache.Texture(ctx, "UI-TEST")
 	if err != nil || ui[0].ID != again[0].ID {
 		t.Fatalf("shared texture not reused: %v", err)
 	}
-	if _, err := cache.Texture(ctx, "ART-HOS"); err == nil {
+	if _, err := cache.Texture(ctx, "art-quay"); err == nil {
 		t.Fatal("old group still exposed")
 	}
-	if len(native.unloads) != 1 || native.unloads[0] != hospital[0].ID {
+	if len(native.unloads) != 1 || native.unloads[0] != quay[0].ID {
 		t.Fatalf("obsolete handle not released: %v", native.unloads)
 	}
 	if _, err := cache.Font(ctx, "FONT-NOTO-REGULAR"); err != nil {
@@ -210,11 +219,11 @@ func TestGroupsAndOwnership(t *testing.T) {
 	if err := cache.Close(ctx); !errors.Is(err, ErrThread) {
 		t.Fatalf("wrong-thread close: %v", err)
 	}
-	if err := cache.LoadLocation(ctx, "ending"); !errors.Is(err, ErrThread) {
+	if err := cache.LoadLevel(ctx, "closing-seal"); !errors.Is(err, ErrThread) {
 		t.Fatalf("wrong-thread load: %v", err)
 	}
 	*thread = 7
-	if err := cache.LoadLocation(ctx, "ending"); err != nil {
+	if err := cache.LoadLevel(ctx, "closing-seal"); err != nil {
 		t.Fatal(err)
 	}
 	if err := cache.Close(ctx); err != nil {
@@ -229,70 +238,39 @@ func TestGroupsAndOwnership(t *testing.T) {
 	}
 }
 
-func TestTransitRetiresLocation(t *testing.T) {
-	cache, files, native, _ := newFixture(t)
-	data := pngFixture(t, 51)
-	path := "content/art/transit.png"
-	files[path] = &fstest.MapFile{Data: data}
-	cache.records = append(cache.records, content.ManifestRecord{ID: "ART-TRANSIT-HOS", Kind: "visual", LoadGroup: "location-hos", Visual: &content.VisualRecord{Kind: "transit"}, Format: "RGBA PNG", Final: true, ExportPath: path, File: metadata(path, data)})
-	if err := cache.LoadLocation(t.Context(), "LOC-HOS"); err != nil {
-		t.Fatal(err)
-	}
-	transit, err := cache.Texture(t.Context(), "ART-TRANSIT-HOS")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := cache.LoadTransit(t.Context(), "LOC-HOS"); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := cache.Texture(t.Context(), "ART-HOS"); err == nil {
-		t.Fatal("working location retained in transit")
-	}
-	again, err := cache.Texture(t.Context(), "ART-TRANSIT-HOS")
-	if err != nil || again[0].ID != transit[0].ID || len(native.unloads) != 1 {
-		t.Fatalf("transit not reused: %v, unloaded %v", err, native.unloads)
-	}
-	if err := cache.LoadTransit(t.Context(), "LOC-CHU"); err == nil {
-		t.Fatal("missing transit group accepted")
-	}
-	if _, err := cache.Texture(t.Context(), "ART-TRANSIT-HOS"); err != nil {
-		t.Fatal("failed transit replacement discarded previous group")
-	}
-}
-
 func TestSharedExportReuseAndMetadataIsolation(t *testing.T) {
 	files, records := fixture(t)
 	for _, record := range records {
-		if record.ID == "ART-HOS" {
-			record.ID = "ART-HOS-SECOND"
+		if record.ID == "art-quay" {
+			record.ID = "art-quay-SECOND"
 			records = append(records, record)
 			break
 		}
 	}
 	native := &fakeNative{}
-	cache, err := newCache(t.Context(), files, records, func() uint64 { return 1 }, []rune{'A'}, native)
+	cache, err := newCache(t.Context(), files, records, func() uint64 { return 1 }, []rune{'A'}, native, content.VerifyRelease)
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = cache.Close(context.Background()) })
 	// Mutating the caller's metadata after construction must not alter the cache.
 	for i := range records {
-		if records[i].ID == "ART-HOS" {
+		if records[i].ID == "art-quay" {
 			records[i].File.Size++
 		}
 	}
-	if err := cache.LoadLocation(t.Context(), "LOC-HOS"); err != nil {
+	if err := cache.LoadLevel(t.Context(), "lantern-quay"); err != nil {
 		t.Fatal(err)
 	}
-	first, err := cache.Texture(t.Context(), "ART-HOS")
+	first, err := cache.Texture(t.Context(), "art-quay")
 	if err != nil {
 		t.Fatal(err)
 	}
-	second, err := cache.Texture(t.Context(), "ART-HOS-SECOND")
+	second, err := cache.Texture(t.Context(), "art-quay-SECOND")
 	if err != nil || first[0].ID != second[0].ID || len(native.loads) != 2 {
 		t.Fatalf("shared export was not reused: %v", err)
 	}
-	if err := cache.LoadLocation(t.Context(), "LOC-NONEXISTENT"); err == nil {
+	if err := cache.LoadLevel(t.Context(), "../unknown"); err == nil {
 		t.Fatal("unknown group accepted")
 	}
 }
@@ -301,13 +279,13 @@ func TestGroupFailuresRetainOldResources(t *testing.T) {
 	for _, change := range []string{"missing", "size", "digest", "format", "corrupt", "native"} {
 		t.Run(change, func(t *testing.T) {
 			cache, files, native, _ := newFixture(t)
-			if err := cache.LoadLocation(t.Context(), "LOC-HOS"); err != nil {
+			if err := cache.LoadLevel(t.Context(), "lantern-quay"); err != nil {
 				t.Fatal(err)
 			}
-			old, _ := cache.Texture(t.Context(), "ART-HOS")
+			old, _ := cache.Texture(t.Context(), "art-quay")
 			var record *content.ManifestRecord
 			for i := range cache.records {
-				if cache.records[i].ID == "ART-CHU" {
+				if cache.records[i].ID == "art-vault" {
 					record = &cache.records[i]
 				}
 			}
@@ -326,10 +304,10 @@ func TestGroupFailuresRetainOldResources(t *testing.T) {
 			case "native":
 				native.fail = "texture"
 			}
-			if err := cache.LoadLocation(t.Context(), "LOC-CHU"); err == nil || !strings.Contains(err.Error(), "ART-CHU") {
+			if err := cache.LoadLevel(t.Context(), "vault"); err == nil || !strings.Contains(err.Error(), "art-vault") {
 				t.Fatalf("expected identified failure: %v", err)
 			}
-			after, err := cache.Texture(t.Context(), "ART-HOS")
+			after, err := cache.Texture(t.Context(), "art-quay")
 			if err != nil || after[0].ID != old[0].ID {
 				t.Fatalf("old group lost: %v", err)
 			}
@@ -340,16 +318,16 @@ func TestGroupFailuresRetainOldResources(t *testing.T) {
 func TestPartialAcquisitionRollback(t *testing.T) {
 	files, records := fixture(t)
 	native := &fakeNative{fail: "font"}
-	_, err := newCache(t.Context(), files, records, func() uint64 { return 3 }, []rune{'A'}, native)
+	_, err := newCache(t.Context(), files, records, func() uint64 { return 3 }, []rune{'A'}, native, content.VerifyRelease)
 	if err == nil || !strings.Contains(err.Error(), "FONT-NOTO-SEMIBOLD") || len(native.unloads) != 1 {
 		t.Fatalf("font rollback: %v, unloaded %v", err, native.unloads)
 	}
 	cache, files, native, _ := newFixture(t)
 	data := pngFixture(t, 37)
 	files["content/art/extra.png"] = &fstest.MapFile{Data: data}
-	cache.records = append(cache.records, content.ManifestRecord{ID: "ART-FIRST", Kind: "visual", LoadGroup: "location-hos", Format: "RGBA PNG", ExportPath: "content/art/extra.png", File: metadata("content/art/extra.png", data), Final: true})
-	cache.records = append(cache.records, content.ManifestRecord{ID: "ART-MISSING", Kind: "visual", LoadGroup: "location-hos", Format: "RGBA PNG", Final: true})
-	if err := cache.LoadLocation(t.Context(), "LOC-HOS"); err == nil {
+	cache.records = append(cache.records, content.ManifestRecord{ID: "ART-FIRST", Kind: "visual", LoadGroup: "level-lantern-quay", Format: "RGBA PNG", ExportPath: "content/art/extra.png", File: metadata("content/art/extra.png", data), Status: content.AssetAccepted, Final: true})
+	cache.records = append(cache.records, content.ManifestRecord{ID: "ART-MISSING", Kind: "visual", LoadGroup: "level-lantern-quay", Format: "RGBA PNG", Status: content.AssetAccepted, Final: true})
+	if err := cache.LoadLevel(t.Context(), "lantern-quay"); err == nil {
 		t.Fatal("missing export accepted")
 	}
 	if len(native.unloads) != 2 {
@@ -360,7 +338,7 @@ func TestPartialAcquisitionRollback(t *testing.T) {
 func TestNativeFontAcquisition(t *testing.T) {
 	// Pin Go-owned fixture arrays while the real raylib glyph lookup reads them.
 	// No native device or window is initialized by these lookup functions.
-	entries := []rl.GlyphInfo{{Value: '?'}, {Value: 'А'}, {Value: 'ё'}}
+	entries := []rl.GlyphInfo{{Value: '?'}, {Value: 'A'}, {Value: 'z'}}
 	rectangles := make([]rl.Rectangle, len(entries))
 	var pins runtime.Pinner
 	pins.Pin(&entries[0])
@@ -379,14 +357,14 @@ func TestNativeFontAcquisition(t *testing.T) {
 		wantUnloads   int
 		wantGlyphCall int
 	}{
-		{name: "complete including first glyph", defaultID: 100, font: font, data: []byte{1}, glyphs: []rune{'?', 'А', 'ё'}, wantLoads: 1, wantGlyphCall: 3},
-		{name: "fallback is not coverage", defaultID: 100, font: font, data: []byte{1}, glyphs: []rune{'?', 'Ж'}, wantError: "U+0416", wantLoads: 1, wantUnloads: 1, wantGlyphCall: 2},
+		{name: "complete including first glyph", defaultID: 100, font: font, data: []byte{1}, glyphs: []rune{'?', 'A', 'z'}, wantLoads: 1, wantGlyphCall: 3},
+		{name: "fallback is not coverage", defaultID: 100, font: font, data: []byte{1}, glyphs: []rune{'?', 'X'}, wantError: "U+0058", wantLoads: 1, wantUnloads: 1, wantGlyphCall: 2},
 		{name: "missing question mark is not index zero", defaultID: 100, font: rl.Font{BaseSize: 32, CharsCount: 2, Chars: &entries[1], Recs: &rectangles[1], Texture: font.Texture}, data: []byte{1}, glyphs: []rune{'?'}, wantError: "U+003F", wantLoads: 1, wantUnloads: 1, wantGlyphCall: 1},
-		{name: "zero texture with allocated glyphs", defaultID: 100, font: rl.Font{BaseSize: font.BaseSize, CharsCount: font.CharsCount, Chars: font.Chars, Recs: font.Recs}, data: []byte{1}, glyphs: []rune{'А'}, wantError: "allocation failed", wantLoads: 1, wantUnloads: 1},
-		{name: "invalid font with allocations", defaultID: 100, font: rl.Font{CharsCount: font.CharsCount, Chars: font.Chars, Recs: font.Recs, Texture: font.Texture}, data: []byte{1}, glyphs: []rune{'А'}, wantError: "allocation failed", wantLoads: 1, wantUnloads: 1},
-		{name: "default font is borrowed", defaultID: 100, font: rl.Font{Texture: rl.Texture2D{ID: 100}}, data: []byte{1}, glyphs: []rune{'А'}, wantError: "default font", wantLoads: 1},
-		{name: "uninitialized default prevents acquisition", defaultID: 0, font: font, data: []byte{1}, glyphs: []rune{'А'}, wantError: "not initialized"},
-		{name: "empty data", defaultID: 100, font: font, glyphs: []rune{'А'}, wantError: "empty"},
+		{name: "zero texture with allocated glyphs", defaultID: 100, font: rl.Font{BaseSize: font.BaseSize, CharsCount: font.CharsCount, Chars: font.Chars, Recs: font.Recs}, data: []byte{1}, glyphs: []rune{'A'}, wantError: "allocation failed", wantLoads: 1, wantUnloads: 1},
+		{name: "invalid font with allocations", defaultID: 100, font: rl.Font{CharsCount: font.CharsCount, Chars: font.Chars, Recs: font.Recs, Texture: font.Texture}, data: []byte{1}, glyphs: []rune{'A'}, wantError: "allocation failed", wantLoads: 1, wantUnloads: 1},
+		{name: "default font is borrowed", defaultID: 100, font: rl.Font{Texture: rl.Texture2D{ID: 100}}, data: []byte{1}, glyphs: []rune{'A'}, wantError: "default font", wantLoads: 1},
+		{name: "uninitialized default prevents acquisition", defaultID: 0, font: font, data: []byte{1}, glyphs: []rune{'A'}, wantError: "not initialized"},
+		{name: "empty data", defaultID: 100, font: font, glyphs: []rune{'A'}, wantError: "empty"},
 		{name: "empty glyph inventory", defaultID: 100, font: font, data: []byte{1}, wantError: "empty"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -434,7 +412,7 @@ func TestFontCoverageAndTargets(t *testing.T) {
 	if err := checkFontName(data, "Bold"); err == nil {
 		t.Fatal("wrong font weight accepted")
 	}
-	if err := checkCoverage(data, []rune{'A', 'Я', 'Ё'}); err != nil {
+	if err := checkCoverage(data, []rune{'A', 'Y', 'Z'}); err != nil {
 		t.Fatal(err)
 	}
 	if err := checkCoverage(data, []rune{'₽'}); err == nil {
@@ -468,23 +446,23 @@ func inventoryFixture() (fstest.MapFS, *content.Manifest, map[string]string) {
 	manifest := &content.Manifest{}
 	ids := make(map[string]string)
 	for _, item := range []struct{ name, id, text string }{
-		{"ru-interface", "TXT-INTERFACE", "α"},
-		{"ru-dialogue", "DLG-DIALOGUE", "β"},
-		{"ru-tutorials", "TUT-TUTORIAL", "γ"},
-		{"ru-captions", "CAP-CAPTION", "δ"},
-		{"ru-signs", "TXT-SIGN", "ε"},
+		{"interface", "TXT-INTERFACE", "α"},
+		{"dialogue", "DLG-DIALOGUE", "β"},
+		{"tutorials", "TUT-TUTORIAL", "γ"},
+		{"captions", "CAP-CAPTION", "δ"},
+		{"signs", "TXT-SIGN", "ε"},
 	} {
 		path := "content/data/" + item.name + ".json"
 		data := []byte(`{"entries":[{"text":"` + item.text + `"}],"☃":1}`)
 		files[path] = &fstest.MapFile{Data: data}
 		ids[path] = item.id
-		manifest.Records = append(manifest.Records, content.ManifestRecord{ID: item.id, Kind: "text", ExportPath: path, File: metadata(path, data)})
+		manifest.Records = append(manifest.Records, content.ManifestRecord{ID: item.id, Kind: "text", Status: content.AssetAccepted, Final: true, ExportPath: path, File: metadata(path, data)})
 	}
-	servicePath := "content/data/ru-services.json"
-	service := []byte(`{"institutions":[{"tickets":[{"label":"Ω"}]}]}`)
+	servicePath := "content/catalogue/en/levels/lantern-quay.json"
+	service := []byte(`{"entries":[{"text":"Ω"}]}`)
 	files[servicePath] = &fstest.MapFile{Data: service}
-	ids[servicePath] = "D-HOS-SUP-01"
-	manifest.Campaign = []content.CampaignIdentity{{ID: ids[servicePath], SourceFiles: []*content.FileMetadata{metadata(servicePath, service)}}}
+	ids[servicePath] = "TXT-QUAY"
+	manifest.Records = append(manifest.Records, content.ManifestRecord{ID: ids[servicePath], Kind: "text", Status: content.AssetAccepted, Final: true, ExportPath: servicePath, File: metadata(servicePath, service)})
 	return files, manifest, ids
 }
 
@@ -499,7 +477,7 @@ func TestGlyphInventorySources(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, r := range []rune{'α', 'β', 'γ', 'δ', 'ε', 'Ω', '★', 'Ё', 'ё', '№', '₽', '$'} {
+	for _, r := range []rune{'α', 'β', 'γ', 'δ', 'ε', 'Ω', '★', '$'} {
 		if !slices.Contains(glyphs, r) {
 			t.Errorf("missing source glyph %U", r)
 		}
@@ -527,6 +505,31 @@ func TestGlyphInventorySources(t *testing.T) {
 	}
 }
 
+func TestGlyphInventoryEnglishAndNonRuntimeText(t *testing.T) {
+	path := "content/catalogue/en/interface.json"
+	data := []byte(`{"entries":[{"text":"Sol’s receipt — saved."}]}`)
+	files := fstest.MapFS{path: &fstest.MapFile{Data: data}}
+	manifest := &content.Manifest{
+		Campaign: []content.CampaignIdentity{{ID: "t-freight-quay"}},
+		Records: []content.ManifestRecord{
+			{ID: "TXT-TEST", Kind: "text", Status: content.AssetAccepted, Final: true, ExportPath: path, File: metadata(path, data)},
+			{ID: "TXT-REFERENCE", Kind: "text", Status: content.AssetReferenceOnly},
+			{ID: "TXT-REJECTED", Kind: "text", Status: content.AssetRejected},
+		},
+	}
+
+	glyphs, err := glyphInventory(t.Context(), files, manifest, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, r := range []rune{'’', '—'} {
+		if !slices.Contains(glyphs, r) {
+			t.Fatalf("English catalogue glyph missing: %U", r)
+		}
+	}
+}
+
 func TestGlyphInventorySourceFailures(t *testing.T) {
 	_, _, paths := inventoryFixture()
 	for path, id := range paths {
@@ -534,13 +537,9 @@ func TestGlyphInventorySourceFailures(t *testing.T) {
 			t.Run(id+"/"+failure, func(t *testing.T) {
 				files, manifest, _ := inventoryFixture()
 				var file *content.FileMetadata
-				if path == "content/data/ru-services.json" {
-					file = manifest.Campaign[0].SourceFiles[0]
-				} else {
-					for _, record := range manifest.Records {
-						if record.ExportPath == path {
-							file = record.File
-						}
+				for _, record := range manifest.Records {
+					if record.ExportPath == path {
+						file = record.File
 					}
 				}
 				if file == nil {
@@ -566,10 +565,13 @@ func TestGlyphInventorySourceFailures(t *testing.T) {
 		}
 	}
 	files, manifest, _ := inventoryFixture()
-	manifest.Campaign[0].SourceFiles = nil
-	if _, err := glyphInventory(t.Context(), files, manifest, nil); err == nil || !strings.Contains(err.Error(), "service text") {
-		t.Fatalf("missing service source accepted: %v", err)
+	manifest.Records[0].File = nil
+
+	_, err := glyphInventory(t.Context(), files, manifest, nil)
+	if err == nil || !content.ErrInvalid.Has(err) || !strings.Contains(err.Error(), "TXT-INTERFACE") {
+		t.Fatalf("missing text metadata accepted: %v", err)
 	}
+
 	cancel, stop := context.WithCancel(t.Context())
 	stop()
 	if _, err := glyphInventory(cancel, files, manifest, nil); !errors.Is(err, context.Canceled) {
@@ -614,7 +616,19 @@ func TestGlyphInventoryShippedText(t *testing.T) {
 			}
 		}
 	}
-	for _, path := range []string{"content/data/ru-interface.json", "content/data/ru-dialogue.json", "content/data/ru-tutorials.json", "content/data/ru-captions.json", "content/data/ru-signs.json", "content/data/ru-services.json"} {
+	var paths []string
+	for _, pattern := range []string{"content/catalogue/en/*.json", "content/catalogue/en/levels/*.json"} {
+		matches, err := fs.Glob(filesystem, pattern)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(matches) == 0 {
+			t.Fatalf("no shipped English catalogue files match %s", pattern)
+		}
+		paths = append(paths, matches...)
+	}
+
+	for _, path := range paths {
 		data, err := fs.ReadFile(filesystem, path)
 		if err != nil {
 			t.Fatal(err)
@@ -679,7 +693,383 @@ func TestConfinedFilesystem(t *testing.T) {
 	}
 }
 
-func TestProductionMissingFontIsContentFailure(t *testing.T) {
+func proxyRecords() []content.ManifestRecord {
+	var records []content.ManifestRecord
+	for _, weight := range []string{"Regular", "SemiBold", "Bold"} {
+		records = append(records, content.ManifestRecord{ID: "FONT-NOTO-" + strings.ToUpper(weight), Kind: "font", LoadGroup: "shared", Status: content.AssetProxy, Font: &content.FontRequirement{Family: "Noto Sans", Weight: weight}})
+	}
+	return append(records,
+		content.ManifestRecord{ID: "UI-PROXY", Kind: "visual", LoadGroup: "shared", Status: content.AssetProxy},
+		content.ManifestRecord{ID: "ART-QUAY", Kind: "visual", LoadGroup: "level-lantern-quay", Status: content.AssetProxy},
+		content.ManifestRecord{ID: "ART-VAULT", Kind: "visual", LoadGroup: "level-vault", Status: content.AssetProxy},
+		content.ManifestRecord{ID: "ART-REFERENCE", Kind: "visual", LoadGroup: "shared", Status: content.AssetReferenceOnly},
+		content.ManifestRecord{ID: "ART-REJECTED", Kind: "visual", LoadGroup: "shared", Status: content.AssetRejected},
+	)
+}
+
+func TestProxyModesAndFontFallback(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		mode content.VerifyMode
+		fail string
+		pass bool
+	}{
+		{name: "development", mode: content.VerifyDevelopmentProxy, pass: true},
+		{name: "release", mode: content.VerifyRelease},
+		{name: "empty"},
+		{name: "unknown", mode: content.VerifyMode("other")},
+		{name: "default font unavailable", mode: content.VerifyDevelopmentProxy, fail: "default-font"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			native := &fakeNative{fail: test.fail}
+
+			cache, err := newCache(t.Context(), fstest.MapFS{}, proxyRecords(), func() uint64 { return 1 }, []rune{'A'}, native, test.mode)
+			if (err == nil) != test.pass {
+				t.Fatalf("construction = %v; want pass %v", err, test.pass)
+			}
+			if cache != nil {
+				t.Cleanup(func() {
+					if err := cache.Close(t.Context()); err != nil {
+						t.Error(err)
+					}
+				})
+			}
+
+			if native.fontLoads != 0 || len(native.loads) != 0 || len(native.unloads) != 0 {
+				t.Fatal("proxy path loaded final media or released a borrowed font")
+			}
+			if !test.pass {
+				return
+			}
+			for _, id := range []string{"FONT-NOTO-REGULAR", "FONT-NOTO-SEMIBOLD", "FONT-NOTO-BOLD"} {
+				font, err := cache.Font(t.Context(), id)
+				if err != nil || font.Texture.ID != 1000 {
+					t.Fatalf("built-in fallback = %+v: %v", font, err)
+				}
+				status, err := cache.Status(t.Context(), id)
+				if err != nil || status != content.AssetProxy {
+					t.Fatalf("fallback misrepresented as final media: %q: %v", status, err)
+				}
+			}
+			for _, id := range []string{"ART-REFERENCE", "ART-REJECTED", "ART-VAULT"} {
+				if _, err := cache.Status(t.Context(), id); err == nil {
+					t.Fatalf("non-runtime or inactive asset loaded: %s", id)
+				}
+			}
+			if err := cache.Close(t.Context()); err != nil {
+				t.Fatal(err)
+			}
+			if err := cache.Close(t.Context()); err != nil || len(native.unloads) != 0 {
+				t.Fatalf("borrowed default font released: %v; %v", native.unloads, err)
+			}
+		})
+	}
+}
+
+func TestAcceptedFontNeverFallsBack(t *testing.T) {
+	for _, mode := range []content.VerifyMode{content.VerifyRelease, content.VerifyDevelopmentProxy} {
+		for _, test := range []struct {
+			name    string
+			corrupt bool
+		}{
+			{name: "missing"},
+			{name: "invalid", corrupt: true},
+		} {
+			t.Run(string(mode)+"/"+test.name, func(t *testing.T) {
+				files, records := fixture(t)
+				font := &records[0]
+				delete(files, font.ExportPath)
+				if test.corrupt {
+					data := []byte("not a font")
+					files[font.ExportPath] = &fstest.MapFile{Data: data}
+					font.File = metadata(font.ExportPath, data)
+				}
+				native := &fakeNative{}
+
+				cache, err := newCache(t.Context(), files, records, func() uint64 { return 1 }, []rune{'A'}, native, mode)
+
+				if err == nil || cache != nil {
+					t.Fatal("accepted font failure became a built-in fallback")
+				}
+				if native.fontLoads != 0 || len(native.loads) != 0 || len(native.unloads) != 0 {
+					t.Fatal("invalid accepted font acquired native media")
+				}
+			})
+		}
+	}
+}
+
+func TestNonRuntimeRecordsExcluded(t *testing.T) {
+	for _, mode := range []content.VerifyMode{content.VerifyRelease, content.VerifyDevelopmentProxy} {
+		t.Run(string(mode), func(t *testing.T) {
+			files, records := fixture(t)
+			records = append(records,
+				content.ManifestRecord{ID: "ART-REFERENCE", Kind: "visual", LoadGroup: "shared", Status: content.AssetReferenceOnly, SourcePath: "content/not-for-runtime.png"},
+				content.ManifestRecord{ID: "ART-REJECTED", Kind: "visual", LoadGroup: "shared", Status: content.AssetRejected, SourcePath: "content/not-for-runtime.png"},
+			)
+			native := &fakeNative{}
+
+			cache, err := newCache(t.Context(), files, records, func() uint64 { return 1 }, []rune{'A'}, native, mode)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = cache.Close(t.Context()) })
+
+			if len(native.loads) != 1 || native.fontLoads != 3 {
+				t.Fatal("non-runtime sources were loaded")
+			}
+			for _, id := range []string{"ART-REFERENCE", "ART-REJECTED"} {
+				if _, err := cache.Texture(t.Context(), id); err == nil {
+					t.Fatalf("non-runtime texture exposed: %s", id)
+				}
+				if _, err := cache.Status(t.Context(), id); err == nil {
+					t.Fatalf("non-runtime status exposed: %s", id)
+				}
+			}
+		})
+	}
+}
+
+func TestLevelGroupReplacement(t *testing.T) {
+	files, records := fixture(t)
+	records = append(records, proxyRecords()[3:]...)
+	for i := range records {
+		if records[i].ID == "art-quay" {
+			records[i].LoadGroup = "level-lantern-quay"
+		}
+		if records[i].ID == "art-vault" {
+			records[i].LoadGroup = "level-vault"
+		}
+	}
+	native := &fakeNative{}
+	cache, err := newCache(t.Context(), files, records, func() uint64 { return 1 }, []rune{'A'}, native, content.VerifyDevelopmentProxy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = cache.Close(t.Context()) })
+
+	err = cache.LoadLevel(t.Context(), "lantern-quay")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	quay, err := cache.Texture(t.Context(), "art-quay")
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared, err := cache.Texture(t.Context(), "UI-TEST")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if status, err := cache.Status(t.Context(), "ART-QUAY"); err != nil || status != content.AssetProxy {
+		t.Fatalf("proxy unavailable: %q: %v", status, err)
+	}
+	if status, err := cache.Status(t.Context(), "art-quay"); err != nil || status != content.AssetAccepted {
+		t.Fatalf("accepted status unavailable: %q: %v", status, err)
+	}
+	if _, err := cache.Texture(t.Context(), "ART-QUAY"); err == nil {
+		t.Fatal("code proxy fabricated a texture")
+	}
+	if err := cache.LoadLevel(t.Context(), "vault"); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"art-quay", "ART-QUAY", "ART-REFERENCE", "ART-REJECTED"} {
+		if _, err := cache.Status(t.Context(), id); err == nil {
+			t.Fatalf("retired or non-runtime asset exposed: %s", id)
+		}
+	}
+	again, err := cache.Texture(t.Context(), "UI-TEST")
+	if err != nil || again[0].ID != shared[0].ID || !slices.Contains(native.unloads, quay[0].ID) {
+		t.Fatalf("shared not retained or old level not released: %v", err)
+	}
+	if status, err := cache.Status(t.Context(), "ART-VAULT"); err != nil || status != content.AssetProxy {
+		t.Fatalf("new level proxy unavailable: %q: %v", status, err)
+	}
+	for _, level := range []content.LocationID{"", "../vault", "level/vault", "Vault", "9vault", "-vault", "vault-", "vault--room"} {
+		if err := cache.LoadLevel(t.Context(), level); err == nil {
+			t.Fatalf("invalid level accepted: %s", level)
+		}
+	}
+	if _, err := cache.Texture(t.Context(), "art-vault"); err != nil {
+		t.Fatalf("invalid request retired the current group: %v", err)
+	}
+}
+
+func TestProxyAndAcceptedGroupRollback(t *testing.T) {
+	cache, _, _, _ := newFixture(t)
+	cache.mode = content.VerifyDevelopmentProxy
+	cache.records = append(cache.records,
+		content.ManifestRecord{ID: "ART-QUAY-PROXY", Kind: "visual", LoadGroup: "level-lantern-quay", Status: content.AssetProxy},
+		content.ManifestRecord{ID: "ART-VAULT-PROXY", Kind: "visual", LoadGroup: "level-vault", Status: content.AssetProxy},
+		content.ManifestRecord{ID: "ART-VAULT-FINAL", Kind: "visual", LoadGroup: "level-vault", Status: content.AssetAccepted, Final: true, Format: "RGBA PNG", ExportPath: "content/missing.png"},
+	)
+	if err := cache.LoadLevel(t.Context(), "lantern-quay"); err != nil {
+		t.Fatal(err)
+	}
+
+	err := cache.LoadLevel(t.Context(), "vault")
+
+	if err == nil {
+		t.Fatal("missing accepted export was replaced with a proxy")
+	}
+	if _, err := cache.Status(t.Context(), "ART-QUAY-PROXY"); err != nil {
+		t.Fatalf("failed replacement lost the old status: %v", err)
+	}
+	if _, err := cache.Status(t.Context(), "ART-VAULT-PROXY"); err == nil {
+		t.Fatal("partial replacement published a new proxy")
+	}
+}
+
+func TestProxyMetadataIsolation(t *testing.T) {
+	records := proxyRecords()
+	records[3].Provenance = &content.Provenance{}
+	cache, err := newCache(t.Context(), fstest.MapFS{}, records, func() uint64 { return 1 }, []rune{'A'}, &fakeNative{}, content.VerifyDevelopmentProxy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = cache.Close(t.Context()) })
+	records[3].Provenance.Authorship = "mutated caller-owned metadata"
+	records[4].Status = content.AssetRejected
+
+	err = cache.LoadLevel(t.Context(), "lantern-quay")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if status, err := cache.Status(t.Context(), "ART-QUAY"); err != nil || status != content.AssetProxy {
+		t.Fatalf("caller changed cache state: %q: %v", status, err)
+	}
+}
+
+func TestEmptyFontRegisterModes(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		mode    content.VerifyMode
+		fail    string
+		records []content.ManifestRecord
+		pass    bool
+	}{
+		{name: "development", mode: content.VerifyDevelopmentProxy, pass: true},
+		{name: "release", mode: content.VerifyRelease},
+		{name: "unavailable built-in font", mode: content.VerifyDevelopmentProxy, fail: "default-font"},
+		{name: "partial inventory", mode: content.VerifyDevelopmentProxy, records: []content.ManifestRecord{{ID: "FONT-NOTO-REGULAR", Kind: "font", LoadGroup: "shared", Status: content.AssetProxy, Font: &content.FontRequirement{Family: "Noto Sans", Weight: "Regular"}}}},
+		{name: "wrong record kind", mode: content.VerifyDevelopmentProxy, records: []content.ManifestRecord{{ID: "FONT-NOTO-REGULAR", Kind: "visual", LoadGroup: "shared", Status: content.AssetProxy}}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			native := &fakeNative{fail: test.fail}
+
+			cache, err := newCache(t.Context(), fstest.MapFS{}, test.records, func() uint64 { return 1 }, nil, native, test.mode)
+
+			if (err == nil) != test.pass {
+				t.Fatalf("empty font register: %v; want pass %v", err, test.pass)
+			}
+			if cache != nil {
+				t.Cleanup(func() {
+					if err := cache.Close(t.Context()); err != nil {
+						t.Error(err)
+					}
+				})
+				if len(cache.records) != 0 {
+					t.Fatal("fallback synthesized manifest records")
+				}
+				for _, id := range []string{"FONT-NOTO-REGULAR", "FONT-NOTO-SEMIBOLD", "FONT-NOTO-BOLD"} {
+					font, err := cache.Font(t.Context(), id)
+					if err != nil || font.Texture.ID != 1000 {
+						t.Fatalf("built-in face unavailable: %+v: %v", font, err)
+					}
+					status, err := cache.Status(t.Context(), id)
+					if err != nil || status != content.AssetProxy {
+						t.Fatalf("fallback not marked proxy: %q: %v", status, err)
+					}
+				}
+				if err := cache.Close(t.Context()); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if len(native.unloads) != 0 || native.fontLoads != 0 {
+				t.Fatal("built-in font was loaded as owned media or unloaded")
+			}
+		})
+	}
+}
+
+func TestGlyphInventoryIndependentOfManifest(t *testing.T) {
+	files := fstest.MapFS{
+		"content/catalogue/en/interface.json":           &fstest.MapFile{Data: []byte(`{"entries":[{"text":"Saving\u2026"}]}`)},
+		"content/catalogue/en/levels/lantern-quay.json": &fstest.MapFile{Data: []byte(`{"entries":[{"text":"Freight \u2014 Lantern Quay"}]}`)},
+	}
+
+	glyphs, err := glyphInventory(t.Context(), files, &content.Manifest{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !slices.Contains(glyphs, '\u2026') || !slices.Contains(glyphs, '\u2014') {
+		t.Fatal("English catalogue glyphs still require manifest text records")
+	}
+	files["content/catalogue/en/interface.json"] = &fstest.MapFile{Data: []byte("{")}
+	if _, err := glyphInventory(t.Context(), files, &content.Manifest{}, nil); !content.ErrInvalid.Has(err) {
+		t.Fatalf("invalid English catalogue accepted: %v", err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := glyphInventory(ctx, files, &content.Manifest{}, nil); !errors.Is(err, context.Canceled) {
+		t.Fatalf("catalogue glyph discovery lost cancellation: %v", err)
+	}
+}
+
+func TestCampaignInventoryLoadsOnlyRuntimeGroups(t *testing.T) {
+	root, err := os.OpenRoot("../../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	manifest, err := content.GenerateManifest(t.Context(), root.FS())
+	if err != nil {
+		t.Fatal(err)
+	}
+	native := &fakeNative{}
+
+	cache, err := newCache(t.Context(), root.FS(), manifest.Records, func() uint64 { return 1 }, []rune{'A'}, native, content.VerifyDevelopmentProxy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := cache.Close(t.Context()); err != nil {
+			t.Error(err)
+		}
+	})
+
+	for _, level := range []content.LocationID{"lantern-quay", "brass-stairs", "tally-loft", "pier-nine", "counting-house-gate", "suture-annex", "drowned-pumps", "counting-house-hall", "vault", "closing-seal"} {
+		if err := cache.LoadLevel(t.Context(), level); err != nil {
+			t.Fatal(err)
+		}
+		for _, record := range manifest.Records {
+			status, err := cache.Status(t.Context(), record.ID)
+			graphicsResource := record.Kind == "visual" || record.Kind == "font"
+			wantLoaded := graphicsResource && record.Status.Runtime() && (record.LoadGroup == "shared" || record.LoadGroup == "level-"+string(level))
+			if wantLoaded {
+				if err != nil || status != content.AssetProxy {
+					t.Errorf("proxy %s not loaded in %s: %s, %v", record.ID, level, status, err)
+				}
+				if _, err := cache.Texture(t.Context(), record.ID); err == nil {
+					t.Errorf("proxy %s fabricated texture media", record.ID)
+				}
+			} else if err == nil {
+				t.Errorf("reference or other level's asset %s was loaded in %s", record.ID, level)
+			}
+		}
+	}
+	if len(native.loads) != 0 || native.fontLoads != 0 {
+		t.Fatal("proxy inventory opened native media")
+	}
+}
+
+func TestProductionDefaultsToRelease(t *testing.T) {
 	root, err := os.OpenRoot("../../../..")
 	if err != nil {
 		t.Fatal(err)
@@ -691,7 +1081,7 @@ func TestProductionMissingFontIsContentFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, err = New(t.Context(), filesystem, manifest, func() uint64 { return 1 }, nil)
-	if err == nil || !strings.Contains(err.Error(), "FONT-NOTO-REGULAR") {
-		t.Fatalf("missing final font not reported: %v", err)
+	if !errors.Is(err, content.ErrFinalMediaMissing) || !content.ErrInvalid.Has(err) {
+		t.Fatalf("default loader did not report proxy delivery as invalid content before native acquisition: %v", err)
 	}
 }

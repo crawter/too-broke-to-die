@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "cues": [
+    {"event":"quay","id":"amb-quay","path":"content/audio/amb-quay.ogg","caption":"CAP-AUDIO-QUAY","levels":["lantern-quay","pier-nine"]},
+    {"event":"interior","id":"amb-interior","path":"content/audio/amb-interior.ogg","caption":"CAP-AUDIO-INTERIOR","levels":["shared"]},
+    {"event":"pumps","id":"amb-pumps","path":"content/audio/amb-pumps.ogg","caption":"CAP-AUDIO-PUMPS","levels":["drowned-pumps"]},
+    {"event":"music","id":"music-bed","path":"content/audio/music-bed.ogg","caption":"CAP-AUDIO-MUSIC","levels":["shared"]},
+    {"event":"step-metal","id":"sfx-step-metal","path":"content/audio/sfx-step-metal.wav","caption":"CAP-AUDIO-STEP-METAL","levels":["shared"]},
+    {"event":"step-wood","id":"sfx-step-wood","path":"content/audio/sfx-step-wood.wav","caption":"CAP-AUDIO-STEP-WOOD","levels":["shared"]},
+    {"event":"jump","id":"sfx-motion-jump","path":"content/audio/sfx-motion-jump.wav","caption":"CAP-JUMP","levels":["shared"]},
+    {"event":"land","id":"sfx-motion-land","path":"content/audio/sfx-motion-land.wav","caption":"CAP-LAND","levels":["shared"]},
+    {"event":"evade","id":"sfx-motion-evade","path":"content/audio/sfx-motion-evade.wav","caption":"CAP-AUDIO-EVADE","levels":["shared"]},
+    {"event":"detach","id":"sfx-limb-detach","path":"content/audio/sfx-limb-detach.wav","caption":"CAP-TEAR","levels":["shared"]},
+    {"event":"attach","id":"sfx-limb-attach","path":"content/audio/sfx-limb-attach.wav","caption":"CAP-REPLACE","levels":["shared"]},
+    {"event":"regenerate","id":"sfx-limb-regenerate","path":"content/audio/sfx-limb-regenerate.wav","caption":"CAP-REGEN","levels":["shared"]},
+    {"event":"hit-body","id":"sfx-hit-body","path":"content/audio/sfx-hit-body.wav","caption":"CAP-HIT","levels":["shared"]},
+    {"event":"hit-metal","id":"sfx-hit-metal","path":"content/audio/sfx-hit-metal.wav","caption":"CAP-AUDIO-HIT-METAL","levels":["shared"]},
+    {"event":"lethal-warning","id":"sfx-hit-lethal-warning","path":"content/audio/sfx-hit-lethal-warning.wav","caption":"CAP-WARN-LETHAL","levels":["shared"]},
+    {"event":"throw","id":"sfx-throw-release","path":"content/audio/sfx-throw-release.wav","caption":"CAP-FEC-RELEASE","levels":["shared"]},
+    {"event":"impact","id":"sfx-throw-impact","path":"content/audio/sfx-throw-impact.wav","caption":"CAP-FEC-HIT","levels":["shared"]},
+    {"event":"refill","id":"sfx-throw-refill","path":"content/audio/sfx-throw-refill.wav","caption":"CAP-FEC-REFILL","levels":["shared"]},
+    {"event":"gate-open","id":"sfx-gate-open","path":"content/audio/sfx-gate-open.wav","caption":"CAP-AUDIO-GATE-OPEN","levels":["shared"]},
+    {"event":"gate-close","id":"sfx-gate-close","path":"content/audio/sfx-gate-close.wav","caption":"CAP-AUDIO-GATE-CLOSE","levels":["shared"]},
+    {"event":"cart-bell","id":"sfx-gate-cart-bell","path":"content/audio/sfx-gate-cart-bell.wav","caption":"CAP-AUDIO-CART","levels":["brass-stairs"]},
+    {"event":"pump-bell","id":"sfx-gate-pump-bell","path":"content/audio/sfx-gate-pump-bell.wav","caption":"CAP-AUDIO-PUMP-BELL","levels":["drowned-pumps"]},
+    {"event":"accept","id":"sfx-service-accept","path":"content/audio/sfx-service-accept.wav","caption":"CAP-AUDIO-ACCEPT","levels":["shared"]},
+    {"event":"saved","id":"sfx-service-saved","path":"content/audio/sfx-service-saved.wav","caption":"CAP-UI-SAVED","levels":["shared"]},
+    {"event":"save-failed","id":"sfx-service-save-failed","path":"content/audio/sfx-service-save-failed.wav","caption":"CAP-UI-ERROR","levels":["shared"]},
+    {"event":"knock","id":"sfx-knock","path":"content/audio/sfx-knock.wav","caption":"CAP-AUDIO-KNOCK","levels":["pier-nine","vault"]}
+  ]
+}

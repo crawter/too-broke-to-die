@@ -12,6 +12,8 @@ import (
 	"too-broke-to-die/internal/tbtd/session"
 )
 
+const bossBarSegments = 20
+
 // hudText contains only live combat values and acknowledged progression.
 func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (left, right []string, err error) {
 	defer mon.Task()(&ctx)(&err)
@@ -86,22 +88,45 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 		}
 		left = append(left, strconv.Itoa(int(data.Player.ChannelProgress*100))+"%")
 	}
-	if data.Player.RejectionID != "" {
-		if err = add(&left, string(data.Player.RejectionID), nil); err != nil {
+	pips := ""
+	for i := 0; i < 5; i++ {
+		if i < data.Player.Feces {
+			pips += "[o]"
+		} else {
+			pips += "[ ]"
+		}
+	}
+	left = append(left, pips)
+	if id := map[string]string{"LIM-LA": "TXT-CTRL-LARM", "LIM-RA": "TXT-CTRL-RARM", "LIM-LL": "TXT-CTRL-LLEG", "LIM-RL": "TXT-CTRL-RLEG"}[data.Player.SelectedSocket]; id != "" {
+		selected, textErr := ui.text(ctx, id, nil)
+		if textErr != nil {
+			return nil, nil, textErr
+		}
+		left = append(left, "> "+selected)
+	}
+	if id := map[string]string{"remove": "TXT-CTRL-REMOVE", "interact": "TXT-CTRL-INTERACT", "melee": "TXT-CTRL-MELEE", "throw": "TXT-CTRL-THROW"}[data.Player.Action]; id != "" {
+		if err = add(&left, id, nil); err != nil {
 			return nil, nil, err
 		}
+	}
+	refusal, err := ui.refusal(ctx, data.Player)
+	if err != nil {
+		return nil, nil, err
+	}
+	if refusal != "" {
+		left = append(left, refusal)
 	}
 	if err = add(&right, "TXT-HUD-CREDIT", map[string]string{"count": strconv.Itoa(data.Progress.Credits)}); err != nil {
 		return nil, nil, err
 	}
-	if err = add(&right, "TXT-HUD-DEBT", map[string]string{"amount": content.FormatDollars(data.Progress.DebtCents)}); err != nil {
-		return nil, nil, err
-	}
 	saveID := map[session.SaveIndicator]string{session.SavePending: "TXT-SAVE-PENDING", session.SaveConfirmed: "TXT-SAVE-OK", session.SaveError: "TXT-SAVE-ERROR"}[data.Save]
 	if saveID != "" {
-		if err = add(&right, saveID, nil); err != nil {
-			return nil, nil, err
+		text, textErr := ui.text(ctx, saveID, nil)
+		if textErr != nil {
+			return nil, nil, textErr
 		}
+		icon := map[session.SaveIndicator]string{session.SavePending: "[||] ", session.SaveConfirmed: "[v] ", session.SaveError: "[X] "}[data.Save]
+		right = append(right, icon+text)
 	}
 	title, objective, err := ui.trackedObjective(ctx, data)
 	if err != nil {
@@ -112,6 +137,22 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 			return nil, nil, err
 		}
 	}
+	if title == "" && data.ObjectiveKey != "" {
+		objectiveText, textErr := ui.text(ctx, string(data.ObjectiveKey), nil)
+		if textErr != nil {
+			return nil, nil, textErr
+		}
+		right = append(right, objectiveText)
+	}
+	if ui.levels != nil {
+		hint, hintErr := ui.levelActionHint(ctx, data)
+		if hintErr != nil {
+			return nil, nil, hintErr
+		}
+		if hint != "" {
+			right = append(right, hint)
+		}
+	}
 	return left, right, nil
 }
 
@@ -119,7 +160,12 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 func (ui *Interface) hudExtras(ctx context.Context, data session.FrameViewData) (boss, captions []string, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if data.Boss.ID != "" {
-		id := map[content.EncounterID]string{"ENC-HOS-05": "TXT-CHR-POT", "ENC-CHU-05": "TXT-CHR-SAV", "ENC-MIN-05": "TXT-CHR-BLA", "ENC-INS-05": "TXT-CHR-LEV"}[data.Boss.ID]
+		var id string
+		for _, spec := range ui.levels.Bosses {
+			if spec.ID == data.Boss.ID {
+				id = string(spec.Name)
+			}
+		}
 		if id == "" || data.Boss.MaximumHealth <= 0 || data.Boss.Health < 0 || data.Boss.Health > data.Boss.MaximumHealth {
 			return nil, nil, content.ErrInvalid.New("invalid boss status")
 		}
@@ -139,36 +185,53 @@ func (ui *Interface) hudExtras(ctx context.Context, data session.FrameViewData) 
 		if textErr != nil {
 			return nil, nil, textErr
 		}
-		bar := "["
-		for i := 0; i < 20; i++ {
-			if i == 6 || i == 13 {
-				bar += "|"
+		thresholds := make([]string, 0, len(data.Boss.Thresholds))
+		previous := data.Boss.MaximumHealth
+		for _, threshold := range data.Boss.Thresholds {
+			if threshold <= 0 || threshold >= previous {
+				return nil, nil, content.ErrInvalid.New("invalid boss threshold")
 			}
-			if float64(data.Boss.Health)/float64(data.Boss.MaximumHealth) > float64(i)/20 {
-				bar += "#"
-			} else {
-				bar += "-"
-			}
+			thresholds = append(thresholds, strconv.Itoa(threshold))
+			previous = threshold
 		}
-		boss = append(boss, name+" — "+phase+" — "+status, bar+"] "+strconv.Itoa(data.Boss.Health)+" / "+strconv.Itoa(data.Boss.MaximumHealth)+" (70% / 35%)")
+		bar := "["
+		for i := 0; i < bossBarSegments; i++ {
+			mark := "-"
+			if float64(data.Boss.Health)/float64(data.Boss.MaximumHealth) > float64(i)/bossBarSegments {
+				mark = "#"
+			}
+			for _, threshold := range data.Boss.Thresholds {
+				position := float64(threshold) / float64(data.Boss.MaximumHealth) * bossBarSegments
+				if position >= float64(i) && position < float64(i+1) {
+					mark = "|"
+				}
+			}
+			bar += mark
+		}
+		boss = append(boss, name+" — "+phase+" — "+status, bar+"] "+strconv.Itoa(data.Boss.Health)+" / "+strconv.Itoa(data.Boss.MaximumHealth))
+		if len(thresholds) > 0 {
+			text, textErr := ui.text(ctx, "TXT-HUD-BOSS-THRESHOLDS", map[string]string{"values": strings.Join(thresholds, ", "), "maximum": strconv.Itoa(data.Boss.MaximumHealth)})
+			if textErr != nil {
+				return nil, nil, textErr
+			}
+			boss = append(boss, text)
+		}
 	}
 	if !ui.values.Interface.SoundCaptions {
 		return boss, nil, nil
 	}
 	for _, item := range data.Texts {
-		if !strings.HasPrefix(string(item.ID), "CAP-") {
+		if item.Kind != content.UnitCaption && !strings.HasPrefix(string(item.ID), "CAP-") {
 			continue
 		}
 		text, textErr := ui.text(ctx, string(item.ID), nil)
 		if textErr != nil {
 			return nil, nil, textErr
 		}
-		if item.Speaker != "" {
-			speaker, speakerErr := ui.text(ctx, "TXT-"+item.Speaker, nil)
-			if speakerErr != nil {
-				return nil, nil, speakerErr
-			}
-			text = speaker + ": " + text
+		if item.Perceiver != "" {
+			text = characterName(item.Perceiver) + " perceives: " + text
+		} else if item.Speaker != "" {
+			text = characterName(item.Speaker) + ": " + text
 		}
 		if item.Direction != "" {
 			directionID := map[string]string{"left": "CAP-LEFT", "right": "CAP-RIGHT", "above": "CAP-ABOVE", "near": "CAP-NEAR"}[item.Direction]

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "level": {
+    "id": "vault", "order": 9,
+    "name": "TXT-VAULT-NAME", "goal": "TXT-VAULT-GOAL", "load_group": "level-vault", "prerequisites": [],
+    "sections": [
+      {
+        "id": "vault-records", "name": "TXT-VAULT-RECORDS", "risk": "TXT-VAULT-RECORDS-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 1200, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 1200, "height": 20},
+          "solids": [], "one_way": [], "lethal": [], "hazards": [],
+          "features": [{"id": "vault-clock-throw", "x": 630, "y": 0, "width": 150, "height": 120}],
+          "colliders": [],
+          "routes": [{"feature": "vault-clock-throw", "action": "throw", "recovery": "vault-clock"}]
+        },
+        "placements": [{"actor": "vault-records-clerk", "position": {"x": 100, "y": 0}, "state": "waiting"}],
+        "gates": [{"object": "vault-copy-door", "bounds": {"x": 1060, "y": 0, "width": 20, "height": 320}, "prerequisites": [{"kind": "receipt", "id": "t-witness-vault"}]}],
+        "recovery": [
+          {"anchor": "vault-start", "bounds": {"x": 10, "y": 0, "width": 140, "height": 120}, "methods": ["retrieve", "regenerate"]},
+          {"anchor": "vault-clock", "bounds": {"x": 480, "y": 0, "width": 100, "height": 180}, "methods": ["retrieve", "regenerate", "reset"]}
+        ]
+      },
+      {
+        "id": "vault-compare", "name": "TXT-VAULT-COMPARE", "risk": "TXT-VAULT-COMPARE-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 1000, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 1000, "height": 20},
+          "solids": [], "one_way": [], "lethal": [], "hazards": [], "features": [], "colliders": [], "routes": []
+        },
+        "placements": [
+          {"actor": "vault-wren", "position": {"x": 100, "y": 0}, "state": "waiting"},
+          {"actor": "vault-ansel", "position": {"x": 240, "y": 0}, "state": "placed"},
+          {"actor": "vault-compare-clerk", "position": {"x": 520, "y": 0}, "state": "waiting"},
+          {"actor": "vault-thessaly", "position": {"x": 700, "y": 0}, "state": "departing", "destination": "vault-start"}
+        ],
+        "gates": [], "recovery": []
+      },
+      {
+        "id": "vault-declaration", "name": "TXT-VAULT-DECLARATION", "risk": "TXT-VAULT-DECLARATION-RISK",
+        "geometry": {
+          "bounds": {"x": 0, "y": -20, "width": 1000, "height": 520},
+          "floor": {"x": 0, "y": -20, "width": 1000, "height": 20},
+          "solids": [], "one_way": [], "lethal": [], "hazards": [], "features": [], "colliders": [], "routes": []
+        },
+        "placements": [{"actor": "vault-ansel-desk", "position": {"x": 300, "y": 0}, "state": "waiting"}],
+        "gates": [{"object": "vault-final-door", "bounds": {"x": 600, "y": 0, "width": 20, "height": 320}, "prerequisites": [{"kind": "observation", "id": "o-vault-documents"}, {"kind": "observation", "id": "o-vault-declaration"}]}],
+        "recovery": []
+      }
+    ],
+    "objects": [
+      {"id": "vault-records-clerk", "section": "vault-records", "role": "ACTOR", "position": {"x": 100, "y": 0}, "bounds": {"x": 86, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-VAULT-CLERK"},
+      {"id": "vault-block", "section": "vault-records", "role": "CRATE", "position": {"x": 200, "y": 0}, "bounds": {"x": 180, "y": 0, "width": 40, "height": 40}, "presentation": "TXT-VAULT-BLOCK"},
+      {"id": "vault-plate", "section": "vault-records", "role": "PLATE", "position": {"x": 340, "y": 0}, "bounds": {"x": 280, "y": 0, "width": 120, "height": 10}, "presentation": "TXT-VAULT-PLATE"},
+      {"id": "vault-shelf-grille", "section": "vault-records", "role": "GATE", "position": {"x": 430, "y": 0}, "bounds": {"x": 430, "y": 0, "width": 20, "height": 320}, "presentation": "TXT-VAULT-GRILLE"},
+      {"id": "vault-terminal", "section": "vault-records", "role": "TERMINAL", "position": {"x": 520, "y": 0}, "bounds": {"x": 510, "y": 0, "width": 20, "height": 40}, "presentation": "TXT-VAULT-TERMINAL"},
+      {"id": "vault-recorder", "section": "vault-records", "role": "RECORDER", "position": {"x": 650, "y": 0}, "bounds": {"x": 640, "y": 0, "width": 20, "height": 40}, "presentation": "TXT-VAULT-RECORDER"},
+      {"id": "vault-target", "section": "vault-records", "role": "CAMERA", "position": {"x": 750, "y": 0}, "bounds": {"x": 740, "y": 0, "width": 20, "height": 120}, "presentation": "TXT-VAULT-TARGET"},
+      {"id": "vault-tally-chest", "section": "vault-records", "role": "REFILL", "position": {"x": 900, "y": 0}, "bounds": {"x": 880, "y": 0, "width": 40, "height": 40}, "presentation": "TXT-VAULT-REFILL"},
+      {"id": "vault-copy-door", "section": "vault-records", "role": "GATE", "position": {"x": 1060, "y": 0}, "bounds": {"x": 1060, "y": 0, "width": 20, "height": 320}, "presentation": "TXT-VAULT-COPY-DOOR"},
+      {"id": "vault-wren", "section": "vault-compare", "role": "ACTOR", "position": {"x": 100, "y": 0}, "bounds": {"x": 86, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-VAULT-WREN"},
+      {"id": "vault-ansel", "section": "vault-compare", "role": "ACTOR", "position": {"x": 240, "y": 0}, "bounds": {"x": 226, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-VAULT-ANSEL"},
+      {"id": "vault-compare-clerk", "section": "vault-compare", "role": "ACTOR", "position": {"x": 520, "y": 0}, "bounds": {"x": 506, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-VAULT-CLERK"},
+      {"id": "vault-thessaly", "section": "vault-compare", "role": "ACTOR", "position": {"x": 700, "y": 0}, "bounds": {"x": 686, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-VAULT-THESSALY"},
+      {"id": "vault-document-tray", "section": "vault-compare", "role": "CHECKPOINT", "position": {"x": 430, "y": 0}, "bounds": {"x": 410, "y": 0, "width": 40, "height": 40}, "presentation": "TXT-VAULT-TRAY"},
+      {"id": "vault-ansel-desk", "section": "vault-declaration", "role": "ACTOR", "position": {"x": 300, "y": 0}, "bounds": {"x": 286, "y": 0, "width": 28, "height": 64}, "presentation": "TXT-VAULT-ANSEL"},
+      {"id": "vault-declaration-sheet", "section": "vault-declaration", "role": "CHECKPOINT", "position": {"x": 450, "y": 0}, "bounds": {"x": 430, "y": 0, "width": 40, "height": 40}, "presentation": "TXT-VAULT-ATTACH"},
+      {"id": "vault-checkpoint-desk", "section": "vault-declaration", "role": "CHECKPOINT", "position": {"x": 700, "y": 0}, "bounds": {"x": 680, "y": 0, "width": 40, "height": 40}, "presentation": "TXT-VAULT-CHECKPOINT-DESK"},
+      {"id": "vault-final-door", "section": "vault-declaration", "role": "GATE", "position": {"x": 600, "y": 0}, "bounds": {"x": 600, "y": 0, "width": 20, "height": 320}, "presentation": "TXT-VAULT-FINAL-DOOR"}
+    ],
+    "safe_anchors": [
+      {"id": "vault-start", "encounter": "vault-records", "x": 40, "y": 0},
+      {"id": "vault-clock", "encounter": "vault-records", "x": 520, "y": 0},
+      {"id": "vault-compare-start", "encounter": "vault-compare", "x": 40, "y": 0},
+      {"id": "vault-declaration-start", "encounter": "vault-declaration", "x": 40, "y": 0},
+      {"id": "vault-final", "encounter": "vault-declaration", "x": 700, "y": 0}
+    ],
+    "links": [
+      {"from": "vault-records", "to": "vault-compare", "region": {"x": 1100, "y": 0, "width": 100, "height": 120}, "anchor": "vault-compare-start", "prerequisites": [{"kind": "receipt", "id": "t-witness-vault"}]},
+      {"from": "vault-compare", "to": "vault-declaration", "region": {"x": 850, "y": 0, "width": 150, "height": 120}, "anchor": "vault-declaration-start", "prerequisites": [{"kind": "observation", "id": "o-vault-documents"}]}
+    ],
+    "task_ids": ["t-witness-vault"],
+    "exit": {"section": "vault-declaration", "region": {"x": 900, "y": 0, "width": 100, "height": 120}, "next_level": "closing-seal", "next_anchor": "seal-start", "checkpoint": "cp-vault-exit", "prerequisites": [{"kind": "receipt", "id": "t-witness-vault"}, {"kind": "observation", "id": "o-vault-documents"}, {"kind": "observation", "id": "o-vault-declaration"}], "observations": ["o-vault-documents", "o-vault-declaration"]}
+  },
+  "tasks": [{"id": "t-witness-vault", "kind": "ordinary", "family": "PRV", "section": "vault-records", "anchor": "vault-clock", "title": "TXT-VAULT-TICKET", "objective": "TXT-VAULT-CLOCK-GOAL", "bindings": [{"role": "RECORDER", "object": "vault-recorder"}, {"role": "CAMERA", "object": "vault-target"}, {"role": "TERMINAL", "object": "vault-terminal"}], "prerequisites": [], "evidence": "timed-act", "receipt_key": "t-witness-vault", "receipt_text": "TXT-VAULT-RECEIPT", "timed": {"stamped_ticks": 120, "tolerance_ticks": 12}}],
+  "observations": [
+    {"id": "o-vault-documents", "recording": "after-inspection", "key": "o-vault-documents", "section": "vault-compare", "title": "TXT-VAULT-DOCUMENTS", "evidence": ["k15", "k16"], "scenes": ["vault-inspect-documents"], "prerequisites": [{"kind": "receipt", "id": "t-witness-vault"}]},
+    {"id": "o-vault-declaration", "recording": "after-inspection", "key": "o-vault-declaration", "section": "vault-declaration", "title": "TXT-VAULT-DECLARATION", "evidence": ["k17"], "scenes": ["vault-attach-declaration"], "prerequisites": [{"kind": "observation", "id": "o-vault-documents"}]}
+  ],
+  "scenes": [
+    {"id": "vault-folio-notice", "trigger": {"kind": "section-entered", "section": "vault-records"}, "units": [
+      {"id": "vault-clerk-notice", "kind": "dialogue", "text": "DLG-VAULT-NOTICE", "speaker": "CHR-CLERK"},
+      {"id": "vault-archive-instructions", "kind": "document", "text": "TXT-VAULT-WORK-ORDER"}
+    ]},
+    {"id": "vault-clock-certified", "trigger": {"kind": "receipt-committed", "section": "vault-records", "receipt": "t-witness-vault"}, "units": [
+      {"id": "vault-clock-receipt", "kind": "document", "text": "TXT-VAULT-RECEIPT"},
+      {"id": "vault-clerk-clock", "kind": "dialogue", "text": "DLG-VAULT-CLOCK", "speaker": "CHR-CLERK"}
+    ]},
+    {"id": "vault-ordinary-arrival", "trigger": {"kind": "section-entered", "section": "vault-compare"}, "units": [
+      {"id": "vault-arrival-caption", "kind": "caption", "text": "CAP-VAULT-ARRIVAL", "perceiver": "CHR-SOL"}
+    ]},
+    {"id": "vault-inspect-documents", "trigger": {"kind": "interaction-completed", "section": "vault-compare", "object": "vault-document-tray"}, "observation": "o-vault-documents", "departures": ["vault-thessaly"], "units": [
+      {"id": "vault-three-documents", "kind": "document", "text": "TXT-VAULT-THREE-DOCUMENTS"},
+      {"id": "vault-original-clearance", "kind": "evidence", "text": "TXT-VAULT-K15", "evidence": "k15"},
+      {"id": "vault-annex-log", "kind": "evidence", "text": "TXT-VAULT-K16", "evidence": "k16"},
+      {"id": "vault-received-stamp", "kind": "dialogue", "text": "DLG-VAULT-STAMP", "speaker": "CHR-CLERK"},
+      {"id": "vault-copy-request", "kind": "dialogue", "text": "DLG-VAULT-DUPLICATE", "speaker": "CHR-SOL"},
+      {"id": "vault-originals-tray", "kind": "dialogue", "text": "DLG-VAULT-TRAY", "speaker": "CHR-CLERK"},
+      {"id": "vault-notified-arrival", "kind": "caption", "text": "CAP-VAULT-THESSALY", "perceiver": "CHR-SOL", "arrivals": ["vault-thessaly"]},
+      {"id": "vault-omit-names", "kind": "dialogue", "text": "DLG-VAULT-OMIT", "speaker": "CHR-THESSALY"},
+      {"id": "vault-refuse-omission", "kind": "dialogue", "text": "DLG-VAULT-REFUSE", "speaker": "CHR-CLERK"},
+      {"id": "vault-treatment-claim", "kind": "dialogue", "text": "DLG-VAULT-TREATMENT", "speaker": "CHR-THESSALY"},
+      {"id": "vault-treatment-answer", "kind": "dialogue", "text": "DLG-VAULT-AFTER", "speaker": "CHR-SOL"},
+      {"id": "vault-thessaly-leaves", "kind": "caption", "text": "CAP-VAULT-DEPARTURE", "perceiver": "CHR-SOL"}
+    ]},
+    {"id": "vault-sol-admission", "trigger": {"kind": "section-entered", "section": "vault-declaration"}, "units": [
+      {"id": "vault-subjective-knock", "kind": "caption", "text": "CAP-VAULT-KNOCK", "perceiver": "CHR-SOL"},
+      {"id": "vault-ansel-handwriting", "kind": "dialogue", "text": "DLG-VAULT-HANDWRITING", "speaker": "CHR-ANSEL"},
+      {"id": "vault-sol-signature", "kind": "dialogue", "text": "DLG-VAULT-SIGNED", "speaker": "CHR-SOL"},
+      {"id": "vault-ansel-why", "kind": "dialogue", "text": "DLG-VAULT-WHY", "speaker": "CHR-ANSEL"},
+      {"id": "vault-sol-delay", "kind": "dialogue", "text": "DLG-VAULT-DELAY", "speaker": "CHR-SOL"},
+      {"id": "vault-sheet-offered", "kind": "caption", "text": "CAP-VAULT-SHEET", "perceiver": "CHR-SOL"}
+    ]},
+    {"id": "vault-attach-declaration", "trigger": {"kind": "interaction-completed", "section": "vault-declaration", "object": "vault-declaration-sheet"}, "observation": "o-vault-declaration", "units": [
+      {"id": "vault-declaration-document", "kind": "document", "text": "TXT-VAULT-DECLARATION-SHEET"},
+      {"id": "vault-admission-evidence", "kind": "evidence", "text": "TXT-VAULT-K17", "evidence": "k17"}
+    ]},
+    {"id": "vault-before-final-route", "trigger": {"kind": "interaction-completed", "section": "vault-declaration", "object": "vault-checkpoint-desk"}, "checkpoint": "vault-final", "units": [
+      {"id": "vault-secure-duplicate", "kind": "document", "text": "TXT-VAULT-CHECKPOINT-CARD"}
+    ]}
+  ]
+}

@@ -96,7 +96,7 @@ func (world *World) AddPuzzleObject(ctx context.Context, object PuzzleObject) (e
 		}
 		object.Broken = true
 	}
-	if object.PermanentOpen && (object.Kind != ObjectGate || !slices.Contains(world.state.ItemRoutes, content.ObjectID(object.ID))) {
+	if object.PermanentOpen && (object.Kind != ObjectGate || !slices.Contains(world.state.Routes, content.GateID(object.ID))) {
 		return fmt.Errorf("permanent gate opening requires a committed route")
 	}
 	if object.Kind == ObjectGate {
@@ -702,55 +702,6 @@ func (world *World) resolveObjectImpacts(ctx context.Context, before limbState) 
 					limb.Velocity = Vector{}
 				}
 			}
-		}
-	}
-	return nil
-}
-
-func (world *World) installAuthoredObjects(ctx context.Context, bounds Rect) (err error) {
-	defer mon.Task()(&ctx)(&err)
-	for _, entity := range world.state.Entities {
-		var kind ObjectKind
-		width, height := 48.0, 32.0
-		switch entity.Role {
-		case content.RoleCrate:
-			kind = ObjectCrate
-		case content.RoleTrolley:
-			kind, width, height = ObjectTrolley, 64, 40
-		case content.RolePlate:
-			kind, width, height = ObjectPlate, 64, 4
-		case content.RolePaddle:
-			kind, width, height = ObjectPaddle, 64, 64
-		default:
-			continue
-		}
-		box := Rect{X: entity.Position.X - width/2, Y: entity.Position.Y, Width: width, Height: height}
-		if kind == ObjectPaddle {
-			box.Y -= height / 2
-		}
-		object := PuzzleObject{ID: string(entity.ID), Kind: kind, Bounds: box, Origin: box, Reachable: bounds, Required: true, Ticket: entity.Ticket}
-		if err = world.AddPuzzleObject(ctx, object); err != nil {
-			return err
-		}
-	}
-	var plateID string
-	for _, object := range world.objects.items {
-		if object.Kind == ObjectPlate {
-			plateID = object.ID
-		}
-	}
-	for _, entity := range world.state.Entities {
-		if entity.Role != content.RoleGate {
-			continue
-		}
-		permanent := slices.Contains(world.state.ItemRoutes, entity.ID)
-		if plateID == "" && !permanent {
-			continue
-		}
-		box := Rect{X: entity.Position.X, Y: entity.Position.Y, Width: 16, Height: 128}
-		object := PuzzleObject{ID: string(entity.ID), Kind: ObjectGate, Bounds: box, Origin: box, Reachable: bounds, Plate: plateID, PermanentOpen: permanent, Ticket: entity.Ticket}
-		if err = world.AddPuzzleObject(ctx, object); err != nil {
-			return err
 		}
 	}
 	return nil

@@ -23,7 +23,9 @@ import (
 // or chooses a storage outcome. The owner supplies validated content and the
 // same input sampler used for frame commands.
 type Interface struct {
-	texts             *content.RussianText
+	nativeRecovery    NativeRecovery
+	texts             *content.Text
+	levels            *content.LevelSet
 	campaign          *content.Campaign
 	sampler           *input.Sampler
 	values            settings.Values
@@ -35,8 +37,6 @@ type Interface struct {
 	activePage        int
 	activeElapsed     time.Duration
 	key               string
-	ledgerTab         int
-	institution       int
 	tracked           content.DeedID
 	section           string
 	returnSection     string
@@ -51,22 +51,29 @@ type Interface struct {
 	settingsNoticeID  session.RequestID
 	notices           []notice
 	captions          []queuedCaption
+	pendingCaptions   []session.TextView
 	captionSource     map[session.TextView]bool
 	captionGeneration uint64
 	captionState      session.AppState
 }
 
-// NewInterface constructs a display-free interface using concrete in-process
-// components. The settings value is copied and may later be replaced.
-func NewInterface(ctx context.Context, texts *content.RussianText, campaign *content.Campaign, sampler *input.Sampler, values settings.Values) (_ *Interface, err error) {
+func newInterface(ctx context.Context, texts *content.Text, campaign *content.Campaign, sampler *input.Sampler, values settings.Values) (_ *Interface, err error) {
 	defer mon.Task()(&ctx)(&err)
+
 	if texts == nil || campaign == nil || sampler == nil {
 		return nil, content.ErrInvalid.New("missing interface dependencies")
 	}
 	if err = values.Validate(ctx); err != nil {
 		return nil, err
 	}
-	return &Interface{texts: texts, campaign: campaign, sampler: sampler, values: values.Clone(ctx), draft: values.Clone(ctx)}, nil
+	levels, err := campaign.LevelData(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if levels == nil {
+		return nil, content.ErrInvalid.New("missing level campaign")
+	}
+	return &Interface{texts: texts, levels: levels, campaign: campaign, sampler: sampler, values: values.Clone(ctx), draft: values.Clone(ctx)}, nil
 }
 
 // SetSettings updates presentation preferences after the settings owner has
@@ -97,13 +104,15 @@ type Item struct {
 // Screen is an immutable presentation plan derived from a frame's committed
 // view. Focus indexes Items and always starts on Cancel for confirmations.
 type Screen struct {
-	Lines     []string
-	Items     []Item
-	Focus     int
-	Emergency string
-	Notice    string
-	Boss      []string
-	Captions  []string
+	panel    panelKind
+	identity string
+	Lines    []string
+	Items    []Item
+	Focus    int
+	Warning  string
+	Notice   string
+	Boss     []string
+	Captions []string
 	// CaptionPriority is the number of leading live warning captions.
 	CaptionPriority int
 	captionKeys     []session.TextView
@@ -121,48 +130,49 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		return Screen{}, content.ErrInvalid.New("missing interface")
 	}
 	data := view.Data(ctx)
-	if data.State != session.StateTitle && data.State != session.StatePause {
+	if ui.nativeRecovery.Kind != RecoveryNone {
+		return ui.nativeRecoveryScreen(ctx)
+	}
+	if data.State != session.StateTitle && data.State != session.StatePause && data.State != session.StateEnd {
 		ui.section, ui.returnSection = "", ""
 	}
 	var screen Screen
+	screen.identity = data.Scene.ID + "/" + data.Scene.Unit
+	if data.Player.RejectionKey != "" || data.Player.RejectionID != "" {
+		screen.Warning, err = ui.refusal(ctx, data.Player)
+		if err != nil {
+			return Screen{}, err
+		}
+	}
 	if data.State == session.StateActive || data.State == session.StatePause || data.State == session.StateLedger {
 		screen.Boss, _, err = ui.hudExtras(ctx, data)
 		if err != nil {
 			return Screen{}, err
 		}
-		if ui.values.Interface.SoundCaptions {
-			// Live warnings precede feedback; expired, undisplayed warnings are
-			// explicitly historical rather than announcing a fictitious attack.
-			for priority := 0; priority < 3; priority++ {
-				for _, caption := range ui.captions {
-					live := caption.warning && ui.captionSource[caption.key]
-					if (priority == 0 && !live) || (priority == 1 && (!caption.warning || live)) || (priority == 2 && caption.warning) {
-						continue
-					}
-					text := caption.text
-					if caption.warning && !live {
-						text = "Ранее: " + text
-					}
-					screen.Captions = append(screen.Captions, text)
-					screen.captionKeys = append(screen.captionKeys, caption.key)
-					if caption.warning {
-						screen.CaptionPriority++
-					}
+	}
+	if ui.values.Interface.SoundCaptions {
+		// Live warnings precede feedback; expired, undisplayed warnings are
+		// explicitly historical rather than announcing a fictitious attack.
+		for priority := 0; priority < 3; priority++ {
+			for _, caption := range ui.captions {
+				live := caption.warning && ui.captionSource[caption.key]
+				if (priority == 0 && !live) || (priority == 1 && (!caption.warning || live)) || (priority == 2 && caption.warning) {
+					continue
+				}
+				text := caption.text
+				if caption.warning && !live {
+					text = "Earlier: " + text
+				}
+				screen.Captions = append(screen.Captions, text)
+				screen.captionKeys = append(screen.captionKeys, caption.key)
+				if caption.warning {
+					screen.CaptionPriority++
 				}
 			}
 		}
 	}
 	if len(ui.notices) > 0 {
 		screen.Notice = ui.notices[0].text
-	}
-	if data.Emergency != "" {
-		if !strings.HasPrefix(string(data.Emergency), "EM-") {
-			return Screen{}, content.ErrInvalid.New("invalid emergency identity")
-		}
-		screen.Emergency, err = ui.text(ctx, "TXT-DANGER-"+strings.TrimPrefix(string(data.Emergency), "EM-"), nil)
-		if err != nil {
-			return Screen{}, err
-		}
 	}
 	add := func(id string, action session.MenuAction, target string) error {
 		item, itemErr := ui.item(ctx, id, action, target)
@@ -215,6 +225,10 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 				}
 			}
 		}
+	} else if ui.section == "evidence" {
+		if err = ui.evidenceScreen(ctx, &screen, data); err != nil {
+			return Screen{}, err
+		}
 	} else if ui.section == "settings" {
 		if err = ui.settingsScreen(ctx, &screen); err != nil {
 			return Screen{}, err
@@ -231,19 +245,19 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 				}
 			}
 			if data.TitleUnavailable {
-				screen.Lines = append(screen.Lines, "Сведения о сохранении недоступны. Выберите продолжение для восстановления.")
+				screen.Lines = append(screen.Lines, "Save information is unavailable. Choose Continue for recovery.")
 			}
 			if err = add("TXT-MENU-CONTINUE", "continue", ""); err != nil {
 				return Screen{}, err
 			}
 			if data.TitleLoading {
-				screen.Items[len(screen.Items)-1].DisabledReason = "Проверка сохранения"
+				screen.Items[len(screen.Items)-1].DisabledReason = "Checking save"
 			}
 			if err = add("TXT-MENU-NEW", "new_game", ""); err != nil {
 				return Screen{}, err
 			}
 			if data.TitleLoading {
-				screen.Items[len(screen.Items)-1].DisabledReason = "Проверка сохранения"
+				screen.Items[len(screen.Items)-1].DisabledReason = "Checking save"
 			}
 			if err = add("TXT-MENU-SETTINGS", "ui_settings", "0"); err != nil {
 				return Screen{}, err
@@ -252,6 +266,15 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 				return Screen{}, err
 			}
 		case session.StatePause:
+			if ui.levels != nil {
+				for _, action := range data.Menu {
+					item, actionErr := ui.levelAction(ctx, action)
+					if actionErr != nil {
+						return Screen{}, actionErr
+					}
+					screen.Items = append(screen.Items, item)
+				}
+			}
 			if data.RestorationReady {
 				if err = line("TXT-REC-READY"); err != nil {
 					return Screen{}, err
@@ -263,7 +286,7 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			for _, entry := range []struct {
 				id     string
 				action session.MenuAction
-			}{{"TXT-MENU-RESUME", "resume"}, {"TXT-MENU-LEDGER", "open_ledger"}, {"TXT-MENU-SETTINGS", "ui_settings"}, {"TXT-MENU-CONTROLS", "ui_controls"}, {"TXT-MENU-RETURN", "return_checkpoint"}, {"TXT-MENU-TITLE", "quit_to_title"}} {
+			}{{"TXT-MENU-RESUME", "resume"}, {"TXT-MENU-LEDGER", "open_ledger"}, {"TXT-MENU-EVIDENCE", "ui_evidence"}, {"TXT-MENU-SETTINGS", "ui_settings"}, {"TXT-MENU-CONTROLS", "ui_controls"}, {"TXT-MENU-RETURN", "return_checkpoint"}, {"TXT-MENU-TITLE", "quit_to_title"}} {
 				if err = add(entry.id, entry.action, ""); err != nil {
 					return Screen{}, err
 				}
@@ -291,7 +314,10 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			if err = line("TXT-MENU-END"); err != nil {
 				return Screen{}, err
 			}
-			if err = add("TXT-MENU-REPLAY", "replay_ending", ""); err != nil {
+			if err = add("TXT-MENU-REPLAY", session.ReplayLevelEnding, ""); err != nil {
+				return Screen{}, err
+			}
+			if err = add("TXT-MENU-EVIDENCE", "ui_evidence", ""); err != nil {
 				return Screen{}, err
 			}
 			if err = add("TXT-MENU-NEW", "new_game", ""); err != nil {
@@ -301,13 +327,8 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 				return Screen{}, err
 			}
 		case session.StateScene:
-			for _, text := range data.Texts {
-				screen.Lines = append(screen.Lines, text.Text)
-			}
-			if data.Scene.Replay {
-				if err = line("TXT-MENU-REPLAY"); err != nil {
-					return Screen{}, err
-				}
+			if err = ui.sceneScreen(ctx, &screen, data); err != nil {
+				return Screen{}, err
 			}
 		}
 	}
@@ -325,7 +346,10 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			}
 		}
 	}
-	key := fmt.Sprintf("%s/%s/%d/%d/%s/%d/%t", data.State, data.Confirmation, ui.ledgerTab, ui.institution, ui.section, ui.settingsTab, ui.adultSeen)
+	key := fmt.Sprintf("%s/%s/%s/%d/%t/%s", data.State, data.Confirmation, ui.section, ui.settingsTab, ui.adultSeen, screen.identity)
+	for _, action := range data.Menu {
+		key += fmt.Sprintf("/%s/%s", action.Action, action.Target)
+	}
 	if key != ui.key {
 		ui.key, ui.focus, ui.detailPage = key, 0, 0
 	}
@@ -362,16 +386,30 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 		item := Item{Label: label + ": " + value, Action: "ui_setting", Target: id}
 		if ui.settingsTab == 0 || ui.settingsTab == 4 {
 			item.Action = "ui_noop"
-			item.DisabledReason = "Изменение пока недоступно"
+			item.DisabledReason = "Setting unavailable"
+			if ui.levels != nil {
+				item.DisabledReason, textErr = ui.text(ctx, "TXT-SET-UNAVAILABLE", nil)
+				if textErr != nil {
+					return textErr
+				}
+			}
 		}
 		screen.Items = append(screen.Items, item)
 		return nil
 	}
+	on, err := ui.text(ctx, "TXT-SET-ON", nil)
+	if err != nil {
+		return err
+	}
+	off, err := ui.text(ctx, "TXT-SET-OFF", nil)
+	if err != nil {
+		return err
+	}
 	onOff := func(value bool) string {
 		if value {
-			return "Включено"
+			return on
 		}
-		return "Выключено"
+		return off
 	}
 	switch ui.settingsTab {
 	case 0:
@@ -392,6 +430,12 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 			id    string
 			value int
 		}{{"TXT-SET-MASTER", ui.draft.Audio.Master}, {"TXT-SET-MUSIC", ui.draft.Audio.Music}, {"TXT-SET-EFFECTS", ui.draft.Audio.Effects}, {"TXT-SET-AMBIENCE", ui.draft.Audio.Ambience}, {"TXT-SET-VOICE", ui.draft.Audio.Vocal}} {
+			// Voice controls exist only in catalogues that ship voiceover.
+			if entry.id == "TXT-SET-VOICE" {
+				if _, exists := ui.texts.Entry(entry.id); !exists {
+					continue
+				}
+			}
 			if err = addValue(entry.id, fmt.Sprintf("%d%%", entry.value)); err != nil {
 				return err
 			}
@@ -444,7 +488,13 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 		return err
 	}
 	if !ui.settingsDirty {
-		apply.DisabledReason = "Нет изменений"
+		apply.DisabledReason = "No changes"
+		if ui.levels != nil {
+			apply.DisabledReason, err = ui.text(ctx, "TXT-SET-UNCHANGED", nil)
+			if err != nil {
+				return err
+			}
+		}
 	}
 	screen.Items = append(screen.Items, apply)
 	contentItem, err := ui.item(ctx, "TXT-SET-CONTENT", "ui_content", "")
@@ -583,6 +633,9 @@ func (ui *Interface) Activate(screen Screen) (session.MenuSelection, bool) {
 			ui.settingsTab = value
 		}
 		return session.MenuSelection{}, false
+	case "ui_evidence":
+		ui.section = "evidence"
+		return session.MenuSelection{}, false
 	case "ui_content":
 		ui.returnSection, ui.section = ui.section, "content"
 		return session.MenuSelection{}, false
@@ -592,12 +645,6 @@ func (ui *Interface) Activate(screen Screen) (session.MenuSelection, bool) {
 		} else {
 			ui.section = ""
 		}
-		return session.MenuSelection{}, false
-	case "ui_tab":
-		ui.ledgerTab = (ui.ledgerTab + 1) % 3
-		return session.MenuSelection{}, false
-	case "ui_institution":
-		ui.institution = (ui.institution + 1) % 4
 		return session.MenuSelection{}, false
 	case "ui_track":
 		ui.tracked = content.DeedID(item.Target)
@@ -630,11 +677,11 @@ type queuedCaption struct {
 }
 
 func warningCaption(id string) bool {
-	return strings.HasPrefix(id, "CAP-WARN-") || strings.HasPrefix(id, "CAP-BOSS-") || id == "CAP-SOURCE-QUEUE" || id == "CAP-RELAY-PROTECT"
+	return strings.HasPrefix(id, "CAP-WARN-") || strings.HasPrefix(id, "CAP-BOSS-") || id == "CAP-RELAY-PROTECT"
 }
 
 // advanceCaptions copies cues out of the session's short-lived view. Timers
-// start only after a complete page was laid out, and stop for every overlay.
+// start only after a complete page was laid out; pause and ledger freeze expiry.
 func (ui *Interface) advanceCaptions(ctx context.Context, data session.FrameViewData, elapsed time.Duration) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	if !ui.values.Interface.SoundCaptions {
@@ -648,41 +695,39 @@ func (ui *Interface) advanceCaptions(ctx context.Context, data session.FrameView
 		ui.captionSource = nil
 		ui.captionGeneration = data.World.Generation
 	}
-	current := ui.captionSource
-	if data.State == session.StateActive || data.State == session.StatePause || data.State == session.StateLedger {
-		current = make(map[session.TextView]bool)
-		for _, item := range data.Texts {
-			id := string(item.ID)
-			if !strings.HasPrefix(id, "CAP-") {
-				continue
+	current := make(map[session.TextView]bool)
+	for _, item := range data.Texts {
+		id := string(item.ID)
+		if item.Kind != content.UnitCaption && !strings.HasPrefix(id, "CAP-") {
+			continue
+		}
+		current[item] = true
+		if ui.captionSource[item] {
+			continue
+		}
+		found := false
+		for _, caption := range ui.captions {
+			if caption.key == item {
+				found = true
+				break
 			}
-			current[item] = true
-			if ui.captionSource[item] {
-				continue
-			}
-			found := false
-			for _, caption := range ui.captions {
-				if caption.key == item {
-					found = true
-					break
-				}
-			}
-			if found {
-				continue
-			}
-			_, texts, textErr := ui.hudExtras(ctx, session.FrameViewData{Texts: []session.TextView{item}})
-			if textErr != nil {
-				return textErr
-			}
-			if len(texts) == 1 {
-				ui.captions = append(ui.captions, queuedCaption{key: item, text: texts[0], warning: warningCaption(id), remaining: 6 * time.Second})
-			}
+		}
+		if found {
+			continue
+		}
+		_, texts, textErr := ui.hudExtras(ctx, session.FrameViewData{Texts: []session.TextView{item}})
+		if textErr != nil {
+			return textErr
+		}
+		if len(texts) == 1 {
+			ui.captions = append(ui.captions, queuedCaption{key: item, text: texts[0], warning: warningCaption(id), remaining: 6 * time.Second})
 		}
 	}
 	ui.captionSource = current
 	var waiting, rotated []queuedCaption
+	clockRuns := data.State == session.StateActive || data.State == session.StateScene || data.State == session.StateError
 	for _, caption := range ui.captions {
-		if caption.visible && data.State == session.StateActive && ui.captionState == session.StateActive {
+		if caption.visible && clockRuns && ui.captionState == data.State {
 			caption.remaining -= min(elapsed, caption.remaining)
 		}
 		caption.visible = false
@@ -722,7 +767,15 @@ func (ui *Interface) Advance(ctx context.Context, view session.FrameView, elapse
 	if ui.initialized && ui.previous.Campaign != data.Progress.Campaign {
 		ui.captions, ui.captionSource = nil, nil
 	}
-	if err = ui.advanceCaptions(ctx, data, elapsed); err != nil {
+	captionData := data
+	if data.State != session.StateActive && data.State != session.StatePause && data.State != session.StateLedger {
+		// Scene prose has its own panel; only external sound cues enter the
+		// timed queue while that panel or a recovery screen is open.
+		captionData.Texts = nil
+	}
+	captionData.Texts = append(slices.Clone(captionData.Texts), ui.pendingCaptions...)
+	ui.pendingCaptions = nil
+	if err = ui.advanceCaptions(ctx, captionData, elapsed); err != nil {
 		return err
 	}
 	if data.State == session.StateActive {
@@ -761,28 +814,14 @@ func (ui *Interface) Advance(ctx context.Context, view session.FrameView, elapse
 	}
 	ui.initialized = true
 	ui.previous = data.Progress
-	if data.Notice != "" && data.Notice != ui.lastNotice {
-		text := ""
-		switch {
-		case strings.HasPrefix(data.Notice, "Discarded: "):
-			text = "Отброшено несохранённое событие: " + ui.eventName(ctx, strings.TrimPrefix(data.Notice, "Discarded: "))
-		case strings.HasPrefix(data.Notice, "Already saved: "):
-			text = "Сохранено: " + ui.eventName(ctx, strings.TrimPrefix(data.Notice, "Already saved: "))
-		case data.Notice == "Выберите запрос":
-			text = data.Notice
-		case data.Notice == "Uncertified attempt work resets; certified services and penalties remain.":
-			text, err = ui.text(ctx, "TXT-REC-RESET", nil)
-		case data.Notice == "Live position and uncertified work reset; certified services and penalties remain.":
-			text, err = ui.text(ctx, "TXT-MENU-QUIT-WARN", nil)
-		}
-		if err != nil {
-			return err
-		}
-		if text != "" {
-			ui.notices = append(ui.notices, notice{text: text, remaining: 6 * time.Second})
-		}
+	text, err := ui.recoveryNotice(ctx, data)
+	if err != nil {
+		return err
 	}
-	ui.lastNotice = data.Notice
+	if text != "" && text != ui.lastNotice {
+		ui.notices = append(ui.notices, notice{text: text, remaining: 6 * time.Second})
+	}
+	ui.lastNotice = text
 	return nil
 }
 
@@ -805,35 +844,6 @@ func (ui *Interface) enqueueProgress(ctx context.Context, before, after session.
 			return err
 		}
 		ui.notices = append(ui.notices, notice{text: heading + "\n" + detail, remaining: 6 * time.Second})
-	}
-	old := make(map[content.ConsequenceID]bool, len(before.Consequences))
-	for _, id := range before.Consequences {
-		old[id] = true
-	}
-	for _, id := range after.Consequences {
-		if old[id] {
-			continue
-		}
-		for _, deed := range ui.campaign.Deeds(ctx) {
-			if deed.Deed.Consequence != id {
-				continue
-			}
-			heading, err := ui.text(ctx, "TXT-CONSEQUENCE-HEADING", nil)
-			if err != nil {
-				return err
-			}
-			textID := "TXT-AFTER-" + strings.TrimPrefix(string(deed.Location), "LOC-") + "-" + deed.Family
-			var fields map[string]string
-			if deed.Family != "END" {
-				fields = map[string]string{"service": deed.Title}
-			}
-			detail, err := ui.text(ctx, textID, fields)
-			if err != nil {
-				return err
-			}
-			ui.notices = append(ui.notices, notice{text: heading + "\n" + detail, remaining: 6 * time.Second})
-			break
-		}
 	}
 	return nil
 }
@@ -860,7 +870,7 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 	if err != nil {
 		return session.FrameCommand{}, err
 	}
-	modal := ui.section != "" || view.Data(ctx).Confirmation != "" || (view.Data(ctx).State == session.StateTitle && !ui.adultSeen)
+	modal := ui.nativeRecovery.Kind != RecoveryNone || ui.section != "" || view.Data(ctx).Confirmation != "" || (view.Data(ctx).State == session.StateTitle && !ui.adultSeen)
 	if frame.Focus == session.FocusLost {
 		ui.armedKey = ""
 		return command, nil
@@ -969,22 +979,27 @@ func (ui *Interface) ScrollDetails(delta int) {
 	}
 }
 
-// MenuLayout paginates vertically after reserving the emergency warning and
+// MenuLayout paginates vertically after reserving the hazard warning and
 // space for the focused choice. The callback measures at the given text size.
 func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func(string, float64) float64) (_ []LayoutRow, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if ui == nil || measure == nil {
 		return nil, content.ErrInvalid.New("missing layout input")
 	}
+	if screen.panel != "" {
+		return ui.panelLayout(ctx, screen, measure)
+	}
 	size := 24 * float64(ui.values.Interface.TextSize) / 100
 	step := size * 1.25
 	wrap := func(text string, width float64) ([]string, error) {
 		return wrapText(text, width, func(value string) float64 { return measure(value, size) })
 	}
-	var rows []LayoutRow
-	y := 24.0
-	if screen.Emergency != "" {
-		lines, wrapErr := wrap(screen.Emergency, 560)
+	rows, y, err := ui.menuCaptionRows(ctx, screen, measure)
+	if err != nil {
+		return nil, err
+	}
+	if screen.Warning != "" {
+		lines, wrapErr := wrap(screen.Warning, 560)
 		if wrapErr != nil {
 			return nil, wrapErr
 		}
@@ -1066,8 +1081,8 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 	}
 	if otherCap > 0 {
 		rows = append(rows,
-			LayoutRow{Text: "Назад по списку", X: 280, Y: y, Width: 350, ItemIndex: -3},
-			LayoutRow{Text: "Далее по списку", X: 650, Y: y, Width: 350, ItemIndex: -4},
+			LayoutRow{Text: "Previous item", X: 280, Y: y, Width: 350, ItemIndex: -3},
+			LayoutRow{Text: "Next item", X: 650, Y: y, Width: 350, ItemIndex: -4},
 		)
 		y += step
 		next := (screen.Focus + 1) % len(screen.Items)
@@ -1087,7 +1102,7 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 		}
 	}
 	if pages > 1 {
-		rows = append(rows, LayoutRow{Text: fmt.Sprintf("Страница %d/%d — далее", page+1, pages), X: 280, Y: y, Width: 720, ItemIndex: -2, LastPage: page == pages-1})
+		rows = append(rows, LayoutRow{Text: fmt.Sprintf("Page %d/%d — next", page+1, pages), X: 280, Y: y, Width: 720, ItemIndex: -2, LastPage: page == pages-1})
 	}
 	return rows, nil
 }
@@ -1125,80 +1140,21 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 			y += step
 		}
 	}
-	if screen.CaptionPriority < 0 || screen.CaptionPriority > len(screen.Captions) {
-		return nil, content.ErrInvalid.New("invalid caption priority")
-	}
-	if len(screen.captionKeys) == len(screen.Captions) {
-		for i := range ui.captions {
-			ui.captions[i].visible = false
-		}
-	}
 	captionCap := min(6, int(216/step))
-	// Standalone layout callers do not supply the interface's admission
-	// queue. Rotate their overflowing warnings rather than truncating the tail.
-	indices := make([]int, 0, len(screen.Captions))
-	startWarning := 0
-	if len(screen.captionKeys) != len(screen.Captions) && screen.CaptionPriority > 0 {
-		warningLines, wrapErr := wrap(screen.Captions[:screen.CaptionPriority], 560)
-		if wrapErr != nil {
-			return nil, wrapErr
-		}
-		if len(warningLines) > captionCap {
-			startWarning = ui.activePage % screen.CaptionPriority
-		}
-	}
-	for i := 0; i < screen.CaptionPriority; i++ {
-		indices = append(indices, (startWarning+i)%screen.CaptionPriority)
-	}
-	for i := screen.CaptionPriority; i < len(screen.Captions); i++ {
-		indices = append(indices, i)
-	}
-	var captionLines []string
-	for _, index := range indices {
-		lines, wrapErr := wrap([]string{screen.Captions[index]}, 560)
-		if wrapErr != nil {
-			return nil, wrapErr
-		}
-		var queued *queuedCaption
-		if len(screen.captionKeys) == len(screen.Captions) {
-			for i := range ui.captions {
-				if ui.captions[i].key == screen.captionKeys[index] {
-					queued = &ui.captions[i]
-					break
-				}
-			}
-		}
-		pages := max(1, (len(lines)+captionCap-1)/captionCap)
-		page := ui.activePage % pages
-		if queued != nil {
-			if queued.size != ui.values.Interface.TextSize || queued.pages != pages {
-				queued.page, queued.remaining = 0, 6*time.Second
-				queued.size, queued.pages = ui.values.Interface.TextSize, pages
-			}
-			page = queued.page
-		}
-		start := page * captionCap
-		part := lines[start:min(len(lines), start+captionCap)]
-		if len(part) > captionCap-len(captionLines) {
-			// Keep the entire cue waiting; a partly displayed cue must not
-			// start its clock or displace an earlier warning.
-			break
-		}
-		captionLines = append(captionLines, part...)
-		if queued != nil {
-			queued.visible = true
-		}
+	captionLines, err := ui.captionLines(ctx, screen, 560, captionCap, measure)
+	if err != nil {
+		return nil, err
 	}
 	captionCount := len(captionLines)
 	captionY := 696 - float64(captionCount)*step
 	for i, line := range captionLines {
 		rows = append(rows, LayoutRow{Text: line, X: 360, Y: captionY + float64(i)*step, Width: 560, ItemIndex: -1})
 	}
-	warning, err := wrap([]string{screen.Emergency}, 560)
+	warning, err := wrap([]string{screen.Warning}, 560)
 	if err != nil {
 		return nil, err
 	}
-	if screen.Emergency == "" {
+	if screen.Warning == "" {
 		warning = nil
 	}
 	centerEnd := 696.0
@@ -1206,7 +1162,7 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 		centerEnd = captionY - 8
 	}
 	if 24+float64(len(warning))*step > centerEnd {
-		return nil, content.ErrInvalid.New("emergency warning exceeds active panel")
+		return nil, content.ErrInvalid.New("hazard warning exceeds active panel")
 	}
 	for i, line := range warning {
 		rows = append(rows, LayoutRow{Text: line, X: 360, Y: 24 + float64(i)*step, Width: 560, ItemIndex: -1})
@@ -1268,11 +1224,12 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 	return rows, nil
 }
 
-// drawInterface renders text at the final viewport resolution. The cached
-// Noto font was validated at load; dynamic binding glyphs are checked again.
+// drawInterface uses the cache-owned face at the final viewport resolution.
+// Proxy fonts use equivalent punctuation; accepted fonts retain Unicode glyphs.
 func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameView, viewport input.Viewport) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	ui := renderer.interfaceUI
+	graphics := renderer.graphics
 	screen, err := ui.Plan(ctx, view)
 	if err != nil {
 		return err
@@ -1281,10 +1238,17 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	if err != nil {
 		return err
 	}
+	fontStatus, err := renderer.cache.Status(ctx, "FONT-NOTO-REGULAR")
+	if err != nil {
+		return err
+	}
 	if font.Texture.ID == 0 || font.CharsCount <= 0 {
 		return content.ErrInvalid.New("FONT-NOTO-REGULAR: invalid font")
 	}
 	data := view.Data(ctx)
+	if ui.nativeRecovery.Kind != RecoveryNone {
+		data.State = session.StateError
+	}
 	scale := float32(viewport.Width / LogicalWidth)
 	size := float32(24) * float32(ui.values.Interface.TextSize) / 100 * scale
 	spacing := scale
@@ -1295,12 +1259,13 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	}
 	var rows []row
 	add := func(text string, x, y, width float32, focused bool) (float32, error) {
+		text = proxyFontText(text, fontStatus == content.AssetProxy)
 		for _, r := range text {
-			if r != '?' && r != '\n' && rl.GetGlyphIndex(font, r) == rl.GetGlyphIndex(font, '?') {
+			if r != '?' && r != '\n' && graphics.glyph(font, r) == graphics.glyph(font, '?') {
 				return y, content.ErrInvalid.New("FONT-NOTO-REGULAR: missing glyph U+%04X", r)
 			}
 		}
-		measure := func(s string) float64 { return float64(rl.MeasureTextEx(font, s, size, spacing).X) }
+		measure := func(s string) float64 { return float64(graphics.measure(font, s, size, spacing).X) }
 		lines, wrapErr := wrapText(text, float64(width), measure)
 		if wrapErr != nil {
 			return y, wrapErr
@@ -1319,7 +1284,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 			return hudErr
 		}
 		layout, layoutErr := ui.ActiveLayout(ctx, screen, left, right, func(text string, logicalSize float64) float64 {
-			return float64(rl.MeasureTextEx(font, text, float32(logicalSize)*scale, spacing).X / scale)
+			return float64(graphics.measure(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
 		})
 		if layoutErr != nil {
 			return layoutErr
@@ -1332,7 +1297,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	}
 	if data.State != session.StateActive {
 		layout, layoutErr := ui.MenuLayout(ctx, screen, func(text string, logicalSize float64) float64 {
-			return float64(rl.MeasureTextEx(font, text, float32(logicalSize)*scale, spacing).X / scale)
+			return float64(graphics.measure(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
 		})
 		if layoutErr != nil {
 			return layoutErr
@@ -1344,16 +1309,27 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 			}
 		}
 	}
+	if screen.panel == panelCard || screen.panel == panelEvidence {
+		graphics.rectangle(rl.Rectangle{X: x + 56*scale, Y: y + 24*scale, Width: 1168 * scale, Height: 672 * scale}, paper)
+		graphics.outline(rl.Rectangle{X: x + 64*scale, Y: y + 32*scale, Width: 1152 * scale, Height: 656 * scale}, 2*scale, brass)
+	}
 	for _, row := range rows {
 		if strings.TrimSpace(row.text) == "" {
 			continue
 		}
 		height := size * 1.2
-		rl.DrawRectangleRec(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, rl.Color{R: 18, G: 18, B: 18, A: 240})
-		if row.focused {
-			rl.DrawRectangleLinesEx(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, 3*scale, rl.White)
+		foreground, background := paper, ink
+		if screen.panel == panelCard || screen.panel == panelEvidence {
+			foreground, background = ink, paper
 		}
-		rl.DrawTextEx(font, row.text, rl.Vector2{X: row.x, Y: row.y}, size, spacing, rl.White)
+		graphics.rectangle(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, background)
+		if row.focused {
+			graphics.outline(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, 3*scale, foreground)
+		}
+		graphics.text(font, row.text, rl.Vector2{X: row.x, Y: row.y}, size, spacing, foreground)
+	}
+	if renderer.resolver == nil || fontStatus == content.AssetProxy {
+		drawProxyLabel(graphics, viewport, font)
 	}
 	return nil
 }
