@@ -2,19 +2,34 @@
   "schema_version": 2,
   "content_version": "the-last-receipt-1",
   "mix": {
-    "controls": null,
-    "defaults_percent": null,
-    "priority": null,
-    "warning_music_db": 0,
-    "warning_ambience_db": 0,
-    "duck_attack_ms": 0,
-    "duck_release_ms": 0,
-    "dialogue_music_db": 0,
-    "reference_lufs": 0,
-    "peak_ceiling_dbtp": 0,
-    "policy": ""
+    "controls": [
+      "master",
+      "music",
+      "SFX"
+    ],
+    "defaults_percent": [
+      80,
+      65,
+      90
+    ],
+    "priority": [
+      "lethal warning",
+      "save failure",
+      "knock",
+      "feedback",
+      "ambience",
+      "music"
+    ],
+    "warning_music_db": -6,
+    "warning_ambience_db": -8,
+    "duck_attack_ms": 50,
+    "duck_release_ms": 300,
+    "dialogue_music_db": -60,
+    "reference_lufs": -22,
+    "peak_ceiling_dbtp": -1,
+    "policy": "SFX controls all effects and ambience. Dialogue and the subjective knock silence background streams. Targets are not listening measurements."
   },
-  "music_policy": "",
+  "music_policy": "Optional instrumental bed; silent during dialogue and Sol's subjective knock. No voiceover.",
   "campaign": [],
   "components": [
     {
@@ -144,5 +159,3953 @@
       }
     }
   ],
-  "records": []
+  "records": [
+    {
+      "id": "FONT-NOTO-BOLD",
+      "kind": "font",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "ttf",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "font": {
+        "family": "Noto Sans",
+        "weight": "Bold",
+        "glyphs": "All discovered shipped English text",
+        "sizes_px": [
+          18,
+          24,
+          36
+        ],
+        "intended_license": "OFL-1.1",
+        "license_obligation": "Bundle the unmodified OFL.txt notice"
+      }
+    },
+    {
+      "id": "FONT-NOTO-REGULAR",
+      "kind": "font",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "ttf",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "font": {
+        "family": "Noto Sans",
+        "weight": "Regular",
+        "glyphs": "All discovered shipped English text",
+        "sizes_px": [
+          18,
+          24,
+          36
+        ],
+        "intended_license": "OFL-1.1",
+        "license_obligation": "Bundle the unmodified OFL.txt notice"
+      }
+    },
+    {
+      "id": "amb-interior",
+      "kind": "ambience",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "ogg",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "interior",
+        "caption": "CAP-AUDIO-INTERIOR",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 8,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "ogg",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-30 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "amb-pumps",
+      "kind": "ambience",
+      "bindings": [
+        "drowned-pumps"
+      ],
+      "load_group": "level-drowned-pumps",
+      "format": "ogg",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "pumps",
+        "caption": "CAP-AUDIO-PUMPS",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 8,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "ogg",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-30 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "amb-quay",
+      "kind": "ambience",
+      "bindings": [
+        "lantern-quay",
+        "pier-nine"
+      ],
+      "load_group": "shared",
+      "format": "ogg",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "quay",
+        "caption": "CAP-AUDIO-QUAY",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 8,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "ogg",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-30 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "bg-annex-ward-back",
+      "kind": "visual",
+      "bindings": [
+        "suture-annex"
+      ],
+      "load_group": "level-suture-annex",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "bg-annex-ward-back",
+        "Kind": "backdrop",
+        "Direction": "Pale evenly lit clinic ward with records alcove; no medical explanation of regeneration or baked-in documents.",
+        "Bindings": [
+          "suture-annex"
+        ],
+        "Keys": [
+          "ART-WORLD-BACKDROP"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "bg-hall-back",
+      "kind": "visual",
+      "bindings": [
+        "brass-stairs",
+        "counting-house-gate",
+        "counting-house-hall",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "bg-hall-back",
+        "Kind": "backdrop",
+        "Direction": "Ordinary rectangular registry hall, repeated counters, off-white paper; no extraordinary depiction of Hale.",
+        "Bindings": [
+          "brass-stairs",
+          "counting-house-gate",
+          "counting-house-hall",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-WORLD-HALL-BACKDROP"
+        ],
+        "ScopedKeys": [
+          {
+            "scope": "counting-house-hall",
+            "key": "ART-WORLD-BACKDROP"
+          }
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "bg-loft-back",
+      "kind": "visual",
+      "bindings": [
+        "tally-loft"
+      ],
+      "load_group": "level-tally-loft",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "bg-loft-back",
+        "Kind": "backdrop",
+        "Direction": "Irregular loft composition with readable cellar route; no actors, account book text or interactive props baked in.",
+        "Bindings": [
+          "tally-loft"
+        ],
+        "Keys": [
+          "ART-WORLD-BACKDROP"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "bg-pier-back",
+      "kind": "visual",
+      "bindings": [
+        "pier-nine"
+      ],
+      "load_group": "level-pier-nine",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "bg-pier-back",
+        "Kind": "backdrop",
+        "Direction": "Cold estuary pier, dry ledges; historical gate and maintenance grille are independent props, no source for the subjective knock.",
+        "Bindings": [
+          "pier-nine"
+        ],
+        "Keys": [
+          "ART-WORLD-BACKDROP"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "bg-pumps-back",
+      "kind": "visual",
+      "bindings": [
+        "drowned-pumps"
+      ],
+      "load_group": "level-drowned-pumps",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "bg-pumps-back",
+        "Kind": "backdrop",
+        "Direction": "Industrial pumps and dry landing, four value bands; flood windows and warnings are runtime overlays.",
+        "Bindings": [
+          "drowned-pumps"
+        ],
+        "Keys": [
+          "ART-WORLD-BACKDROP"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "bg-quay-back",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay"
+      ],
+      "load_group": "level-lantern-quay",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "bg-quay-back",
+        "Kind": "backdrop",
+        "Direction": "Irregular industrial quay, four value bands, blue-green slate and amber lamps; no actors, interaction props or text baked in.",
+        "Bindings": [
+          "lantern-quay"
+        ],
+        "Keys": [
+          "ART-WORLD-BACKDROP"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "bg-stairs-back",
+      "kind": "visual",
+      "bindings": [
+        "brass-stairs",
+        "counting-house-gate",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "bg-stairs-back",
+        "Kind": "backdrop",
+        "Direction": "Rectangular repeated stair offices, cold slate, muted brass, four value bands; independent actors and machinery.",
+        "Bindings": [
+          "brass-stairs",
+          "counting-house-gate",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-WORLD-BACKDROP"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "bg-vault-back",
+      "kind": "visual",
+      "bindings": [
+        "vault"
+      ],
+      "load_group": "level-vault",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "bg-vault-back",
+        "Kind": "backdrop",
+        "Direction": "Rectangular archive vault; documents use runtime receipt cards and the subjective knock has no visible source.",
+        "Bindings": [
+          "vault"
+        ],
+        "Keys": [
+          "ART-WORLD-BACKDROP"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-ansel-core",
+      "kind": "visual",
+      "bindings": [
+        "tally-loft",
+        "pier-nine",
+        "counting-house-gate",
+        "suture-annex",
+        "drowned-pumps",
+        "counting-house-hall",
+        "vault",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-ansel-core",
+        "Kind": "character",
+        "Direction": "Oversized coat and hearing horn; compose torso and two legs. Following is a service state only in the two Passage attempts.",
+        "Bindings": [
+          "tally-loft",
+          "pier-nine",
+          "counting-house-gate",
+          "suture-annex",
+          "drowned-pumps",
+          "counting-house-hall",
+          "vault",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-ANSEL-CORE",
+          "TXT-STATE-WAITING",
+          "TXT-STATE-DEPARTING"
+        ],
+        "ScopedKeys": [
+          {
+            "scope": "pier-nine",
+            "key": "TXT-STATE-FOLLOWING"
+          },
+          {
+            "scope": "counting-house-gate",
+            "key": "TXT-STATE-FOLLOWING"
+          },
+          {
+            "scope": "pier-nine",
+            "key": "TXT-PIER-NINE-ANSEL"
+          },
+          {
+            "scope": "counting-house-gate",
+            "key": "TXT-COUNTING-HOUSE-GATE-ANSEL"
+          }
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-ansel-down",
+      "kind": "visual",
+      "bindings": [
+        "pier-nine",
+        "counting-house-gate"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-ansel-down",
+        "Kind": "character",
+        "Direction": "Ansel incapacitated pose for retained Passage recovery, not a death or extra story event.",
+        "Bindings": [
+          "pier-nine",
+          "counting-house-gate"
+        ],
+        "Keys": [
+          "ART-OBJECT-ANSEL-DOWN"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-ansel-leg",
+      "kind": "visual",
+      "bindings": [
+        "tally-loft",
+        "pier-nine",
+        "counting-house-gate",
+        "suture-annex",
+        "drowned-pumps",
+        "counting-house-hall",
+        "vault",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-ansel-leg",
+        "Kind": "character-part",
+        "Direction": "Ansel leg part, two placements under the torso; authored arrivals and departures do not imply following.",
+        "Bindings": [
+          "tally-loft",
+          "pier-nine",
+          "counting-house-gate",
+          "suture-annex",
+          "drowned-pumps",
+          "counting-house-hall",
+          "vault",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-ANSEL-LEG"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-ansel-sheet",
+      "kind": "visual",
+      "bindings": [],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "reference-only",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-ansel-sheet",
+        "Kind": "reference",
+        "Direction": "Ansel anchor: oversized coat, hearing horn, upright and incapacitated states. No image delivered or inspected.",
+        "Bindings": [],
+        "Status": "reference-only",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-bailiff-arm",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "tally-loft",
+        "counting-house-gate",
+        "counting-house-hall",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-bailiff-arm",
+        "Kind": "character-part",
+        "Direction": "Ordinary guard arm part aligned with its modular torso.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "tally-loft",
+          "counting-house-gate",
+          "counting-house-hall",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-BAILIFF-ARM"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-bailiff-core",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "tally-loft",
+        "counting-house-gate",
+        "counting-house-hall",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-bailiff-core",
+        "Kind": "character",
+        "Direction": "Ordinary guard articulated torso for sixteen socket masks; distraction immunity is a runtime hollow marker.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "tally-loft",
+          "counting-house-gate",
+          "counting-house-hall",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-BAILIFF-CORE"
+        ],
+        "ScopedKeys": [
+          {
+            "scope": "lantern-quay",
+            "key": "TXT-LANTERN-QUAY-GUARD"
+          },
+          {
+            "scope": "lantern-quay",
+            "key": "TXT-STATE-TELEGRAPH"
+          },
+          {
+            "scope": "lantern-quay",
+            "key": "TXT-STATE-ACTIVE"
+          },
+          {
+            "scope": "brass-stairs",
+            "key": "TXT-STATE-TELEGRAPH"
+          },
+          {
+            "scope": "brass-stairs",
+            "key": "TXT-STATE-ACTIVE"
+          },
+          {
+            "scope": "tally-loft",
+            "key": "TXT-STATE-TELEGRAPH"
+          },
+          {
+            "scope": "tally-loft",
+            "key": "TXT-STATE-ACTIVE"
+          }
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-bailiff-leg",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "tally-loft",
+        "counting-house-gate",
+        "counting-house-hall",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-bailiff-leg",
+        "Kind": "character-part",
+        "Direction": "Ordinary guard leg part aligned with its modular torso.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "tally-loft",
+          "counting-house-gate",
+          "counting-house-hall",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-BAILIFF-LEG"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-bailiff-set",
+      "kind": "visual",
+      "bindings": [],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "reference-only",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-bailiff-set",
+        "Kind": "reference",
+        "Direction": "Ordinary articulated bailiff anchor; not an additional named character. No image delivered or inspected.",
+        "Bindings": [],
+        "Status": "reference-only",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-hale-sheet",
+      "kind": "visual",
+      "bindings": [
+        "counting-house-hall",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-hale-sheet",
+        "Kind": "character",
+        "Direction": "Ordinary man in dark coat, off-white cuffs and brass ring; no boss anatomy or extraordinary effect.",
+        "Bindings": [
+          "counting-house-hall",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-HALE"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-hall-clerk",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "counting-house-gate",
+        "counting-house-hall",
+        "vault",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-hall-clerk",
+        "Kind": "character",
+        "Direction": "Ordinary clerk fixed poses, reused across public counters; localizable dialogue is runtime text.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "counting-house-gate",
+          "counting-house-hall",
+          "vault",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-CLERK"
+        ],
+        "ScopedKeys": [
+          {
+            "scope": "lantern-quay",
+            "key": "TXT-LANTERN-QUAY-CLERK"
+          }
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-quay-worker",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay"
+      ],
+      "load_group": "level-lantern-quay",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-quay-worker",
+        "Kind": "character",
+        "Direction": "Fixed worker poses, steadying the tutorial crate; no additional named character or mechanic.",
+        "Bindings": [
+          "lantern-quay"
+        ],
+        "Keys": [
+          "ART-OBJECT-WORKER",
+          "TXT-LANTERN-QUAY-WORKER"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-rook-arm",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "counting-house-gate",
+        "counting-house-hall",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-rook-arm",
+        "Kind": "character-part",
+        "Direction": "Rook arm part, independent of hook; maintain rig alignment across socket masks.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "counting-house-gate",
+          "counting-house-hall",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-ROOK-ARM"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-rook-core",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "counting-house-gate",
+        "counting-house-hall",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-rook-core",
+        "Kind": "character",
+        "Direction": "Rook's black oilskin and cap; articulate socket masks, distant nonattacking quay pose and winded seated aftermath use the same rig. The winded pose keeps the writ in her hand; the resting hook is a separate prop out of reach.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "counting-house-gate",
+          "counting-house-hall",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-ROOK-CORE",
+          "ART-OBJECT-ROOK-WINDED"
+        ],
+        "ScopedKeys": [
+          {
+            "scope": "counting-house-gate",
+            "key": "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"
+          },
+          {
+            "scope": "lantern-quay",
+            "key": "TXT-LANTERN-QUAY-ROOK"
+          },
+          {
+            "scope": "counting-house-gate",
+            "key": "TXT-STATE-PROTECTED"
+          },
+          {
+            "scope": "counting-house-gate",
+            "key": "TXT-STATE-EXPOSED"
+          },
+          {
+            "scope": "counting-house-gate",
+            "key": "TXT-STATE-RECOVERY"
+          },
+          {
+            "scope": "counting-house-gate",
+            "key": "TXT-STATE-DEFEATED"
+          },
+          {
+            "scope": "counting-house-gate",
+            "key": "TXT-STATE-TELEGRAPH"
+          },
+          {
+            "scope": "counting-house-gate",
+            "key": "TXT-STATE-ACTIVE"
+          }
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-rook-leg-dark",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "counting-house-gate",
+        "counting-house-hall",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-rook-leg-dark",
+        "Kind": "character-part",
+        "Direction": "Dark right leg; preserve asymmetry against the pale left graft.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "counting-house-gate",
+          "counting-house-hall",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-ROOK-LEG-RIGHT"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-rook-leg-pale",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "counting-house-gate",
+        "counting-house-hall",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-rook-leg-pale",
+        "Kind": "character-part",
+        "Direction": "Pale left graft leg, never swap with the dark right leg when facing changes.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "counting-house-gate",
+          "counting-house-hall",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-ROOK-LEG-LEFT"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-rook-sheet",
+      "kind": "visual",
+      "bindings": [],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "reference-only",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-rook-sheet",
+        "Kind": "reference",
+        "Direction": "Rook anchor: oilskin, cap, pale left graft leg, dark right leg, separate hook. No image delivered or inspected.",
+        "Bindings": [],
+        "Status": "reference-only",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-sol-arm-tarnished",
+      "kind": "visual",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-sol-arm-tarnished",
+        "Kind": "character-part",
+        "Direction": "Matching removable arm with dull older brass; regrown state reuses the image with brighter tint, not a new image job.",
+        "Bindings": [
+          "shared"
+        ],
+        "Keys": [
+          "ART-OBJECT-SOL-ARM",
+          "ART-OBJECT-SOL-ARM-REGROWN",
+          "ART-OBJECT-SOL-ARM-LOOSE"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-sol-core",
+      "kind": "visual",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-sol-core",
+        "Kind": "character",
+        "Direction": "Short dark work coat, cropped dark hair, four collars; compose all sixteen socket masks from parts, preserve socket sides on turning.",
+        "Bindings": [
+          "shared"
+        ],
+        "Keys": [
+          "ART-OBJECT-SOL-CORE"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-sol-leg-tarnished",
+      "kind": "visual",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-sol-leg-tarnished",
+        "Kind": "character-part",
+        "Direction": "Matching removable leg with dull brass; translation and rotation for loose limbs, brighter tint for regrowth.",
+        "Bindings": [
+          "shared"
+        ],
+        "Keys": [
+          "ART-OBJECT-SOL-LEG",
+          "ART-OBJECT-SOL-LEG-REGROWN",
+          "ART-OBJECT-SOL-LEG-LOOSE"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-sol-sheet",
+      "kind": "visual",
+      "bindings": [],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "reference-only",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-sol-sheet",
+        "Kind": "reference",
+        "Direction": "Sol anchor: short dark work coat, cropped dark hair, four open collars; preserve left and right sockets. No image delivered or inspected.",
+        "Bindings": [],
+        "Status": "reference-only",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-thessaly-sheet",
+      "kind": "visual",
+      "bindings": [
+        "suture-annex",
+        "vault"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-thessaly-sheet",
+        "Kind": "character",
+        "Direction": "Grey coat, cream apron and round spectacles, fixed poses for clinic and procedural archive appearance.",
+        "Bindings": [
+          "suture-annex",
+          "vault"
+        ],
+        "Keys": [
+          "ART-OBJECT-THESSALY"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "char-wren-sheet",
+      "kind": "visual",
+      "bindings": [
+        "tally-loft",
+        "counting-house-gate",
+        "drowned-pumps",
+        "counting-house-hall",
+        "vault",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-wren-sheet",
+        "Kind": "character",
+        "Direction": "Fixed poses, left sleeve pinned empty; never mirror Wren.",
+        "Bindings": [
+          "tally-loft",
+          "counting-house-gate",
+          "drowned-pumps",
+          "counting-house-hall",
+          "vault",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-WREN"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "clue-lock-plate-insert",
+      "kind": "visual",
+      "bindings": [
+        "pier-nine"
+      ],
+      "load_group": "level-pier-nine",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "clue-lock-plate-insert",
+        "Kind": "insert",
+        "Direction": "Brass log plate base; timestamp and inscription are runtime text over paused safe inspection, never generated lettering.",
+        "Bindings": [
+          "pier-nine"
+        ],
+        "Keys": [
+          "ART-OBJECT-LOG-PLATE"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "concept-quay-l1",
+      "kind": "visual",
+      "bindings": [],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "reference-only",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "concept-quay-l1",
+        "Kind": "reference",
+        "Direction": "First gameplay composition, rig scale and interface approval reference; not runtime art. No image delivered or inspected.",
+        "Bindings": [],
+        "Status": "reference-only",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-console-registry",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "tally-loft",
+        "pier-nine",
+        "counting-house-gate",
+        "suture-annex",
+        "drowned-pumps",
+        "counting-house-hall",
+        "vault"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-console-registry",
+        "Kind": "prop",
+        "Direction": "Public receiver and registry terminal base. Ring, hold arc, pending, failed, saved and refusal are distinct runtime overlays; documents use receipt cards.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "tally-loft",
+          "pier-nine",
+          "counting-house-gate",
+          "suture-annex",
+          "drowned-pumps",
+          "counting-house-hall",
+          "vault"
+        ],
+        "Keys": [
+          "ART-OBJECT-CONSOLE",
+          "ART-OBJECT-CONSOLE-IDLE",
+          "ART-OBJECT-CONSOLE-HOLD",
+          "TXT-STATE-PENDING",
+          "TXT-STATE-FAILED",
+          "TXT-STATE-SAVED",
+          "TXT-STATE-EVIDENCE-READY",
+          "TXT-REASON-REGEN-EVIDENCE",
+          "TXT-REASON-PREREQUISITE",
+          "TXT-REASON-ACTIVE-TICKET"
+        ],
+        "ScopedKeys": [
+          {
+            "scope": "lantern-quay",
+            "key": "TXT-LANTERN-QUAY-TERMINAL"
+          }
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-crate-sealed",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay"
+      ],
+      "load_group": "level-lantern-quay",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-crate-sealed",
+        "Kind": "prop",
+        "Direction": "Sealed Freight crate, translated when pushed. Tutorial collar strap is a code-drawn line, never baked into actor art.",
+        "Bindings": [
+          "lantern-quay"
+        ],
+        "Keys": [
+          "ART-OBJECT-CRATE",
+          "ART-OBJECT-CRATE-DELIVERED",
+          "TXT-LANTERN-QUAY-STEADY-CRATE",
+          "TXT-LANTERN-QUAY-CRATE"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-gate-pier",
+      "kind": "visual",
+      "bindings": [
+        "pier-nine"
+      ],
+      "load_group": "level-pier-nine",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-gate-pier",
+        "Kind": "prop",
+        "Direction": "Boarded historical Pier Nine gate, shut in every frame; no open binding or transformed open state.",
+        "Bindings": [
+          "pier-nine"
+        ],
+        "Keys": [
+          "ART-OBJECT-HISTORICAL-GATE-CLOSED"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-gate-service-pier",
+      "kind": "visual",
+      "bindings": [
+        "tally-loft",
+        "pier-nine",
+        "counting-house-gate"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-gate-service-pier",
+        "Kind": "prop",
+        "Direction": "Maintenance or refuge grille, separate from the boarded historical gate. Translation shows latched open state; dotted refuge boundary is runtime.",
+        "Bindings": [
+          "tally-loft",
+          "pier-nine",
+          "counting-house-gate"
+        ],
+        "Keys": [
+          "ART-OBJECT-SERVICE-GATE-CLOSED",
+          "ART-OBJECT-SERVICE-GATE-OPEN"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-gate-toll",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay"
+      ],
+      "load_group": "level-lantern-quay",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-gate-toll",
+        "Kind": "prop",
+        "Direction": "Quay toll bar, translated open only on the saved Freight receipt.",
+        "Bindings": [
+          "lantern-quay"
+        ],
+        "Keys": [
+          "ART-OBJECT-TOLL-CLOSED",
+          "ART-OBJECT-TOLL-OPEN",
+          "TXT-LANTERN-QUAY-TOLL"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-interlock-arm",
+      "kind": "visual",
+      "bindings": [
+        "closing-seal"
+      ],
+      "load_group": "level-closing-seal",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-interlock-arm",
+        "Kind": "prop",
+        "Direction": "Powered restraint arm; rotate for marked attacks, stop at zero health. Telegraph dashed outline and active hatched region are runtime warnings.",
+        "Bindings": [
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-INTERLOCK-ARM",
+          "ART-OBJECT-INTERLOCK-ARM-STOPPED",
+          "TXT-STATE-TELEGRAPH",
+          "TXT-STATE-ACTIVE"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-offering-niche",
+      "kind": "visual",
+      "bindings": [
+        "brass-stairs"
+      ],
+      "load_group": "level-brass-stairs",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-offering-niche",
+        "Kind": "prop",
+        "Direction": "Temporary receiving cradle, contact closes only on a graft collar; ordinary hoist-office equipment, not a sale or shrine.",
+        "Bindings": [
+          "brass-stairs"
+        ],
+        "Keys": [
+          "ART-OBJECT-RECEIVER",
+          "ART-OBJECT-RECEIVER-HELD"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-pickup-medical",
+      "kind": "visual",
+      "bindings": [
+        "counting-house-gate",
+        "suture-annex",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-pickup-medical",
+        "Kind": "prop",
+        "Direction": "Medical pickup before arenas and optional clinic healing; consumed state hides the same prop.",
+        "Bindings": [
+          "counting-house-gate",
+          "suture-annex",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-MEDICAL"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-rail-cart",
+      "kind": "visual",
+      "bindings": [
+        "brass-stairs"
+      ],
+      "load_group": "level-brass-stairs",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-rail-cart",
+        "Kind": "prop",
+        "Direction": "Ordinary rail cart; release shown by switch or translation. Static representation is valid where movement is unsupported.",
+        "Bindings": [
+          "brass-stairs"
+        ],
+        "Keys": [
+          "ART-OBJECT-CART",
+          "ART-OBJECT-CART-RELEASED"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-relay",
+      "kind": "visual",
+      "bindings": [
+        "counting-house-gate",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-relay",
+        "Kind": "prop",
+        "Direction": "Required relay, square with ring overlay; disabled state reuses the prop. Distraction alone never disables it.",
+        "Bindings": [
+          "counting-house-gate",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-RELAY",
+          "ART-OBJECT-RELAY-DISABLED"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-seal-panel",
+      "kind": "visual",
+      "bindings": [
+        "closing-seal"
+      ],
+      "load_group": "level-closing-seal",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-seal-panel",
+        "Kind": "prop",
+        "Direction": "Custody interlock maintenance housing, protected closed bracket and exposed open bracket are runtime overlays; never depicts Hale as the machine.",
+        "Bindings": [
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-INTERLOCK-HOUSING",
+          "TXT-STATE-PROTECTED",
+          "TXT-STATE-EXPOSED",
+          "TXT-STATE-RECOVERY",
+          "TXT-STATE-DEFEATED"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-switch",
+      "kind": "visual",
+      "bindings": [
+        "brass-stairs",
+        "tally-loft",
+        "pier-nine",
+        "counting-house-gate",
+        "suture-annex",
+        "drowned-pumps",
+        "vault"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-switch",
+        "Kind": "prop",
+        "Direction": "Marked switch, rotation shows activation; keep action readable independently of colour.",
+        "Bindings": [
+          "brass-stairs",
+          "tally-loft",
+          "pier-nine",
+          "counting-house-gate",
+          "suture-annex",
+          "drowned-pumps",
+          "vault"
+        ],
+        "Keys": [
+          "ART-OBJECT-SWITCH",
+          "ART-OBJECT-SWITCH-ON"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-tally-chest",
+      "kind": "visual",
+      "bindings": [
+        "tally-loft",
+        "counting-house-gate",
+        "vault",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-tally-chest",
+        "Kind": "prop",
+        "Direction": "Five-weight refill chest, hold arc drawn at runtime; no invented resource mechanic.",
+        "Bindings": [
+          "tally-loft",
+          "counting-house-gate",
+          "vault",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-TALLY-CHEST",
+          "ART-OBJECT-TALLY-CHEST-REFILL"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-tally-projectile",
+      "kind": "visual",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-tally-projectile",
+        "Kind": "prop",
+        "Direction": "Tally weight projectile, rotated along trajectory; boss thrown tally uses the same physical prop.",
+        "Bindings": [
+          "shared"
+        ],
+        "Keys": [
+          "ART-OBJECT-TALLY-PROJECTILE"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-target-marked",
+      "kind": "visual",
+      "bindings": [
+        "tally-loft",
+        "vault"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-target-marked",
+        "Kind": "prop",
+        "Direction": "Marked equipment-test target; timed act certifies equipment only, never historical truth.",
+        "Bindings": [
+          "tally-loft",
+          "vault"
+        ],
+        "Keys": [
+          "ART-OBJECT-TARGET",
+          "ART-OBJECT-TARGET-HIT"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-terminal-seal",
+      "kind": "visual",
+      "bindings": [
+        "closing-seal"
+      ],
+      "load_group": "level-closing-seal",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-terminal-seal",
+        "Kind": "prop",
+        "Direction": "Separate public closing terminal remains intact after interlock fight; hold and saved receipt are runtime overlays.",
+        "Bindings": [
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-CONSOLE",
+          "ART-OBJECT-CONSOLE-IDLE",
+          "ART-OBJECT-CONSOLE-HOLD",
+          "TXT-STATE-PENDING",
+          "TXT-STATE-FAILED",
+          "TXT-STATE-SAVED",
+          "TXT-STATE-EVIDENCE-READY",
+          "TXT-STATE-SEALED",
+          "TXT-REASON-SEALED",
+          "TXT-REASON-PREREQUISITE",
+          "TXT-REASON-ACTIVE-TICKET"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-weight-block",
+      "kind": "visual",
+      "bindings": [
+        "tally-loft",
+        "pier-nine",
+        "counting-house-gate",
+        "suture-annex",
+        "drowned-pumps",
+        "vault"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-weight-block",
+        "Kind": "prop",
+        "Direction": "Movable spare block, also the pump valve load; translate or rotate the same asset for settled states.",
+        "Bindings": [
+          "tally-loft",
+          "pier-nine",
+          "counting-house-gate",
+          "suture-annex",
+          "drowned-pumps",
+          "vault"
+        ],
+        "Keys": [
+          "ART-OBJECT-BLOCK",
+          "ART-OBJECT-BLOCK-SETTLED"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "item-weight-plate",
+      "kind": "visual",
+      "bindings": [
+        "tally-loft",
+        "pier-nine",
+        "counting-house-gate",
+        "suture-annex",
+        "vault"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-weight-plate",
+        "Kind": "prop",
+        "Direction": "Pressure plate; depressed and evidence-held states use translation or overlay without another image.",
+        "Bindings": [
+          "tally-loft",
+          "pier-nine",
+          "counting-house-gate",
+          "suture-annex",
+          "vault"
+        ],
+        "Keys": [
+          "ART-OBJECT-PLATE",
+          "ART-OBJECT-PLATE-HELD"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "music-bed",
+      "kind": "music",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "ogg",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "music",
+        "caption": "CAP-AUDIO-MUSIC",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 12,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "ogg",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-30 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "prop-counter",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "counting-house-gate",
+        "suture-annex",
+        "counting-house-hall",
+        "vault",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "prop-counter",
+        "Kind": "prop",
+        "Direction": "Repeated ordinary counter; all writs, offers, chart, register, annex, log, declaration and receipts use one code-drawn receipt card, not image jobs.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "counting-house-gate",
+          "suture-annex",
+          "counting-house-hall",
+          "vault",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-COUNTER"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "prop-emergency-release",
+      "kind": "visual",
+      "bindings": [
+        "pier-nine"
+      ],
+      "load_group": "level-pier-nine",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "prop-emergency-release",
+        "Kind": "prop",
+        "Direction": "Empty historical emergency-release housing, permanently empty, distinct from the maintenance grille control.",
+        "Bindings": [
+          "pier-nine"
+        ],
+        "Keys": [
+          "ART-OBJECT-EMERGENCY-HOUSING-EMPTY"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "prop-rook-hook",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "counting-house-gate",
+        "counting-house-hall",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "prop-rook-hook",
+        "Kind": "prop",
+        "Direction": "Separate hook, rotate for sweep and place out of reach after defeat; no separate transformed image.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "counting-house-gate",
+          "counting-house-hall",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-OBJECT-ROOK-HOOK",
+          "ART-OBJECT-ROOK-HOOK-RESTING"
+        ],
+        "ScopedKeys": [
+          {
+            "scope": "counting-house-gate",
+            "key": "TXT-COUNTING-HOUSE-GATE-HOOK-RESTING"
+          }
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "sfx-gate-cart-bell",
+      "kind": "effect",
+      "bindings": [
+        "brass-stairs"
+      ],
+      "load_group": "level-brass-stairs",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "cart-bell",
+        "caption": "CAP-AUDIO-CART",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-gate-close",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "gate-close",
+        "caption": "CAP-AUDIO-GATE-CLOSE",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-gate-open",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "gate-open",
+        "caption": "CAP-AUDIO-GATE-OPEN",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-gate-pump-bell",
+      "kind": "effect",
+      "bindings": [
+        "drowned-pumps"
+      ],
+      "load_group": "level-drowned-pumps",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "pump-bell",
+        "caption": "CAP-AUDIO-PUMP-BELL",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-hit-body",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "hit-body",
+        "caption": "CAP-HIT",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-hit-lethal-warning",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "lethal-warning",
+        "caption": "CAP-WARN-LETHAL",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-hit-metal",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "hit-metal",
+        "caption": "CAP-AUDIO-HIT-METAL",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-knock",
+      "kind": "effect",
+      "bindings": [
+        "pier-nine",
+        "vault"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "knock",
+        "caption": "CAP-AUDIO-KNOCK",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-26 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-limb-attach",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "attach",
+        "caption": "CAP-REPLACE",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-limb-detach",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "detach",
+        "caption": "CAP-TEAR",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-limb-regenerate",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "regenerate",
+        "caption": "CAP-REGEN",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-motion-evade",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "evade",
+        "caption": "CAP-AUDIO-EVADE",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-motion-jump",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "jump",
+        "caption": "CAP-JUMP",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-motion-land",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "land",
+        "caption": "CAP-LAND",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-service-accept",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "accept",
+        "caption": "CAP-AUDIO-ACCEPT",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-service-save-failed",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "save-failed",
+        "caption": "CAP-UI-ERROR",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-service-saved",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "saved",
+        "caption": "CAP-UI-SAVED",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-step-metal",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "step-metal",
+        "caption": "CAP-AUDIO-STEP-METAL",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-step-wood",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "step-wood",
+        "caption": "CAP-AUDIO-STEP-WOOD",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-throw-impact",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "impact",
+        "caption": "CAP-FEC-HIT",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-throw-refill",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "refill",
+        "caption": "CAP-FEC-REFILL",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "sfx-throw-release",
+      "kind": "effect",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "wav",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "audio": {
+        "event_owner": "throw",
+        "caption": "CAP-FEC-RELEASE",
+        "direction": "Dry, material feedback; no implied unseen source or reverberation.",
+        "variations": 1,
+        "takes": 0,
+        "duration_seconds": 0,
+        "source_format": "tbtdaudio synthesis parameters",
+        "runtime_format": "wav",
+        "channels": "mono",
+        "sample_rate": 48000,
+        "target_loudness": "-22 dBFS RMS synthesis target",
+        "transition": "whole cue",
+        "tail": "none"
+      }
+    },
+    {
+      "id": "terrain-dropthrough",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "tally-loft",
+        "pier-nine",
+        "counting-house-gate",
+        "suture-annex",
+        "drowned-pumps",
+        "counting-house-hall",
+        "vault",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "terrain-dropthrough",
+        "Kind": "terrain",
+        "Direction": "Distinct one-way platform edge for the safe drop-through tutorial and later routes.",
+        "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "tally-loft",
+          "pier-nine",
+          "counting-house-gate",
+          "suture-annex",
+          "drowned-pumps",
+          "counting-house-hall",
+          "vault",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-WORLD-DROPTHROUGH"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "terrain-hall",
+      "kind": "visual",
+      "bindings": [
+        "brass-stairs",
+        "counting-house-gate",
+        "closing-seal",
+        "suture-annex",
+        "drowned-pumps",
+        "counting-house-hall",
+        "vault"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "terrain-hall",
+        "Kind": "terrain",
+        "Direction": "Rectangular floor and wall kit for registry, clinic and pump service routes, reused for hall portions of stair levels.",
+        "Bindings": [
+          "brass-stairs",
+          "counting-house-gate",
+          "closing-seal",
+          "suture-annex",
+          "drowned-pumps",
+          "counting-house-hall",
+          "vault"
+        ],
+        "Keys": [
+          "ART-WORLD-HALL-TERRAIN"
+        ],
+        "ScopedKeys": [
+          {
+            "scope": "suture-annex",
+            "key": "ART-WORLD-TERRAIN"
+          },
+          {
+            "scope": "drowned-pumps",
+            "key": "ART-WORLD-TERRAIN"
+          },
+          {
+            "scope": "counting-house-hall",
+            "key": "ART-WORLD-TERRAIN"
+          },
+          {
+            "scope": "vault",
+            "key": "ART-WORLD-TERRAIN"
+          }
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "terrain-loft",
+      "kind": "visual",
+      "bindings": [
+        "tally-loft"
+      ],
+      "load_group": "level-tally-loft",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "terrain-loft",
+        "Kind": "terrain",
+        "Direction": "Irregular loft platforms and cellar lip with clear walkable silhouettes.",
+        "Bindings": [
+          "tally-loft"
+        ],
+        "Keys": [
+          "ART-WORLD-TERRAIN"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "terrain-pier",
+      "kind": "visual",
+      "bindings": [
+        "pier-nine"
+      ],
+      "load_group": "level-pier-nine",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "terrain-pier",
+        "Kind": "terrain",
+        "Direction": "Pier ledges with dry route readable above the lethal tide's hatched edge.",
+        "Bindings": [
+          "pier-nine"
+        ],
+        "Keys": [
+          "ART-WORLD-TERRAIN"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "terrain-quay",
+      "kind": "visual",
+      "bindings": [
+        "lantern-quay"
+      ],
+      "load_group": "level-lantern-quay",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "terrain-quay",
+        "Kind": "terrain",
+        "Direction": "Quay solid platforms, readable silhouettes and collision alignment; no filters.",
+        "Bindings": [
+          "lantern-quay"
+        ],
+        "Keys": [
+          "ART-WORLD-TERRAIN",
+          "TXT-LANTERN-QUAY-PAD"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    },
+    {
+      "id": "terrain-stairs",
+      "kind": "visual",
+      "bindings": [
+        "brass-stairs",
+        "counting-house-gate",
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "",
+      "status": "proxy",
+      "final": false,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "terrain-stairs",
+        "Kind": "terrain",
+        "Direction": "Repeated stair and hall solid platform kit, reusable without changing collision or movement.",
+        "Bindings": [
+          "brass-stairs",
+          "counting-house-gate",
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-WORLD-TERRAIN",
+          "ART-WORLD-STAIRS"
+        ],
+        "Status": "proxy",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      }
+    }
+  ]
 }
