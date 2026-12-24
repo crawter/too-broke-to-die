@@ -31,19 +31,33 @@ const (
 	maxPaintedPixels    = 64 << 20
 	maxPaintedBytes     = 256 << 20
 	backgroundTolerance = 8
+	whiteScreenMinimum  = 239
+	greenScreenMargin   = 64
+)
+
+type pictureKeyMode uint8
+
+const (
+	keyUniform pictureKeyMode = iota
+	keyWhiteScreen
+	keyGreenScreen
 )
 
 type pictureSidecar struct {
-	Cutout        bool   `json:"cutout"`
-	Background    string `json:"background,omitempty"`
-	LogicalWidth  int    `json:"logical_width"`
-	LogicalHeight int    `json:"logical_height"`
-	SHA256        string `json:"sha256,omitempty"`
+	Cutout        bool            `json:"cutout"`
+	Background    string          `json:"background,omitempty"`
+	LogicalWidth  int             `json:"logical_width"`
+	LogicalHeight int             `json:"logical_height"`
+	SHA256        string          `json:"sha256,omitempty"`
+	Outline       *pictureOutline `json:"outline,omitempty"`
 }
 
 func (sidecar pictureSidecar) key() (color.NRGBA, error) {
 	if sidecar.LogicalWidth <= 0 || sidecar.LogicalHeight <= 0 {
 		return color.NRGBA{}, ErrInvalid.New("logical dimensions must be positive")
+	}
+	if sidecar.Outline != nil && !sidecar.Cutout {
+		return color.NRGBA{}, ErrInvalid.New("only cut-outs declare an outline")
 	}
 	if !sidecar.Cutout && sidecar.Background == "" {
 		return color.NRGBA{}, nil
@@ -156,13 +170,18 @@ func processPicture(ctx context.Context, art *os.Root, name string) (err error) 
 		pixels = image.NewNRGBA(decoded.Bounds())
 		draw.Draw(pixels, pixels.Bounds(), decoded, decoded.Bounds().Min, draw.Src)
 	}
-	if sidecar.Cutout && pixels.Opaque() {
-		if !borderHasBackground(ctx, pixels, key) {
+	if sidecar.Outline != nil {
+		if err = sidecar.Outline.apply(ctx, pixels, key); err != nil {
+			return err
+		}
+	} else if sidecar.Cutout && pixels.Opaque() {
+		mode := screenKeyMode(key)
+		if !borderHasBackground(ctx, pixels, key, mode) {
 			return ErrInvalid.New("opaque cut-out border does not contain the declared background")
 		}
 		for y := pixels.Rect.Min.Y; y < pixels.Rect.Max.Y; y++ {
 			for x := pixels.Rect.Min.X; x < pixels.Rect.Max.X; x++ {
-				if matchesBackground(pixels.NRGBAAt(x, y), key) {
+				if matchesScreenKey(pixels.NRGBAAt(x, y), key, mode) {
 					pixels.SetNRGBA(x, y, color.NRGBA{})
 				}
 			}
@@ -202,17 +221,43 @@ func channelNear(a, b uint8) bool {
 	return int(max(a, b))-int(min(a, b)) <= backgroundTolerance
 }
 
-func borderHasBackground(ctx context.Context, pixels *image.NRGBA, key color.NRGBA) bool {
+func screenKeyMode(key color.NRGBA) pictureKeyMode {
+	switch key {
+	case color.NRGBA{R: 255, G: 255, B: 255, A: 255}:
+		return keyWhiteScreen
+	case color.NRGBA{G: 255, A: 255}:
+		return keyGreenScreen
+	default:
+		return keyUniform
+	}
+}
+
+func matchesScreenKey(pixel, key color.NRGBA, mode pictureKeyMode) bool {
+	switch mode {
+	case keyWhiteScreen:
+		return min(pixel.R, pixel.G, pixel.B) >= whiteScreenMinimum
+	case keyGreenScreen:
+		return matchesBackground(pixel, key) || hasGreenScreenResidue(pixel)
+	default:
+		return matchesBackground(pixel, key)
+	}
+}
+
+func hasGreenScreenResidue(pixel color.NRGBA) bool {
+	return pixel.A > 0 && int(pixel.G)-int(max(pixel.R, pixel.B)) >= greenScreenMargin
+}
+
+func borderHasBackground(ctx context.Context, pixels *image.NRGBA, key color.NRGBA, mode pictureKeyMode) bool {
 	defer mon.Task()(&ctx)(nil)
 
 	bounds := pixels.Bounds()
 	for x := bounds.Min.X; x < bounds.Max.X; x++ {
-		if matchesBackground(pixels.NRGBAAt(x, bounds.Min.Y), key) || matchesBackground(pixels.NRGBAAt(x, bounds.Max.Y-1), key) {
+		if matchesScreenKey(pixels.NRGBAAt(x, bounds.Min.Y), key, mode) || matchesScreenKey(pixels.NRGBAAt(x, bounds.Max.Y-1), key, mode) {
 			return true
 		}
 	}
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-		if matchesBackground(pixels.NRGBAAt(bounds.Min.X, y), key) || matchesBackground(pixels.NRGBAAt(bounds.Max.X-1, y), key) {
+		if matchesScreenKey(pixels.NRGBAAt(bounds.Min.X, y), key, mode) || matchesScreenKey(pixels.NRGBAAt(bounds.Max.X-1, y), key, mode) {
 			return true
 		}
 	}

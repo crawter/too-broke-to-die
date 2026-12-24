@@ -81,13 +81,18 @@ func TestGenerateCropsPicturesBeforeManifest(t *testing.T) {
 }
 
 func TestGenerateCutoutsAndRecoverLostHashes(t *testing.T) {
-	const sidecar = `{"cutout":true,"background":"#183e69","logical_width":70,"logical_height":30}`
+	const (
+		defaultSidecar = `{"cutout":true,"background":"#183e69","logical_width":70,"logical_height":30}`
+		whiteSidecar   = `{"cutout":true,"background":"#FFFFFF","logical_width":70,"logical_height":30}`
+		greenSidecar   = `{"cutout":true,"background":"#00FF00","logical_width":70,"logical_height":30}`
+	)
 	key := color.NRGBA{R: 24, G: 62, B: 105, A: 255}
 	nearKey := color.NRGBA{R: 28, G: 59, B: 105, A: 255}
 	subject := color.NRGBA{R: 120, G: 90, B: 50, A: 255}
 	partial := color.NRGBA{R: 120, G: 90, B: 50, A: 94}
 	for _, test := range []struct {
 		name      string
+		sidecar   string
 		fill      color.NRGBA
 		paint     image.Rectangle
 		insertAt  image.Point
@@ -101,8 +106,16 @@ func TestGenerateCutoutsAndRecoverLostHashes(t *testing.T) {
 		{name: "existing alpha keeps key colored subject detail", paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: key, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: key},
 		{name: "partial alpha is preserved", paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: partial, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2), wantPixel: partial},
 		{name: "opaque rectangle retains an alpha edge", fill: key, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: subject, wantSize: image.Pt(6, 7), wantPoint: image.Pt(5, 6)},
+		{name: "off-white field and enclosed gap", sidecar: whiteSidecar, fill: color.NRGBA{R: 242, G: 244, B: 243, A: 255}, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 248, G: 247, B: 240, A: 255}, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2)},
+		{name: "white screen preserves pale enamel", sidecar: whiteSidecar, fill: color.NRGBA{R: 250, G: 250, B: 250, A: 255}, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 252, G: 241, B: 214, A: 255}, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{R: 252, G: 241, B: 214, A: 255}},
+		{name: "off-key green field and enclosed gap", sidecar: greenSidecar, fill: color.NRGBA{R: 25, G: 215, B: 75, A: 255}, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 54, G: 122, B: 58, A: 255}, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2)},
+		{name: "green screen preserves dull green", sidecar: greenSidecar, fill: color.NRGBA{G: 255, A: 255}, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 45, G: 110, B: 47, A: 255}, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{R: 45, G: 110, B: 47, A: 255}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
+			sidecar := test.sidecar
+			if sidecar == "" {
+				sidecar = defaultSidecar
+			}
 			directory := commandInputs(t)
 			pixels := image.NewNRGBA(image.Rect(0, 0, 10, 10))
 			draw.Draw(pixels, pixels.Bounds(), image.NewUniform(test.fill), image.Point{}, draw.Src)
@@ -158,6 +171,45 @@ func TestGenerateCutoutsAndRecoverLostHashes(t *testing.T) {
 	}
 }
 
+func TestGenerateExtractsOutlinedCutout(t *testing.T) {
+	directory := commandInputs(t)
+	const id = "outlined"
+	const sidecar = `{"cutout":true,"background":"#000000","logical_width":70,"logical_height":30,"outline":{"width":10,"height":10,"rings":[[[2,2],[8,2],[8,8]],[[6,3],[7,3],[7,4],[6,4]]]}}`
+	pixels := image.NewNRGBA(image.Rect(0, 0, 10, 10))
+	paint := color.NRGBA{R: 35, G: 22, B: 19, A: 255}
+	for y := range 10 {
+		for x := range 10 {
+			pixels.SetNRGBA(x, y, paint)
+		}
+	}
+	partial := color.NRGBA{R: 22, G: 14, B: 9, A: 127}
+	pixels.SetNRGBA(6, 5, partial)
+	pixels.SetNRGBA(7, 5, color.NRGBA{R: 6, G: 7, B: 8, A: 253})
+	writePictureFixture(t, directory, id, pixels, sidecar)
+
+	if err := run(t.Context(), []string{"generate"}, directory, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+
+	data := readPictureFixture(t, directory, id+".png")
+	result := assertProcessedPicture(t, directory, id, data, image.Pt(6, 6))
+	for _, test := range []struct {
+		point image.Point
+		want  color.NRGBA
+	}{
+		{point: image.Pt(0, 4)}, // Exterior dark matte.
+		{point: image.Pt(4, 1)}, // Interior gap.
+		{point: image.Pt(4, 3), want: partial},
+		{point: image.Pt(5, 3), want: color.NRGBA{R: 7, G: 8, B: 9, A: 253}},
+		{point: image.Pt(4, 0), want: paint},
+		{point: image.Pt(2, 2), want: color.NRGBA{R: 35, G: 22, B: 19, A: 159}},
+	} {
+		if got := result.NRGBAAt(test.point.X, test.point.Y); got != test.want {
+			t.Errorf("cut-out pixel at %v = %v; want %v", test.point, got, test.want)
+		}
+	}
+}
+
 func TestGenerateRejectsUnkeyablePicturesWithoutMutation(t *testing.T) {
 	const cutout = `{"cutout":true,"background":"#183e69","logical_width":70,"logical_height":30}`
 	for _, test := range []struct {
@@ -165,6 +217,10 @@ func TestGenerateRejectsUnkeyablePicturesWithoutMutation(t *testing.T) {
 		sidecar string
 	}{
 		{name: "opaque rectangle without declared key on border", sidecar: cutout},
+		{name: "white screen declared on a brown border", sidecar: `{"cutout":true,"background":"#FFFFFF","logical_width":70,"logical_height":30}`},
+		{name: "green screen declared on a brown border", sidecar: `{"cutout":true,"background":"#00FF00","logical_width":70,"logical_height":30}`},
+		{name: "outline outside source", sidecar: `{"cutout":true,"background":"#000000","logical_width":70,"logical_height":30,"outline":{"width":10,"height":10,"rings":[[[2,2],[8,2],[11,8]]]}}`},
+		{name: "outline size mismatch", sidecar: `{"cutout":true,"background":"#000000","logical_width":70,"logical_height":30,"outline":{"width":9,"height":10,"rings":[[[2,2],[8,2],[8,8]]]}}`},
 		{name: "missing sidecar"},
 		{name: "magenta", sidecar: `{"cutout":true,"background":"#ff00ff","logical_width":70,"logical_height":30}`},
 	} {

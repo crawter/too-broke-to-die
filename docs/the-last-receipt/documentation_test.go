@@ -483,7 +483,8 @@ func validateInventory(text string, classes map[string]imageClass) (map[pictureB
 			}
 		}
 		opaque := id == styleAnchor || id == "ui-card-paper" || slices.Contains(row.keys, "ART-WORLD-BACKDROP")
-		if (opaque && fields[7] != "opaque") || (!opaque && fields[7] != "cut-out #00FF00") {
+		cutout := slices.Contains([]string{"cut-out #00FF00", "cut-out #FFFFFF", "cut-out #000000"}, fields[7])
+		if (opaque && fields[7] != "opaque") || (!opaque && !cutout) {
 			return nil, fmt.Errorf("%s has invalid background %q", id, fields[7])
 		}
 		if fields[10] == "" {
