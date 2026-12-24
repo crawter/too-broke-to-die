@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -123,7 +124,7 @@ func probeNativeStartup(ctx context.Context, profile string) error {
 	}
 	config := Config{ContentDir: directory, DataDir: profile, ProductVersion: "baseline-probe", Sensitive: []string{"qualification"}, Windowed: true, AssetMode: content.VerifyRelease, DrainBudget: 5 * time.Second}
 
-	program, err := New(ctx, config)
+	program, err := New(ctx, config, slog.New(slog.NewTextHandler(os.Stderr, nil)))
 	if err != nil {
 		return err
 	}

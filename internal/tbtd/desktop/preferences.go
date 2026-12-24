@@ -39,6 +39,7 @@ func (program *Program) updateSettings(ctx context.Context, view session.FrameVi
 				draft.Display = program.savedDisplay
 			}
 			program.settingsDraft = &draft
+			program.settingsFromMenu = true
 		}
 	}
 	if program.settingsPending != "" {
@@ -72,6 +73,7 @@ func (program *Program) updateSettings(ctx context.Context, view session.FrameVi
 			return err
 		}
 		program.settingsWork, program.settingsFailure = nil, ""
+		program.settingsFromMenu = false
 	}
 	// A title lookup reads the active profile but does not mutate campaign
 	// progress. It must not block a settings save on the serialized writer.

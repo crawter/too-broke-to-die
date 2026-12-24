@@ -5,6 +5,7 @@ package render
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -113,7 +114,6 @@ func TestMenuNavigationAcrossDevices(t *testing.T) {
 	if len(selected.Selections) != 1 || selected.Selections[0].Action != "new_game" {
 		t.Fatalf("controller selection: %+v", selected.Selections)
 	}
-	ui.SetFocus(screen, 2)
 	screen, err = ui.Plan(ctx, view)
 	if err != nil {
 		t.Fatal(err)
@@ -153,6 +153,160 @@ func TestMenuNavigationAcrossDevices(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("controls screen lacks binding or disabled reason")
+	}
+}
+
+func TestMenuViewportFollowsNavigation(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		state   session.AppState
+		section string
+		tab     int
+		scroll  bool
+	}{
+		{name: "title", state: session.StateTitle},
+		{name: "pause", state: session.StatePause},
+		{name: "display", state: session.StateTitle, section: "settings"},
+		{name: "audio", state: session.StateTitle, section: "settings", tab: 1},
+		{name: "interface", state: session.StateTitle, section: "settings", tab: 2},
+		{name: "accessibility", state: session.StateTitle, section: "settings", tab: 3, scroll: true},
+		{name: "controls", state: session.StatePause, section: "settings", tab: 4, scroll: true},
+	} {
+		for _, device := range []struct {
+			name    string
+			control input.Control
+			wheel   float64
+		}{
+			{name: "keyboard", control: input.Control{Device: settings.Keyboard, Name: "Down"}},
+			{name: "controller", control: input.Control{Device: settings.Controller, Name: "DPadDown"}},
+			{name: "pointer", control: input.Control{Device: settings.Mouse, Name: "Left"}},
+			{name: "mouse wheel", wheel: -1},
+		} {
+			t.Run(test.name+"/"+device.name, func(t *testing.T) {
+				ctx := t.Context()
+				ui, sampler := interfaceFixture(t)
+				ui.adultSeen, ui.section, ui.settingsTab = true, test.section, test.tab
+				values := settings.Defaults(ctx)
+				values.Interface.TextSize = 150
+				if err := ui.SetSettings(ctx, values); err != nil {
+					t.Fatal(err)
+				}
+				view := frameView(t, session.FrameViewData{State: test.state})
+				first, err := ui.Plan(ctx, view)
+				if err != nil || len(first.Items) < 4 {
+					t.Fatalf("menu unavailable: %+v, %v", first, err)
+				}
+				measure := measuredEnglish
+				frame := input.Frame{View: (Camera{}).Viewport(1280, 720)}
+				seen := make(map[int]bool)
+
+				for index := range first.Items {
+					screen, err := ui.Plan(ctx, view)
+					if err != nil {
+						t.Fatal(err)
+					}
+					rows, err := ui.MenuLayout(ctx, screen, measure)
+					if err != nil {
+						t.Fatal(err)
+					}
+
+					assertReadableRows(t, rows, 36)
+					if screen.Focus != index || !slices.ContainsFunc(rows, func(row LayoutRow) bool { return row.Focused && row.ItemIndex == index }) {
+						t.Fatalf("choice %d is not selected and visible: %+v", index, rows)
+					}
+					var pointer input.Point
+					for _, row := range rows {
+						if row.ItemIndex >= 0 {
+							seen[row.ItemIndex] = true
+						}
+						if row.ItemIndex == -4 {
+							pointer = input.Point{X: row.X + 1, Y: row.Y + 1}
+						}
+					}
+					if index == 0 && (len(seen) < 3 || (test.scroll && len(seen) >= len(screen.Items))) {
+						t.Fatalf("first window shows %d of %d choices", len(seen), len(screen.Items))
+					}
+					snapshot := input.Snapshot{Focused: true, Connected: true, Pointer: pointer, Wheel: device.wheel}
+					if device.wheel == 0 {
+						snapshot.Buttons = map[input.Control]bool{device.control: true}
+					}
+					for _, sample := range []input.Snapshot{snapshot, {Focused: true, Connected: true, Pointer: pointer}} {
+						command, err := sampler.SampleSnapshot(ctx, frame, sample)
+						if err != nil {
+							t.Fatal(err)
+						}
+						command, err = ui.Navigate(ctx, view, command, pointer, measure)
+						if err != nil || len(command.Data(ctx).Selections) != 0 {
+							t.Fatalf("moving focus activated a choice: %v", err)
+						}
+					}
+				}
+
+				if len(seen) != len(first.Items) || ui.focus != 0 {
+					t.Fatalf("navigation did not expose and wrap all %d choices: %v", len(first.Items), seen)
+				}
+			})
+		}
+	}
+}
+
+func TestSavingRetainsMenuFocusAndBlocksInput(t *testing.T) {
+	ctx := t.Context()
+	ui, _ := interfaceFixture(t)
+	ui.adultSeen = true
+	title := frameView(t, session.FrameViewData{State: session.StateTitle})
+	before, err := ui.Plan(ctx, title)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ui.MoveFocus(before, 1)
+	if selection, ok := ui.Activate(before); !ok || selection.Action != "new_game" {
+		t.Fatalf("could not start from New Game: %+v", selection)
+	}
+	before, err = ui.Plan(ctx, title)
+	if err != nil {
+		t.Fatal(err)
+	}
+	saving := frameView(t, session.FrameViewData{State: session.StateSaving, Save: session.SavePending})
+	measure := func(text string, size float64) float64 { return float64(utf8.RuneCountInString(text)) * size / 2 }
+
+	screen, err := ui.Plan(ctx, saving)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := ui.MenuLayout(ctx, screen, measure)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !slices.Equal(screen.Items, before.Items) || !slices.Equal(screen.Lines, before.Lines) || screen.Focus != 1 {
+		t.Fatalf("save replaced the menu or focus: %+v", screen)
+	}
+	var pointer input.Point
+	for _, row := range rows {
+		if row.ItemIndex == 1 && row.Focused {
+			pointer = input.Point{X: row.X + 1, Y: row.Y + 1}
+		}
+	}
+	if pointer == (input.Point{}) || !slices.ContainsFunc(rows, func(row LayoutRow) bool {
+		return row.Text == "Saving…" && row.TextSize > 0 && row.TextSize < 24 && row.X > 1000 && row.Y > 650 && row.X+row.Width <= 1280 && row.Y+row.TextSize <= 720
+	}) {
+		t.Fatalf("save did not show the focused item and a small corner notice: %+v", rows)
+	}
+	for _, action := range []settings.Action{settings.MenuDown, settings.MenuSelect, settings.MenuConfirm, settings.MenuBack} {
+		for _, kind := range []session.EdgeKind{session.Pressed, session.Released} {
+			command, err := session.NewFrameCommand(ctx, session.FrameInput{Edges: []session.ActionEdge{{Action: action, Kind: kind}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			command, err = ui.Navigate(ctx, saving, command, pointer, measure)
+			if err != nil || len(command.Data(ctx).Selections) != 0 || ui.focus != 1 {
+				t.Fatalf("save allowed %s input: %v", action, err)
+			}
+		}
+	}
+	if _, ok := ui.Activate(screen); ok {
+		t.Fatal("inactive screen activated New Game")
 	}
 }
 

@@ -72,6 +72,7 @@ func (program *Program) syncRecovery(ctx context.Context) (err error) {
 	case program.settingsWork != nil:
 		view.Kind, view.Code = render.RecoverySettings, program.settingsFailure
 		view.Pending = program.settingsFailure == ""
+		view.RetainMenu = program.settingsFromMenu && view.Pending
 	case program.audioFailed:
 		view.Kind, view.Code = render.RecoveryAudio, session.AudioUnavailable
 	}

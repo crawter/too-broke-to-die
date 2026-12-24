@@ -320,11 +320,10 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 		headingY += 8
 	}
 	if screen.panel == panelEvidence {
-		heading, textErr := ui.text(ctx, "TXT-MENU-EVIDENCE", nil)
-		if textErr != nil {
-			return nil, textErr
+		if len(screen.Lines) == 0 {
+			return nil, content.ErrInvalid.New("evidence panel has no heading")
 		}
-		rows := append(pinned, LayoutRow{Text: heading, X: 80, Y: headingY, Width: 1120, ItemIndex: -1})
+		rows := append(pinned, LayoutRow{Text: screen.Lines[0], X: 80, Y: headingY, Width: 1120, ItemIndex: -1})
 		count := len(screen.Items)
 		columnRows := max(1, (count+1)/2)
 		startY := headingY + 52

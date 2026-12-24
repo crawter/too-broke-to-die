@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"sync"
 	"time"
@@ -49,6 +50,7 @@ var ErrWorkerExited = errors.New("persistence worker exited unexpectedly")
 // Program owns the window, profile writer, local recorder, and filesystem roots.
 // The caller must keep the initial OS thread locked through Run and Close.
 type Program struct {
+	log              *slog.Logger
 	window           windowBoundary
 	ownerThread      uint64
 	manifest         *content.Manifest
@@ -65,6 +67,7 @@ type Program struct {
 	preferences      session.SettingsStore
 	settingsWork     *session.SettingsInput
 	settingsFailure  session.ErrorCode
+	settingsFromMenu bool
 	desktopExit      bool
 	restoreFocus     bool
 	recoveryFocus    session.FocusChange
@@ -99,13 +102,21 @@ type Program struct {
 
 // New validates authored definitions and acquires the exclusive profile writer.
 // It starts no application worker. Any partial acquisition is rolled back.
-func New(ctx context.Context, config Config) (_ *Program, err error) {
+func New(ctx context.Context, config Config, log *slog.Logger) (_ *Program, err error) {
 	defer mon.Task()(&ctx)(&err)
-	return newWithNative(ctx, config, filesystemBoundary{
+	if log == nil {
+		return nil, errors.New("missing desktop logger")
+	}
+	program, err := newWithNative(ctx, config, filesystemBoundary{
 		open:   os.OpenRoot,
 		create: platform.CreateRoot,
 		close:  func(root *os.Root) error { return root.Close() },
 	}, raylibWindow{})
+	if err != nil {
+		return nil, err
+	}
+	program.log = log
+	return program, nil
 }
 
 // newWithNative keeps all native acquisition on the caller's locked thread.
@@ -481,9 +492,11 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 			if !valid {
 				pointer = input.Point{X: -1, Y: -1}
 			}
-			command, err = program.ui.Navigate(ctx, view, command, pointer, native.Measure)
-			if err != nil {
-				return err
+			navigated, navErr := program.ui.Navigate(ctx, view, command, pointer, native.Measure)
+			if navErr == nil {
+				command = navigated
+			} else if !program.reportLayoutError(ctx, view.Data(ctx).State, "navigation", navErr) {
+				return navErr
 			}
 		}
 		if closeRequest && !program.recovering() && (!haveView || view.Data(ctx).State == session.StateTitle) {
@@ -545,7 +558,7 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 			targetFPS = fps
 		}
 		viewport, err = native.Draw(ctx, view, width, height, elapsed, program.values.Accessibility)
-		if err != nil {
+		if err != nil && !program.reportLayoutError(ctx, data.State, "drawing", err) {
 			return err
 		}
 		if program.recorder != nil {
@@ -554,6 +567,17 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 			}
 		}
 	}
+}
+
+func (program *Program) reportLayoutError(ctx context.Context, state session.AppState, phase string, cause error) bool {
+	defer mon.Task()(&ctx)(nil)
+	if !errors.Is(cause, render.ErrScreenLayout) {
+		return false
+	}
+	if program.log != nil {
+		program.log.ErrorContext(ctx, "screen layout failed", "state", state, "phase", phase, "error", cause)
+	}
+	return true
 }
 
 // ShutdownStarted is closed before the program waits for owned work to drain.

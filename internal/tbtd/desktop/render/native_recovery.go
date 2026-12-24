@@ -36,9 +36,10 @@ const (
 // NativeRecovery is an adapter-owned overlay. It makes no save acknowledgment
 // and never replaces the session's own progress-error state underneath it.
 type NativeRecovery struct {
-	Kind    RecoveryKind
-	Code    session.ErrorCode
-	Pending bool
+	Kind       RecoveryKind
+	Code       session.ErrorCode
+	Pending    bool
+	RetainMenu bool // The operation was started from the settings menu.
 }
 
 // SetNativeRecovery changes only presentation and disarms stale confirmations.
@@ -49,9 +50,13 @@ func (ui *Interface) SetNativeRecovery(ctx context.Context, view NativeRecovery)
 		return content.ErrInvalid.New("invalid native recovery")
 	}
 	if ui.nativeRecovery != view {
+		keepFocus := view.RetainMenu || (ui.nativeRecovery.RetainMenu && view.Kind == RecoveryNone)
 		ui.nativeRecovery = view
-		ui.key, ui.armedKey = "", ""
-		ui.focus, ui.detailPage = 0, 0
+		ui.armedKey = ""
+		if !keepFocus {
+			ui.key = ""
+			ui.focus, ui.detailPage, ui.menuStart = 0, 0, 0
+		}
 	}
 	return nil
 }
