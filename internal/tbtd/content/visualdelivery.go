@@ -46,7 +46,6 @@ func measureImage(ctx context.Context, filesystem fs.FS, name string) (_ *ImageM
 	if err != nil {
 		return nil, ErrInvalid.Wrap(fmt.Errorf("%s: PNG dimensions: %w", name, err))
 	}
-	const maxImageDimension = 2048
 	if config.Width <= 0 || config.Height <= 0 || config.Width > maxImageDimension || config.Height > maxImageDimension {
 		return nil, ErrInvalid.New("%s: invalid measured image dimensions", name)
 	}
@@ -60,9 +59,6 @@ func validateImageDelivery(ctx context.Context, filesystem fs.FS, record Manifes
 	if record.Kind != "visual" || record.Status != AssetAccepted {
 		return nil
 	}
-	if err = validateSourceMetadata(record); err != nil {
-		return err
-	}
 	if record.Visual == nil || record.File == nil || record.ExportPath == "" || record.File.Path != record.ExportPath || record.File.Size <= 0 || record.Measurements == nil {
 		return fmt.Errorf("%s: accepted image has no measured export: %w", record.ID, ErrFinalMediaMissing)
 	}
@@ -73,31 +69,19 @@ func validateImageDelivery(ctx context.Context, filesystem fs.FS, record Manifes
 	if *actual != *record.Measurements {
 		return ErrInvalid.New("%s: image measurements differ from decoded export", record.ID)
 	}
-	inspection := record.Inspection
-	if inspection == nil || inspection.Result != InspectionPass || !allText(inspection.InspectedBy, inspection.Notes) {
-		return ErrInvalid.New("%s: accepted image requires a passing inspection, inspector and notes", record.ID)
-	}
-	provenance := record.Provenance
-	if provenance == nil || !allText(provenance.Model) || (strings.TrimSpace(provenance.Prompt) == "" && len(provenance.ReferenceIDs) == 0) || (strings.TrimSpace(provenance.License) == "" && strings.TrimSpace(provenance.Permission) == "") || len(provenance.Evidence) == 0 {
-		return ErrInvalid.New("%s: incomplete image generation or rights provenance", record.ID)
-	}
-	seen := make(map[string]bool)
-	for _, id := range provenance.ReferenceIDs {
-		if !ValidCampaignID(id) || seen[id] {
-			return ErrInvalid.New("%s: invalid or duplicate reference identity %q", record.ID, id)
-		}
-		seen[id] = true
-	}
-	for _, name := range provenance.Evidence {
-		metadata, readErr := fingerprint(ctx, filesystem, name)
-		if readErr != nil {
-			return readErr
-		}
-		if metadata == nil {
-			return ErrInvalid.New("%s: missing image rights evidence", record.ID)
-		}
-	}
 
+	// Pictures need no evidence, but explicitly declared files must exist.
+	if record.Provenance != nil {
+		for _, name := range record.Provenance.Evidence {
+			metadata, readErr := fingerprint(ctx, filesystem, name)
+			if readErr != nil {
+				return readErr
+			}
+			if metadata == nil {
+				return ErrInvalid.New("%s: missing declared image evidence %s", record.ID, name)
+			}
+		}
+	}
 	return nil
 }
 

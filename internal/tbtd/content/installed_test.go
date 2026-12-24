@@ -71,6 +71,70 @@ func TestInstalledManifestOmittedCanvasAndMarker(t *testing.T) {
 	}
 }
 
+func TestReleaseAcceptsPictureWithoutApprovalRecords(t *testing.T) {
+	files, _, rights := finalManifestFixture(t)
+	picture := visualRequirement()
+	picture.Bindings = []string{"shared"}
+	picture.Keys = []PresentationID{"ART-OBJECT-FIXTURE"}
+	reference := visualRequirement()
+	reference.ID, reference.Kind, reference.Status = "ART-REFERENCE", "reference", AssetReferenceOnly
+	putJSON(t, files.files, "content/catalogue/visuals.json", visualRegister{SchemaVersion: 1, Records: []VisualRecord{picture, reference}})
+	for i, source := range rights.Sources {
+		if source.AssetID == "ART-FIXTURE" {
+			rights.Sources = append(rights.Sources[:i], rights.Sources[i+1:]...)
+			break
+		}
+	}
+	for i := range rights.Deliveries {
+		delivery := &rights.Deliveries[i]
+		if delivery.AssetID == "ART-FIXTURE" {
+			delivery.SourcePath, delivery.Inspection = "", nil
+		}
+	}
+	putJSON(t, files.files, "content/catalogue/provenance.json", rights)
+
+	manifest, err := GenerateManifest(t.Context(), files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = VerifyManifest(t.Context(), files, manifestBytesForTest(t, manifest), VerifyRelease); err != nil {
+		t.Fatal(err)
+	}
+	record := visualManifestRecord(t, manifest)
+	if record.Status != AssetAccepted || !record.Final || record.SourceFile != nil || record.Inspection != nil || record.File == nil {
+		t.Fatalf("invalid picture delivery: %+v", record)
+	}
+
+	// Installations do not need even an empty provenance object for a picture.
+	record.Provenance = nil
+	data := manifestBytesForTest(t, manifest)
+
+	loaded, err := LoadInstalledManifest(t.Context(), files, data, VerifyRelease)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bindings, err := NewAssetBindings(t.Context(), loaded)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if id, proxy, ok := bindings.ResolveAsset("level-lantern-quay", "ART-OBJECT-FIXTURE"); !ok || proxy || id != "ART-FIXTURE" {
+		t.Fatalf("picture not available in release bindings: (%q, %v, %v)", id, proxy, ok)
+	}
+	if reference := manifestEntry(t, loaded, "ART-REFERENCE"); reference.Status.Runtime() || reference.File != nil {
+		t.Fatalf("reference entered runtime inventory: %+v", reference)
+	}
+
+	rights.Deliveries = append(rights.Deliveries, deliveryEntry{AssetID: "ART-REFERENCE", ExportPath: "content/fixture/image"})
+	putJSON(t, files.files, "content/catalogue/provenance.json", rights)
+
+	_, err = GenerateManifest(t.Context(), files)
+
+	if !ErrInvalid.Has(err) {
+		t.Fatalf("explicit export promoted a reference to runtime: %v", err)
+	}
+}
+
 func TestInstalledManifestStrictCanonicalBytes(t *testing.T) {
 	files, manifest := installedFixture(t)
 	canonical := manifestBytesForTest(t, manifest)
@@ -181,10 +245,10 @@ func TestInstalledManifestRuntimeAndRightsValidation(t *testing.T) {
 		{name: "unsafe evidence", mutate: func(_ fstest.MapFS, manifest *Manifest) {
 			visualManifestRecord(t, manifest).Provenance.Evidence = []string{"../evidence"}
 		}},
-		{name: "failed inspection", mutate: func(_ fstest.MapFS, manifest *Manifest) {
-			visualManifestRecord(t, manifest).Inspection.Result = InspectionFail
+		{name: "absent picture export metadata", mutate: func(_ fstest.MapFS, manifest *Manifest) {
+			record := visualManifestRecord(t, manifest)
+			record.ExportPath, record.File = "", nil
 		}},
-		{name: "missing model", mutate: func(_ fstest.MapFS, manifest *Manifest) { visualManifestRecord(t, manifest).Provenance.Model = "" }},
 		{name: "invalid header", mutate: func(_ fstest.MapFS, manifest *Manifest) { manifest.SchemaVersion = 1 }},
 		{name: "incompatible content", mutate: func(_ fstest.MapFS, manifest *Manifest) { manifest.ContentVersion = "incompatible" }},
 	}

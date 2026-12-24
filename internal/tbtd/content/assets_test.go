@@ -656,27 +656,6 @@ func TestAcceptedVisualDeliveryValidation(t *testing.T) {
 	}{
 		{name: "missing dimensions", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Measurements = nil }},
 		{name: "forged dimensions", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Measurements.Width++ }},
-		{name: "missing inspection", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Inspection = nil }},
-		{name: "failed inspection", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Inspection.Result = InspectionFail }},
-		{name: "missing inspector", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Inspection.InspectedBy = " " }},
-		{name: "missing inspection notes", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Inspection.Notes = "" }},
-		{name: "missing generation model", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Provenance.Model = "" }},
-		{name: "missing generation inputs", mutate: func(record *ManifestRecord, _ fstest.MapFS) {
-			record.Provenance.Prompt = ""
-			record.Provenance.ReferenceIDs = nil
-		}},
-		{name: "invalid reference identity", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Provenance.ReferenceIDs = []string{"../anchor"} }},
-		{name: "duplicate reference identity", mutate: func(record *ManifestRecord, _ fstest.MapFS) {
-			record.Provenance.ReferenceIDs = []string{"char-sol-sheet", "char-sol-sheet"}
-		}},
-		{name: "missing rights basis", mutate: func(record *ManifestRecord, _ fstest.MapFS) {
-			record.Provenance.License = ""
-			record.Provenance.Permission = ""
-		}},
-		{name: "missing rights evidence", mutate: func(record *ManifestRecord, _ fstest.MapFS) { record.Provenance.Evidence = nil }},
-		{name: "missing evidence file", mutate: func(record *ManifestRecord, _ fstest.MapFS) {
-			record.Provenance.Evidence = []string{"content/fixture/absent"}
-		}},
 		{name: "missing export", mutate: func(record *ManifestRecord, files fstest.MapFS) { delete(files, record.ExportPath) }},
 		{name: "invalid export", mutate: func(record *ManifestRecord, files fstest.MapFS) { files[record.ExportPath].Data = []byte("not a PNG") }},
 		{name: "truncated PNG with matching metadata", mutate: func(record *ManifestRecord, files fstest.MapFS) {
@@ -701,7 +680,7 @@ func TestAcceptedVisualDeliveryValidation(t *testing.T) {
 			err := validateManifest(t.Context(), files, manifest, false, nil)
 
 			if err == nil {
-				t.Fatal("accepted fixture bypassed technical or provenance acceptance")
+				t.Fatal("accepted fixture bypassed technical validation")
 			}
 		})
 	}

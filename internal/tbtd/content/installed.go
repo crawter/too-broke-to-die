@@ -13,8 +13,8 @@ import (
 )
 
 // LoadInstalledManifest loads canonical committed bytes for an installation
-// without editable visual canvases. Canvas metadata remains provenance; runtime
-// files, notices, rights evidence and the selected delivery mode are validated.
+// without editable visual canvases. Optional canvas metadata is checked without
+// opening those canvases. Runtime files and applicable rights evidence are validated.
 // filesystem must confine symlinks to its root, as os.Root.FS does.
 func LoadInstalledManifest(ctx context.Context, filesystem fs.FS, committedBytes []byte, mode VerifyMode) (_ *Manifest, err error) {
 	defer mon.Task()(&ctx)(&err)
