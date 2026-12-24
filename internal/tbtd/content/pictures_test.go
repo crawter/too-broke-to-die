@@ -58,6 +58,32 @@ func TestDeliveredPictures(t *testing.T) {
 		"item-tally-chest.png":            {Cutout: true, Background: "#000000", LogicalWidth: 72, LogicalHeight: 72},
 		"item-gate-service-pier.png":      {Cutout: true, Background: "#00FF00", LogicalWidth: 81, LogicalHeight: 225, CleanGreenFringe: true},
 		"item-gate-pier.png":              {Cutout: true, Background: "#FFFFFF", LogicalWidth: 230, LogicalHeight: 500},
+		"concept-quay-l1.png":             {LogicalWidth: 1280, LogicalHeight: 720},
+		"char-sol-arm-tarnished.png":      {Cutout: true, Background: "#FFFFFF", LogicalWidth: 24, LogicalHeight: 54},
+		"char-sol-leg-tarnished.png":      {Cutout: true, Background: "#FFFFFF", LogicalWidth: 25, LogicalHeight: 58},
+		"char-rook-arm.png":               {Cutout: true, Background: "#000000", LogicalWidth: 28, LogicalHeight: 61},
+		"char-rook-leg-pale.png":          {Cutout: true, Background: "#000000", LogicalWidth: 28, LogicalHeight: 65},
+		"char-rook-leg-dark.png":          {Cutout: true, Background: "#FFFFFF", LogicalWidth: 28, LogicalHeight: 65},
+		"prop-rook-hook.png":              {Cutout: true, Background: "#000000", LogicalWidth: 29, LogicalHeight: 66},
+		"char-bailiff-arm.png":            {Cutout: true, Background: "#000000", LogicalWidth: 25, LogicalHeight: 55},
+		"char-bailiff-leg.png":            {Cutout: true, Background: "#FFFFFF", LogicalWidth: 27, LogicalHeight: 58},
+		"char-ansel-leg.png":              {Cutout: true, Background: "#FFFFFF", LogicalWidth: 24, LogicalHeight: 52},
+		"char-ansel-down.png":             {Cutout: true, Background: "#FFFFFF", LogicalWidth: 126, LogicalHeight: 40},
+		"item-terminal-seal.png":          {Cutout: true, Background: "#FFFFFF", LogicalWidth: 59, LogicalHeight: 94},
+		"item-weight-plate.png":           {Cutout: true, Background: "#FFFFFF", LogicalWidth: 135, LogicalHeight: 18},
+		"item-tally-projectile.png":       {Cutout: true, Background: "#FFFFFF", LogicalWidth: 18, LogicalHeight: 18},
+		"item-target-marked.png":          {Cutout: true, Background: "#FFFFFF", LogicalWidth: 51, LogicalHeight: 153},
+		"item-gate-toll.png":              {Cutout: true, Background: "#FFFFFF", LogicalWidth: 110, LogicalHeight: 225},
+		"clue-lock-plate-insert.png":      {Cutout: true, Background: "#FFFFFF", LogicalWidth: 72, LogicalHeight: 42},
+		"prop-emergency-release.png":      {Cutout: true, Background: "#FFFFFF", LogicalWidth: 63, LogicalHeight: 108},
+		"item-relay.png":                  {Cutout: true, Background: "#FFFFFF", LogicalWidth: 52, LogicalHeight: 90},
+		"item-pickup-medical.png":         {Cutout: true, Background: "#FFFFFF", LogicalWidth: 57, LogicalHeight: 45},
+		"item-rail-cart.png":              {Cutout: true, Background: "#00FF00", LogicalWidth: 225, LogicalHeight: 113, CleanGreenFringe: true},
+		"prop-counter.png":                {Cutout: true, Background: "#FFFFFF", LogicalWidth: 164, LogicalHeight: 90},
+		"item-seal-panel.png":             {Cutout: true, Background: "#FFFFFF", LogicalWidth: 110, LogicalHeight: 180},
+		"item-archive-reader.png":         {Cutout: true, Background: "#FFFFFF", LogicalWidth: 92, LogicalHeight: 127},
+		"item-offering-niche.png":         {Cutout: true, Background: "#FFFFFF", LogicalWidth: 90, LogicalHeight: 135},
+		"item-interlock-arm.png":          {Cutout: true, Background: "#FFFFFF", LogicalWidth: 180, LogicalHeight: 40},
 	}
 	root, err := os.OpenRoot("../../../content/art")
 	if err != nil {
@@ -249,6 +275,34 @@ func checkOutlinedDetails(t *testing.T, name string, pixels image.Image, origin 
 			paint: []image.Point{image.Pt(65, 85), image.Pt(500, 25)},
 			gaps:  []image.Point{image.Pt(120, 85), image.Pt(620, 85)},
 		},
+		"char-rook-arm.png": {
+			paint: []image.Point{image.Pt(220, 42), image.Pt(165, 800), image.Pt(115, 1278)},
+			gaps:  []image.Point{image.Pt(60, 1210), image.Pt(325, 80)},
+		},
+		"char-rook-leg-pale.png": {
+			paint: []image.Point{image.Pt(228, 220), image.Pt(248, 455), image.Pt(78, 1270)},
+			gaps:  []image.Point{image.Pt(80, 1040), image.Pt(298, 1299)},
+		},
+		"prop-rook-hook.png": {
+			paint: []image.Point{image.Pt(550, 52), image.Pt(457, 210), image.Pt(228, 802)},
+			gaps:  []image.Point{image.Pt(237, 664), image.Pt(385, 548)},
+		},
+		"char-bailiff-arm.png": {
+			paint: []image.Point{image.Pt(305, 35), image.Pt(250, 740), image.Pt(93, 1300)},
+			gaps:  []image.Point{image.Pt(55, 410), image.Pt(280, 1145)},
+		},
+		"item-gate-toll.png": {
+			paint: []image.Point{image.Pt(50, 180), image.Pt(145, 180), image.Pt(370, 870)},
+			gaps:  []image.Point{image.Pt(100, 180), image.Pt(390, 430), image.Pt(480, 1280)},
+		},
+		"item-pickup-medical.png": {
+			paint: []image.Point{image.Pt(490, 45), image.Pt(495, 480)},
+			gaps:  []image.Point{image.Pt(495, 160)},
+		},
+		"item-archive-reader.png": {
+			paint: []image.Point{image.Pt(195, 140), image.Pt(620, 315)},
+			gaps:  []image.Point{image.Pt(240, 213)},
+		},
 	}
 	for _, point := range landmarks[name].paint {
 		x, y := point.X+origin.X, point.Y+origin.Y
@@ -285,6 +339,13 @@ func checkPaintedSilhouette(t *testing.T, name string, size image.Point) {
 		"char-wren-sheet.png":       image.Pt(403, 1296),
 		"item-console-registry.png": image.Pt(597, 1179),
 		"item-tally-chest.png":      image.Pt(795, 694),
+		"char-rook-arm.png":         image.Pt(351, 1322),
+		"char-rook-leg-pale.png":    image.Pt(424, 1314),
+		"prop-rook-hook.png":        image.Pt(668, 867),
+		"char-bailiff-arm.png":      image.Pt(466, 1337),
+		"item-gate-toll.png":        image.Pt(758, 1488),
+		"item-pickup-medical.png":   image.Pt(980, 820),
+		"item-archive-reader.png":   image.Pt(784, 946),
 	}
 	expected, ok := envelopes[name]
 	if !ok {
