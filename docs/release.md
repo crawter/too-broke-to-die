@@ -49,8 +49,8 @@ licences, README.md, these release/Steam instructions, Steam templates and
 `SHA256SUMS`. Extract it, keep the layout intact, and run `./launch.sh` from any
 working directory (spaces in the installation path are supported). The launcher
 fixes the package's asset-mode literal and rejects overrides. Proxy presentation
-retains the persistent DEV PROXY ART label, silent absent audio and the built-in
-font fallback. Never present that package as accepted final media.
+uses drawn fallbacks for unavailable pictures, silence for absent audio, and the
+built-in font fallback. Never present that package as accepted final media.
 
 ## Reproducibility and supply chain
 

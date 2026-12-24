@@ -162,9 +162,23 @@ func TestCountingHouseGateOfferInspectionAndRecovery(t *testing.T) {
 		t.Fatal("pre-arena refill did not restore the five tally weights")
 	}
 	route.Frame(t.Context(), session.FrameInput{Edges: []session.ActionEdge{{Action: settings.Interact, Kind: session.Released}}})
+	medicalPicture := func(marker session.WorldMarker) bool {
+		return marker.ID == "gate-medical" && marker.Kind == "pickup" && marker.Key == content.StateActive &&
+			marker.Label != "" && marker.Bounds == (session.WorldRect{X: 450, Width: 24, Height: 32})
+	}
+	if !slices.ContainsFunc(route.view.World.Markers, medicalPicture) {
+		t.Fatal("uncollected case was not published at its authored position")
+	}
+
 	route.Walk(t.Context(), 470)
+
 	if route.view.Player.Health != 100 {
 		t.Fatal("pre-arena medical pickup did not heal Sol")
+	}
+	if slices.ContainsFunc(route.view.World.Markers, func(marker session.WorldMarker) bool {
+		return marker.ID == "gate-medical" && marker.Kind == "pickup"
+	}) {
+		t.Fatal("collected case remained visible")
 	}
 }
 

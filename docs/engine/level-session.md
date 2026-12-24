@@ -36,7 +36,7 @@ RF-12 retains its `(attempt, limb, holder)` identity and simulation guards. Cert
 
 ## Presentation handoff
 
-The level path publishes `PlayerView.ObjectiveKey`, `PlayerView.RejectionKey` beside the raw `RejectionCode`, `PlayerView.StateKeys`, frame objective/state keys, and `WorldMarker.Key`. Every nonempty key must resolve to English; marker text uses its explicit `TextID`. Compatibility fields remain for the retained front end, but labels are not rule selectors on the level path. Progress includes acknowledged observations, checkpoints and the sealed ending; nested slices are copied at publication and on access. No asset ID is synthesized here. Asset-binding owns explicit asset records, and renderer-presentation owns drawing and the DEV PROXY ART label.
+The level path publishes `PlayerView.ObjectiveKey`, `PlayerView.RejectionKey` beside the raw `RejectionCode`, `PlayerView.StateKeys`, frame objective/state keys, and `WorldMarker.Key`. Every nonempty key must resolve to English; marker text uses its explicit `TextID`. Compatibility fields remain for the retained front end, but labels are not rule selectors on the level path. Progress includes acknowledged observations, checkpoints and the sealed ending; nested slices are copied at publication and on access. No asset ID is synthesized here. Asset binding owns explicit asset records; the renderer owns their placement and drawn fallbacks.
 
 Boss execution remains the encounter executor's responsibility. The session consumes the retained `Boss` / `PrepareBoss` / `AcknowledgeBoss` / arena hooks; this contract does not substitute a mock victory or author the later encounter data.
 

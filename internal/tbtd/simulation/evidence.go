@@ -73,10 +73,7 @@ func (world *World) captureLimbEvidence(ctx context.Context) {
 			continue
 		}
 		for _, limb := range world.limbs.objects {
-			if limb.Generation != world.limbs.generation || limb.Carried || limb.Airborne {
-				continue
-			}
-			if limb.Position.X >= holder.Bounds.X && limb.Position.X <= holder.Bounds.X+holder.Bounds.Width && limb.Position.Y >= holder.Bounds.Y && limb.Position.Y <= holder.Bounds.Y+holder.Bounds.Height {
+			if limb.Generation == world.limbs.generation && limb.SeatedOn(holder) {
 				world.protectLimbEvidence(limb.ID, holder.ID)
 			}
 		}

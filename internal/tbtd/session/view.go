@@ -154,6 +154,16 @@ type VisualPart struct {
 	Size Point
 }
 
+// LooseLimbState describes how a detached graft sits or moves at presentation time.
+type LooseLimbState string
+
+const (
+	LimbResting  LooseLimbState = "resting"
+	LimbInFlight LooseLimbState = "airborne"
+	LimbSeated   LooseLimbState = "seated"
+	LimbCarried  LooseLimbState = "carried"
+)
+
 // EntityView provides permitted transient drawing data. Interpolation is visual
 // only; neither its positions nor its parts are the authoritative world.
 type EntityView struct {

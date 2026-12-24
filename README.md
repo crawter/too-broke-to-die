@@ -42,8 +42,8 @@ Keep the executable beside its content directory. From the extracted directory:
 No game account, backend, telemetry requirement, Steam client or network connection
 is required to play. A local writable profile and a working Linux graphics/audio
 stack are needed. The minimum supported window is 1280×720. Development packages
-have a `-proxy` archive suffix and show the persistent **DEV PROXY ART** label;
-missing audio is silent and missing Noto Sans uses the built-in development font.
+have a `-proxy` archive suffix. Pictures without accepted bindings use drawn
+fallbacks, missing audio is silent, and missing Noto Sans uses the built-in font.
 Linux x86-64 is the only distribution target. Other operating systems,
 architectures and non-GLFW backends are not qualified release targets. When native
 ordered-event attachment is unavailable, input uses per-frame polling; a tap

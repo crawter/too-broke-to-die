@@ -102,10 +102,27 @@ func TestActiveLevelRenderingBoundaryWithoutDisplay(t *testing.T) {
 			if test.resourceErr == nil && (viewport.Width != 1280 || surface.colorAt(1270, 10) != deepTeal || len(surface.texts) == 0) {
 				t.Fatal("active Draw did not paint the bound level and HUD without a legacy background")
 			}
+			if slices.Contains(surface.texts, "DEV PROXY ART") {
+				t.Fatal("missing assets must not put a development label over the game")
+			}
 			if test.resourceErr == nil && (surface.colorAt(672, 477) == paper) == test.released {
 				t.Fatal("drawn strap did not follow the published tutorial release")
 			}
 		})
+	}
+}
+
+func TestInterfaceWithoutAcceptedPicturesDoesNotDrawDevelopmentLabel(t *testing.T) {
+	renderer, ui, surface := worldDrawingFixture(t, nil)
+	data := session.FrameViewData{State: session.StateTitle}
+
+	_, err := renderer.Draw(t.Context(), frameView(t, data), 1280, 720, 0, ui.values.Accessibility)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(surface.texts) == 0 || slices.Contains(surface.texts, "DEV PROXY ART") {
+		t.Fatal("the title must draw usable text without a development label")
 	}
 }
 
@@ -279,7 +296,7 @@ func TestBossThresholdHUDLayoutWhenMuted(t *testing.T) {
 
 func TestDirectedCommittedRookUsesActorPresentationBinding(t *testing.T) {
 	ui := englishInterface(t)
-	bindings := worldPresentationBindings(t)
+	bindings, _ := scheduledPictures(t, ui.levels)
 	data := session.FrameViewData{
 		State: session.StateActive,
 		World: session.WorldView{Location: content.LevelCountingHouseGate, Encounter: "gate-passage", Fraction: 1, Markers: []session.WorldMarker{
@@ -305,7 +322,7 @@ func TestDirectedCommittedRookUsesActorPresentationBinding(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if rook.actor != actorRook || rook.art.id != "char-rook-core" || !rook.art.proxy {
+	if rook.actor != actorRook || rook.art.id != "char-rook-core" || rook.art.proxy {
 		t.Fatalf("placed presentation lost its scoped Rook binding: %+v", rook)
 	}
 	if !slices.ContainsFunc(parts, func(part rigPart) bool { return part.slot == slotWrit }) || slices.ContainsFunc(parts, func(part rigPart) bool { return part.slot == slotHook }) {
@@ -321,6 +338,22 @@ func TestDirectedCommittedRookUsesActorPresentationBinding(t *testing.T) {
 	}
 	if slices.ContainsFunc(before.items, func(item directedItem) bool { return item.actor == actorRook }) {
 		t.Fatal("post-fight actor appeared without published presence")
+	}
+	posed := worldPictures(t.Context(), frame, bindings, data, false)
+	var hooks, writs int
+	for _, item := range posed {
+		if item.art.id == "prop-rook-hook" && !item.art.proxy {
+			hooks++
+			if item.bounds.X+item.bounds.Width+48 >= rook.bounds.X || item.angle == 0 {
+				t.Fatal("pictured hook is not resting out of reach")
+			}
+		}
+		if item.layer == layerActor && item.writ && item.art.id == "" {
+			writs++
+		}
+	}
+	if hooks != 1 || writs != 1 {
+		t.Fatalf("winded composition drew %d hooks and %d writs", hooks, writs)
 	}
 }
 
@@ -372,6 +405,30 @@ func TestDirectedAnselRefugeAndGrilleAreSeparate(t *testing.T) {
 		return item.role == content.RoleGate && item.bounds.X == 400 && item.actor == ""
 	}) {
 		t.Fatal("service grille was replaced by the refuge actor or boundary")
+	}
+}
+
+func TestScheduledCrateTracksItsPublishedObjectBounds(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, _ := scheduledPictures(t, ui.levels)
+	bounds := session.WorldRect{X: 952, Width: 40, Height: 40}
+	data := session.FrameViewData{
+		World: session.WorldView{Location: content.LevelLanternQuay, Encounter: "quay-freight", Fraction: 1, Markers: []session.WorldMarker{
+			{ID: "quay-crate:object", Kind: "object", Key: content.StateActive, TextID: "TXT-LANTERN-QUAY-CRATE", Bounds: bounds},
+		}},
+		Entities: []session.EntityView{{ID: "quay-crate", Kind: "TROLLEY", X: 760}},
+	}
+
+	frame, err := directedPlan(t.Context(), data, ui.levels, bindings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pictures := worldPictures(t.Context(), frame, bindings, data, false)
+
+	if !slices.ContainsFunc(pictures, func(item directedItem) bool {
+		return item.art.id == "item-crate-sealed" && !item.art.proxy && item.bounds == bounds
+	}) {
+		t.Fatal("crate art did not reach its live delivery position")
 	}
 }
 

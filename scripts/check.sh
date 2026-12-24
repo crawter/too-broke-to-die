@@ -18,11 +18,18 @@ go build ./...
 # Manifest verification finishes before either test group starts. Both groups
 # read the checkout; tests that generate files use isolated fixtures.
 levels=false
+test_timeout=45m
+focused=false
 if [ "$#" -eq 0 ]; then
     levels=true
     packages=$(go list ./...)
     set -f
     set -- $packages
+else
+    # Emit test starts and time out inside the focused gate so a stall
+    # leaves test names and goroutine stacks instead of a silent kill.
+    test_timeout=16m
+    focused=true
 fi
 for package in "$@"; do
     shift
@@ -39,11 +46,19 @@ fi
 # The levels package plays its routes on one goroutine without the race detector.
 levels_pid=
 if "$levels"; then
-    go test -timeout 45m ./internal/tbtd/levels &
+    if "$focused"; then
+        go test -json -timeout "$test_timeout" ./internal/tbtd/levels &
+    else
+        go test -timeout "$test_timeout" ./internal/tbtd/levels &
+    fi
     levels_pid=$!
 fi
 race_status=0
-go test -race -timeout 45m "$@" || race_status=$?
+if "$focused"; then
+    go test -json -race -timeout "$test_timeout" "$@" || race_status=$?
+else
+    go test -race -timeout "$test_timeout" "$@" || race_status=$?
+fi
 if [ -n "$levels_pid" ]; then
     wait "$levels_pid" || exit "$?"
 fi

@@ -84,9 +84,6 @@ func (native *raylibFrames) Draw(ctx context.Context, view session.FrameView, wi
 	rl.BeginDrawing()
 	rl.ClearBackground(rl.Black)
 	viewport, err := native.program.renderer.Draw(ctx, view, width, height, elapsed, access)
-	if native.program.assetMode == content.VerifyDevelopmentProxy {
-		rl.DrawText("DEV PROXY ART", 12, 12, 20, rl.White)
-	}
 	// EndDrawing is the sole event poll. Polling again before Sample would
 	// replace the edge state and consume input before the sampler sees it.
 	rl.EndDrawing()

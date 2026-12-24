@@ -4,6 +4,7 @@
 package render
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -17,9 +18,34 @@ import (
 	"too-broke-to-die/internal/tbtd/desktop/assets"
 )
 
+var _ renderResources = (*nativePictureResources)(nil)
+
+type nativePictureResources struct {
+	fontCache *assets.Cache
+	pictures  map[string]rl.Texture2D
+}
+
+func (resources *nativePictureResources) Font(ctx context.Context, id string) (rl.Font, error) {
+	return resources.fontCache.Font(ctx, id)
+}
+
+func (resources *nativePictureResources) Status(ctx context.Context, id string) (content.AssetStatus, error) {
+	if _, ok := resources.pictures[id]; ok {
+		return content.AssetAccepted, ctx.Err()
+	}
+	return resources.fontCache.Status(ctx, id)
+}
+
+func (resources *nativePictureResources) Texture(ctx context.Context, id string) ([]rl.Texture2D, error) {
+	if texture, ok := resources.pictures[id]; ok {
+		return []rl.Texture2D{texture}, ctx.Err()
+	}
+	return resources.fontCache.Texture(ctx, id)
+}
+
 func TestNativeQuayFirstFrame(t *testing.T) {
 	if os.Getenv("DISPLAY") == "" {
-		t.Skip("DISPLAY unavailable: native first-frame evidence and human visual approval remain unexecuted")
+		t.Skip("DISPLAY unavailable: native texture drawing is unexecuted")
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
@@ -44,7 +70,24 @@ func TestNativeQuayFirstFrame(t *testing.T) {
 		}
 	}()
 	ui := englishInterface(t)
-	renderer, err := New(t.Context(), cache, thread, ui)
+	bindings, scheduled := scheduledPictures(t, ui.levels)
+	background := rl.Color{R: 43, G: 76, B: 98, A: 255}
+	pixels := rl.GenImageColor(97, 59, background)
+	if pixels == nil {
+		t.Fatal("synthetic picture unavailable")
+	}
+	defer rl.UnloadImage(pixels)
+	texture := rl.LoadTextureFromImage(pixels)
+	if texture.ID == 0 {
+		t.Fatal("native texture upload failed")
+	}
+	defer rl.UnloadTexture(texture)
+	pictures := make(map[string]rl.Texture2D, len(scheduled.pictures))
+	for id := range scheduled.pictures {
+		pictures[id] = texture
+	}
+	resources := &nativePictureResources{fontCache: cache, pictures: pictures}
+	renderer, err := newRenderer(t.Context(), resources, nativeGraphics(), thread, ui, WithAssetResolver(bindings))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -73,7 +116,7 @@ func TestNativeQuayFirstFrame(t *testing.T) {
 	if !rl.ExportImage(*image, filepath.Join(t.TempDir(), "lantern-quay.png")) {
 		t.Fatal("could not retain test-owned first frame")
 	}
-	if rl.GetImageColor(*image, 1270, 10) == rl.Black {
-		t.Fatal("proxy backdrop was not drawn")
+	if actual := rl.GetImageColor(*image, 1270, 10); actual != background {
+		t.Fatalf("synthetic backdrop was not drawn to the native framebuffer: %v", actual)
 	}
 }

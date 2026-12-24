@@ -5,8 +5,6 @@ package desktop
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -63,7 +61,6 @@ type Program struct {
 	mixer            audioOutput
 	sound            *audio.Director
 	audioFailed      bool
-	assetMode        content.VerifyMode
 	preferences      session.SettingsStore
 	settingsWork     *session.SettingsInput
 	settingsFailure  session.ErrorCode
@@ -262,10 +259,16 @@ func (raylibWindow) Close(ctx context.Context) (err error) {
 
 func newWithWindow(ctx context.Context, config Config, files filesystemBoundary, window windowBoundary) (_ *Program, err error) {
 	defer mon.Task()(&ctx)(&err)
+	return newWithWindowContent(ctx, config, files, window, loadStartupContent)
+}
+
+func newWithWindowContent(ctx context.Context, config Config, files filesystemBoundary, window windowBoundary, load startupContentLoader) (_ *Program, err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	if window == nil {
 		return nil, errors.New("missing window boundary")
 	}
-	program, err := newWithFilesystem(ctx, config, files)
+	program, err := newWithFilesystemContent(ctx, config, files, load)
 	if err != nil {
 		return nil, err
 	}
@@ -291,13 +294,19 @@ type filesystemBoundary struct {
 
 func newWithFilesystem(ctx context.Context, config Config, files filesystemBoundary) (_ *Program, err error) {
 	defer mon.Task()(&ctx)(&err)
-	if files.open == nil || files.create == nil || files.close == nil {
+	return newWithFilesystemContent(ctx, config, files, loadStartupContent)
+}
+
+func newWithFilesystemContent(ctx context.Context, config Config, files filesystemBoundary, load startupContentLoader) (_ *Program, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if files.open == nil || files.create == nil || files.close == nil || load == nil {
 		return nil, errors.New("missing filesystem boundary")
 	}
 	if err = config.Validate(ctx); err != nil {
 		return nil, err
 	}
-	program := &Program{windowed: config.Windowed, reset: config.ResetSettings, closeRoot: files.close, assetMode: config.AssetMode}
+	program := &Program{windowed: config.Windowed, reset: config.ResetSettings, closeRoot: files.close}
 	defer func() {
 		if err != nil {
 			err = errs.Combine(err, program.Close())
@@ -310,29 +319,12 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 	if program.contentRoot == nil {
 		return nil, errors.New("filesystem returned a nil content root")
 	}
-	filesystem := program.contentRoot.FS()
-	manifest, err := content.GenerateManifest(ctx, filesystem)
-	if errors.Is(err, content.ErrSourceOmitted) {
-		var committedBytes []byte
-		committedBytes, err = fs.ReadFile(filesystem, "content/manifest.json")
-		if err == nil {
-			manifest, err = content.LoadInstalledRuntimeManifest(ctx, filesystem, committedBytes, config.AssetMode)
-		}
-	}
+	startup, err := load(ctx, program.contentRoot.FS(), config.AssetMode)
 	if err != nil {
 		return nil, err
 	}
-	manifestBytes, err := content.ManifestBytes(ctx, manifest)
-	if err != nil {
-		return nil, err
-	}
-	digest := sha256.Sum256(manifestBytes)
-	manifestDigest := hex.EncodeToString(digest[:])
-	definitions, texts, err := loadLevelContent(ctx, filesystem)
-	if err != nil {
-		return nil, err
-	}
-	program.manifest, program.definitions, program.texts = manifest, definitions, texts
+	program.manifest, program.definitions, program.texts = startup.manifest, startup.definitions, startup.texts
+	definitions, texts, manifestDigest := startup.definitions, startup.texts, startup.manifestDigest
 	owner, err := campaign.New(ctx, definitions)
 	if err != nil {
 		return nil, err

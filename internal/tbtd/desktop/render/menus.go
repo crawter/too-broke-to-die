@@ -1476,8 +1476,5 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 		}
 		graphics.text(font, row.text, rl.Vector2{X: row.x, Y: row.y}, row.size, spacing, foreground)
 	}
-	if renderer.resolver == nil || fontStatus == content.AssetProxy {
-		drawProxyLabel(graphics, viewport, font)
-	}
 	return nil
 }

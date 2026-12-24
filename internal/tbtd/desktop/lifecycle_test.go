@@ -5,7 +5,9 @@ package desktop
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -86,11 +88,77 @@ func (window *recordingWindow) Close(ctx context.Context) error {
 	return window.closeErr
 }
 
+type checkoutContentFixture struct {
+	prepared startupContent
+	manifest []byte
+}
+
+// Share the validated checkout fixture across lifecycle tests. Campaign and
+// text expose isolated lookups; each program receives its own mutable manifest.
+var preparedCheckoutContent = sync.OnceValues(func() (checkoutContentFixture, error) {
+	ctx := context.Background()
+	prepared, err := loadStartupContent(ctx, os.DirFS("../../.."), content.VerifyRelease)
+	if err != nil {
+		return checkoutContentFixture{}, err
+	}
+	manifest, err := json.Marshal(prepared.manifest)
+	if err != nil {
+		return checkoutContentFixture{}, err
+	}
+	prepared.manifest = nil
+
+	return checkoutContentFixture{prepared: prepared, manifest: manifest}, nil
+})
+
+func loadCheckoutFixture(ctx context.Context, _ fs.FS, _ content.VerifyMode) (startupContent, error) {
+	if err := ctx.Err(); err != nil {
+		return startupContent{}, err
+	}
+	fixture, err := preparedCheckoutContent()
+	if err != nil {
+		return startupContent{}, err
+	}
+	prepared := fixture.prepared
+	if err = json.Unmarshal(fixture.manifest, &prepared.manifest); err != nil {
+		return startupContent{}, err
+	}
+	return prepared, ctx.Err()
+}
+
 func testNew(ctx context.Context, config Config, window *recordingWindow) (*Program, error) {
-	return newWithWindow(ctx, config, filesystemBoundary{
+	files := filesystemBoundary{
 		open: os.OpenRoot, create: platform.CreateRoot,
 		close: func(root *os.Root) error { return root.Close() },
-	}, window)
+	}
+	checkout, err := filepath.Abs("../../..")
+	if err != nil {
+		return nil, err
+	}
+	if config.ContentDir == checkout && config.AssetMode == content.VerifyRelease {
+		return newWithWindowContent(ctx, config, files, window, loadCheckoutFixture)
+	}
+	return newWithWindow(ctx, config, files, window)
+}
+
+func TestCheckoutContentFixtureKeepsManifestEditsLocal(t *testing.T) {
+	ctx := t.Context()
+	first, err := loadCheckoutFixture(ctx, nil, content.VerifyRelease)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(first.manifest.Records) == 0 || first.manifest.Records[0].ID == "" {
+		t.Fatal("fixture has no manifest record to edit")
+	}
+	first.manifest.Records[0].ID = ""
+
+	second, err := loadCheckoutFixture(ctx, nil, content.VerifyRelease)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(second.manifest.Records) == 0 || second.manifest.Records[0].ID == "" {
+		t.Fatal("changing one fixture's manifest affected another construction")
+	}
 }
 
 func TestInternalShutdownBeforeWriterJoin(t *testing.T) {
@@ -609,11 +677,7 @@ func TestSettingsFramesPreserveRecoveryDisplayAndWaitForSave(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	texts, err := content.LoadEnglish(ctx, program.contentRoot.FS())
-	if err != nil {
-		t.Fatal(err)
-	}
-	program.ui, err = render.NewLevelInterface(ctx, texts, program.definitions, program.sampler, program.values)
+	program.ui, err = render.NewLevelInterface(ctx, program.texts, program.definitions, program.sampler, program.values)
 	if err != nil {
 		t.Fatal(err)
 	}

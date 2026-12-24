@@ -17,7 +17,7 @@ import (
 const (
 	generateCall = "run ./cmd/tbtdcontent generate\n"
 	sourceCalls  = "mod tidy\nlint run ./...\nrun ./cmd/tbtdcontent verify -mode development-proxy\nvet ./...\nbuild ./...\n"
-	focusedTests = "test -race -timeout 45m ./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render"
+	focusedTests = "test -json -race -timeout 16m ./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render"
 )
 
 func TestFastCheck(t *testing.T) {
@@ -243,7 +243,7 @@ case "$*" in
 esac
 printf '%s\n' "$*" >> calls
 case "$*" in
-    'test -race -timeout 45m '*) exit "$RACE_EXIT" ;;
+    'test -json -race -timeout 16m '*) exit "$RACE_EXIT" ;;
     'mod tidy'|'vet ./...'|'build ./...') ;;
     'list ./...')
         printf '%s\n' example.test/cmd/game example.test/internal/tbtd/levels example.test/internal/tbtd/render

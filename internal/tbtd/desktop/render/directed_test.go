@@ -159,7 +159,7 @@ func TestDirectedResolverModesAndConstruction(t *testing.T) {
 			}
 			unknown := resolveArt(test.resolver, "shared", "UNKNOWN")
 			if !unknown.proxy || unknown.id != "" {
-				t.Fatal("unknown key did not use a labelled proxy")
+				t.Fatal("unknown key did not use a code fallback")
 			}
 		})
 	}
@@ -237,7 +237,7 @@ func TestUnboundDirectedCharactersAndPierConstruction(t *testing.T) {
 		}
 
 		if !frame.proxy {
-			t.Fatal("unbound art lost the development label")
+			t.Fatal("unbound art lost its code fallback")
 		}
 		for _, actor := range actors {
 			index := slices.IndexFunc(frame.items, func(item directedItem) bool { return item.key == actor.key })
@@ -916,7 +916,7 @@ func TestQuayFirstFrameRigScaleAndInterface(t *testing.T) {
 	if !frame.proxy || !slices.ContainsFunc(frame.items, func(item directedItem) bool {
 		return item.actor == actorSol && item.bounds.Height == 64 && item.bounds.Width == 28
 	}) {
-		t.Fatal("first frame has no labelled, correctly scaled Sol rig")
+		t.Fatal("first frame has no correctly scaled fallback Sol rig")
 	}
 	if !slices.ContainsFunc(frame.items, func(item directedItem) bool {
 		return item.key == "TXT-LANTERN-QUAY-WORKER" && item.actor == actorAdult && item.bounds.Height == 64

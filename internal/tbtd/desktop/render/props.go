@@ -27,13 +27,13 @@ const (
 // propIdentity describes visible construction, never eligibility or collision.
 func propIdentity(key content.PresentationID, asset string) propKind {
 	switch key {
-	case "TXT-PIER-NINE-GATE", "TXT-PIER-NINE-OLD-GATE", "TXT-PIER-NINE-HISTORICAL-GATE":
+	case "ART-OBJECT-HISTORICAL-GATE-CLOSED", "TXT-PIER-NINE-BOARDED", "TXT-PIER-NINE-GATE", "TXT-PIER-NINE-OLD-GATE", "TXT-PIER-NINE-HISTORICAL-GATE":
 		return propHistoricalGate
-	case "TXT-PIER-NINE-RELEASE", "TXT-PIER-NINE-EMERGENCY-RELEASE":
+	case "TXT-PIER-NINE-RELEASE", "TXT-PIER-NINE-EMERGENCY-RELEASE", "TXT-PIER-NINE-HOUSING":
 		return propEmptyRelease
-	case "TXT-PIER-NINE-GRILLE", "TXT-PIER-NINE-SERVICE-GATE":
+	case "TXT-PIER-NINE-GRILLE", "TXT-PIER-NINE-SERVICE-GATE", "TXT-PIER-NINE-MAINTENANCE":
 		return propGrille
-	case "TXT-CLOSING-SEAL-INTERLOCK":
+	case "TXT-CLOSING-SEAL-INTERLOCK", "TXT-CLOSING-SEAL-HOUSING":
 		return propInterlock
 	case "TXT-COUNTING-HOUSE-GATE-HOOK-RESTING", "ART-OBJECT-ROOK-HOOK-RESTING":
 		return propRestingHook

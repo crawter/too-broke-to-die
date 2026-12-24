@@ -1,0 +1,706 @@
+// Copyright (C) 2026 crawter
+// All rights reserved.
+
+package render
+
+import (
+	"cmp"
+	"context"
+	"math"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+
+	rl "github.com/gen2brain/raylib-go/raylib"
+
+	"too-broke-to-die/internal/tbtd/content"
+	"too-broke-to-die/internal/tbtd/desktop/input"
+	"too-broke-to-die/internal/tbtd/session"
+)
+
+var _ renderResources = (*scheduledResources)(nil)
+
+type scheduledResources struct {
+	worldResources
+	pictures map[string]rl.Texture2D
+}
+
+func (resources *scheduledResources) Status(ctx context.Context, id string) (content.AssetStatus, error) {
+	if id == "FONT-NOTO-REGULAR" {
+		return content.AssetProxy, ctx.Err()
+	}
+	if _, ok := resources.pictures[id]; !ok {
+		return "", content.ErrInvalid.New("%s: not a runtime picture", id)
+	}
+	return content.AssetAccepted, ctx.Err()
+}
+
+func (resources *scheduledResources) Texture(ctx context.Context, id string) ([]rl.Texture2D, error) {
+	picture, ok := resources.pictures[id]
+	if !ok {
+		return nil, content.ErrInvalid.New("%s: not a runtime picture", id)
+	}
+	return []rl.Texture2D{picture}, ctx.Err()
+}
+
+func scheduledPictures(t *testing.T, levels *content.LevelSet) (bindingFixture, *scheduledResources) {
+	t.Helper()
+	body, err := os.ReadFile("../../../../docs/the-last-receipt/asset-schedule.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bindings := bindingFixture{}
+	resources := &scheduledResources{pictures: make(map[string]rl.Texture2D)}
+	var handle uint32
+	for _, line := range strings.Split(string(body), "\n") {
+		columns := strings.Split(line, "|")
+		if len(columns) < 11 || strings.TrimSpace(columns[6]) != "runtime" {
+			continue
+		}
+		id := strings.TrimSpace(columns[1])
+		handle++
+		// Unequal source dimensions deliberately differ from the drawing envelopes.
+		resources.pictures[id] = rl.Texture2D{ID: handle, Width: 113, Height: 79}
+		places := strings.Split(columns[4], ",")
+		for _, doc := range levels.Levels {
+			if !slices.ContainsFunc(places, func(place string) bool {
+				place = strings.TrimSpace(place)
+				return place == "campaign" || place == string(doc.Level.ID)
+			}) {
+				continue
+			}
+			for _, key := range strings.Split(columns[5], ",") {
+				key = strings.TrimSpace(key)
+				if !strings.HasPrefix(key, "ART-UI-") {
+					bindings[bindingLookup{group: string(doc.Level.LoadGroup), key: content.PresentationID(key)}] = resolvedArt{id: id}
+				}
+			}
+		}
+	}
+	return bindings, resources
+}
+
+func sectionPictureView(doc content.LevelDocument, section content.LevelSection) session.FrameViewData {
+	floor := session.WorldRect(section.Geometry.Floor)
+	data := session.FrameViewData{
+		State:        session.StateActive,
+		World:        session.WorldView{Location: doc.Level.ID, Encounter: section.ID, Fraction: 1, Terrain: []session.WorldRect{floor}},
+		Player:       session.PlayerView{Health: 100, Grounded: true, Facing: 1, Limbs: [4]bool{true, true, true, true}},
+		Entities:     []session.EntityView{{ID: "player", Kind: "player", X: 80, Y: floor.Y + floor.Height}},
+		ObjectiveKey: doc.Level.Goal,
+	}
+	for _, rect := range section.Geometry.Solids {
+		data.World.Terrain = append(data.World.Terrain, session.WorldRect(rect))
+	}
+	for _, rect := range section.Geometry.OneWay {
+		data.World.Terrain = append(data.World.Terrain, session.WorldRect(rect))
+	}
+	for _, object := range doc.Level.Objects {
+		if object.Role == content.RoleActor && object.Section == section.ID {
+			data.Entities = append(data.Entities, session.EntityView{ID: string(object.ID), Kind: "actor", X: object.Position.X, Y: object.Position.Y})
+		}
+	}
+	for _, pickup := range section.Pickups {
+		data.World.Markers = append(data.World.Markers, session.WorldMarker{ID: string(pickup.ID), Kind: "pickup", Key: content.StateActive, Bounds: session.WorldRect(pickup.Bounds)})
+	}
+	return data
+}
+
+func TestScheduledPicturesDrawInEveryLevel(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, resources := scheduledPictures(t, ui.levels)
+	expected := map[content.LocationID]string{
+		content.LevelLanternQuay:       "bg-quay-back terrain-quay terrain-dropthrough char-quay-worker item-crate-sealed char-bailiff-core char-hall-clerk item-console-registry item-terminal-seal item-gate-toll prop-counter char-rook-core prop-rook-hook",
+		content.LevelBrassStairs:       "bg-stairs-back terrain-stairs terrain-dropthrough char-rook-core char-bailiff-core item-offering-niche item-switch item-console-registry item-terminal-seal item-rail-cart item-gate-service-pier",
+		content.LevelTallyLoft:         "bg-loft-back terrain-loft char-bailiff-core char-wren-sheet char-ansel-core char-ansel-leg item-tally-chest item-target-marked item-console-registry item-terminal-seal item-switch item-weight-plate item-weight-block item-gate-service-pier",
+		content.LevelPierNine:          "bg-pier-back terrain-pier char-ansel-core item-gate-pier clue-lock-plate-insert prop-emergency-release item-gate-service-pier item-weight-plate item-switch item-console-registry item-terminal-seal",
+		content.LevelCountingHouseGate: "bg-counting-house-gate-back terrain-stairs terrain-hall char-hall-clerk char-rook-core char-wren-sheet char-ansel-core item-relay prop-rook-hook item-pickup-medical item-tally-chest item-gate-service-pier item-weight-block item-weight-plate item-switch item-console-registry item-terminal-seal prop-counter",
+		content.LevelSutureAnnex:       "bg-annex-ward-back terrain-hall char-annex-nurse char-ansel-core char-thessaly-sheet item-pickup-medical prop-counter item-gate-service-pier item-weight-block item-weight-plate item-switch",
+		content.LevelDrownedPumps:      "bg-pumps-back terrain-pier char-quay-worker char-wren-sheet char-ansel-core item-weight-block item-console-registry item-terminal-seal item-gate-service-pier",
+		content.LevelCountingHouseHall: "bg-hall-back terrain-hall terrain-dropthrough char-quay-worker char-hall-clerk char-bailiff-core char-hale-sheet char-rook-core prop-counter",
+		content.LevelVault:             "bg-vault-back terrain-hall char-hall-clerk char-wren-sheet char-ansel-core char-thessaly-sheet item-archive-reader item-target-marked item-tally-chest item-weight-plate item-weight-block item-gate-service-pier item-console-registry item-terminal-seal prop-counter",
+		content.LevelClosingSeal:       "bg-closing-seal-back terrain-hall char-wren-sheet char-ansel-core char-rook-core char-hall-clerk char-hale-sheet item-seal-panel item-interlock-arm item-relay item-gate-service-pier item-pickup-medical item-tally-chest item-terminal-seal prop-counter",
+	}
+	if len(ui.levels.Levels) != len(expected) {
+		t.Fatal("fixture does not contain the ten campaign levels")
+	}
+	campaignSeen := make(map[uint32]bool)
+	for _, doc := range ui.levels.Levels {
+		t.Run(string(doc.Level.ID), func(t *testing.T) {
+			surface := &worldSurface{}
+			seen := make(map[uint32][]rl.Rectangle)
+			drawn := make(map[uint32][]rl.Rectangle)
+			graphics := surface.api()
+			graphics.texture = func(texture rl.Texture2D, source, dest rl.Rectangle, origin rl.Vector2, _ float32, _ rl.Color) {
+				if source.Height <= 0 || source.Width == 0 || dest.Width <= 0 || dest.Height <= 0 || math.Abs(math.Abs(float64(source.Width))/float64(source.Height)-float64(dest.Width)/float64(dest.Height)) > .0001 {
+					t.Errorf("texture %d distorted: source %+v, destination %+v", texture.ID, source, dest)
+				}
+				seen[texture.ID] = append(seen[texture.ID], dest)
+				campaignSeen[texture.ID] = true
+				dest.X -= origin.X
+				dest.Y -= origin.Y
+				drawn[texture.ID] = append(drawn[texture.ID], dest)
+			}
+			renderer, err := newRenderer(t.Context(), resources, graphics, func() uint64 { return 1 }, ui, WithAssetResolver(bindings))
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				if closeErr := renderer.Close(t.Context()); closeErr != nil {
+					t.Error(closeErr)
+				}
+			})
+
+			for _, section := range doc.Level.Sections {
+				data := sectionPictureView(doc, section)
+				data.Entities = append(data.Entities, session.EntityView{ID: "flight", Kind: "projectile", X: 200, Y: 75})
+				for _, x := range []float64{80, 630, 1180} {
+					data.Entities[0].X = x
+					renderer.camera = Camera{}
+					clear(drawn)
+					viewport, drawErr := renderer.Draw(t.Context(), frameView(t, data), 1600, 1000, 0, ui.values.Accessibility)
+					if drawErr != nil {
+						t.Fatalf("%s: %v", section.ID, drawErr)
+					}
+					checkScheduledObjectPlacements(t, doc, section, bindings, resources, drawn, viewport)
+					if section.ID == "seal-counter" {
+						checkClosingFloor(t, resources, drawn, viewport, x)
+					}
+				}
+				for _, object := range doc.Level.Objects {
+					if object.Section != section.ID || (object.Presentation != "TXT-PIER-NINE-ANSEL" && object.Presentation != "TXT-COUNTING-HOUSE-GATE-ANSEL") {
+						continue
+					}
+					data.World.Markers = append(data.World.Markers, session.WorldMarker{Kind: "actor", ID: string(object.ID), Key: content.StateFailed})
+					clear(drawn)
+					viewport, drawErr := renderer.Draw(t.Context(), frameView(t, data), 1600, 1000, 0, ui.values.Accessibility)
+					if drawErr != nil {
+						t.Fatal(drawErr)
+					}
+					anchor := screenPoint(viewport, session.Point(object.Position))
+					if !slices.ContainsFunc(drawn[resources.pictures["char-ansel-down"].ID], func(dest rl.Rectangle) bool {
+						return nearPicturePixel(dest.X+dest.Width/2, anchor.X) && nearPicturePixel(dest.Y+dest.Height, anchor.Y)
+					}) {
+						t.Errorf("%s: scheduled down pose absent at %s", section.ID, object.ID)
+					}
+				}
+			}
+
+			for _, id := range strings.Fields(expected[doc.Level.ID] + " char-sol-core char-sol-arm-tarnished char-sol-leg-tarnished") {
+				if len(seen[resources.pictures[id].ID]) == 0 {
+					t.Errorf("scheduled %s never reached the graphics boundary", id)
+				}
+			}
+			if slices.Contains(surface.texts, "DEV PROXY ART") {
+				t.Fatal("development label drawn over world or HUD")
+			}
+			backdrop := strings.Fields(expected[doc.Level.ID])[0]
+			for _, dest := range seen[resources.pictures[backdrop].ID] {
+				if dest != (rl.Rectangle{Y: 50, Width: 1600, Height: 900}) {
+					t.Errorf("backdrop does not cover the letterboxed viewport: %+v", dest)
+				}
+			}
+		})
+	}
+	missing := make(map[string]bool)
+	for _, picture := range bindings {
+		if !campaignSeen[resources.pictures[picture.id].ID] {
+			missing[picture.id] = true
+		}
+	}
+	if len(missing) != 0 {
+		t.Errorf("scheduled world pictures never drawn: %v", missing)
+	}
+}
+
+func checkScheduledObjectPlacements(t *testing.T, doc content.LevelDocument, section content.LevelSection, bindings bindingFixture, resources *scheduledResources, drawn map[uint32][]rl.Rectangle, viewport input.Viewport) {
+	t.Helper()
+	group := string(doc.Level.LoadGroup)
+	for _, object := range doc.Level.Objects {
+		picture, scheduled := bindings[bindingLookup{group: group, key: object.Presentation}]
+		if object.Section != section.ID || !scheduled {
+			continue
+		}
+		destinations := drawn[resources.pictures[picture.id].ID]
+		if object.Role == content.RolePlate {
+			checkScheduledPlatePlacement(t, section.ID, object, destinations, viewport)
+			continue
+		}
+		x := object.Bounds.X + object.Bounds.Width/2
+		if object.Role == content.RoleActor {
+			x = object.Position.X
+		}
+		center := screenPoint(viewport, session.Point{X: x, Y: object.Bounds.Y})
+		if center.X < float32(viewport.X) || center.X >= float32(viewport.X+viewport.Width) || center.Y < float32(viewport.Y) || center.Y >= float32(viewport.Y+viewport.Height) {
+			continue
+		}
+		if !slices.ContainsFunc(destinations, func(dest rl.Rectangle) bool {
+			return nearPicturePixel(dest.X+dest.Width/2, center.X)
+		}) {
+			t.Errorf("%s: no %s texture at the authored %s anchor X=%g (a fallback does not count)", section.ID, picture.id, object.ID, x)
+		}
+	}
+	floor := section.Geometry.Floor
+	floorKey := content.AssetTerrain
+	if doc.Level.ID == content.LevelSutureAnnex || doc.Level.ID == content.LevelCountingHouseHall || doc.Level.ID == content.LevelVault || doc.Level.ID == content.LevelClosingSeal || section.ID == "gate-offer" {
+		floorKey = "ART-WORLD-HALL-TERRAIN"
+	}
+	for _, surface := range append([]content.Rect{floor}, section.Geometry.OneWay...) {
+		key := floorKey
+		if surface != floor {
+			key = "ART-WORLD-DROPTHROUGH"
+		}
+		picture := bindings[bindingLookup{group: group, key: key}]
+		top := screenPoint(viewport, session.Point{X: surface.X, Y: surface.Y + surface.Height})
+		right := top.X + float32(surface.Width*viewport.Width/1280)
+		if top.X >= float32(viewport.X+viewport.Width) || right <= float32(viewport.X) || top.Y >= float32(viewport.Y+viewport.Height) || top.Y < float32(viewport.Y) {
+			continue
+		}
+		if !slices.ContainsFunc(drawn[resources.pictures[picture.id].ID], func(dest rl.Rectangle) bool {
+			return nearPicturePixel(dest.Y, top.Y) && dest.X < right && dest.X+dest.Width > top.X
+		}) {
+			t.Errorf("%s: no %s texture along the collision top at Y=%g", section.ID, key, surface.Y+surface.Height)
+		}
+	}
+}
+
+func checkScheduledPlatePlacement(t *testing.T, section content.EncounterID, object content.LevelObject, destinations []rl.Rectangle, viewport input.Viewport) {
+	t.Helper()
+	bounds := object.Bounds
+	topLeft := screenPoint(viewport, session.Point{X: bounds.X, Y: bounds.Y + bounds.Height})
+	bottomRight := screenPoint(viewport, session.Point{X: bounds.X + bounds.Width, Y: bounds.Y})
+	left := max(topLeft.X, float32(viewport.X))
+	right := min(bottomRight.X, float32(viewport.X+viewport.Width))
+	if left >= right || bottomRight.Y <= float32(viewport.Y) || topLeft.Y >= float32(viewport.Y+viewport.Height) {
+		return
+	}
+
+	// A cropped tile can cover the plate's center without being centered there.
+	// Check the visible span for gaps and keep the tiles inside the authored strip.
+	tiles := slices.Clone(destinations)
+	slices.SortFunc(tiles, func(a, b rl.Rectangle) int { return cmp.Compare(a.X, b.X) })
+	covered := left
+	for _, tile := range tiles {
+		end := tile.X + tile.Width
+		insideLeft := tile.X >= topLeft.X || nearPicturePixel(tile.X, topLeft.X)
+		insideRight := end <= bottomRight.X || nearPicturePixel(end, bottomRight.X)
+		if !insideLeft || !insideRight || !nearPicturePixel(tile.Y, topLeft.Y) || !nearPicturePixel(tile.Y+tile.Height, bottomRight.Y) {
+			continue
+		}
+		if tile.X > covered && !nearPicturePixel(tile.X, covered) {
+			break
+		}
+		covered = max(covered, end)
+		if covered >= right || nearPicturePixel(covered, right) {
+			return
+		}
+	}
+	t.Errorf("%s: scheduled texture tiles cover [%g, %g] of visible %s plate span [%g, %g]", section, left, covered, object.ID, left, right)
+}
+
+func checkClosingFloor(t *testing.T, resources *scheduledResources, drawn map[uint32][]rl.Rectangle, viewport input.Viewport, solX float64) {
+	t.Helper()
+	for _, subject := range []struct {
+		picture string
+		x       float64
+		legs    bool
+	}{
+		{picture: "item-terminal-seal", x: 260},
+		{picture: "char-sol-leg-tarnished", x: solX, legs: true},
+		{picture: "prop-counter", x: 312},
+		{picture: "char-hall-clerk", x: 360},
+		{picture: "char-hale-sheet", x: 450},
+		{picture: "char-wren-sheet", x: 580},
+		{picture: "char-ansel-leg", x: 690, legs: true},
+		{picture: "char-rook-leg-pale", x: 800, legs: true},
+	} {
+		anchor := screenPoint(viewport, session.Point{X: subject.x})
+		maxGap := float32(.01)
+		if subject.legs {
+			maxGap = 12
+		}
+		if !slices.ContainsFunc(drawn[resources.pictures[subject.picture].ID], func(dest rl.Rectangle) bool {
+			return math.Abs(float64(dest.X+dest.Width/2-anchor.X)) <= float64(maxGap) && nearPicturePixel(dest.Y+dest.Height, anchor.Y)
+		}) {
+			t.Errorf("%s does not stand on the filing floor at X=%g", subject.picture, subject.x)
+		}
+	}
+}
+
+func nearPicturePixel(a, b float32) bool {
+	return math.Abs(float64(a-b)) < .01
+}
+
+func TestStairStoneCanUseItsScheduledAlias(t *testing.T) {
+	ui := englishInterface(t)
+	data := session.FrameViewData{World: session.WorldView{Location: content.LevelBrassStairs, Encounter: "stairs-writ", Terrain: []session.WorldRect{{Y: -20, Width: 800, Height: 20}}}}
+	bindings := bindingFixture{
+		{group: "level-brass-stairs", key: content.AssetTerrain}: {id: "stone-proxy", proxy: true},
+		{group: "level-brass-stairs", key: "ART-WORLD-STAIRS"}:   {id: "stair-stone"},
+	}
+
+	frame, err := directedPlan(t.Context(), data, ui.levels, bindings)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !slices.ContainsFunc(frame.items, func(item directedItem) bool {
+		return item.layer == layerTerrain && item.art.id == "stair-stone" && !item.art.proxy && item.bounds == data.World.Terrain[0]
+	}) {
+		t.Fatal("accepted stair stone was masked by the generic terrain proxy")
+	}
+}
+
+func TestPictureGeometryAnchorsAndCropsWithoutStretching(t *testing.T) {
+	viewport := Camera{X: 640, Y: 360}.Viewport(1280, 720)
+	texture := rl.Texture2D{ID: 7, Width: 120, Height: 60}
+	for _, test := range []struct {
+		name        string
+		fit         pictureFit
+		bounds      session.WorldRect
+		view        input.Viewport
+		last        rl.Rectangle
+		sourceWidth float32
+		count       int
+		mirror      bool
+	}{
+		{name: "body turns at the same anchor", fit: pictureContain, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: viewport, last: rl.Rectangle{X: 30, Y: 596, Width: 48, Height: 24}, sourceWidth: -120, count: 1, mirror: true},
+		{name: "bottom anchored", fit: pictureContain, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: viewport, last: rl.Rectangle{X: 30, Y: 596, Width: 48, Height: 24}, sourceWidth: 120, count: 1},
+		{name: "letterboxed joint", fit: pictureSocket, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: Camera{X: 640, Y: 360}.Viewport(1600, 1000), last: rl.Rectangle{X: 37.5, Y: 737.5, Width: 60, Height: 30}, sourceWidth: 120, count: 1},
+		{name: "terrain edge and cropped last tile", fit: pictureTilesAcross, bounds: session.WorldRect{X: 30, Y: 100, Width: 105, Height: 20}, view: viewport, last: rl.Rectangle{X: 110, Y: 600, Width: 25, Height: 20}, sourceWidth: 75, count: 3},
+		{name: "subpixel tiles cover the thin strip", fit: pictureTilesAcross, bounds: session.WorldRect{X: 30, Y: 100, Width: 120, Height: .25}, view: viewport, last: rl.Rectangle{X: 30, Y: 619.75, Width: 120, Height: .25}, sourceWidth: 120, count: 1},
+		{name: "tall barrier and cropped last tile", fit: pictureTilesUp, bounds: session.WorldRect{X: 30, Y: 100, Width: 40, Height: 45}, view: viewport, last: rl.Rectangle{X: 30, Y: 615, Width: 40, Height: 5}, sourceWidth: 120, count: 3},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var dest, source rl.Rectangle
+			count := 0
+			graphics := graphicsAPI{texture: func(_ rl.Texture2D, src, dst rl.Rectangle, _ rl.Vector2, _ float32, _ rl.Color) {
+				count++
+				dest, source = dst, src
+			}}
+
+			drawWorldPicture(graphics, test.view, texture, directedItem{layer: layerInteractive, fit: test.fit, bounds: test.bounds, mirror: test.mirror})
+
+			if count != test.count || dest != test.last || source.Width != test.sourceWidth || math.Abs(math.Abs(float64(source.Width/source.Height))-float64(dest.Width/dest.Height)) > .0001 {
+				t.Fatalf("draws=%d source=%+v destination=%+v", count, source, dest)
+			}
+		})
+	}
+}
+
+func TestScheduledPropStatesAndLoosePictures(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, _ := scheduledPictures(t, ui.levels)
+	bounds := session.WorldRect{X: 200, Y: 10, Width: 24, Height: 110}
+	for _, test := range []struct {
+		key   content.PresentationID
+		group string
+		role  content.ObjectRole
+		prop  propKind
+		state content.StateKey
+		id    string
+		y     float64
+		angle float32
+	}{
+		{key: "TXT-PIER-NINE-BOARDED", group: "level-pier-nine", role: content.RoleGate, prop: propHistoricalGate, state: content.StateSaved, id: "item-gate-pier", y: 10},
+		{key: "TXT-PIER-NINE-MAINTENANCE", group: "level-pier-nine", role: content.RoleGate, prop: propGrille, state: content.StatePending, id: "item-gate-service-pier", y: 10},
+		{key: "TXT-PIER-NINE-MAINTENANCE", group: "level-pier-nine", role: content.RoleGate, prop: propGrille, state: content.StateExposed, id: "item-gate-service-pier", y: 120},
+		{key: "TXT-LANTERN-QUAY-TOLL", group: "level-lantern-quay", role: content.RoleGate, state: content.StateSaved, id: "item-gate-toll", y: 120},
+		{key: "TXT-PIER-NINE-WEIGHT-PLATE", group: "level-pier-nine", role: content.RolePlate, state: content.StateActive, id: "item-weight-plate", y: 7},
+		{key: "TXT-BRASS-STAIRS-SWITCH", group: "level-brass-stairs", role: content.RoleSwitch, state: content.StateActive, id: "item-switch", y: 10, angle: -9},
+		{key: "TXT-VAULT-TARGET", group: "level-vault", role: content.RoleCamera, state: content.StateActive, id: "item-target-marked", y: 10, angle: -9},
+	} {
+		t.Run(string(test.key)+"/"+string(test.state), func(t *testing.T) {
+			item := directedItem{key: test.key, role: test.role, art: resolvedArt{proxy: true}, prop: test.prop, state: test.state, bounds: bounds}
+
+			got := appendPropPictures(nil, bindings, test.group, item)
+
+			if len(got) != 1 || got[0].art.proxy || got[0].art.id != test.id || got[0].bounds.Y != test.y || got[0].angle != test.angle {
+				t.Fatalf("wrong placed prop: %+v", got)
+			}
+		})
+	}
+	data := session.FrameViewData{World: session.WorldView{Location: content.LevelBrassStairs, Encounter: "stairs-work", Tick: 7, Fraction: 1}, Entities: []session.EntityView{
+		{Kind: "limb", Variant: "LIM-LA", State: string(session.LimbSeated), X: 410, Y: 118},
+		{Kind: "limb", Variant: "LIM-RL", State: string(session.LimbInFlight), X: 390, Y: 130},
+		{Kind: "projectile", X: 380, Y: 140},
+	}}
+
+	frame, err := directedPlan(t.Context(), data, ui.levels, bindings)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{"char-sol-arm-tarnished", "char-sol-leg-tarnished", "item-tally-projectile"}
+	var loose []directedItem
+	for _, item := range frame.items {
+		if item.layer == layerLoose {
+			loose = append(loose, item)
+		}
+	}
+	if len(loose) != len(want) {
+		t.Fatalf("loose pictures: %+v", loose)
+	}
+	for i, id := range want {
+		if loose[i].art.proxy || loose[i].art.id != id {
+			t.Errorf("wanted %s: %+v", id, loose[i])
+		}
+	}
+	if loose[0].angle != 0 || loose[0].bounds.Y != 118 || loose[1].angle != 84 {
+		t.Fatal("seated and flying grafts lost their distinct poses")
+	}
+}
+
+func TestLoftBlockPictureUsesScheduledSizeAtLivePosition(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, resources := scheduledPictures(t, ui.levels)
+	var block rl.Rectangle
+	graphics := (&worldSurface{}).api()
+	graphics.texture = func(texture rl.Texture2D, _, dest rl.Rectangle, _ rl.Vector2, _ float32, _ rl.Color) {
+		if texture.ID == resources.pictures["item-weight-block"].ID {
+			block = dest
+		}
+	}
+	renderer, err := newRenderer(t.Context(), resources, graphics, func() uint64 { return 1 }, ui, WithAssetResolver(bindings))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := renderer.Close(t.Context()); err != nil {
+			t.Error(err)
+		}
+	})
+	data := session.FrameViewData{
+		State:    session.StateActive,
+		World:    session.WorldView{Location: content.LevelTallyLoft, Encounter: "loft-cellar", Fraction: 1, Markers: []session.WorldMarker{{ID: "loft-cellar-block:object", Kind: "object", Key: content.StateActive, Bounds: session.WorldRect{X: 680, Y: 8, Width: 40, Height: 24}}}},
+		Player:   session.PlayerView{Grounded: true},
+		Entities: []session.EntityView{{ID: "player", Kind: "player", X: 640}},
+	}
+
+	viewport, err := renderer.Draw(t.Context(), frameView(t, data), 1280, 720, 0, ui.values.Accessibility)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	anchor := screenPoint(viewport, session.Point{X: 700, Y: 8})
+	if !nearPicturePixel(block.X+block.Width/2, anchor.X) || !nearPicturePixel(block.Y+block.Height, anchor.Y) || !nearPicturePixel(block.Width, 40) || !nearPicturePixel(block.Height, 40*79.0/113) {
+		t.Fatalf("scheduled block did not fit its 90×90 envelope above the live contact: %+v", block)
+	}
+}
+
+func TestFittedSolJointsAndCarriedGraftStayAttached(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, resources := scheduledPictures(t, ui.levels)
+	for _, facing := range []int{-1, 1} {
+		t.Run(map[int]string{-1: "left", 1: "right"}[facing], func(t *testing.T) {
+			var arms, legs []rl.Rectangle
+			var torso, resting rl.Rectangle
+			graphics := (&worldSurface{}).api()
+			graphics.texture = func(texture rl.Texture2D, _, dest rl.Rectangle, _ rl.Vector2, angle float32, _ rl.Color) {
+				switch texture.ID {
+				case resources.pictures["char-sol-arm-tarnished"].ID:
+					if angle == 90 {
+						resting = dest
+						return
+					}
+					arms = append(arms, dest)
+				case resources.pictures["char-sol-leg-tarnished"].ID:
+					legs = append(legs, dest)
+				case resources.pictures["char-sol-core"].ID:
+					torso = dest
+				}
+			}
+			renderer, err := newRenderer(t.Context(), resources, graphics, func() uint64 { return 1 }, ui, WithAssetResolver(bindings))
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				if err := renderer.Close(t.Context()); err != nil {
+					t.Error(err)
+				}
+			})
+			data := sectionPictureView(ui.levels.Levels[0], ui.levels.Levels[0].Level.Sections[0])
+			data.Player.Facing, data.Player.Limbs = facing, [4]bool{false, true, true, true}
+			data.Entities = append(data.Entities,
+				session.EntityView{ID: "held-arm", Kind: "limb", Variant: "LIM-LA", State: string(session.LimbCarried), X: 80, Y: 32},
+				session.EntityView{ID: "resting-arm", Kind: "limb", Variant: "LIM-RA", State: string(session.LimbResting), X: 240},
+			)
+
+			viewport, err := renderer.Draw(t.Context(), frameView(t, data), 1280, 720, 0, ui.values.Accessibility)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if len(legs) != 2 || len(arms) != 2 || torso.Width <= 0 {
+				t.Fatalf("expected two legs, one attached arm and one carried graft, got %d legs, %d arms and torso %+v", len(legs), len(arms), torso)
+			}
+			feet := screenPoint(viewport, session.Point{X: 80})
+			for _, leg := range legs {
+				if !nearPicturePixel(leg.Y+leg.Height, feet.Y) || leg.Y > torso.Y+torso.Height {
+					t.Errorf("leg does not join the torso from the ground: leg %+v torso %+v", leg, torso)
+				}
+			}
+			ground := screenPoint(viewport, session.Point{X: 240})
+			if resting.Width <= 0 || !nearPicturePixel(resting.X, ground.X) || !nearPicturePixel(resting.Y+resting.Width/2, ground.Y) {
+				t.Errorf("resting graft did not lie on the ground after fitting and rotation: %+v", resting)
+			}
+			arm, carried := arms[0], arms[1]
+			shoulderX := arm.X + arm.Width/2
+			if arm.Y <= torso.Y || arm.Y >= torso.Y+torso.Height || shoulderX <= torso.X || shoulderX >= torso.X+torso.Width {
+				t.Errorf("arm socket misses the fitted torso: arm %+v torso %+v", arm, torso)
+			}
+			if shoulderX <= feet.X || !nearPicturePixel(carried.X+carried.Width/2, shoulderX) || !nearPicturePixel(carried.Y+carried.Height/2, arm.Y+.85*arm.Height) {
+				t.Errorf("graft did not follow the remaining hand: facing %d, arm %+v graft %+v", facing, arm, carried)
+			}
+		})
+	}
+}
+
+func TestInterlockKeepsHousingAndArmAtTheSameHinge(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, _ := scheduledPictures(t, ui.levels)
+	for _, test := range []struct {
+		state, attack content.StateKey
+		wantAngle     float32
+	}{
+		{state: content.StateProtected, attack: content.StateActive, wantAngle: -32},
+		{state: content.StateExposed, wantAngle: -5},
+		{state: content.StatePending, wantAngle: -5},
+		{state: content.StateDefeated, wantAngle: -70},
+	} {
+		t.Run(string(test.state), func(t *testing.T) {
+			item := directedItem{prop: propInterlock, key: "TXT-CLOSING-SEAL-HOUSING", art: resolvedArt{proxy: true}, state: test.state, attackPose: test.attack, attackKey: "TXT-CLOSING-SEAL-SWEEP", bounds: session.WorldRect{X: 860, Width: 40, Height: 80}}
+
+			parts := appendPropPictures(nil, bindings, "level-closing-seal", item)
+
+			if len(parts) != 2 || parts[0].actor != "" || parts[1].actor != "" || parts[0].art.proxy || parts[1].art.proxy || parts[0].art.id != "item-interlock-arm" || parts[1].art.id != "item-seal-panel" {
+				t.Fatalf("wrong interlock composition: %+v", parts)
+			}
+			if parts[0].angle != test.wantAngle || parts[0].bounds.X+parts[0].bounds.Width != 880 || parts[1].bounds.X+parts[1].bounds.Width/2 != 880 {
+				t.Fatalf("unstable hinge: %+v", parts)
+			}
+		})
+	}
+}
+
+func TestScheduledPoseChangesKeepTheSameRig(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, _ := scheduledPictures(t, ui.levels)
+	player := directedItem{actor: actorSol, facing: 1, mask: [4]bool{true, false, true, true}, art: resolvedArt{proxy: true}}
+	standing := appendRigPictures(nil, bindings, "level-lantern-quay", player, 0, false)
+	player.pose = "AN-PLAYER-THROW"
+	ansel := directedItem{actor: actorAnsel, state: content.StateFailed, art: resolvedArt{proxy: true}, bounds: session.WorldRect{X: 100, Y: 7, Width: 20, Height: 60}}
+
+	throwing := appendRigPictures(nil, bindings, "level-lantern-quay", player, 0, false)
+	down := appendRigPictures(nil, bindings, "level-pier-nine", ansel, 0, false)
+	wren := appendRigPictures(nil, bindings, "level-tally-loft", directedItem{actor: actorWren, facing: 1, art: resolvedArt{proxy: true}}, 0, false)
+
+	if len(wren) != 1 || wren[0].art.proxy || wren[0].art.id != "char-wren-sheet" || wren[0].mirror {
+		t.Fatal("Wren must retain her single fixed pose and never mirror her pinned sleeve")
+	}
+	if len(standing) != 4 || len(throwing) != 4 || standing[3].art.id != throwing[3].art.id || standing[3].angle != 0 || throwing[3].angle != -65 || standing[3].bounds != throwing[3].bounds {
+		t.Fatal("throw must rotate the fitted arm around the same socket without adding a second arm")
+	}
+	if len(down) != 1 || down[0].art.proxy || down[0].art.id != "char-ansel-down" || down[0].bounds.Y != 7 || down[0].bounds.Width <= down[0].bounds.Height {
+		t.Fatal("Ansel's lying export must replace, not cover, his standing rig")
+	}
+}
+
+func TestRookWeightTelegraphKeepsTheWeightInHerFreeHand(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, resources := scheduledPictures(t, ui.levels)
+	view := Camera{X: 640, Y: 360}.Viewport(1280, 720)
+	for _, test := range []struct {
+		name   string
+		facing int
+		angle  float32
+	}{
+		{name: "left", facing: -1, angle: -100},
+		{name: "right", facing: 1, angle: 100},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			rook := directedItem{
+				layer: layerActor, actor: actorRook, facing: test.facing, mask: [4]bool{true, true, true, true},
+				art: resolvedArt{proxy: true}, bounds: session.WorldRect{X: 86, Width: 28},
+				attackPose: content.StateTelegraph, attackKey: "TXT-COUNTING-HOUSE-GATE-WEIGHT-WARNING",
+			}
+			var arm, weight rl.Rectangle
+			var weightCount int
+			graphics := graphicsAPI{texture: func(texture rl.Texture2D, _, dest rl.Rectangle, _ rl.Vector2, angle float32, _ rl.Color) {
+				switch texture.ID {
+				case resources.pictures["char-rook-arm"].ID:
+					if angle == test.angle {
+						arm = dest
+					}
+				case resources.pictures["item-tally-projectile"].ID:
+					weight, weightCount = dest, weightCount+1
+				}
+			}}
+
+			parts := appendRigPictures(nil, bindings, "level-counting-house-gate", rook, 0, false)
+			fitPictureRigs(t.Context(), parts, resources.pictures)
+			for _, part := range parts {
+				if !part.art.proxy {
+					drawWorldPicture(graphics, view, resources.pictures[part.art.id], part)
+				}
+			}
+
+			if arm.Height <= 0 || arm.X >= 100 || weightCount != 1 {
+				t.Fatalf("expected a raised left arm holding one weight, got arm %+v and %d weights", arm, weightCount)
+			}
+			angle := float64(test.angle) * math.Pi / 180
+			handX := arm.X - float32(math.Sin(angle))*arm.Height*.85
+			handY := arm.Y + float32(math.Cos(angle))*arm.Height*.85
+			if !nearPicturePixel(weight.X+weight.Width/2, handX) || !nearPicturePixel(weight.Y+weight.Height/2, handY) {
+				t.Errorf("weight %+v is not centered on the rotated hand at (%g, %g)", weight, handX, handY)
+			}
+		})
+	}
+}
+
+func TestAcceptedRigsRespectAllSocketMasksAndFacing(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, resources := scheduledPictures(t, ui.levels)
+	for _, test := range []struct {
+		actor actorKind
+		ids   [4]string
+	}{
+		{actor: actorSol, ids: [4]string{"char-sol-arm-tarnished", "char-sol-arm-tarnished", "char-sol-leg-tarnished", "char-sol-leg-tarnished"}},
+		{actor: actorRook, ids: [4]string{"char-rook-arm", "char-rook-arm", "char-rook-leg-pale", "char-rook-leg-dark"}},
+		{actor: actorGuard, ids: [4]string{"char-bailiff-arm", "char-bailiff-arm", "char-bailiff-leg", "char-bailiff-leg"}},
+	} {
+		for mask := range 16 {
+			item := directedItem{actor: test.actor, art: resolvedArt{proxy: true}, bounds: session.WorldRect{X: 86, Width: 28}, bright: [4]bool{true, false, false, false}}
+			for i := range item.mask {
+				item.mask[i] = mask&(1<<i) != 0
+			}
+
+			for _, facing := range []int{-1, 1} {
+				item.facing = facing
+				parts := appendRigPictures(nil, bindings, "level-lantern-quay", item, 0, false)
+				fitPictureRigs(t.Context(), parts, resources.pictures)
+
+				for i, id := range test.ids {
+					count := 0
+					for _, part := range parts {
+						center := part.bounds.X + part.bounds.Width/2
+						if part.art.id != id || (center > 100) != (i%2 == 1) {
+							continue
+						}
+						count++
+						if part.art.proxy || part.mirror != (facing < 0) {
+							t.Errorf("%s: picture lost or facing not applied", id)
+						}
+						if test.actor == actorSol && (part.tint.R == 255) != (i == 0) {
+							t.Errorf("%s: tint did not follow the regrown socket", id)
+						}
+					}
+					if count > 1 || (count == 1) != item.mask[i] {
+						t.Errorf("%s: socket %d mask %04b drew %d times", test.actor, i, mask, count)
+					}
+				}
+			}
+		}
+	}
+}

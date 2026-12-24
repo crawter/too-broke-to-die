@@ -135,7 +135,7 @@ flowchart LR
     M --> B["AssetBindings<br/>key → asset per load group<br/>level-&lt;id&gt; or shared"]
     B --> RN["render.directedPlan"]
     RN -->|accepted| TX["texture stretched into the<br/>item's world bounds"]
-    RN -->|proxy or unbound| PX["code-drawn proxy rig/prop<br/>+ DEV PROXY ART label"]
+    RN -->|proxy or unbound| PX["code-drawn fallback rig/prop"]
 ```
 
 An image becomes accepted only through a delivery in `provenance.json`: an RGBA
