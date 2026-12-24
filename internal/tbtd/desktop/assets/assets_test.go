@@ -1053,19 +1053,30 @@ func TestCampaignInventoryLoadsOnlyRuntimeGroups(t *testing.T) {
 			graphicsResource := record.Kind == "visual" || record.Kind == "font"
 			wantLoaded := graphicsResource && record.Status.Runtime() && (record.LoadGroup == "shared" || record.LoadGroup == "level-"+string(level))
 			if wantLoaded {
-				if err != nil || status != content.AssetProxy {
-					t.Errorf("proxy %s not loaded in %s: %s, %v", record.ID, level, status, err)
+				if err != nil || status != record.Status {
+					t.Errorf("%s %s not loaded in %s: %s, %v", record.Status, record.ID, level, status, err)
 				}
-				if _, err := cache.Texture(t.Context(), record.ID); err == nil {
-					t.Errorf("proxy %s fabricated texture media", record.ID)
+				if record.Kind == "visual" {
+					_, textureErr := cache.Texture(t.Context(), record.ID)
+					if (textureErr == nil) != (record.Status == content.AssetAccepted) {
+						t.Errorf("%s visual %s has unexpected texture availability: %v", record.Status, record.ID, textureErr)
+					}
+				} else if _, fontErr := cache.Font(t.Context(), record.ID); fontErr != nil {
+					t.Errorf("font %s is unavailable in %s: %v", record.ID, level, fontErr)
 				}
 			} else if err == nil {
 				t.Errorf("reference or other level's asset %s was loaded in %s", record.ID, level)
 			}
 		}
 	}
-	if len(native.loads) != 0 || native.fontLoads != 0 {
-		t.Fatal("proxy inventory opened native media")
+	hasAcceptedVisual := slices.ContainsFunc(manifest.Records, func(record content.ManifestRecord) bool {
+		return record.Kind == "visual" && record.Status == content.AssetAccepted
+	})
+	hasAcceptedFont := slices.ContainsFunc(manifest.Records, func(record content.ManifestRecord) bool {
+		return record.Kind == "font" && record.Status == content.AssetAccepted
+	})
+	if (len(native.loads) != 0) != hasAcceptedVisual || (native.fontLoads != 0) != hasAcceptedFont {
+		t.Fatal("native media acquisition did not match accepted graphics delivery")
 	}
 }
 

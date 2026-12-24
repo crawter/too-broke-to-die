@@ -330,26 +330,27 @@ func TestDirectedContactsUseTheirSimulationTicks(t *testing.T) {
 	}
 }
 
-func TestDirectedAmbienceFollowsLevelGroups(t *testing.T) {
-	for _, test := range []struct {
-		level content.LocationID
-		want  string
-	}{
-		{level: content.LevelLanternQuay, want: "amb-quay"},
-		{level: content.LevelVault, want: "amb-interior"},
-		{level: content.LevelDrownedPumps, want: "amb-pumps"},
-	} {
-		t.Run(string(test.level), func(t *testing.T) {
-			director := directedAudio(t)
-			data := directionData(test.level)
+func TestDirectedLevelEntryAndTransitionsAreQuiet(t *testing.T) {
+	director := directedAudio(t)
+	levels := content.CanonicalRegistry(t.Context()).Levels
+	if len(levels) != 10 {
+		t.Fatalf("want ten campaign levels, got %d", len(levels))
+	}
+	for i, level := range levels {
+		t.Run(string(level.ID), func(t *testing.T) {
+			data := directionData(level.ID)
+			data.World.Generation = uint64(i + 1)
+			for _, state := range []session.AppState{session.StateActive, session.StateScene, session.StatePause, session.StateActive} {
+				data.State = state
 
-			cues, captions, err := director.Advance(t.Context(), directionView(t, data), 0, true)
-			if err != nil {
-				t.Fatal(err)
-			}
+				cues, captions, err := director.Advance(t.Context(), directionView(t, data), time.Second/60, true)
+				if err != nil {
+					t.Fatal(err)
+				}
 
-			if !slices.Equal(cueIDs(cues), []string{test.want, "music-bed"}) || len(captions) != 2 {
-				t.Fatalf("level acoustic binding: %v %v", cueIDs(cues), captions)
+				if cues == nil || len(cues) != 0 || len(captions) != 0 {
+					t.Fatalf("idle %s frame selected audio or captions: %v %v", state, cueIDs(cues), captions)
+				}
 			}
 		})
 	}
@@ -453,13 +454,13 @@ func TestDirectedSavedFeedbackRequiresAcknowledgment(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	cues, _, err := director.Advance(t.Context(), acknowledged, 0, true)
+	cues, captions, err := director.Advance(t.Context(), acknowledged, 0, true)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if !slices.Contains(cueIDs(cues), "sfx-service-saved") {
-		t.Fatalf("acknowledged feedback missing: %v", cueIDs(cues))
+	if !slices.Contains(cueIDs(cues), "sfx-service-saved") || !slices.ContainsFunc(captions, func(caption session.TextView) bool { return caption.ID == "CAP-UI-SAVED" }) {
+		t.Fatalf("acknowledged feedback missing: %v %v", cueIDs(cues), captions)
 	}
 	for _, cue := range cues {
 		if eventAsset(cue) == "sfx-service-saved" && (!cue.Durable || cue.Revision != 1 || cue.Operation.Sequence != 1) {

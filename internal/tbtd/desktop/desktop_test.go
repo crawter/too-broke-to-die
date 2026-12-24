@@ -146,6 +146,15 @@ func TestFrameLoopKeepsSoundCaptionsWhenMuted(t *testing.T) {
 	}
 	// The same device-independent path remains usable with no mixer at all.
 	data := session.FrameViewData{State: session.StateActive, World: session.WorldView{Location: content.LevelLanternQuay, Generation: 900, Tick: 1}}
+	previous, err := session.NewFrameView(t.Context(), data, campaign.Snapshot{}, "campaign", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = program.sound.Advance(t.Context(), previous, 0, true); err != nil {
+		t.Fatal(err)
+	}
+	data.World.Tick++
+	data.Events = []session.SemanticEvent{{Kind: string(content.SoundImpact), Tick: data.World.Tick, Entity: "player"}}
 	view, err := session.NewFrameView(t.Context(), data, campaign.Snapshot{}, "campaign", 0)
 	if err != nil {
 		t.Fatal(err)
@@ -164,7 +173,7 @@ func TestFrameLoopKeepsSoundCaptionsWhenMuted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Contains(screen.Captions, "Water and quay machinery.") {
+	if !slices.Contains(screen.Captions, "Tally weight strikes") {
 		t.Fatalf("muted captions did not reach runtime UI: %v", screen.Captions)
 	}
 	rows, err := program.ui.ActiveLayout(t.Context(), screen, nil, nil, device.Measure)
@@ -190,17 +199,17 @@ func TestSoundCaptionsVisibleInMutedScenesAndErrors(t *testing.T) {
 	}
 
 	for _, test := range []struct {
-		name  string
-		state session.AppState
-		scene session.SceneView
-		text  session.TextView
-		prime bool
-		want  string
+		name     string
+		state    session.AppState
+		scene    session.SceneView
+		text     session.TextView
+		failSave bool
+		want     string
 	}{
-		{name: "opening caption", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-strap-caption", Kind: content.UnitCaption, Paused: true}, text: session.TextView{ID: "CAP-LANTERN-QUAY-STRAP", Kind: content.UnitCaption, Perceiver: "CHR-SOL"}, want: "Water and quay machinery."},
-		{name: "dialogue", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-worker-offer", Kind: content.UnitDialogue, Paused: true}, text: session.TextView{ID: "DLG-LANTERN-QUAY-WORKER-01", Kind: content.UnitDialogue, Speaker: "CHR-WORKER"}, want: "Water and quay machinery."},
-		{name: "document", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-remove-tutorial", Kind: content.UnitDocument, Paused: true}, text: session.TextView{ID: "TUT-LANTERN-QUAY-REMOVE", Kind: content.UnitDocument}, want: "Water and quay machinery."},
-		{name: "failed save", state: session.StateError, prime: true, want: "Save failed"},
+		{name: "opening caption", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-strap-caption", Kind: content.UnitCaption, Paused: true}, text: session.TextView{ID: "CAP-LANTERN-QUAY-STRAP", Kind: content.UnitCaption, Perceiver: "CHR-SOL"}, want: "Tally weight strikes"},
+		{name: "dialogue", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-worker-offer", Kind: content.UnitDialogue, Paused: true}, text: session.TextView{ID: "DLG-LANTERN-QUAY-WORKER-01", Kind: content.UnitDialogue, Speaker: "CHR-WORKER"}, want: "Tally weight strikes"},
+		{name: "document", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-remove-tutorial", Kind: content.UnitDocument, Paused: true}, text: session.TextView{ID: "TUT-LANTERN-QUAY-REMOVE", Kind: content.UnitDocument}, want: "Tally weight strikes"},
+		{name: "failed save", state: session.StateError, failSave: true, want: "Save failed"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			for _, size := range []int{100, 125, 150} {
@@ -216,16 +225,19 @@ func TestSoundCaptionsVisibleInMutedScenesAndErrors(t *testing.T) {
 						t.Fatal(err)
 					}
 					data := session.FrameViewData{State: session.StateActive, World: session.WorldView{Location: content.LevelLanternQuay, Generation: 1, Tick: 1}}
-					if test.prime {
-						previous, viewErr := session.NewFrameView(t.Context(), data, committed, "campaign", 0)
-						if viewErr != nil {
-							t.Fatal(viewErr)
-						}
-						if _, _, err = director.Advance(t.Context(), previous, 0, true); err != nil {
-							t.Fatal(err)
-						}
+					previous, err := session.NewFrameView(t.Context(), data, committed, "campaign", 0)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if _, _, err = director.Advance(t.Context(), previous, 0, true); err != nil {
+						t.Fatal(err)
+					}
+					data.World.Tick++
+					if test.failSave {
 						data.Save, data.Error = session.SaveError, session.StorageFull
 						data.Choices = []session.RecoveryChoice{session.RetrySave, session.ReloadSaved, session.ExitUnsaved}
+					} else {
+						data.Events = []session.SemanticEvent{{Kind: string(content.SoundImpact), Tick: data.World.Tick, Entity: "player"}}
 					}
 					data.State, data.Scene = test.state, test.scene
 					if test.text.ID != "" {

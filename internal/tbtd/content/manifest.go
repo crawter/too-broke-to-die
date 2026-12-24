@@ -1030,9 +1030,9 @@ func VerifyManifest(ctx context.Context, filesystem fs.FS, committedBytes []byte
 }
 
 // ValidateManifest checks references, metadata and, in release mode, final
-// delivery and rights evidence. Only LoadInstalledManifest's results treat visual
-// canvases as provenance; all other manifests are compared with fresh source
-// generation. Validation does not certify artistic or legal quality.
+// delivery and rights evidence. Installed manifests treat visual canvases as
+// provenance; all other manifests are compared with fresh source generation.
+// Validation does not certify artistic or legal quality.
 // filesystem must confine symlinks to its root, as os.Root.FS does.
 func ValidateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest, mode VerifyMode) (err error) {
 	defer mon.Task()(&ctx)(&err)
@@ -1054,6 +1054,11 @@ func ValidateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 
 func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest, strict bool, canonical *Manifest) (err error) {
 	defer mon.Task()(&ctx)(&err)
+	return validateDelivery(ctx, filesystem, manifest, strict, canonical, nil)
+}
+
+func validateDelivery(ctx context.Context, filesystem fs.FS, manifest *Manifest, strict bool, canonical *Manifest, absentAudio map[string]bool) (err error) {
+	defer mon.Task()(&ctx)(&err)
 	if filesystem == nil || manifest == nil || manifest.SchemaVersion != ManifestSchemaVersion || manifest.ContentVersion != ProductContentVersion {
 		return ErrInvalid.New("invalid manifest header")
 	}
@@ -1066,8 +1071,9 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 		if record.Status.Runtime() {
 			runtimeRecords++
 		}
-		if err = record.ValidateStatus(mode); err != nil {
-			return err
+		statusErr := record.ValidateStatus(mode)
+		if statusErr != nil && (!absentAudio[record.ID] || !errors.Is(statusErr, ErrFinalMediaMissing)) {
+			return statusErr
 		}
 	}
 	if strict && runtimeRecords == 0 {
@@ -1171,7 +1177,11 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			if readErr != nil {
 				return readErr
 			}
-			if (actual == nil) != (record.File == nil) || (actual != nil && *actual != *record.File) {
+			if absentAudio[record.ID] {
+				if actual != nil || (manifest.installed && !validFileMetadata(record.File, record.ExportPath)) {
+					return ErrInvalid.New("%s: inconsistent absent audio metadata", record.ID)
+				}
+			} else if (actual == nil) != (record.File == nil) || (actual != nil && *actual != *record.File) {
 				return ErrInvalid.New("%s: inconsistent file metadata", record.ID)
 			}
 		}
@@ -1200,17 +1210,18 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 		}
 		if record.Audio != nil {
 			a := record.Audio
+			strictAudio := strict && (!absentAudio[record.ID] || record.Status != AssetProxy)
 			if !allText(a.EventOwner, a.Direction, a.RuntimeFormat, a.SourceFormat, a.Channels, a.TargetLoudness, a.Transition, a.Tail) || a.SampleRate != 48000 || a.Variations < 1 || a.Takes < 0 || a.DurationSeconds < 0 || (a.LoopStartSample == nil) != (a.LoopEndSample == nil) || (a.LoopStartSample != nil && (*a.LoopStartSample < 0 || *a.LoopEndSample <= *a.LoopStartSample)) {
 				return ErrInvalid.New("%s: invalid audio metadata", record.ID)
 			}
-			if strict && (record.Kind == "ambience" || record.Kind == "music") && a.LoopStartSample == nil {
+			if strictAudio && (record.Kind == "ambience" || record.Kind == "music") && a.LoopStartSample == nil {
 				return ErrInvalid.New("%s: unresolved loop boundaries", record.ID)
 			}
-			if strict && len(record.AdditionalExports)+1 < max(a.Variations, a.Takes) {
+			if strictAudio && len(record.AdditionalExports)+1 < max(a.Variations, a.Takes) {
 				return ErrInvalid.New("%s: missing required variations or takes", record.ID)
 			}
 			var samples int64
-			if record.File != nil && (record.Kind == "music" || record.Kind == "ambience") {
+			if record.File != nil && !absentAudio[record.ID] && (record.Kind == "music" || record.Kind == "ambience") {
 				if synthesizedRecord(record) {
 					// The production handoff was fully decoded by soundRecord.
 					samples = int64(a.DurationSeconds) * int64(a.SampleRate)
@@ -1223,7 +1234,7 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 				if a.LoopEndSample != nil && *a.LoopEndSample > samples {
 					return ErrInvalid.New("%s: loop exceeds delivered samples", record.ID)
 				}
-				if strict && a.DurationSeconds > 0 {
+				if strictAudio && a.DurationSeconds > 0 {
 					want := int64(a.DurationSeconds) * int64(a.SampleRate)
 					if samples != want {
 						return ErrInvalid.New("%s: delivered cue duration differs from %d samples", record.ID, want)
@@ -1237,20 +1248,21 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 				if !allText(marker.Name) || marker.Sample < 0 || (!marker.Resolved && marker.Sample != 0) || (marker.Resolved && samples > 0 && marker.Sample >= samples) {
 					return ErrInvalid.New("%s: invalid transition marker %s", record.ID, marker.Name)
 				}
-				if strict && !marker.Resolved {
+				if strictAudio && !marker.Resolved {
 					return ErrInvalid.New("%s: unresolved transition marker %s", record.ID, marker.Name)
 				}
 			}
 		}
+		missingCue := absentAudio[record.ID] && record.Status == AssetProxy
 		if !picture || record.Provenance != nil {
-			if err = validateProvenance(ctx, filesystem, record.Provenance, strict && !picture); err != nil {
+			if err = validateProvenance(ctx, filesystem, record.Provenance, strict && !picture && !missingCue); err != nil {
 				return fmt.Errorf("%s: %w", record.ID, err)
 			}
 		}
 		if strict && record.Kind == "font" && !hasLicenseNotice(record.Provenance) {
 			return ErrInvalid.New("%s: missing required font license notice", record.ID)
 		}
-		if strict && (!record.Final || record.File == nil || (!picture && missingSource)) {
+		if strict && !missingCue && (!record.Final || (record.File == nil && !absentAudio[record.ID]) || (!picture && missingSource)) {
 			return fmt.Errorf("%s: %w", record.ID, ErrFinalMediaMissing)
 		}
 		if record.SourceFile != nil && !omittedCanvas && !synthesizedRecord(record) {
@@ -1258,7 +1270,7 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 				return fmt.Errorf("%s source: %w", record.ID, err)
 			}
 		}
-		if record.File != nil {
+		if record.File != nil && !absentAudio[record.ID] {
 			if err = validateMediaHeader(ctx, filesystem, record.ExportPath, record.Kind, false); err != nil {
 				return fmt.Errorf("%s export: %w", record.ID, err)
 			}

@@ -12,7 +12,11 @@ Manifest schema 2 retains Final exactly when Status is accepted. A proxy has no 
 
 The content version comes from `ProductContentVersion`. Campaign identities remain an empty schema field, not an assembly of gameplay IDs or source-code fingerprints. Neither level/boss authoring nor English catalogue documents are manifest inputs; their own loaders validate them. Visual load groups derive from registered level bindings: exactly one level selects its `level-<id>` group; zero or multiple levels select shared.
 
-Only `tbtdcontent generate` writes the manifest. `tbtdcontent verify` regenerates in memory, compares exact bytes and validates without writing; release is the default, and development-proxy requires explicit selection. The runtime hashes generated in-memory manifest bytes rather than trusting the committed artifact. See [verification](../verification.md) for the command and evidence contracts.
+Only `tbtdcontent generate` writes the manifest. `tbtdcontent verify` regenerates in memory, compares exact bytes and validates without writing; release is the default, and development-proxy requires explicit selection. The desktop hashes generated manifest bytes when source canvases are available and validates canonical committed bytes for an installation without them. See [verification](../verification.md) for the command and evidence contracts.
+
+## Desktop playback
+
+Default release-mode playback treats an absent cue export as silence. It still validates present audio and requires accepted pictures and fonts. Missing cue audio does not disable captions or other delivered effects. The game does not select the synthesized music and ambience beds during play. This playback policy applies to generated and installed manifests; release verification and packaging still require complete audio delivery.
 
 ## Picture preparation
 

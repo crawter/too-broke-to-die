@@ -31,45 +31,17 @@ const (
 func registerSoundDelivery(ctx context.Context, filesystem fs.FS, manifest *Manifest) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	if _, err = fs.Stat(filesystem, "content/data/audio/bindings.json"); errors.Is(err, fs.ErrNotExist) {
+	records, err := loadSoundRecords(ctx, filesystem)
+	if err != nil {
+		return err
+	}
+	if records == nil {
 		if slices.ContainsFunc(manifest.Records, func(record ManifestRecord) bool { return record.ID == "char-sol-core" }) {
 			return ErrInvalid.New("campaign sound bindings are required")
 		}
 		return nil
-	} else if err != nil {
-		return err
 	}
-	bindings, err := LoadSoundBindings(ctx, filesystem)
-	if err != nil {
-		return err
-	}
-	var production audiogen.AudioProvenance
-	data, err := fs.ReadFile(filesystem, audioParameters)
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return err
-	}
-	if err == nil {
-		if err = json.Unmarshal(data, &production); err != nil {
-			return ErrInvalid.Wrap(err)
-		}
-		if production.Generator != "receipt-synthesis-v1" || production.Source != "original mathematical synthesis; no recordings" || production.Encoder != "FFmpeg libvorbis; quality 5; 48000 Hz mono" {
-			return ErrInvalid.New("unknown audio production handoff")
-		}
-		seen := make(map[string]bool)
-		for _, export := range production.Exports {
-			if seen[export.Recipe.ID] || !slices.ContainsFunc(audiogen.Recipes(), func(recipe audiogen.Recipe) bool { return reflect.DeepEqual(recipe, export.Recipe) }) {
-				return ErrInvalid.New("unknown or duplicate production recipe %s", export.Recipe.ID)
-			}
-			seen[export.Recipe.ID] = true
-		}
-	}
-	for _, cue := range bindings.Cues {
-		record, recordErr := soundRecord(ctx, filesystem, cue, production)
-		if recordErr != nil {
-			return recordErr
-		}
-		manifest.Records = append(manifest.Records, record)
-	}
+	manifest.Records = append(manifest.Records, records...)
 	if err = registerFontDelivery(ctx, filesystem, manifest); err != nil {
 		return err
 	}
@@ -82,6 +54,50 @@ func registerSoundDelivery(ctx context.Context, filesystem fs.FS, manifest *Mani
 	}
 	manifest.MusicPolicy = "Optional instrumental bed; silent during dialogue and Sol's subjective knock. No voiceover."
 	return nil
+}
+
+func loadSoundRecords(ctx context.Context, filesystem fs.FS) (_ []ManifestRecord, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if _, err = fs.Stat(filesystem, "content/data/audio/bindings.json"); errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	bindings, err := LoadSoundBindings(ctx, filesystem)
+	if err != nil {
+		return nil, err
+	}
+	var production audiogen.AudioProvenance
+	data, err := fs.ReadFile(filesystem, audioParameters)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	if err == nil {
+		if err = json.Unmarshal(data, &production); err != nil {
+			return nil, ErrInvalid.Wrap(err)
+		}
+		if production.Generator != "receipt-synthesis-v1" || production.Source != "original mathematical synthesis; no recordings" || production.Encoder != "FFmpeg libvorbis; quality 5; 48000 Hz mono" {
+			return nil, ErrInvalid.New("unknown audio production handoff")
+		}
+		seen := make(map[string]bool)
+		for _, export := range production.Exports {
+			if seen[export.Recipe.ID] || !slices.ContainsFunc(audiogen.Recipes(), func(recipe audiogen.Recipe) bool { return reflect.DeepEqual(recipe, export.Recipe) }) {
+				return nil, ErrInvalid.New("unknown or duplicate production recipe %s", export.Recipe.ID)
+			}
+			seen[export.Recipe.ID] = true
+		}
+	}
+	records := make([]ManifestRecord, 0, len(bindings.Cues))
+	for _, cue := range bindings.Cues {
+		record, recordErr := soundRecord(ctx, filesystem, cue, production)
+		if recordErr != nil {
+			return nil, recordErr
+		}
+		records = append(records, record)
+	}
+
+	return records, nil
 }
 
 func soundRecord(ctx context.Context, filesystem fs.FS, cue SoundCue, production audiogen.AudioProvenance) (_ ManifestRecord, err error) {

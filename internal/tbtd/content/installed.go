@@ -25,6 +25,36 @@ func LoadInstalledManifest(ctx context.Context, filesystem fs.FS, committedBytes
 	if filesystem == nil {
 		return nil, ErrInvalid.New("missing installed filesystem")
 	}
+	manifest, err := decodeInstalledManifest(ctx, committedBytes)
+	if err != nil {
+		return nil, err
+	}
+	if err = ValidateManifest(ctx, filesystem, manifest, mode); err != nil {
+		return nil, err
+	}
+
+	return manifest, nil
+}
+
+// LoadInstalledRuntimeManifest loads canonical installed content for play,
+// with the same silence policy as ValidateRuntimeManifest.
+func LoadInstalledRuntimeManifest(ctx context.Context, filesystem fs.FS, committedBytes []byte, mode VerifyMode) (_ *Manifest, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	manifest, err := decodeInstalledManifest(ctx, committedBytes)
+	if err != nil {
+		return nil, err
+	}
+	if _, err = ValidateRuntimeManifest(ctx, filesystem, manifest, mode); err != nil {
+		return nil, err
+	}
+
+	return manifest, nil
+}
+
+func decodeInstalledManifest(ctx context.Context, committedBytes []byte) (_ *Manifest, err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	var manifest Manifest
 	if err = decodeDocument(ctx, committedBytes, "installed manifest", &manifest, allowJSONNil); err != nil {
 		return nil, err
@@ -40,24 +70,23 @@ func LoadInstalledManifest(ctx context.Context, filesystem fs.FS, committedBytes
 		return nil, ErrInvalid.New("incompatible installed content version")
 	}
 	manifest.installed = true
-	if err = ValidateManifest(ctx, filesystem, &manifest, mode); err != nil {
-		return nil, err
-	}
-
 	return &manifest, nil
 }
 
 func validateSourceMetadata(record ManifestRecord) error {
-	file := record.SourceFile
-	if !safeContentPath(record.SourcePath) || file == nil || file.Path != record.SourcePath || file.Size <= 0 {
+	if !validFileMetadata(record.SourceFile, record.SourcePath) {
 		return ErrInvalid.New("%s: invalid visual source provenance", record.ID)
 	}
-	if len(file.SHA256) != hex.EncodedLen(sha256.Size) || file.SHA256 != strings.ToLower(file.SHA256) {
-		return ErrInvalid.New("%s: invalid visual source digest", record.ID)
-	}
-	if _, err := hex.DecodeString(file.SHA256); err != nil {
-		return ErrInvalid.Wrap(err)
-	}
-
 	return nil
+}
+
+func validFileMetadata(file *FileMetadata, path string) bool {
+	if !safeContentPath(path) || file == nil || file.Path != path || file.Size <= 0 {
+		return false
+	}
+	if len(file.SHA256) != hex.EncodedLen(sha256.Size) || file.SHA256 != strings.ToLower(file.SHA256) {
+		return false
+	}
+	_, err := hex.DecodeString(file.SHA256)
+	return err == nil
 }

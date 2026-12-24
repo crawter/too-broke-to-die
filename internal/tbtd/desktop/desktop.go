@@ -316,7 +316,7 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 		var committedBytes []byte
 		committedBytes, err = fs.ReadFile(filesystem, "content/manifest.json")
 		if err == nil {
-			manifest, err = content.LoadInstalledManifest(ctx, filesystem, committedBytes, config.AssetMode)
+			manifest, err = content.LoadInstalledRuntimeManifest(ctx, filesystem, committedBytes, config.AssetMode)
 		}
 	}
 	if err != nil {
