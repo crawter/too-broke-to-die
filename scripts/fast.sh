@@ -1,6 +1,6 @@
 #!/bin/sh
-# Compile-level check of a change: format, manifest, build, lint. Runs no tests.
-# HexForge runs it after every pass of a writer and commits what it changes.
+# Format the checkout, prepare pinned fonts, and run the source and startup checks.
+# HexForge runs this after each change and retains the generated files.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -13,5 +13,5 @@ if [ -f content/fonts/FETCH ] && [ ! -f content/fonts/provenance.json ]; then
 	go run ./cmd/tbtdaudio fonts
 fi
 go run ./cmd/tbtdcontent generate
-go build ./...
-exec golangci-lint run ./...
+bash scripts/check-changes.sh
+exec sh scripts/start.sh

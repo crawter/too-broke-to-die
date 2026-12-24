@@ -12,11 +12,11 @@ The supplied prior-attempt handoff reports a passing lane fast check for the sou
 
 The committed release work includes platform-support documentation, packaging evidence selection and fixtures, discoverable `release_verify_test.go` coverage in content, levels and packaging, and the explicit maintenance entrypoint with its isolated orchestration tests. Independent full-suite test commands retain uncached JSON events so later evidence can identify skipped procedures rather than infer execution from an aggregate pass. This continuation edits only `docs/release.md`, `docs/qualification.md` and `docs/verification.md` to record the verification handoff. Existing code and tests, the generated manifest, dependencies, mechanics and media are preserved. File/Git reads identify the starting revision, not a clean-tree attestation; retain the actual final revision, status/diff and complete source artifact with any execution results.
 
-## Verification pending handoff
+## Source checks and release evidence
 
-The person explicitly directed preserving the current changes and finishing with verification pending when command execution is unavailable, rather than retrying, hand-editing the generated manifest or inventing results. The person will regenerate the manifest and run the remaining checks separately. No command execution is requested as a prerequisite to finishing this continuation, and no release-readiness claim is made.
+The configured fast check prepares the pinned fonts, regenerates and verifies the manifest in development-proxy mode, and runs focused package tests and the startup smoke check. The post-merge full check runs the complete source suite. See [Verification and evidence](verification.md) for package selection, prerequisites and artifact ownership.
 
-Manifest generation, inventory validation, both read-only verification modes and byte comparisons, the original source checks, qualification and development-proxy packaging remain pending that separate execution. The supplied last-attempt review reports a passing lane fast check, but provides no exact command output or skip inventory here; this remains attributed evidence only. It does not establish the pending release procedures. Native/human approval, final-media delivery and representative performance remain separate outstanding requirements even after those commands run. The README's opening and platform-support text were inspected and already present The Last Receipt and the Linux x86-64 release boundary; no front-page change is needed.
+The start smoke check is distinct from native visual approval. Release-mode verification, independent byte comparisons, qualification and packaging require their own execution records. A source-check result does not establish those procedures, final-media delivery or representative performance.
 
 [G0 baseline](g0-baseline.md) remains the baseline record, with its deviations intact:
 

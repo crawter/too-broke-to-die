@@ -24,19 +24,25 @@ After an interrupted attempt, retry `generate` normally. An abandoned `.manifest
 
 The content contract is `VerifyMode`, `VerifyDevelopmentProxy`, `VerifyRelease`, `ValidateManifest(ctx, fs, manifest, mode)` and `VerifyManifest(ctx, fs, committedBytes, mode)`. Unknown and empty modes are invalid. Development-proxy initially applies the inherited non-strict checks: unresolved production deliveries/rights may remain, but authored references, declared file metadata and delivered technical formats must be valid. Release applies the inherited strict checks, requiring final media, source handoffs, rights, notices and resolved technical metadata. Neither mode certifies artistic quality, listening review, human glyph/readability approval or legal conclusions. Generation and byte encoding retain their existing interfaces.
 
-`scripts/check.sh` calls `verify -mode development-proxy`, never `generate`. `scripts/full.sh` generates the manifest and then runs `scripts/check.sh`. `scripts/check.sh` tests each package once: `internal/tbtd/levels`, which runs on one goroutine, without the race detector and every other package with it. Its other source checks do not turn that explicit development verification into release qualification. Run release verification explicitly when qualifying or packaging; downstream packaging and qualification scripts default to release. A release failure is recorded as a failure, never relabeled a development pass.
+`scripts/check.sh` calls `verify -mode development-proxy`, never `generate`. `scripts/full.sh` generates the manifest and then runs `scripts/check.sh`. With no package arguments, `scripts/check.sh` runs two test groups concurrently after read-only verification and the other source checks: `internal/tbtd/levels` without the race detector, and every other package with it. It waits for both groups and fails if either fails. These source checks are not release qualification; downstream packaging and qualification scripts default to release.
 
 ## Generated-artifact ownership
 
-For this handoff, the person will regenerate the combined manifest and run the
-remaining checks separately. The current implementation and tests are retained;
-command execution is unavailable to this writer and is not being retried.
-`content/manifest.json` is left untouched, not manually reconstructed. Generation,
-read-only verification and byte comparisons remain pending, with no fabricated
-exit codes or results. The procedures below are available for that separate run,
-not evidence that it occurred. Release readiness remains unestablished.
+The configured `sh scripts/fast.sh` formats Go sources, acquires pinned Noto Sans
+when `content/fonts/FETCH` is present and font provenance is absent, then generates
+the manifest. It retains the font files, licence notice, provenance and manifest in
+the checkout. The fast check needs the source-check prerequisites above, Bash and
+Git for package selection, network access for a fresh font fetch, and Xvfb and
+software OpenGL for `sh scripts/start.sh` in development-proxy mode.
 
-Upstream lint-fix's generation and independent match check were not executed by this writer; its handoff reported only the fast-check result. That omission remains a baseline deviation. For the combined release candidate there is one final manifest owner: release verification, after all reconciled inputs are final. Level authors and ordinary fast-check tests do not regenerate the checkout artifact. Its empty inventory is still stale until explicit generation executes. Read-only verification must report that, not repair it.
+The measured full-suite fast run was killed at the **30m0s** gate limit before the
+source suite returned a verdict or the smoke check started. The fast check therefore
+runs a focused suite before the smoke check. It selects packages afresh from staged,
+unstaged and untracked Go changes and always tests `./cmd/tbtdcontent`,
+`./internal/tbtd/content`, `./docs/the-last-receipt` and `./internal/tbtd/desktop/render`,
+including for art-only changes. Selected packages keep the full check's race-detector
+settings. The post-merge `sh scripts/full.sh` runs the complete source suite against a
+regenerated manifest; package selection does not apply to it.
 
 `go test` does not require a fresh repository manifest and must never refresh it as a side effect. Content tests snapshot inputs independently of `content/manifest.json`; command tests write only in `t.TempDir()`. Complete synthetic final-media fixtures prove release success and failures independently of stale bytes; they do not ship or claim production media. Source startup derives its content digest from generated in-memory bytes. An installation missing an editable visual canvas may use only the canonical, validated `LoadInstalledManifest` result after the omitted-source error; that result retains the source provenance and exact packaged bytes for its digest. This is not a general fallback for malformed or missing runtime inputs.
 
@@ -65,8 +71,8 @@ the qualification runner and development-proxy packaging each receive separate
 records. The independent full-suite commands are `go test -json -count=1 ./...`
 and `go test -race -json -count=1 ./...`: they disable successful-result caching
 and retain individual pass, fail and skip events in `tests.log` and `race.log`.
-The original `scripts/check.sh` remains a separate, unchanged command; its plain
-summary cannot identify all skipped procedures. Independent commands continue
+The `scripts/check.sh` run remains a separate record; its plain summary cannot
+identify all skipped procedures. Independent commands continue
 after a failure, and any failed or
 unavailable command makes the overall exit nonzero. Qualification's own full
 source check can still stop early; the independent original-check records show

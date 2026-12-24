@@ -115,12 +115,9 @@ and production histories outside the runtime archive. Non-image synthesis
 parameters and font provenance required for offline verification ship. Synthetic
 archive-to-installed-loader tests establish this contract, not final-media approval.
 
-The manual font handoff offered by the person is only:
-
-```sh
-go run ./cmd/tbtdaudio fonts
-go run ./cmd/tbtdaudio verify-fonts
-```
+The configured fast check acquires pinned Noto Sans through `content/fonts/FETCH`
+before generating the manifest. It retains the bundle for dependent checks.
+`go run ./cmd/tbtdaudio verify-fonts` is the standalone offline bundle check.
 
 Cue audio production is a separate outstanding production operation with **no
 assigned executor**:
@@ -135,9 +132,8 @@ checkout. Once the real bundle exists, accepted Noto Sans regular/bold files,
 the unmodified `content/fonts/OFL.txt` notice and provenance ship together.
 Noto's upstream usage and OFL guidance is
 `https://notofonts.github.io/noto-docs/website/use/`. No substitute font is final.
-Re-run explicit manifest generation and read-only verification after delivery.
-Generated-image production and integration, real audio and font delivery remain
-outstanding; nothing in proxy packaging completes them.
+The fast check registers the acquired fonts in the manifest. Proxy packaging
+alone does not qualify generated images or audio for release.
 
 ## Profiles, recovery and offline checks
 

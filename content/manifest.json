@@ -168,22 +168,58 @@
       ],
       "load_group": "shared",
       "format": "ttf",
-      "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "source_path": "content/fonts/NotoSans-Bold.ttf",
+      "source_file": {
+        "path": "content/fonts/NotoSans-Bold.ttf",
+        "size": 575740,
+        "sha256": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a"
+      },
+      "export_path": "content/fonts/NotoSans-Bold.ttf",
+      "file": {
+        "path": "content/fonts/NotoSans-Bold.ttf",
+        "size": 575740,
+        "sha256": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a"
+      },
+      "additional_exports": [
+        "content/fonts/OFL.txt",
+        "content/fonts/provenance.json"
+      ],
+      "additional_files": [
+        {
+          "path": "content/fonts/OFL.txt",
+          "size": 4377,
+          "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+        },
+        {
+          "path": "content/fonts/provenance.json",
+          "size": 1186,
+          "sha256": "bbc9098c561eeb42a89013f0bf26f7e8875c8146ddfb7260c8dbfeb7659fbaf0"
+        }
+      ],
+      "status": "accepted",
+      "final": true,
       "provenance": {
-        "authorship": "",
-        "source_material": "",
-        "license": "",
-        "permission": "",
-        "performer_consent": "",
-        "attribution": "",
-        "evidence": [],
-        "notices": null,
-        "notice_files": null,
-        "review": "",
-        "review_status": ""
+        "authorship": "Noto Sans contributors",
+        "source_material": "Pinned Noto Sans primary distribution; https://notofonts.github.io/noto-docs/website/use/",
+        "license": "OFL-1.1",
+        "permission": "SIL Open Font License 1.1",
+        "performer_consent": "Not applicable: typeface",
+        "attribution": "Noto Sans contributors; see OFL.txt",
+        "evidence": [
+          "content/fonts/provenance.json"
+        ],
+        "notices": [
+          "content/fonts/OFL.txt"
+        ],
+        "notice_files": [
+          {
+            "path": "content/fonts/OFL.txt",
+            "size": 4377,
+            "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+          }
+        ],
+        "review": "Pinned files, notice, provenance and both font decoders verified offline.",
+        "review_status": "reviewed"
       },
       "font": {
         "family": "Noto Sans",
@@ -206,22 +242,58 @@
       ],
       "load_group": "shared",
       "format": "ttf",
-      "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "source_path": "content/fonts/NotoSans-Regular.ttf",
+      "source_file": {
+        "path": "content/fonts/NotoSans-Regular.ttf",
+        "size": 569208,
+        "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+      },
+      "export_path": "content/fonts/NotoSans-Regular.ttf",
+      "file": {
+        "path": "content/fonts/NotoSans-Regular.ttf",
+        "size": 569208,
+        "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+      },
+      "additional_exports": [
+        "content/fonts/OFL.txt",
+        "content/fonts/provenance.json"
+      ],
+      "additional_files": [
+        {
+          "path": "content/fonts/OFL.txt",
+          "size": 4377,
+          "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+        },
+        {
+          "path": "content/fonts/provenance.json",
+          "size": 1186,
+          "sha256": "bbc9098c561eeb42a89013f0bf26f7e8875c8146ddfb7260c8dbfeb7659fbaf0"
+        }
+      ],
+      "status": "accepted",
+      "final": true,
       "provenance": {
-        "authorship": "",
-        "source_material": "",
-        "license": "",
-        "permission": "",
-        "performer_consent": "",
-        "attribution": "",
-        "evidence": [],
-        "notices": null,
-        "notice_files": null,
-        "review": "",
-        "review_status": ""
+        "authorship": "Noto Sans contributors",
+        "source_material": "Pinned Noto Sans primary distribution; https://notofonts.github.io/noto-docs/website/use/",
+        "license": "OFL-1.1",
+        "permission": "SIL Open Font License 1.1",
+        "performer_consent": "Not applicable: typeface",
+        "attribution": "Noto Sans contributors; see OFL.txt",
+        "evidence": [
+          "content/fonts/provenance.json"
+        ],
+        "notices": [
+          "content/fonts/OFL.txt"
+        ],
+        "notice_files": [
+          {
+            "path": "content/fonts/OFL.txt",
+            "size": 4377,
+            "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+          }
+        ],
+        "review": "Pinned files, notice, provenance and both font decoders verified offline.",
+        "review_status": "reviewed"
       },
       "font": {
         "family": "Noto Sans",

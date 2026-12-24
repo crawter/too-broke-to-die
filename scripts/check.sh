@@ -15,9 +15,37 @@ go run ./cmd/tbtdcontent verify -mode development-proxy
 printf '%s\n' 'Manifest verified read-only; final media and rights acceptance are not implied.'
 go vet ./...
 go build ./...
-# Each package is tested once, under the race detector where it has something to
-# look for. levels plays its routes on one goroutine, and under the detector that
-# outlasts any sensible limit.
-go test -timeout 45m ./internal/tbtd/levels
-go list ./... | grep -v '/internal/tbtd/levels$' | xargs go test -race -timeout 45m
+# Manifest verification finishes before either test group starts. Both groups
+# read the checkout; tests that generate files use isolated fixtures.
+levels=false
+if [ "$#" -eq 0 ]; then
+    levels=true
+    packages=$(go list ./...)
+    set -f
+    set -- $packages
+fi
+for package in "$@"; do
+    shift
+    case "$package" in
+        */internal/tbtd/levels) levels=true ;;
+        *) set -- "$@" "$package" ;;
+    esac
+done
+if [ "$#" -eq 0 ]; then
+    printf '%s\n' 'No packages found for race tests.' >&2
+    exit 1
+fi
+
+# The levels package plays its routes on one goroutine without the race detector.
+levels_pid=
+if "$levels"; then
+    go test -timeout 45m ./internal/tbtd/levels &
+    levels_pid=$!
+fi
+race_status=0
+go test -race -timeout 45m "$@" || race_status=$?
+if [ -n "$levels_pid" ]; then
+    wait "$levels_pid" || exit "$?"
+fi
+[ "$race_status" -eq 0 ] || exit "$race_status"
 printf '%s\n' 'Display-free Linux source checks, including race tests, passed; final media and manual qualification are not implied.'

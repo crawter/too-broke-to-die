@@ -103,4 +103,4 @@ go run ./cmd/tbtdcontent verify -mode development-proxy
 `verify` is read-only; its default mode is `release`, which also requires accepted
 visual assets, fonts and dependency notices. Generating a manifest is not listening
 approval or evidence that audio production or native playback ran. No audio executor
-has been assigned. The manual font offer does not assign audio production to the person.
+has been assigned. Automatic font acquisition does not produce audio.

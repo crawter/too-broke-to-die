@@ -1,7 +1,6 @@
 #!/bin/sh
-# Full check of a finished task: manifest, format, lint, build and every test.
-# HexForge runs it once the branches of a task are merged. Each branch brought its
-# own manifest, so it is generated again first.
+# Regenerate the manifest, then check formatting, lint, build and every test.
+# Run after branches merge; the fast check runs a focused suite.
 set -eu
 
 cd "$(dirname "$0")/.."

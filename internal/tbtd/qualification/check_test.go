@@ -1,0 +1,276 @@
+// Copyright (C) 2026 crawter
+// All rights reserved.
+
+package qualification
+
+import (
+	"errors"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+const (
+	generateCall = "run ./cmd/tbtdcontent generate\n"
+	sourceCalls  = "mod tidy\nlint run ./...\nrun ./cmd/tbtdcontent verify -mode development-proxy\nvet ./...\nbuild ./...\n"
+	focusedTests = "test -race -timeout 45m ./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render"
+)
+
+func TestFastCheck(t *testing.T) {
+	for _, test := range []struct {
+		name         string
+		marker       bool
+		bundle       bool
+		goChanges    bool
+		fontExit     int
+		raceExit     int
+		smokeExit    int
+		wantExit     int
+		wantCalls    string
+		wantManifest string
+	}{
+		{
+			name: "art-only change keeps picture checks and fetches fonts before generation", marker: true,
+			wantCalls: "run ./cmd/tbtdaudio fonts\n" + generateCall + sourceCalls + focusedTests + "\nstart\n", wantManifest: "font\n",
+		},
+		{
+			name:      "no marker leaves fonts absent",
+			wantCalls: generateCall + sourceCalls + focusedTests + "\nstart\n", wantManifest: "proxy\n",
+		},
+		{
+			name: "staged unstaged and untracked Go changes qualify without refetching fonts", marker: true, bundle: true, goChanges: true,
+			wantCalls: generateCall + "list -f {{.Dir}} ./...\n" + sourceCalls + focusedTests + " ./reverted ./staged ./unstaged ./untracked\nstart\n", wantManifest: "font\n",
+		},
+		{
+			name: "failed acquisition stops before generation", marker: true, fontExit: 17, wantExit: 17,
+			wantCalls: "run ./cmd/tbtdaudio fonts\n",
+		},
+		{
+			name: "focused test failure fails the fast check", raceExit: 29, wantExit: 29,
+			wantCalls: generateCall + sourceCalls + focusedTests + "\n", wantManifest: "proxy\n",
+		},
+		{
+			name: "smoke failure fails the fast check", smokeExit: 31, wantExit: 31,
+			wantCalls: generateCall + sourceCalls + focusedTests + "\nstart\n", wantManifest: "proxy\n",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root, tools := checkFixture(t)
+			prepareCheckChanges(t, root, test.goChanges)
+			fontDir := filepath.Join(root, "content", "fonts")
+			if test.marker {
+				marker := readReleaseFixture(t, filepath.Join("..", "..", "..", "content", "fonts", "FETCH"))
+				if len(marker) != 0 {
+					t.Fatal("the committed font fetch marker must be empty")
+				}
+				writeReleaseFixture(t, filepath.Join(fontDir, "FETCH"), marker, 0600)
+			}
+			if test.bundle {
+				for _, name := range checkFontFiles() {
+					writeReleaseFixture(t, filepath.Join(fontDir, name), []byte("installed\n"), 0600)
+				}
+			}
+			command := checkCommand(t, root, tools, "fast.sh", 0, test.raceExit)
+			command.Env = append(command.Env, "FONT_EXIT="+strconv.Itoa(test.fontExit), "SMOKE_EXIT="+strconv.Itoa(test.smokeExit))
+
+			output, err := command.CombinedOutput()
+			requireCheckExit(t, output, err, test.wantExit)
+
+			if got := string(readReleaseFixture(t, filepath.Join(root, "calls"))); got != "mod tidy\nformat -l -w .\n"+test.wantCalls {
+				t.Errorf("unexpected fast check commands:\n%s", got)
+			}
+			manifest := filepath.Join(root, "content", "manifest.json")
+			if test.wantManifest == "" {
+				if _, err = os.Stat(manifest); !errors.Is(err, os.ErrNotExist) {
+					t.Errorf("unexpected manifest after acquisition failure: %v", err)
+				}
+			} else if got := string(readReleaseFixture(t, manifest)); got != test.wantManifest {
+				t.Errorf("retained manifest = %q; want %q", got, test.wantManifest)
+			}
+			for _, name := range checkFontFiles() {
+				path := filepath.Join(fontDir, name)
+				switch {
+				case test.bundle:
+					if got := string(readReleaseFixture(t, path)); got != "installed\n" {
+						t.Errorf("installed %s changed: %q", name, got)
+					}
+				case test.marker && test.fontExit == 0:
+					if got := string(readReleaseFixture(t, path)); got != "downloaded\n" {
+						t.Errorf("downloaded %s was not retained: %q", name, got)
+					}
+				default:
+					if _, err = os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+						t.Errorf("unexpected font file %s: %v", name, err)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestFullCheckRunsAndWaitsForBothTestGroups(t *testing.T) {
+	for _, test := range []struct {
+		name       string
+		levelsExit int
+		raceExit   int
+		wantExit   int
+	}{
+		{name: "successful groups"},
+		{name: "levels failure is propagated", levelsExit: 23, wantExit: 23},
+		{name: "race failure is propagated", raceExit: 29, wantExit: 29},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root, tools := checkFixture(t)
+			// Neither test group can finish until both have started.
+			fifo := exec.CommandContext(t.Context(), "mkfifo", filepath.Join(root, "test-groups"))
+			if output, err := fifo.CombinedOutput(); err != nil {
+				t.Fatalf("mkfifo: %v\n%s", err, output)
+			}
+			command := checkCommand(t, root, tools, "full.sh", test.levelsExit, test.raceExit)
+
+			output, err := command.CombinedOutput()
+			requireCheckExit(t, output, err, test.wantExit)
+
+			if got := string(readReleaseFixture(t, filepath.Join(root, "calls"))); got != generateCall+sourceCalls+"list ./...\n" {
+				t.Errorf("unexpected full check commands:\n%s", got)
+			}
+			if !strings.Contains(string(output), "levels finished") || !strings.Contains(string(output), "race finished") {
+				t.Errorf("source check did not wait for both test groups:\n%s", output)
+			}
+		})
+	}
+}
+
+func prepareCheckChanges(t *testing.T, root string, goChanges bool) {
+	t.Helper()
+	git := func(args ...string) {
+		t.Helper()
+		command := exec.CommandContext(t.Context(), "git", args...)
+		command.Dir = root
+		command.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1")
+		if output, err := command.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, output)
+		}
+	}
+	git("init", "-q")
+	for _, dir := range []string{"reverted", "staged", "unstaged", "unchanged"} {
+		writeReleaseFixture(t, filepath.Join(root, dir, "source.go"), []byte("package fixture\n"), 0600)
+	}
+	git("add", "--", "reverted", "staged", "unstaged", "unchanged")
+	git("-c", "user.name=Check Fixture", "-c", "user.email=fixture@example.test", "commit", "-qm", "Initial packages")
+	writeReleaseFixture(t, filepath.Join(root, "content", "art", "sprite.png"), []byte("art fixture\n"), 0600)
+	if goChanges {
+		for _, dir := range []string{"reverted", "staged", "unstaged", "untracked"} {
+			writeReleaseFixture(t, filepath.Join(root, dir, "source.go"), []byte("package fixture\n\nconst Changed = true\n"), 0600)
+		}
+		git("add", "--", "staged", "reverted")
+		// This package has no net change against HEAD, but its index and worktree differ.
+		writeReleaseFixture(t, filepath.Join(root, "reverted", "source.go"), []byte("package fixture\n"), 0600)
+	}
+}
+
+func checkCommand(t *testing.T, root, tools, script string, levelsExit, raceExit int) *exec.Cmd {
+	t.Helper()
+	command := exec.CommandContext(t.Context(), "timeout", "10", "sh", filepath.Join("scripts", script))
+	command.Dir = root
+	command.Env = append(os.Environ(), "PATH="+tools+string(os.PathListSeparator)+os.Getenv("PATH"),
+		"LEVELS_EXIT="+strconv.Itoa(levelsExit), "RACE_EXIT="+strconv.Itoa(raceExit))
+	return command
+}
+
+func requireCheckExit(t *testing.T, output []byte, err error, wantExit int) {
+	t.Helper()
+	if wantExit != 0 {
+		var exit *exec.ExitError
+		if !errors.As(err, &exit) || exit.ExitCode() != wantExit {
+			t.Fatalf("check exit = %v; want %d\n%s", err, wantExit, output)
+		}
+	} else if err != nil {
+		t.Fatalf("check: %v\n%s", err, output)
+	}
+}
+
+func checkFontFiles() []string {
+	return []string{"NotoSans-Regular.ttf", "NotoSans-Bold.ttf", "OFL.txt", "provenance.json"}
+}
+
+func checkFixture(t *testing.T) (root, tools string) {
+	t.Helper()
+	if runtime.GOOS != "linux" {
+		t.Skip("the source and startup checks target Linux")
+	}
+	root, tools = t.TempDir(), t.TempDir()
+	for _, name := range []string{"fast.sh", "full.sh", "check.sh", "check-changes.sh"} {
+		path := filepath.Join("scripts", name)
+		data := readReleaseFixture(t, filepath.Join("..", "..", "..", path))
+		writeReleaseFixture(t, filepath.Join(root, path), data, 0700)
+	}
+	if err := os.MkdirAll(filepath.Join(root, "content", "fonts"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	writeReleaseFixture(t, filepath.Join(root, "scripts", "start.sh"), []byte(`#!/bin/sh
+set -eu
+[ "$CGO_ENABLED" = 1 ]
+[ -s content/manifest.json ]
+printf 'start\n' >> calls
+exit "$SMOKE_EXIT"
+`), 0700)
+	writeReleaseFixture(t, filepath.Join(tools, "gofmt"), []byte(`#!/bin/sh
+if [ "$*" = '-l -w .' ]; then printf 'format %s\n' "$*" >> calls; fi
+`), 0700)
+	writeReleaseFixture(t, filepath.Join(tools, "golangci-lint"), []byte(`#!/bin/sh
+printf 'lint %s\n' "$*" >> calls
+`), 0700)
+	writeReleaseFixture(t, filepath.Join(tools, "go"), []byte(`#!/bin/sh
+set -eu
+[ "$CGO_ENABLED" = 1 ]
+case "$*" in
+    'test -timeout 45m ./internal/tbtd/levels')
+        printf 'ready\n' > test-groups
+        printf 'levels finished\n'
+        exit "$LEVELS_EXIT"
+        ;;
+    'test -race -timeout 45m example.test/cmd/game example.test/internal/tbtd/render')
+        read -r ready < test-groups
+        [ "$ready" = ready ]
+        printf 'race finished\n'
+        exit "$RACE_EXIT"
+        ;;
+esac
+printf '%s\n' "$*" >> calls
+case "$*" in
+    'test -race -timeout 45m '*) exit "$RACE_EXIT" ;;
+    'mod tidy'|'vet ./...'|'build ./...') ;;
+    'list ./...')
+        printf '%s\n' example.test/cmd/game example.test/internal/tbtd/levels example.test/internal/tbtd/render
+        ;;
+    'list -f {{.Dir}} ./...')
+        root=$(pwd -P)
+        printf '%s\n' "$root/reverted" "$root/staged" "$root/unchanged" "$root/unstaged" "$root/untracked"
+        ;;
+    'run ./cmd/tbtdaudio fonts')
+        [ "$FONT_EXIT" -eq 0 ] || exit "$FONT_EXIT"
+        for name in NotoSans-Regular.ttf NotoSans-Bold.ttf OFL.txt provenance.json; do
+            printf 'downloaded\n' > "content/fonts/$name"
+        done
+        ;;
+    'run ./cmd/tbtdcontent generate')
+        kind=proxy
+        if [ -f content/fonts/provenance.json ]; then
+            for name in NotoSans-Regular.ttf NotoSans-Bold.ttf OFL.txt; do
+                [ -s "content/fonts/$name" ]
+            done
+            kind=font
+        fi
+        printf '%s\n' "$kind" > content/manifest.json
+        ;;
+    'run ./cmd/tbtdcontent verify -mode development-proxy') [ -s content/manifest.json ] ;;
+    *) exit 99 ;;
+esac
+`), 0700)
+	return root, tools
+}
