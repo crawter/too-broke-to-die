@@ -1,0 +1,8 @@
+{
+  "cutout": true,
+  "background": "#00FF00",
+  "logical_width": 45,
+  "logical_height": 72,
+  "sha256": "d6f4fa3b358ef55d456dfd825a2db4919bd5f422a727846e4890b65e2a7336e0",
+  "clean_green_fringe": true
+}

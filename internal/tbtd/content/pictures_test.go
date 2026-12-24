@@ -37,6 +37,27 @@ func TestDeliveredPictures(t *testing.T) {
 		"char-sol-sheet.png":              {Cutout: true, Background: "#000000", LogicalWidth: 80, LogicalHeight: 144},
 		"item-crate-sealed.png":           {Cutout: true, Background: "#000000", LogicalWidth: 90, LogicalHeight: 90},
 		"ui-card-paper.png":               {LogicalWidth: 800, LogicalHeight: 520},
+		"terrain-quay.png":                {Cutout: true, Background: "#00FF00", LogicalWidth: 288, LogicalHeight: 63, CleanGreenFringe: true},
+		"terrain-stairs.png":              {Cutout: true, Background: "#FFFFFF", LogicalWidth: 288, LogicalHeight: 54},
+		"terrain-loft.png":                {Cutout: true, Background: "#FFFFFF", LogicalWidth: 288, LogicalHeight: 54},
+		"terrain-pier.png":                {Cutout: true, Background: "#FFFFFF", LogicalWidth: 288, LogicalHeight: 63},
+		"terrain-hall.png":                {Cutout: true, Background: "#00FF00", LogicalWidth: 288, LogicalHeight: 54, CleanGreenFringe: true},
+		"terrain-dropthrough.png":         {Cutout: true, Background: "#FFFFFF", LogicalWidth: 216, LogicalHeight: 18},
+		"char-sol-core.png":               {Cutout: true, Background: "#000000", LogicalWidth: 68, LogicalHeight: 92},
+		"char-rook-core.png":              {Cutout: true, Background: "#000000", LogicalWidth: 78, LogicalHeight: 99},
+		"char-bailiff-core.png":           {Cutout: true, Background: "#000000", LogicalWidth: 67, LogicalHeight: 96},
+		"char-ansel-core.png":             {Cutout: true, Background: "#000000", LogicalWidth: 61, LogicalHeight: 80},
+		"char-wren-sheet.png":             {Cutout: true, Background: "#000000", LogicalWidth: 76, LogicalHeight: 140},
+		"char-hale-sheet.png":             {Cutout: true, Background: "#000000", LogicalWidth: 65, LogicalHeight: 149},
+		"char-thessaly-sheet.png":         {Cutout: true, Background: "#000000", LogicalWidth: 74, LogicalHeight: 144},
+		"char-hall-clerk.png":             {Cutout: true, Background: "#000000", LogicalWidth: 71, LogicalHeight: 140},
+		"char-annex-nurse.png":            {Cutout: true, Background: "#00FF00", LogicalWidth: 78, LogicalHeight: 99, CleanGreenFringe: true, CleanRedFringe: true},
+		"item-console-registry.png":       {Cutout: true, Background: "#000000", LogicalWidth: 57, LogicalHeight: 90},
+		"item-weight-block.png":           {Cutout: true, Background: "#FFFFFF", LogicalWidth: 90, LogicalHeight: 90},
+		"item-switch.png":                 {Cutout: true, Background: "#00FF00", LogicalWidth: 45, LogicalHeight: 72, CleanGreenFringe: true},
+		"item-tally-chest.png":            {Cutout: true, Background: "#000000", LogicalWidth: 72, LogicalHeight: 72},
+		"item-gate-service-pier.png":      {Cutout: true, Background: "#00FF00", LogicalWidth: 81, LogicalHeight: 225, CleanGreenFringe: true},
+		"item-gate-pier.png":              {Cutout: true, Background: "#FFFFFF", LogicalWidth: 230, LogicalHeight: 500},
 	}
 	root, err := os.OpenRoot("../../../content/art")
 	if err != nil {
@@ -138,8 +159,39 @@ func checkDeliveredPicture(t *testing.T, art fs.FS, name string, want pictureSid
 	if sidecar.Cutout && !transparent {
 		t.Error("cut-out has no fully transparent pixels")
 	}
+	landmarkOrigin := silhouette.Min
+	if name == "char-annex-nurse.png" {
+		landmarkOrigin = checkNurseFringe(t, pixels)
+	}
 	checkPaintedSilhouette(t, name, silhouette.Size())
-	checkOutlinedDetails(t, name, pixels, silhouette.Min)
+	checkOutlinedDetails(t, name, pixels, landmarkOrigin)
+}
+
+func checkNurseFringe(t *testing.T, pixels image.Image) image.Point {
+	t.Helper()
+	cutout, ok := pixels.(*image.NRGBA)
+	if !ok {
+		t.Fatalf("nurse cut-out decoded as %T; want straight RGBA", pixels)
+	}
+
+	// Faint antialiasing pixels can extend past the painted figure and must
+	// not shift its landmarks. Still check every pixel for fringe colour.
+	var solid image.Rectangle
+	for y := cutout.Rect.Min.Y; y < cutout.Rect.Max.Y; y++ {
+		for x := cutout.Rect.Min.X; x < cutout.Rect.Max.X; x++ {
+			pixel := cutout.NRGBAAt(x, y)
+			if hasRedFringe(cutout, x, y, pixel) {
+				t.Fatalf("red fringe on nurse at (%d, %d): %v", x, y, pixel)
+			}
+			if pixel.A >= 128 {
+				solid = solid.Union(image.Rect(x, y, x+1, y+1))
+			}
+		}
+	}
+	if solid.Empty() {
+		t.Fatal("nurse has no solid paint")
+	}
+	return solid.Min
 }
 
 func checkOutlinedDetails(t *testing.T, name string, pixels image.Image, origin image.Point) {
@@ -159,6 +211,43 @@ func checkOutlinedDetails(t *testing.T, name string, pixels image.Image, origin 
 		"item-crate-sealed.png": {
 			paint: []image.Point{image.Pt(50, 65), image.Pt(440, 300), image.Pt(815, 550)},
 			gaps:  []image.Point{image.Pt(240, 12), image.Pt(380, 607)},
+		},
+		"char-annex-nurse.png": {
+			// Face, forearm, hands and boot, measured from the solid paint bounds.
+			paint: []image.Point{image.Pt(251, 163), image.Pt(269, 727), image.Pt(109, 870), image.Pt(555, 1100)},
+			gaps:  []image.Point{image.Pt(110, 260), image.Pt(592, 165)},
+		},
+		"char-hale-sheet.png": {
+			paint: []image.Point{image.Pt(150, 130), image.Pt(147, 1385), image.Pt(266, 1400)},
+			gaps:  []image.Point{image.Pt(222, 1220)},
+		},
+		"char-hall-clerk.png": {
+			paint: []image.Point{image.Pt(200, 145), image.Pt(124, 1040), image.Pt(245, 1070)},
+			gaps:  []image.Point{image.Pt(185, 1030)},
+		},
+		"char-thessaly-sheet.png": {
+			paint: []image.Point{image.Pt(127, 110), image.Pt(168, 1210), image.Pt(300, 1210)},
+			gaps:  []image.Point{image.Pt(230, 1240)},
+		},
+		"char-sol-core.png": {
+			paint: []image.Point{image.Pt(240, 60), image.Pt(185, 595), image.Pt(175, 1220)},
+			gaps:  []image.Point{image.Pt(80, 370), image.Pt(480, 150)},
+		},
+		"item-console-registry.png": {
+			paint: []image.Point{image.Pt(165, 172), image.Pt(547, 281), image.Pt(180, 1125)},
+			gaps:  []image.Point{image.Pt(460, 300), image.Pt(175, 45)},
+		},
+		"item-gate-service-pier.png": {
+			paint: []image.Point{image.Pt(35, 400), image.Pt(318, 1150)},
+			gaps:  []image.Point{image.Pt(110, 400), image.Pt(250, 1150), image.Pt(390, 1700)},
+		},
+		"item-tally-chest.png": {
+			paint: []image.Point{image.Pt(390, 195), image.Pt(90, 650), image.Pt(715, 665)},
+			gaps:  []image.Point{image.Pt(400, 665), image.Pt(30, 25)},
+		},
+		"terrain-dropthrough.png": {
+			paint: []image.Point{image.Pt(65, 85), image.Pt(500, 25)},
+			gaps:  []image.Point{image.Pt(120, 85), image.Pt(620, 85)},
 		},
 	}
 	for _, point := range landmarks[name].paint {
@@ -180,12 +269,22 @@ func checkPaintedSilhouette(t *testing.T, name string, size image.Point) {
 	// Envelopes are measured against the subjects, not the original canvases.
 	// Allow for edge variation without allowing a wide halo or a lost extremity.
 	envelopes := map[string]image.Point{
-		"char-ansel-sheet.png":  image.Pt(384, 1263),
-		"char-bailiff-set.png":  image.Pt(453, 1420),
-		"char-quay-worker.png":  image.Pt(490, 1350),
-		"char-rook-sheet.png":   image.Pt(568, 1385),
-		"char-sol-sheet.png":    image.Pt(460, 1295),
-		"item-crate-sealed.png": image.Pt(865, 615),
+		"char-ansel-sheet.png":      image.Pt(384, 1263),
+		"char-bailiff-set.png":      image.Pt(453, 1420),
+		"char-quay-worker.png":      image.Pt(490, 1350),
+		"char-rook-sheet.png":       image.Pt(568, 1385),
+		"char-sol-sheet.png":        image.Pt(460, 1295),
+		"item-crate-sealed.png":     image.Pt(865, 615),
+		"char-ansel-core.png":       image.Pt(581, 1371),
+		"char-bailiff-core.png":     image.Pt(595, 1462),
+		"char-hale-sheet.png":       image.Pt(383, 1447),
+		"char-hall-clerk.png":       image.Pt(341, 1308),
+		"char-rook-core.png":        image.Pt(513, 1419),
+		"char-sol-core.png":         image.Pt(541, 1335),
+		"char-thessaly-sheet.png":   image.Pt(419, 1433),
+		"char-wren-sheet.png":       image.Pt(403, 1296),
+		"item-console-registry.png": image.Pt(597, 1179),
+		"item-tally-chest.png":      image.Pt(795, 694),
 	}
 	expected, ok := envelopes[name]
 	if !ok {
