@@ -576,9 +576,18 @@ func TestManifestDeliveryRequirements(t *testing.T) {
 				}
 			}
 		}},
-		{name: "missing evidence", generation: true, mutate: func(rights *provenanceSource) {
+		{name: "missing declared picture evidence", generation: true, mutate: func(rights *provenanceSource) {
 			for i := range rights.Sources {
-				rights.Sources[i].Evidence = []string{"content/missing"}
+				if rights.Sources[i].AssetID == "ART-FIXTURE" {
+					rights.Sources[i].Evidence = []string{"content/missing"}
+				}
+			}
+		}},
+		{name: "missing font evidence in release", mutate: func(rights *provenanceSource) {
+			for i := range rights.Sources {
+				if rights.Sources[i].AssetID == "FONT-FIXTURE" {
+					rights.Sources[i].Evidence = []string{"content/missing"}
+				}
 			}
 		}},
 		{name: "missing font notice", mutate: func(rights *provenanceSource) {

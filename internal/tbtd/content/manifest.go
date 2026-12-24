@@ -893,7 +893,7 @@ func validateMediaHeader(ctx context.Context, filesystem fs.FS, path, kind strin
 			return ErrInvalid.New("%s: expected RGBA PNG", path)
 		}
 		config, decodeErr := png.DecodeConfig(io.LimitReader(io.MultiReader(bytes.NewReader(header[:]), file), 1<<20))
-		if decodeErr != nil || config.Width <= 0 || config.Height <= 0 || config.Width > 2048 || config.Height > 2048 {
+		if decodeErr != nil || config.Width <= 0 || config.Height <= 0 || config.Width > maxImageDimension || config.Height > maxImageDimension {
 			return ErrInvalid.New("%s: invalid PNG or atlas dimensions", path)
 		}
 		imageFile, openErr := filesystem.Open(path)
@@ -1127,7 +1127,9 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			return ErrInvalid.New("invalid or duplicate manifest identity %s", record.ID)
 		}
 		seen[record.ID] = true
-		if manifest.installed && record.Status == AssetAccepted && (record.ExportPath == "" || record.File == nil || record.SourcePath == "" || record.SourceFile == nil) {
+		picture := record.Kind == "visual"
+		missingSource := record.SourcePath == "" || record.SourceFile == nil
+		if manifest.installed && record.Status == AssetAccepted && (record.ExportPath == "" || record.File == nil || (!picture && missingSource)) {
 			return fmt.Errorf("%s: incomplete installed delivery: %w", record.ID, ErrFinalMediaMissing)
 		}
 		if canonical != nil {
@@ -1137,7 +1139,7 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			}
 		}
 		omittedCanvas := manifest.installed && record.Visual != nil
-		if omittedCanvas && (record.SourcePath != "" || record.Status == AssetAccepted) {
+		if omittedCanvas && record.SourcePath != "" {
 			if err = validateSourceMetadata(record); err != nil {
 				return err
 			}
@@ -1240,13 +1242,15 @@ func validateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 				}
 			}
 		}
-		if err = validateProvenance(ctx, filesystem, record.Provenance, strict); err != nil {
-			return fmt.Errorf("%s: %w", record.ID, err)
+		if !picture || record.Provenance != nil {
+			if err = validateProvenance(ctx, filesystem, record.Provenance, strict && !picture); err != nil {
+				return fmt.Errorf("%s: %w", record.ID, err)
+			}
 		}
 		if strict && record.Kind == "font" && !hasLicenseNotice(record.Provenance) {
 			return ErrInvalid.New("%s: missing required font license notice", record.ID)
 		}
-		if strict && (!record.Final || record.File == nil || record.SourceFile == nil) {
+		if strict && (!record.Final || record.File == nil || (!picture && missingSource)) {
 			return fmt.Errorf("%s: %w", record.ID, ErrFinalMediaMissing)
 		}
 		if record.SourceFile != nil && !omittedCanvas && !synthesizedRecord(record) {

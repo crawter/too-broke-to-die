@@ -76,6 +76,10 @@ func run(ctx context.Context, args []string, directory string, output io.Writer)
 func generate(ctx context.Context, root *os.Root) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
+	if err = content.ProcessPictures(ctx, root); err != nil {
+		return err
+	}
+
 	manifest, err := content.GenerateManifest(ctx, root.FS())
 	if err != nil {
 		return err

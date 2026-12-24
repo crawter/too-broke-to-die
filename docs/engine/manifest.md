@@ -8,10 +8,27 @@ The asset inventory is separate from campaign authoring and locale validation. `
 
 The media registers are intentionally empty pending asset binding and audio integration. With no registered fonts, development loading borrows the built-in face and marks it proxy without inventing manifest records; a partially populated or invalid font inventory never uses that empty-register fallback. Release loading still requires registered, accepted faces. Glyph discovery reads the shared and per-level English catalogue independently of manifest text records. Generation accepts empty inventories; release verification refuses an empty runtime inventory. Neither empty registers nor development-proxy verification establish completed release assets. No final artwork, audio or font is delivered by an inventory record.
 
-Manifest schema 2 retains Final exactly when Status is accepted. A proxy has no runtime export or accepted rights claim. Reference-only and rejected entries have no runtime exports. Accepted deliveries retain measured file metadata, technical validation and release rights/notice checks. Visual requirements start as proxies; provenance sources can explicitly assign reference-only, rejected or accepted status. The later asset-binding work owns the full visual inventory, bindings, inspection fields and accepted-image qualification.
+Manifest schema 2 retains Final exactly when Status is accepted. A proxy has no runtime export or accepted rights claim. Reference-only and rejected entries have no runtime exports. An explicit visual entry in `deliveries` supplies the export path and logical geometry for an authored runtime visual. The manifest validates the export, its measurements and its bindings. Neither `source_path` nor a `sources` entry nor an `inspection` is required for a picture, even in release mode. Non-picture delivery and component rights/notice checks still apply.
 
 The content version comes from `ProductContentVersion`. Campaign identities remain an empty schema field, not an assembly of gameplay IDs or source-code fingerprints. Neither level/boss authoring nor English catalogue documents are manifest inputs; their own loaders validate them. Visual load groups derive from registered level bindings: exactly one level selects its `level-<id>` group; zero or multiple levels select shared.
 
 Only `tbtdcontent generate` writes the manifest. `tbtdcontent verify` regenerates in memory, compares exact bytes and validates without writing; release is the default, and development-proxy requires explicit selection. The runtime hashes generated in-memory manifest bytes rather than trusting the committed artifact. See [verification](../verification.md) for the command and evidence contracts.
 
-Regeneration uses the explicit generate command at content and media handoffs. Asset binding, audio integration and release packaging regenerate in that order. Tests use isolated registers and synthetic deliveries, never repair the checkout artifact and never require its bytes to be current. Formatting, lint, builds and tests require execution evidence; this contract is not such evidence.
+## Picture preparation
+
+`go run ./cmd/tbtdcontent generate` prepares every `content/art/<id>.png` before building the manifest, even if the picture has no runtime binding. Each PNG has a `content/art/<id>.json` sidecar. For example, a cut-out scheduled to draw at 96 by 128 logical pixels uses:
+
+```json
+{
+  "cutout": true,
+  "background": "#183e69",
+  "logical_width": 96,
+  "logical_height": 128
+}
+```
+
+Use the picture's scheduled size and background color. Full frames set `cutout` to `false` and omit `background`. For an opaque cut-out input, the declared key must be visible on the outer border within 8 values per RGB channel. The command keys that color throughout the image, including enclosed gaps. For input with any existing transparency it does not key any pixels, even pixels matching the declared color. It never guesses a key from the corners. An opaque cut-out with no declared key on its border fails without rewriting the picture.
+
+The command crops zero-alpha margins (retaining a single alpha edge when a solid rectangular cut-out would otherwise become opaque), downsizes proportionally only when the cropped longer side exceeds 2048 pixels, and writes RGBA PNG in place. It adds `sha256` to the sidecar; a matching hash leaves the picture and sidecar untouched. The sidecar and the picture's presence do not register a runtime binding. Reference pictures and sidecars are not selected as runtime exports.
+
+Verification never processes pictures in place. The delivered-picture test checks PNG format, dimensions, visible subject, sidecar digest and cut-out alpha and key removal without requiring any particular corner to be empty.

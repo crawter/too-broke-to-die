@@ -131,6 +131,10 @@ func applyProvenance(ctx context.Context, filesystem fs.FS, manifest *Manifest, 
 		if len(delivery.Inspection) == 1 {
 			record.Inspection = &delivery.Inspection[0]
 		}
+		if record.Visual != nil && record.Status == AssetProxy {
+			// A declared export still has to pass file, geometry and binding validation.
+			record.Status, record.Final = AssetAccepted, true
+		}
 		record.SourcePath, record.ExportPath = delivery.SourcePath, delivery.ExportPath
 		record.AdditionalExports = append([]string(nil), delivery.AdditionalExports...)
 		seen := map[string]bool{delivery.ExportPath: true}

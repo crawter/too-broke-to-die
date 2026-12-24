@@ -82,10 +82,10 @@ still fail release verification. Product rights are reserved in
 
 ## Media handoff and exclusion
 
-Only records with status accepted supply runtime media. Their file hashes,
-measured dimensions, provenance and passing inspection remain in the manifest.
-Reference-only, rejected and proxy image files, arbitrary loose images, source
-canvases, production READMEs and old creative documents are not recursively copied.
+Only records with status accepted supply runtime media. Picture exports retain
+file hashes and measured dimensions in the manifest. Picture inspection, source
+and rights records are not required. Reference-only, rejected and proxy images,
+unbound pictures, sidecars, and separate source canvases are not runtime exports.
 The complete content and English catalogue are validated and scanned for
 incompatible creative identity before writing; internal executable symbols keep
 the permitted Go module/package identifiers. Automated scanning is not human
