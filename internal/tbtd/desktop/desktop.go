@@ -68,6 +68,9 @@ type Program struct {
 	settingsWork     *session.SettingsInput
 	settingsFailure  session.ErrorCode
 	settingsFromMenu bool
+	settingsLiveSave bool
+	settingsRetrying bool
+	draftLive        bool
 	desktopExit      bool
 	restoreFocus     bool
 	recoveryFocus    session.FocusChange
@@ -80,7 +83,7 @@ type Program struct {
 	windowed         bool
 	reset            bool
 	values           settings.Values
-	savedDisplay     settings.Display
+	preferredDisplay settings.Display
 	settingsDraft    *settings.Values
 	settingsPending  session.RequestID
 	settingsSequence uint64
@@ -222,18 +225,26 @@ func (raylibWindow) Apply(ctx context.Context, display settings.Display) (err er
 	if display.Mode != settings.Windowed && display.Mode != settings.Borderless && display.Mode != settings.Fullscreen {
 		return settings.ErrInvalid
 	}
-	if rl.IsWindowFullscreen() {
+	if display.Mode != settings.Fullscreen && rl.IsWindowState(rl.FlagFullscreenMode) {
 		rl.ToggleFullscreen()
 	}
-	if rl.IsWindowState(rl.FlagBorderlessWindowedMode) {
+	if display.Mode != settings.Borderless && rl.IsWindowState(rl.FlagBorderlessWindowedMode) {
 		rl.ToggleBorderlessWindowed()
 	}
-	rl.SetWindowSize(display.Width, display.Height)
 	switch display.Mode {
 	case settings.Borderless:
-		rl.ToggleBorderlessWindowed()
+		if !rl.IsWindowState(rl.FlagBorderlessWindowedMode) {
+			rl.ToggleBorderlessWindowed()
+		}
 	case settings.Fullscreen:
-		rl.ToggleFullscreen()
+		if !rl.IsWindowState(rl.FlagFullscreenMode) {
+			rl.ToggleFullscreen()
+		}
+	}
+	// Mode transitions may select the current monitor size; request the
+	// player's resolution after switching modes.
+	if rl.GetScreenWidth() != display.Width || rl.GetScreenHeight() != display.Height {
+		rl.SetWindowSize(display.Width, display.Height)
 	}
 	if display.VSync {
 		rl.SetWindowState(rl.FlagVsyncHint)
@@ -415,7 +426,10 @@ func (program *Program) Run(ctx context.Context) (err error) {
 	if loopErr == nil && program.renderer != nil {
 		loopErr = program.sampler.SetBindings(loopCtx, program.values)
 		if loopErr == nil {
-			loopErr = program.ui.SetSettings(loopCtx, program.values)
+			values := program.values
+			values.Display = program.preferredDisplay
+			program.ui.SetWindowedRecovery(program.windowed)
+			loopErr = program.ui.SetSettings(loopCtx, values)
 		}
 		if loopErr == nil {
 			loopErr = program.runFrames(loopCtx)
@@ -513,7 +527,7 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 		}
 		haveView = true
 		data := view.Data(ctx)
-		if data.ExitRequested || program.desktopExit {
+		if program.desktopExit || (data.ExitRequested && !program.settingsFromMenu && program.settingsDraft == nil) {
 			return nil
 		}
 		nextGroup, groupErr := program.levelLoadGroup(ctx, data.World.Location)
@@ -646,9 +660,9 @@ func (program *Program) loadSettings(ctx context.Context, done <-chan struct{}) 
 				return data.Code
 			}
 			program.values = data.Values
-			program.savedDisplay = data.Values.Display
+			program.preferredDisplay = data.Values.Display
 			if program.windowed {
-				program.values.Display = settings.Display{Mode: settings.Windowed, Width: 1280, Height: 720, VSync: program.values.Display.VSync}
+				program.values.Display = recoveryDisplay(program.values.Display.VSync)
 			}
 			return nil
 		}

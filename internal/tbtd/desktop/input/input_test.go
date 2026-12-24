@@ -232,6 +232,34 @@ func TestBindingsRemapValidationAndTokens(t *testing.T) {
 	}
 }
 
+func TestCycledGameplayBindingChangesSampledInput(t *testing.T) {
+	ctx := t.Context()
+	sampler := newSampler(t)
+	values := settings.Defaults(ctx)
+	index := slices.IndexFunc(values.Bindings, func(binding settings.Binding) bool {
+		return binding.Context == settings.Gameplay && binding.Action == settings.Interact && binding.Device == settings.Keyboard
+	})
+
+	if !values.CycleGameplayBinding(ctx, index) {
+		t.Fatal("no replacement for the Interact key")
+	}
+	if err := sampler.SetBindings(ctx, values); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, key := range []struct {
+		name    string
+		pressed bool
+	}{{name: "E"}, {name: "F"}, {name: "G", pressed: true}} {
+		snapshot := neutral()
+		snapshot.Buttons[Control{Device: settings.Keyboard, Name: key.name}] = true
+		got := sample(t, sampler, frame(), snapshot).Data(ctx)
+		if edge(got, settings.Interact, session.Pressed) != key.pressed {
+			t.Fatalf("Interact did not skip occupied F and move from E to G: %s", key.name)
+		}
+	}
+}
+
 func TestDeadZonesAimAndPrompts(t *testing.T) {
 	ctx := context.Background()
 	sampler := newSampler(t)

@@ -58,7 +58,11 @@ func (program *Program) updateAudio(ctx context.Context, view session.FrameView,
 }
 
 func (program *Program) recovering() bool {
-	return program.audioFailed || program.settingsWork != nil
+	return program.audioFailed || (program.settingsWork != nil && !program.savingLiveSettings())
+}
+
+func (program *Program) savingLiveSettings() bool {
+	return program.settingsLiveSave && !program.settingsRetrying && program.settingsPending != ""
 }
 
 func (program *Program) syncRecovery(ctx context.Context) (err error) {
@@ -69,12 +73,15 @@ func (program *Program) syncRecovery(ctx context.Context) (err error) {
 	}
 	view := render.NativeRecovery{}
 	switch {
-	case program.settingsWork != nil:
+	case program.settingsWork != nil && !program.savingLiveSettings():
 		view.Kind, view.Code = render.RecoverySettings, program.settingsFailure
 		view.Pending = program.settingsFailure == ""
-		view.RetainMenu = program.settingsFromMenu && view.Pending
+		view.SaveFailed = !view.Pending && program.settingsWork.Kind == session.SaveSettings
+		view.RetainMenu = program.settingsFromMenu && view.Pending && !program.settingsRetrying
 	case program.audioFailed:
 		view.Kind, view.Code = render.RecoveryAudio, session.AudioUnavailable
+	case program.savingLiveSettings():
+		view.Saving = true
 	}
 	return program.ui.SetNativeRecovery(ctx, view)
 }
@@ -103,12 +110,18 @@ func (program *Program) handleFrame(ctx context.Context, command session.FrameCo
 				program.desktopExit = true
 			case render.RetrySettings:
 				if program.settingsWork != nil && program.settingsFailure != "" {
+					// Retry the most recent full snapshot rather than persisting
+					// an older edit the player has already superseded.
+					if program.settingsDraft != nil {
+						program.queueSettings()
+					}
+					program.settingsRetrying = true
 					if err = program.submitSettings(ctx); err != nil {
 						return session.FrameView{}, err
 					}
 				}
 			case render.RetryAudio, render.ContinueSilent:
-				if program.settingsWork == nil && program.audioFailed {
+				if (program.settingsWork == nil || program.savingLiveSettings()) && program.audioFailed {
 					var audioErr error
 					if selection.Action == render.RetryAudio {
 						audioErr = program.mixer.Retry(ctx)

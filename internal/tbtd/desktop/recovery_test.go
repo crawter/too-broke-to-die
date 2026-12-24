@@ -104,7 +104,7 @@ func recoveryProgram(t *testing.T) *Program {
 	drainProgress(t, first, session.ProgressInput{ID: "create", Kind: session.CreateCampaign, Campaign: "00000000-0000-4000-8000-000000000001"})
 	program := composedProgram(t, config)
 	program.values = settings.Defaults(t.Context())
-	program.savedDisplay = program.values.Display
+	program.preferredDisplay = program.values.Display
 	var err error
 	program.sampler, err = input.New(t.Context(), program.values, func() uint64 { return 1 })
 	if err != nil {
@@ -284,18 +284,100 @@ func TestSettingsFailureRetainsOperationUntilExplicitRetry(t *testing.T) {
 	}
 }
 
-func TestSettingsAcknowledgmentMustMatchPendingRequest(t *testing.T) {
-	program := recoveryProgram(t)
-	draft := program.values.Clone(t.Context())
-	draft.Audio.Master = 30
-	program.settingsDraft = &draft
-	program.preferences = &recoverableSettings{status: session.StorageSucceeded, values: draft, resultID: "another-request"}
-	nativeCommand(t, program, session.FrameInput{})
+func TestLiveSettingsSaveFailureAndOlderAcknowledgment(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		submit error
+		ack    session.StorageStatus
+		newer  bool
+	}{
+		{name: "submission failure", submit: session.StorageDenied},
+		{name: "failed acknowledgment with newer edit", ack: session.StorageFailed, newer: true},
+		{name: "successful older acknowledgment", ack: session.StorageSucceeded, newer: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			program := recoveryProgram(t)
+			window := &recordingWindow{}
+			store := &recoverableSettings{submit: test.submit, status: session.StoragePending}
+			program.window, program.preferences = window, store
+			view := nativeCommand(t, program, session.FrameInput{})
+			activateSettingsRow(t, program, view, "ui_adult_continue", "")
+			activateSettingsRow(t, program, view, "ui_settings", "0")
+			activateSettingsRow(t, program, view, "ui_setting", "TXT-SET-VSYNC")
 
-	view := nativeCommand(t, program, session.FrameInput{})
+			view = nativeCommand(t, program, session.FrameInput{})
 
-	if program.values.Audio.Master != 80 || program.settingsWork == nil || program.settingsFailure != session.StorageConflict || len(recoveryScreen(t, program, view).Items) != 2 {
-		t.Fatal("mismatched acknowledgment applied preferences or destroyed retry")
+			want := settings.Display{Mode: settings.Borderless, Width: 1920, Height: 1080, VSync: false}
+			if len(store.requests) != 1 || !slices.Equal(window.applied, []settings.Display{want}) || store.requests[0].Values.Display != want {
+				t.Fatal("submission waited to update the window or saved the wrong values")
+			}
+			if test.newer {
+				if screen := recoveryScreen(t, program, view); screen.Saving != "Saving…" {
+					t.Fatalf("missing pending notice: %+v", screen)
+				}
+				activateSettingsRow(t, program, view, "ui_settings_tab", "4")
+				activateSettingsRow(t, program, view, "ui_binding", "Interact / retrieve / replace (Keyboard): E")
+				nativeCommand(t, program, session.FrameInput{})
+				if !sampleInteract(t, program.sampler, "G") || len(store.requests) != 1 {
+					t.Fatal("newer binding did not take effect while the earlier save was pending")
+				}
+				store.status, store.code, store.values = test.ack, session.StorageFull, store.requests[0].Values
+				view = nativeCommand(t, program, session.FrameInput{})
+			}
+			if test.submit != nil || test.ack == session.StorageFailed {
+				screen := recoveryScreen(t, program, view)
+				if len(store.requests) != 1 || screen.Saving != "" || !slices.ContainsFunc(screen.Items, func(item render.Item) bool { return item.Action == render.RetrySettings }) || !strings.Contains(strings.Join(screen.Lines, " "), "Settings could not be saved") {
+					t.Fatalf("failure was not reported as retryable: %+v", screen)
+				}
+				store.submit, store.status = nil, session.StoragePending
+				view = nativeCommand(t, program, session.FrameInput{Selections: []session.MenuSelection{{Action: render.RetrySettings}}})
+				if !program.recovering() || len(recoveryScreen(t, program, view).Items) != 1 {
+					t.Fatal("retry was presented as durable before acknowledgment")
+				}
+			}
+			if len(store.requests) != 2 || store.requests[1].ID == store.requests[0].ID || store.requests[1].Values.Display != want || len(window.applied) != 1 {
+				t.Fatal("retry or older acknowledgment regressed the live display or lost the queued save")
+			}
+			if test.newer {
+				binding := settings.Binding{Context: settings.Gameplay, Action: settings.Interact, Device: settings.Keyboard, Control: "G"}
+				if !slices.Contains(store.requests[1].Values.Bindings, binding) || !sampleInteract(t, program.sampler, "G") {
+					t.Fatal("retry or older acknowledgment lost the latest binding")
+				}
+			}
+			store.status, store.code, store.values = session.StorageSucceeded, "", store.requests[1].Values
+			view = nativeCommand(t, program, session.FrameInput{})
+			if program.recovering() || program.settingsPending != "" || recoveryScreen(t, program, view).Saving != "" || program.values.Display != want {
+				t.Fatal("latest preferences were not acknowledged without altering the live display")
+			}
+		})
+	}
+}
+
+func TestSettingsAcknowledgmentMustBeValidAndMatchPendingRequest(t *testing.T) {
+	for _, test := range []struct {
+		name     string
+		resultID session.RequestID
+		master   int
+	}{
+		{name: "mismatched request", resultID: "another-request", master: 30},
+		{name: "invalid values", master: -1},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			program := recoveryProgram(t)
+			draft := program.values.Clone(t.Context())
+			draft.Audio.Master = 30
+			acknowledged := draft.Clone(t.Context())
+			acknowledged.Audio.Master = test.master
+			program.settingsDraft = &draft
+			program.preferences = &recoverableSettings{status: session.StorageSucceeded, values: acknowledged, resultID: test.resultID}
+			nativeCommand(t, program, session.FrameInput{})
+
+			view := nativeCommand(t, program, session.FrameInput{})
+
+			if program.values.Audio.Master != 80 || program.settingsWork == nil || program.settingsFailure != session.StorageConflict || len(recoveryScreen(t, program, view).Items) != 2 {
+				t.Fatal("invalid acknowledgment applied preferences or destroyed retry")
+			}
+		})
 	}
 }
 

@@ -36,6 +36,8 @@ type Interface struct {
 	draft             settings.Values
 	settingsDirty     bool
 	settingsPending   bool
+	liveSettingsDirty bool
+	windowedRecovery  bool
 	focus             int
 	menuStart         int
 	lastScreen        Screen
@@ -94,8 +96,20 @@ func (ui *Interface) SetSettings(ctx context.Context, values settings.Values) (e
 	}
 	ui.values = values.Clone(ctx)
 	ui.draft = values.Clone(ctx)
-	ui.settingsDirty, ui.settingsPending = false, false
+	ui.settingsDirty, ui.settingsPending, ui.liveSettingsDirty = false, false, false
 	return nil
+}
+
+// ConfirmSettings updates the acknowledged apply-only settings without
+// discarding unrelated edits still in the menu draft.
+func (ui *Interface) ConfirmSettings(values settings.Values) {
+	ui.values.Audio, ui.values.Interface, ui.values.Accessibility = values.Audio, values.Interface, values.Accessibility
+	ui.settingsDirty = ui.draft.Audio != values.Audio || ui.draft.Interface != values.Interface || ui.draft.Accessibility != values.Accessibility
+}
+
+// SetWindowedRecovery marks a session that forces a safe window size and mode.
+func (ui *Interface) SetWindowedRecovery(enabled bool) {
+	ui.windowedRecovery = enabled
 }
 
 // Item is one visible focusable action. Disabled items remain navigable and
@@ -123,6 +137,12 @@ type Screen struct {
 	// CaptionPriority is the number of leading live warning captions.
 	CaptionPriority int
 	captionKeys     []session.TextView
+
+	interactiveSave bool
+}
+
+func (screen Screen) blocksInput() bool {
+	return screen.Saving != "" && !screen.interactiveSave
 }
 
 func (ui *Interface) item(ctx context.Context, id string, action session.MenuAction, target string) (Item, error) {
@@ -367,7 +387,11 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 	}
 	screen.Focus = ui.focus
 	ui.lastScreen = screen
-	return screen, nil
+	if ui.nativeRecovery.Saving {
+		screen.Saving, err = ui.text(ctx, "TXT-SAVE-PENDING", nil)
+		screen.interactiveSave = true
+	}
+	return screen, err
 }
 
 func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err error) {
@@ -393,18 +417,7 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 		if textErr != nil {
 			return textErr
 		}
-		item := Item{Label: label + ": " + value, Action: "ui_setting", Target: id}
-		if ui.settingsTab == 0 || ui.settingsTab == 4 {
-			item.Action = "ui_noop"
-			item.DisabledReason = "Setting unavailable"
-			if ui.levels != nil {
-				item.DisabledReason, textErr = ui.text(ctx, "TXT-SET-UNAVAILABLE", nil)
-				if textErr != nil {
-					return textErr
-				}
-			}
-		}
-		screen.Items = append(screen.Items, item)
+		screen.Items = append(screen.Items, Item{Label: label + ": " + value, Action: "ui_setting", Target: id})
 		return nil
 	}
 	on, err := ui.text(ctx, "TXT-SET-ON", nil)
@@ -428,9 +441,16 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 		if modeErr != nil {
 			return modeErr
 		}
+		if ui.windowedRecovery {
+			text, textErr := ui.text(ctx, "TXT-SET-WINDOWED-RECOVERY", nil)
+			if textErr != nil {
+				return textErr
+			}
+			screen.Lines = append(screen.Lines, text)
+		}
 		for _, entry := range []struct {
 			id, value string
-		}{{"TXT-SET-RESOLUTION", fmt.Sprintf("%d x %d — %s", ui.draft.Display.Width, ui.draft.Display.Height, mode)}, {"TXT-SET-VSYNC", onOff(ui.draft.Display.VSync)}} {
+		}{{"TXT-SET-MODE", mode}, {"TXT-SET-RESOLUTION", fmt.Sprintf("%d x %d", ui.draft.Display.Width, ui.draft.Display.Height)}, {"TXT-SET-VSYNC", onOff(ui.draft.Display.VSync)}} {
 			if err = addValue(entry.id, entry.value); err != nil {
 				return err
 			}
@@ -477,36 +497,48 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 			}
 		}
 	case 4:
+		hint, hintErr := ui.text(ctx, "TXT-SET-CYCLE-BINDING", nil)
+		if hintErr != nil {
+			return hintErr
+		}
+		screen.Lines = append(screen.Lines, hint)
 		for _, binding := range []struct {
 			id     string
 			action settings.Action
 		}{{"TXT-CTRL-LEFT", settings.MoveLeft}, {"TXT-CTRL-RIGHT", settings.MoveRight}, {"TXT-CTRL-DOWN", settings.Down}, {"TXT-CTRL-JUMP", settings.Jump}, {"TXT-CTRL-AIM", settings.Aim}, {"TXT-CTRL-MELEE", settings.Melee}, {"TXT-CTRL-THROW", settings.Throw}, {"TXT-CTRL-EVADE", settings.Evade}, {"TXT-CTRL-INTERACT", settings.Interact}, {"TXT-CTRL-PAYLOAD", settings.SelectPayload}, {"TXT-CTRL-LARM", settings.SelectLeftArm}, {"TXT-CTRL-RARM", settings.SelectRightArm}, {"TXT-CTRL-LLEG", settings.SelectLeftLeg}, {"TXT-CTRL-RLEG", settings.SelectRightLeg}, {"TXT-CTRL-REMOVE", settings.RemoveLimb}, {"TXT-CTRL-REGEN", settings.Regenerate}, {"TXT-CTRL-LEDGER", settings.Ledger}, {"TXT-CTRL-PAUSE", settings.Pause}} {
-			var labels []string
-			for _, token := range ui.sampler.Tokens(ctx, binding.action, ui.sampler.ActiveDevice()) {
-				labels = append(labels, token.Label)
+			label, textErr := ui.text(ctx, binding.id, nil)
+			if textErr != nil {
+				return textErr
 			}
-			if len(labels) == 0 {
-				return content.ErrInvalid.New("missing control binding %s", binding.action)
-			}
-			if err = addValue(binding.id, strings.Join(labels, " / ")); err != nil {
-				return err
+			for index, slot := range ui.draft.Bindings {
+				if slot.Context != settings.Gameplay || slot.Action != binding.action {
+					continue
+				}
+				device := map[settings.Device]string{settings.Keyboard: "Keyboard", settings.Mouse: "Mouse", settings.Controller: "Controller"}[slot.Device]
+				item := Item{Label: fmt.Sprintf("%s (%s): %s", label, device, slot.Control), Action: "ui_binding", Target: strconv.Itoa(index)}
+				if slot.Action == settings.Aim && slot.Device == settings.Mouse {
+					item.DisabledReason, err = ui.text(ctx, "TXT-SET-UNAVAILABLE", nil)
+					if err != nil {
+						return err
+					}
+				}
+				screen.Items = append(screen.Items, item)
 			}
 		}
 	}
-	apply, err := ui.item(ctx, "TXT-SET-APPLY", "ui_settings_apply", "")
-	if err != nil {
-		return err
-	}
-	if !ui.settingsDirty {
-		apply.DisabledReason = "No changes"
-		if ui.levels != nil {
+	if (ui.settingsTab != 0 && ui.settingsTab != 4) || ui.settingsDirty {
+		apply, itemErr := ui.item(ctx, "TXT-SET-APPLY", "ui_settings_apply", "")
+		if itemErr != nil {
+			return itemErr
+		}
+		if !ui.settingsDirty {
 			apply.DisabledReason, err = ui.text(ctx, "TXT-SET-UNCHANGED", nil)
 			if err != nil {
 				return err
 			}
 		}
+		screen.Items = append(screen.Items, apply)
 	}
-	screen.Items = append(screen.Items, apply)
 	contentItem, err := ui.item(ctx, "TXT-SET-CONTENT", "ui_content", "")
 	if err != nil {
 		return err
@@ -530,6 +562,18 @@ func (ui *Interface) TakeSettingsDraft(ctx context.Context) (_ settings.Values, 
 	return ui.draft.Clone(ctx), true
 }
 
+// TakeLiveSettings hands display and binding edits to the desktop owner.
+// Other fields remain in the explicit-apply draft.
+func (ui *Interface) TakeLiveSettings(ctx context.Context) (_ settings.Values, ok bool) {
+	defer mon.Task()(&ctx)(nil)
+
+	if ui == nil || !ui.liveSettingsDirty {
+		return settings.Values{}, false
+	}
+	ui.liveSettingsDirty = false
+	return ui.draft.Clone(ctx), true
+}
+
 func (ui *Interface) changeSetting(id string) {
 	next := func(value int) int {
 		if value > 90 {
@@ -538,6 +582,35 @@ func (ui *Interface) changeSetting(id string) {
 		return value + 10
 	}
 	switch id {
+	case "TXT-SET-MODE":
+		switch ui.draft.Display.Mode {
+		case settings.Windowed:
+			ui.draft.Display.Mode = settings.Borderless
+		case settings.Borderless:
+			ui.draft.Display.Mode = settings.Fullscreen
+		case settings.Fullscreen:
+			ui.draft.Display.Mode = settings.Windowed
+		}
+		ui.liveSettingsDirty = true
+		return
+	case "TXT-SET-RESOLUTION":
+		type resolution struct{ width, height int }
+		presets := [...]resolution{{width: 1280, height: 720}, {width: 1600, height: 900}, {width: 1920, height: 1080}}
+		display := &ui.draft.Display
+		choice := presets[0]
+		for _, preset := range presets {
+			if preset.width > display.Width || (preset.width == display.Width && preset.height > display.Height) {
+				choice = preset
+				break
+			}
+		}
+		display.Width, display.Height = choice.width, choice.height
+		ui.liveSettingsDirty = true
+		return
+	case "TXT-SET-VSYNC":
+		ui.draft.Display.VSync = !ui.draft.Display.VSync
+		ui.liveSettingsDirty = true
+		return
 	case "TXT-SET-MASTER":
 		ui.draft.Audio.Master = next(ui.draft.Audio.Master)
 	case "TXT-SET-MUSIC":
@@ -600,7 +673,7 @@ func (ui *Interface) changeSetting(id string) {
 
 // MoveFocus moves through the complete list, including disabled rows.
 func (ui *Interface) MoveFocus(screen Screen, delta int) {
-	if ui == nil || screen.Saving != "" || len(screen.Items) == 0 {
+	if ui == nil || screen.blocksInput() || len(screen.Items) == 0 {
 		return
 	}
 	ui.focus = ((ui.focus+delta)%len(screen.Items) + len(screen.Items)) % len(screen.Items)
@@ -610,7 +683,13 @@ func (ui *Interface) MoveFocus(screen Screen, delta int) {
 // Activate returns at most one semantic action for the session. UI-local
 // filtering and tracking are handled without inventing a campaign transition.
 func (ui *Interface) Activate(screen Screen) (session.MenuSelection, bool) {
-	if ui == nil || screen.Saving != "" || ui.focus < 0 || ui.focus >= len(screen.Items) {
+	return ui.activate(context.Background(), screen)
+}
+
+func (ui *Interface) activate(ctx context.Context, screen Screen) (session.MenuSelection, bool) {
+	defer mon.Task()(&ctx)(nil)
+
+	if ui == nil || screen.blocksInput() || ui.focus < 0 || ui.focus >= len(screen.Items) {
 		return session.MenuSelection{}, false
 	}
 	if ui.nativeRecovery.Kind == RecoveryNone {
@@ -623,6 +702,12 @@ func (ui *Interface) Activate(screen Screen) (session.MenuSelection, bool) {
 	switch item.Action {
 	case "ui_setting":
 		ui.changeSetting(item.Target)
+		return session.MenuSelection{}, false
+	case "ui_binding":
+		index, err := strconv.Atoi(item.Target)
+		if err == nil && ui.draft.CycleGameplayBinding(ctx, index) {
+			ui.liveSettingsDirty = true
+		}
 		return session.MenuSelection{}, false
 	case "ui_settings_apply":
 		ui.settingsPending = ui.settingsDirty
@@ -661,8 +746,6 @@ func (ui *Interface) Activate(screen Screen) (session.MenuSelection, bool) {
 		return session.MenuSelection{}, false
 	case "ui_track":
 		ui.tracked = content.DeedID(item.Target)
-		return session.MenuSelection{}, false
-	case "ui_noop":
 		return session.MenuSelection{}, false
 	default:
 		return session.MenuSelection{Action: item.Action, Target: item.Target}, true
@@ -863,7 +946,7 @@ func (ui *Interface) enqueueProgress(ctx context.Context, before, after session.
 
 // SetFocus selects a row after the desktop's pointer hit test.
 func (ui *Interface) SetFocus(screen Screen, index int) bool {
-	if ui == nil || screen.Saving != "" || index < 0 || index >= len(screen.Items) {
+	if ui == nil || screen.blocksInput() || index < 0 || index >= len(screen.Items) {
 		return false
 	}
 	ui.focus, ui.detailPage = index, 0
@@ -883,7 +966,7 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 	if err != nil {
 		return session.FrameCommand{}, err
 	}
-	if screen.Saving != "" {
+	if screen.blocksInput() {
 		ui.armedKey = ""
 		frame.Selections = nil
 		return session.NewFrameCommand(ctx, frame)
@@ -970,7 +1053,7 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 			}
 		} else if edge.Kind == session.Released && ui.armedKey == ui.key && ui.armedAction == edge.Action {
 			ui.focus = ui.armedIndex
-			selection, ok := ui.Activate(screen)
+			selection, ok := ui.activate(ctx, screen)
 			ui.armedKey = ""
 			if ok {
 				frame.Selections = append(frame.Selections, selection)
@@ -1334,7 +1417,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 			return fmt.Errorf("%w: %w", ErrScreenLayout, wrapErr)
 		}
 		for _, textLine := range lines {
-			rows = append(rows, row{text: textLine, x: x, y: y, width: width, size: textSize, focused: line.Focused, inactive: screen.Saving != "" && line.ItemIndex != -1})
+			rows = append(rows, row{text: textLine, x: x, y: y, width: width, size: textSize, focused: line.Focused, inactive: screen.blocksInput() && line.ItemIndex != -1})
 			y += textSize * 1.25
 		}
 		return nil

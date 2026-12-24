@@ -70,6 +70,43 @@ func TestSettingsDraftRequiresExplicitApply(t *testing.T) {
 	}
 }
 
+func TestLiveSettingsMenuKeepsUnappliedAudioDraft(t *testing.T) {
+	ctx := t.Context()
+	ui, _ := interfaceFixture(t)
+	ui.section, ui.settingsTab = "settings", 1
+	view := frameView(t, session.FrameViewData{State: session.StatePause})
+	activate := func(target string) {
+		t.Helper()
+		screen, err := ui.Plan(ctx, view)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for index, item := range screen.Items {
+			if item.Target == target && item.DisabledReason == "" && ui.SetFocus(screen, index) {
+				ui.Activate(screen)
+				return
+			}
+		}
+		t.Fatalf("missing editable row %s", target)
+	}
+	activate("TXT-SET-MASTER")
+	activate("0")
+
+	activate("TXT-SET-VSYNC")
+	live, ready := ui.TakeLiveSettings(ctx)
+	if !ready || live.Display.VSync || live.Validate(ctx) != nil {
+		t.Fatalf("display change was not handed off immediately: %+v", live.Display)
+	}
+	ui.ConfirmSettings(settings.Defaults(ctx))
+
+	if _, submitted := ui.TakeSettingsDraft(ctx); submitted || ui.values.Audio.Master != 80 || ui.draft.Audio.Master != 90 || !ui.settingsDirty {
+		t.Fatal("immediate display change submitted or discarded the unapplied audio edit")
+	}
+	if _, ready = ui.TakeLiveSettings(ctx); ready {
+		t.Fatal("the live edit was handed off twice")
+	}
+}
+
 func TestMenuNavigationAcrossDevices(t *testing.T) {
 	ctx := context.Background()
 	ui, sampler := interfaceFixture(t)
@@ -147,12 +184,12 @@ func TestMenuNavigationAcrossDevices(t *testing.T) {
 	}
 	found := false
 	for _, item := range screen.Items {
-		if strings.Contains(item.Label, "Interact") && strings.Contains(item.Label, "E") && item.DisabledReason != "" {
+		if strings.Contains(item.Label, "Interact / retrieve / replace (Keyboard): E") && item.Action == "ui_binding" && item.DisabledReason == "" {
 			found = true
 		}
 	}
 	if !found {
-		t.Fatal("controls screen lacks binding or disabled reason")
+		t.Fatal("controls screen lacks an editable keyboard binding")
 	}
 }
 
