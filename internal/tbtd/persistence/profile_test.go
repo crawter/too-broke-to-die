@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"too-broke-to-die/internal/tbtd/campaign"
+	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/platform"
 	"too-broke-to-die/internal/tbtd/session"
 	"too-broke-to-die/internal/tbtd/settings"
@@ -52,6 +53,180 @@ func ticketCommit(t *testing.T, service *campaign.Campaign, initial session.Prog
 		t.Fatal(err)
 	}
 	return session.ProgressInput{ID: "story", Kind: session.CommitProgress, Campaign: initial.Campaign, ExpectedRevision: initial.Revision, ExpectedDigest: initial.PayloadDigest, Operation: session.OperationID{Event: "t-freight-quay", Sequence: 1}, Proposal: proposal}
+}
+
+func TestActiveReadsDistinguishEmptyProfileFromSaveEvidence(t *testing.T) {
+	for _, test := range []struct {
+		name       string
+		artifact   string
+		setup      func(*testing.T, *Store)
+		status     session.StorageStatus
+		candidates int
+	}{
+		{name: "clean", status: session.StorageEmpty},
+		{name: "settings only", artifact: "settings.json", status: session.StorageEmpty},
+		{
+			name: "empty campaigns directory", status: session.StorageEmpty,
+			setup: func(t *testing.T, store *Store) {
+				t.Helper()
+				if err := store.files.MkdirAll(t.Context(), "campaigns"); err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+		{name: "damaged selector", artifact: "active.a.json", status: session.StorageCorrupt},
+		{name: "unreadable orphan", artifact: filepath.Join("campaigns", testCampaignID, "unreadable"), status: session.StorageCorrupt},
+		{
+			name: "recoverable orphan", status: session.StorageCorrupt, candidates: 1,
+			setup: func(t *testing.T, store *Store) {
+				t.Helper()
+				revisions, err := store.revisionsFor(t.Context(), testCampaignID)
+				if err != nil {
+					t.Fatal(err)
+				}
+				initialize(t, revisions, Revision{CampaignID: testCampaignID, Compatibility: store.codec.current, Metadata: Metadata{LastWriteUTC: time.Now().UTC(), BuildDescription: "orphaned campaign"}})
+			},
+		},
+		{
+			name: "settled guard without selector", status: session.StorageCorrupt,
+			setup: func(t *testing.T, store *Store) {
+				t.Helper()
+				_, err := store.writeSelectorRecord(t.Context(), selectorGuardName, selectorIntent{Target: "active.a.json", Selected: selector{Campaign: testCampaignID, Sequence: 1}})
+				if err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+		{
+			name: "pending fence", status: session.StorageAmbiguous,
+			setup: func(t *testing.T, store *Store) {
+				t.Helper()
+				_, err := store.writeSelectorRecord(t.Context(), selectorFenceName, selectorIntent{Pending: true, Target: "active.a.json", Selected: selector{Campaign: testCampaignID, Sequence: 1}})
+				if err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			store, _, path := profileFixture(t)
+			if test.artifact != "" {
+				file := filepath.Join(path, test.artifact)
+				if err := os.MkdirAll(filepath.Dir(file), 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(file, []byte("damaged"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if test.setup != nil {
+				test.setup(t, store)
+			}
+
+			inspection := store.processProgress(t.Context(), session.ProgressInput{ID: "inspect", Kind: session.InspectActive})
+			load := store.processProgress(t.Context(), session.ProgressInput{ID: "load", Kind: session.LoadActive})
+
+			if inspection.Status != test.status || load.Status != test.status || load.Campaign != "" || load.RevisionKnown || len(load.Candidates) != test.candidates {
+				t.Fatalf("inspection: %+v; load: %+v", inspection, load)
+			}
+		})
+	}
+}
+
+func TestSessionStartsAndReopensFirstCampaign(t *testing.T) {
+	manifest, text, err := content.LoadCompleteCampaign(t.Context(), os.DirFS("../../.."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	owner, err := campaign.New(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	compatibility := Compatibility{ProductVersion: "profile-test", ContentVersion: content.ProductContentVersion, ManifestDigest: strings.Repeat("a", 64)}
+	codec, err := NewLevelCodec(t.Context(), owner, manifest, compatibility, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := t.TempDir()
+	open := func() (*Store, *session.Service) {
+		store, openErr := Open(t.Context(), path, codec, 1, 5*time.Second)
+		if openErr != nil {
+			t.Fatal(openErr)
+		}
+		t.Cleanup(func() {
+			if closeErr := store.Close(); closeErr != nil {
+				t.Error(closeErr)
+			}
+		})
+		service, sessionErr := session.NewWithLevels(t.Context(), owner, manifest, store, text)
+		if sessionErr != nil {
+			t.Fatal(sessionErr)
+		}
+		return store, service
+	}
+	store, service := open()
+
+	profileFrame(t, service, session.FrameInput{})
+	completeProfileRequest(t, store)
+	title := profileFrame(t, service, session.FrameInput{})
+	profileFrame(t, service, session.FrameInput{Selections: []session.MenuSelection{{Action: "new_game"}}})
+	completeProfileRequest(t, store)
+	pending := profileFrame(t, service, session.FrameInput{})
+	completeProfileRequest(t, store)
+	playing := profileFrame(t, service, session.FrameInput{})
+
+	if title.State != session.StateTitle || title.TitleUnavailable || title.TitleLoading || title.Progress.Campaign != "" || title.Error != "" {
+		t.Fatalf("first title: %+v", title)
+	}
+	if pending.State != session.StateSaving || pending.Save != session.SavePending || pending.Progress.Campaign != "" || pending.Confirmation != "" {
+		t.Fatalf("initial save was published before acknowledgment: %+v", pending)
+	}
+	if (playing.State != session.StateActive && playing.State != session.StateScene) || playing.Error != "" || playing.Save != session.SaveConfirmed || playing.Progress.Campaign == "" || playing.Progress.Level != "lantern-quay" || playing.Progress.Anchor != "quay-start" {
+		t.Fatalf("creation did not enter play with acknowledged progress: %+v", playing)
+	}
+	if err = store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	store, service = open()
+
+	profileFrame(t, service, session.FrameInput{})
+	completeProfileRequest(t, store)
+	reopenedTitle := profileFrame(t, service, session.FrameInput{})
+	profileFrame(t, service, session.FrameInput{Selections: []session.MenuSelection{{Action: "continue"}}})
+	completeProfileRequest(t, store)
+	restored := profileFrame(t, service, session.FrameInput{})
+
+	if reopenedTitle.State != session.StateTitle || reopenedTitle.TitleLoading || reopenedTitle.TitleUnavailable || reopenedTitle.Progress.Campaign != playing.Progress.Campaign {
+		t.Fatalf("reopened title: %+v", reopenedTitle)
+	}
+	if restored.State != session.StatePause || !restored.RestorationReady || restored.Error != "" || restored.Progress.Campaign != playing.Progress.Campaign || restored.Progress.Revision != playing.Progress.Revision || restored.Progress.Level != "lantern-quay" || restored.Progress.Anchor != "quay-start" {
+		t.Fatalf("first campaign did not restore: %+v", restored)
+	}
+}
+
+func profileFrame(t *testing.T, service *session.Service, input session.FrameInput) session.FrameViewData {
+	t.Helper()
+	command, err := session.NewFrameCommand(t.Context(), input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, err := service.HandleFrame(t.Context(), command)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return view.Data(t.Context())
+}
+
+// Run one accepted work item at a time to observe the session on both sides
+// of durable acknowledgment without polling on elapsed time.
+func completeProfileRequest(t *testing.T, store *Store) {
+	t.Helper()
+	select {
+	case item := <-store.queue:
+		store.execute(item)
+	default:
+		t.Fatal("session did not submit a profile operation")
+	}
 }
 
 func TestNewCampaignAndExplicitSelectorRecovery(t *testing.T) {

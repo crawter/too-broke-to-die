@@ -24,6 +24,30 @@ func TestTitleInspectsSavedMetadataBeforeContinue(t *testing.T) {
 	}
 }
 
+func TestEmptyTitleHasNoUnavailableSaveInformation(t *testing.T) {
+	service, store := sessionFixture(t)
+	frame(t, service, FrameInput{})
+	store.reply(ProgressResultData{ID: store.last().ID, Status: StorageEmpty})
+
+	view := frame(t, service, FrameInput{})
+
+	if view.State != StateTitle || view.TitleLoading || view.TitleUnavailable || view.Progress.Campaign != "" || view.Save != SaveNone || view.Error != "" {
+		t.Fatalf("empty title: %+v", view)
+	}
+}
+
+func TestContinueOnEmptyProfileReturnsToTitle(t *testing.T) {
+	service, store := sessionFixture(t)
+	choose(t, service, "continue", "")
+	store.reply(ProgressResultData{ID: store.last().ID, Status: StorageEmpty})
+
+	view := frame(t, service, FrameInput{})
+
+	if view.State != StateTitle || view.TitleLoading || view.TitleUnavailable || view.Progress.Campaign != "" || view.Save != SaveNone || view.Error != "" {
+		t.Fatalf("empty continue: %+v", view)
+	}
+}
+
 func TestUnavailableTitleKeepsRecoveryExplicit(t *testing.T) {
 	service, store := sessionFixture(t)
 	frame(t, service, FrameInput{})
