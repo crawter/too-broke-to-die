@@ -4,8 +4,10 @@
 package receipt
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"image/png"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -255,6 +257,37 @@ func TestImageInventory(t *testing.T) {
 		if got := bindings[pictureBinding{place: required.place, key: required.key}]; got != required.id {
 			t.Errorf("%s/%s selects %q, want %q", required.place, required.key, got, required.id)
 		}
+	}
+}
+
+func TestScheduledStyleAnchorDecodesAsPNG(t *testing.T) {
+	lines := strings.Split(readDocument(t, "asset-schedule.md"), "\n")
+	header := slices.Index(lines, inventoryHeader)
+	if header < 0 || header+2 >= len(lines) {
+		t.Fatal("missing first picture inventory row")
+	}
+	fields := strings.Split(lines[header+2], "|")
+	if len(fields) < 3 || strings.TrimSpace(fields[1]) != styleAnchor {
+		t.Fatal("first picture inventory row must describe the style anchor")
+	}
+	name := strings.TrimSpace(fields[2])
+	root, err := os.OpenRoot(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+
+	data, err := root.ReadFile(filepath.FromSlash(name))
+	if err != nil {
+		t.Fatalf("read scheduled picture %q: %v", name, err)
+	}
+
+	if _, err := png.Decode(bytes.NewReader(data)); err != nil {
+		t.Errorf("decode scheduled picture %q as PNG: %v", name, err)
 	}
 }
 
