@@ -4,12 +4,14 @@
 package desktop
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io/fs"
+	"log/slog"
 	"os"
 	"slices"
 	"strconv"
@@ -39,9 +41,13 @@ var errFramesComplete = errors.New("scripted native input exhausted")
 // nativePacket represents events made visible by one native presentation.
 // Digital events pass through the real sampler and interface navigation.
 type nativePacket struct {
-	buttons    map[input.Control]bool
-	selections []session.MenuSelection
-	close      bool
+	buttons           map[input.Control]bool
+	selections        []session.MenuSelection
+	pointer           input.Point
+	close             bool
+	failPointerLayout bool
+	failDrawLayout    bool
+	drawError         error
 }
 
 type queuedFrames struct {
@@ -63,7 +69,7 @@ func (device *queuedFrames) Screen(context.Context) (frameScreen, error) {
 
 func (device *queuedFrames) Sample(ctx context.Context, frame input.Frame) (session.FrameCommand, error) {
 	packet := device.packets[device.index]
-	command, err := device.program.sampler.SampleSnapshot(ctx, frame, input.Snapshot{Focused: true, Buttons: packet.buttons})
+	command, err := device.program.sampler.SampleSnapshot(ctx, frame, input.Snapshot{Focused: true, Buttons: packet.buttons, Pointer: packet.pointer})
 	if err != nil {
 		return session.FrameCommand{}, err
 	}
@@ -79,6 +85,9 @@ func (device *queuedFrames) LoadLevel(_ context.Context, location content.Locati
 }
 
 func (device *queuedFrames) Measure(text string, size float64) float64 {
+	if device.index < len(device.packets) && device.packets[device.index].failPointerLayout {
+		return 2000
+	}
 	return float64(len(text)) * size / 2
 }
 
@@ -92,8 +101,14 @@ func (device *queuedFrames) Draw(ctx context.Context, view session.FrameView, wi
 	}
 	device.views = append(device.views, view.Data(ctx))
 	device.screens = append(device.screens, screen)
+	packet := device.packets[device.index]
 	device.index++
-	return (render.Camera{}).Viewport(width, height), nil
+	viewport := (render.Camera{}).Viewport(width, height)
+	if packet.failDrawLayout {
+		_, err := device.program.ui.MenuLayout(ctx, screen, func(string, float64) float64 { return 2000 })
+		return viewport, err
+	}
+	return viewport, packet.drawError
 }
 
 func (device *queuedFrames) SetFPS(int32) {}
@@ -311,6 +326,47 @@ func TestFrameLoopDeliversEachSampledEdgeOnce(t *testing.T) {
 	}
 }
 
+func TestFrameLoopLogsLayoutFailuresAndContinues(t *testing.T) {
+	program := recoveryProgram(t)
+	var log bytes.Buffer
+	program.log = slog.New(slog.NewTextHandler(&log, nil))
+	device := &queuedFrames{program: program, packets: []nativePacket{
+		{failDrawLayout: true},
+		{failPointerLayout: true, pointer: input.Point{X: 300, Y: 200}, buttons: map[input.Control]bool{{Device: settings.Mouse, Name: "Left"}: true}},
+		{},
+		{buttons: map[input.Control]bool{{Device: settings.Keyboard, Name: "Enter"}: true}},
+		{},
+	}}
+
+	err := program.runFramesWith(t.Context(), device)
+	if !errors.Is(err, errFramesComplete) {
+		t.Fatal(err)
+	}
+
+	if !strings.Contains(log.String(), "screen layout failed") || !strings.Contains(log.String(), "phase=drawing") || !strings.Contains(log.String(), "phase=navigation") {
+		t.Fatalf("layout failure was not logged on both paths: %s", log.String())
+	}
+	if len(device.screens) != len(device.packets) || device.screens[2].Items[0].Action != "ui_adult_continue" || device.screens[4].Items[0].Action != "continue" {
+		t.Fatal("layout failure consumed a menu action or prevented subsequent input")
+	}
+}
+
+func TestFrameLoopReturnsOtherDrawErrors(t *testing.T) {
+	program := recoveryProgram(t)
+	var log bytes.Buffer
+	program.log = slog.New(slog.NewTextHandler(&log, nil))
+	device := &queuedFrames{program: program, packets: []nativePacket{{drawError: session.GraphicsUnavailable}, {}}}
+
+	err := program.runFramesWith(t.Context(), device)
+	if !errors.Is(err, session.GraphicsUnavailable) {
+		t.Fatal(err)
+	}
+
+	if len(device.screens) != 1 || log.Len() != 0 {
+		t.Fatal("a graphics error was handled as a retryable layout failure")
+	}
+}
+
 func TestFrameLoopConsecutiveCloseRequestsAfterCancel(t *testing.T) {
 	config := testConfig(t)
 	first := composedProgram(t, config)
@@ -397,6 +453,57 @@ func TestFrameLoopRemainsResponsiveDuringPendingSettings(t *testing.T) {
 		if !strings.Contains(strings.Join(screen.Lines, " "), "Saving") || len(screen.Items) != 1 || screen.Items[0].Action != render.ExitDesktop {
 			t.Fatalf("pending settings were not presented safely: %+v", screen)
 		}
+	}
+}
+
+func TestSettingsSaveKeepsOriginatingMenuUntilAcknowledged(t *testing.T) {
+	ctx := t.Context()
+	program := recoveryProgram(t)
+	store := &recoverableSettings{status: session.StoragePending}
+	program.preferences = store
+	view := nativeCommand(t, program, session.FrameInput{})
+	activate := func(action session.MenuAction, target string) render.Screen {
+		t.Helper()
+		screen := recoveryScreen(t, program, view)
+		for index, item := range screen.Items {
+			if item.Action == action && item.Target == target && program.ui.SetFocus(screen, index) {
+				program.ui.Activate(screen)
+				return recoveryScreen(t, program, view)
+			}
+		}
+		t.Fatalf("missing menu action %s/%s", action, target)
+		return render.Screen{}
+	}
+	activate("ui_settings", "1")
+	activate("ui_setting", "TXT-SET-MASTER")
+	before := activate("ui_settings_apply", "")
+	liveVolume := program.values.Audio.Master
+
+	view = nativeCommand(t, program, session.FrameInput{})
+	pending := recoveryScreen(t, program, view)
+	if len(store.requests) != 1 || pending.Saving != "Saving…" {
+		t.Fatalf("settings save not visibly pending: %+v", pending)
+	}
+	for _, kind := range []session.EdgeKind{session.Pressed, session.Released} {
+		command, err := session.NewFrameCommand(ctx, session.FrameInput{Edges: []session.ActionEdge{{Action: settings.MenuConfirm, Kind: kind}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		command, err = program.ui.Navigate(ctx, view, command, input.Point{}, (&queuedFrames{}).Measure)
+		if err != nil || len(command.Data(ctx).Selections) != 0 {
+			t.Fatalf("pending settings accepted input: %v", err)
+		}
+		view = nativeCommand(t, program, command.Data(ctx))
+	}
+
+	if !slices.Equal(pending.Items, before.Items) || pending.Focus != before.Focus || program.values.Audio.Master != liveVolume || len(store.requests) != 1 {
+		t.Fatal("pending settings displaced focus, applied early, or submitted twice")
+	}
+	store.status, store.values = session.StorageSucceeded, store.requests[0].Values
+	view = nativeCommand(t, program, session.FrameInput{})
+	finished := recoveryScreen(t, program, view)
+	if finished.Saving != "" || finished.Focus != before.Focus || finished.Items[finished.Focus].Action != "ui_settings_apply" || program.values.Audio.Master == liveVolume {
+		t.Fatalf("settings menu not restored after acknowledgment: %+v", finished)
 	}
 }
 

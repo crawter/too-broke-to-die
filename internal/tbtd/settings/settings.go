@@ -417,21 +417,52 @@ func validAction(context Context, action Action) bool {
 	return false
 }
 
+const alphanumericControls = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+
 func validControl(device Device, control string) bool {
+	return (device == Keyboard && len(control) == 1 && strings.Contains(alphanumericControls, control)) || slices.Contains(extraControls(device), control)
+}
+
+// extraControls is the list of portable controls other than single-character keys.
+func extraControls(device Device) []string {
 	switch device {
 	case Keyboard:
-		if len(control) == 1 && strings.Contains("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", control) {
-			return true
-		}
-		switch control {
-		case "Left", "Right", "Up", "Down", "Space", "Enter", "Escape", "Tab", "LeftShift", "RightShift", "LeftControl", "RightControl", "LeftAlt", "RightAlt", "Backspace", "Delete", "Home", "End", "PageUp", "PageDown":
-			return true
-		}
+		return []string{"Left", "Right", "Up", "Down", "Space", "Enter", "Escape", "Tab", "LeftShift", "RightShift", "LeftControl", "RightControl", "LeftAlt", "RightAlt", "Backspace", "Delete", "Home", "End", "PageUp", "PageDown"}
 	case Mouse:
-		return control == "Left" || control == "Right" || control == "Middle" || control == "Wheel" || control == "Motion"
+		return []string{"Left", "Right", "Middle", "Wheel", "Motion"}
 	case Controller:
-		switch control {
-		case "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Menu", "LeftStick", "LeftStickUp", "LeftStickDown", "LeftStickLeft", "LeftStickRight", "RightStick", "RightStickUp", "RightStickDown", "RightStickLeft", "RightStickRight", "DPadUp", "DPadDown", "DPadLeft", "DPadRight", "LeftStickClick", "RightStickClick":
+		return []string{"A", "B", "X", "Y", "LB", "RB", "LT", "RT", "View", "Menu", "LeftStick", "LeftStickUp", "LeftStickDown", "LeftStickLeft", "LeftStickRight", "RightStick", "RightStickUp", "RightStickDown", "RightStickLeft", "RightStickRight", "DPadUp", "DPadDown", "DPadLeft", "DPadRight", "LeftStickClick", "RightStickClick"}
+	}
+	return nil
+}
+
+// CycleGameplayBinding replaces one slot with the next compatible, unused
+// control on its device. Recovery and menu controls are not editable here.
+func (values *Values) CycleGameplayBinding(ctx context.Context, index int) bool {
+	defer mon.Task()(&ctx)(nil)
+
+	if values == nil || index < 0 || index >= len(values.Bindings) || values.Bindings[index].Context != Gameplay {
+		return false
+	}
+	binding := values.Bindings[index]
+	controls := extraControls(binding.Device)
+	if binding.Device == Keyboard {
+		controls = slices.Concat(strings.Split(alphanumericControls, ""), controls)
+	}
+	start := slices.Index(controls, binding.Control)
+	if start < 0 {
+		return false
+	}
+
+	candidate := values.Clone(ctx)
+	for offset := 1; offset < len(controls); offset++ {
+		control := controls[(start+offset)%len(controls)]
+		if binding.Device == Mouse && control == "Wheel" && binding.Action != SelectPayload {
+			continue
+		}
+		candidate.Bindings[index].Control = control
+		if candidate.Validate(ctx) == nil {
+			values.Bindings = candidate.Bindings
 			return true
 		}
 	}

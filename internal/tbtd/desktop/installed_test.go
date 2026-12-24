@@ -14,6 +14,7 @@ import (
 	"image"
 	"image/png"
 	"io/fs"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -312,7 +313,7 @@ func init() {
 
 func probeInstalledStartup(ctx context.Context, directory, profile string) (err error) {
 	config := Config{ContentDir: directory, DataDir: profile, ProductVersion: "installed-probe", Sensitive: []string{"qualification"}, Windowed: true, AssetMode: content.VerifyDevelopmentProxy, DrainBudget: 5 * time.Second}
-	program, err := New(ctx, config)
+	program, err := New(ctx, config, slog.New(slog.NewTextHandler(os.Stderr, nil)))
 	if err != nil {
 		return err
 	}

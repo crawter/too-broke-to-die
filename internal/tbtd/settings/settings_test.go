@@ -40,6 +40,41 @@ func TestDefaultsAndIsolation(t *testing.T) {
 	}
 }
 
+func TestCycleGameplayBindingPreservesDeviceAndRecovery(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		binding Binding
+		want    string
+	}{
+		{name: "mouse skips occupied button", binding: Binding{Context: Gameplay, Action: Melee, Device: Mouse, Control: "Left"}, want: "Middle"},
+		{name: "controller skips occupied controls and aiming stick", binding: Binding{Context: Gameplay, Action: MoveLeft, Device: Controller, Control: "LeftStickLeft"}, want: "LeftStickClick"},
+		{name: "mouse aim has no alternate control", binding: Binding{Context: Gameplay, Action: Aim, Device: Mouse, Control: "Motion"}},
+		{name: "menu recovery remains reserved", binding: Binding{Context: Menu, Action: MenuBack, Device: Keyboard, Control: "Escape"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			ctx := t.Context()
+			values := Defaults(ctx)
+			before := values.Clone(ctx)
+			index := slices.Index(values.Bindings, test.binding)
+			if index < 0 {
+				t.Fatalf("missing fixture binding: %+v", test.binding)
+			}
+
+			changed := values.CycleGameplayBinding(ctx, index)
+			if err := values.Validate(ctx); err != nil {
+				t.Fatal(err)
+			}
+
+			if test.want != "" {
+				before.Bindings[index].Control = test.want
+			}
+			if changed != (test.want != "") || !slices.Equal(values.Bindings, before.Bindings) {
+				t.Fatalf("unexpected binding change: %+v", values.Bindings[index])
+			}
+		})
+	}
+}
+
 func TestSettingsValidationBoundaries(t *testing.T) {
 	ctx := context.Background()
 	cases := []struct {

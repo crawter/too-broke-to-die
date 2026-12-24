@@ -5,6 +5,7 @@ package render
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -19,6 +20,9 @@ import (
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
+// ErrScreenLayout marks a presentation failure that can be retried next frame.
+var ErrScreenLayout = errors.New("screen layout failed")
+
 // Interface holds presentation-only navigation. It never mutates the campaign
 // or chooses a storage outcome. The owner supplies validated content and the
 // same input sampler used for frame commands.
@@ -32,7 +36,11 @@ type Interface struct {
 	draft             settings.Values
 	settingsDirty     bool
 	settingsPending   bool
+	liveSettingsDirty bool
+	windowedRecovery  bool
 	focus             int
+	menuStart         int
+	lastScreen        Screen
 	detailPage        int
 	activePage        int
 	activeElapsed     time.Duration
@@ -88,8 +96,20 @@ func (ui *Interface) SetSettings(ctx context.Context, values settings.Values) (e
 	}
 	ui.values = values.Clone(ctx)
 	ui.draft = values.Clone(ctx)
-	ui.settingsDirty, ui.settingsPending = false, false
+	ui.settingsDirty, ui.settingsPending, ui.liveSettingsDirty = false, false, false
 	return nil
+}
+
+// ConfirmSettings updates the acknowledged apply-only settings without
+// discarding unrelated edits still in the menu draft.
+func (ui *Interface) ConfirmSettings(values settings.Values) {
+	ui.values.Audio, ui.values.Interface, ui.values.Accessibility = values.Audio, values.Interface, values.Accessibility
+	ui.settingsDirty = ui.draft.Audio != values.Audio || ui.draft.Interface != values.Interface || ui.draft.Accessibility != values.Accessibility
+}
+
+// SetWindowedRecovery marks a session that forces a safe window size and mode.
+func (ui *Interface) SetWindowedRecovery(enabled bool) {
+	ui.windowedRecovery = enabled
 }
 
 // Item is one visible focusable action. Disabled items remain navigable and
@@ -111,11 +131,18 @@ type Screen struct {
 	Focus    int
 	Warning  string
 	Notice   string
+	Saving   string
 	Boss     []string
 	Captions []string
 	// CaptionPriority is the number of leading live warning captions.
 	CaptionPriority int
 	captionKeys     []session.TextView
+
+	interactiveSave bool
+}
+
+func (screen Screen) blocksInput() bool {
+	return screen.Saving != "" && !screen.interactiveSave
 }
 
 func (ui *Interface) item(ctx context.Context, id string, action session.MenuAction, target string) (Item, error) {
@@ -130,6 +157,12 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		return Screen{}, content.ErrInvalid.New("missing interface")
 	}
 	data := view.Data(ctx)
+	if (ui.nativeRecovery.Pending && ui.nativeRecovery.RetainMenu) || (ui.nativeRecovery.Kind == RecoveryNone && data.State == session.StateSaving) {
+		// Use the committed presentation, not the pending proposal.
+		screen := ui.lastScreen
+		screen.Saving, err = ui.text(ctx, "TXT-SAVE-PENDING", nil)
+		return screen, err
+	}
 	if ui.nativeRecovery.Kind != RecoveryNone {
 		return ui.nativeRecoveryScreen(ctx)
 	}
@@ -291,10 +324,6 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 					return Screen{}, err
 				}
 			}
-		case session.StateSaving:
-			if err = line("TXT-SAVE-PENDING"); err != nil {
-				return Screen{}, err
-			}
 		case session.StateRestoring:
 			if err = ui.savedSummary(ctx, &screen, data.Progress); err != nil {
 				return Screen{}, err
@@ -351,13 +380,18 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		key += fmt.Sprintf("/%s/%s", action.Action, action.Target)
 	}
 	if key != ui.key {
-		ui.key, ui.focus, ui.detailPage = key, 0, 0
+		ui.key, ui.focus, ui.detailPage, ui.menuStart = key, 0, 0, 0
 	}
 	if ui.focus >= len(screen.Items) {
 		ui.focus = max(0, len(screen.Items)-1)
 	}
 	screen.Focus = ui.focus
-	return screen, nil
+	ui.lastScreen = screen
+	if ui.nativeRecovery.Saving {
+		screen.Saving, err = ui.text(ctx, "TXT-SAVE-PENDING", nil)
+		screen.interactiveSave = true
+	}
+	return screen, err
 }
 
 func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err error) {
@@ -383,18 +417,7 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 		if textErr != nil {
 			return textErr
 		}
-		item := Item{Label: label + ": " + value, Action: "ui_setting", Target: id}
-		if ui.settingsTab == 0 || ui.settingsTab == 4 {
-			item.Action = "ui_noop"
-			item.DisabledReason = "Setting unavailable"
-			if ui.levels != nil {
-				item.DisabledReason, textErr = ui.text(ctx, "TXT-SET-UNAVAILABLE", nil)
-				if textErr != nil {
-					return textErr
-				}
-			}
-		}
-		screen.Items = append(screen.Items, item)
+		screen.Items = append(screen.Items, Item{Label: label + ": " + value, Action: "ui_setting", Target: id})
 		return nil
 	}
 	on, err := ui.text(ctx, "TXT-SET-ON", nil)
@@ -418,9 +441,16 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 		if modeErr != nil {
 			return modeErr
 		}
+		if ui.windowedRecovery {
+			text, textErr := ui.text(ctx, "TXT-SET-WINDOWED-RECOVERY", nil)
+			if textErr != nil {
+				return textErr
+			}
+			screen.Lines = append(screen.Lines, text)
+		}
 		for _, entry := range []struct {
 			id, value string
-		}{{"TXT-SET-RESOLUTION", fmt.Sprintf("%d x %d — %s", ui.draft.Display.Width, ui.draft.Display.Height, mode)}, {"TXT-SET-VSYNC", onOff(ui.draft.Display.VSync)}} {
+		}{{"TXT-SET-MODE", mode}, {"TXT-SET-RESOLUTION", fmt.Sprintf("%d x %d", ui.draft.Display.Width, ui.draft.Display.Height)}, {"TXT-SET-VSYNC", onOff(ui.draft.Display.VSync)}} {
 			if err = addValue(entry.id, entry.value); err != nil {
 				return err
 			}
@@ -467,36 +497,48 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 			}
 		}
 	case 4:
+		hint, hintErr := ui.text(ctx, "TXT-SET-CYCLE-BINDING", nil)
+		if hintErr != nil {
+			return hintErr
+		}
+		screen.Lines = append(screen.Lines, hint)
 		for _, binding := range []struct {
 			id     string
 			action settings.Action
 		}{{"TXT-CTRL-LEFT", settings.MoveLeft}, {"TXT-CTRL-RIGHT", settings.MoveRight}, {"TXT-CTRL-DOWN", settings.Down}, {"TXT-CTRL-JUMP", settings.Jump}, {"TXT-CTRL-AIM", settings.Aim}, {"TXT-CTRL-MELEE", settings.Melee}, {"TXT-CTRL-THROW", settings.Throw}, {"TXT-CTRL-EVADE", settings.Evade}, {"TXT-CTRL-INTERACT", settings.Interact}, {"TXT-CTRL-PAYLOAD", settings.SelectPayload}, {"TXT-CTRL-LARM", settings.SelectLeftArm}, {"TXT-CTRL-RARM", settings.SelectRightArm}, {"TXT-CTRL-LLEG", settings.SelectLeftLeg}, {"TXT-CTRL-RLEG", settings.SelectRightLeg}, {"TXT-CTRL-REMOVE", settings.RemoveLimb}, {"TXT-CTRL-REGEN", settings.Regenerate}, {"TXT-CTRL-LEDGER", settings.Ledger}, {"TXT-CTRL-PAUSE", settings.Pause}} {
-			var labels []string
-			for _, token := range ui.sampler.Tokens(ctx, binding.action, ui.sampler.ActiveDevice()) {
-				labels = append(labels, token.Label)
+			label, textErr := ui.text(ctx, binding.id, nil)
+			if textErr != nil {
+				return textErr
 			}
-			if len(labels) == 0 {
-				return content.ErrInvalid.New("missing control binding %s", binding.action)
-			}
-			if err = addValue(binding.id, strings.Join(labels, " / ")); err != nil {
-				return err
+			for index, slot := range ui.draft.Bindings {
+				if slot.Context != settings.Gameplay || slot.Action != binding.action {
+					continue
+				}
+				device := map[settings.Device]string{settings.Keyboard: "Keyboard", settings.Mouse: "Mouse", settings.Controller: "Controller"}[slot.Device]
+				item := Item{Label: fmt.Sprintf("%s (%s): %s", label, device, slot.Control), Action: "ui_binding", Target: strconv.Itoa(index)}
+				if slot.Action == settings.Aim && slot.Device == settings.Mouse {
+					item.DisabledReason, err = ui.text(ctx, "TXT-SET-UNAVAILABLE", nil)
+					if err != nil {
+						return err
+					}
+				}
+				screen.Items = append(screen.Items, item)
 			}
 		}
 	}
-	apply, err := ui.item(ctx, "TXT-SET-APPLY", "ui_settings_apply", "")
-	if err != nil {
-		return err
-	}
-	if !ui.settingsDirty {
-		apply.DisabledReason = "No changes"
-		if ui.levels != nil {
+	if (ui.settingsTab != 0 && ui.settingsTab != 4) || ui.settingsDirty {
+		apply, itemErr := ui.item(ctx, "TXT-SET-APPLY", "ui_settings_apply", "")
+		if itemErr != nil {
+			return itemErr
+		}
+		if !ui.settingsDirty {
 			apply.DisabledReason, err = ui.text(ctx, "TXT-SET-UNCHANGED", nil)
 			if err != nil {
 				return err
 			}
 		}
+		screen.Items = append(screen.Items, apply)
 	}
-	screen.Items = append(screen.Items, apply)
 	contentItem, err := ui.item(ctx, "TXT-SET-CONTENT", "ui_content", "")
 	if err != nil {
 		return err
@@ -520,6 +562,18 @@ func (ui *Interface) TakeSettingsDraft(ctx context.Context) (_ settings.Values, 
 	return ui.draft.Clone(ctx), true
 }
 
+// TakeLiveSettings hands display and binding edits to the desktop owner.
+// Other fields remain in the explicit-apply draft.
+func (ui *Interface) TakeLiveSettings(ctx context.Context) (_ settings.Values, ok bool) {
+	defer mon.Task()(&ctx)(nil)
+
+	if ui == nil || !ui.liveSettingsDirty {
+		return settings.Values{}, false
+	}
+	ui.liveSettingsDirty = false
+	return ui.draft.Clone(ctx), true
+}
+
 func (ui *Interface) changeSetting(id string) {
 	next := func(value int) int {
 		if value > 90 {
@@ -528,6 +582,35 @@ func (ui *Interface) changeSetting(id string) {
 		return value + 10
 	}
 	switch id {
+	case "TXT-SET-MODE":
+		switch ui.draft.Display.Mode {
+		case settings.Windowed:
+			ui.draft.Display.Mode = settings.Borderless
+		case settings.Borderless:
+			ui.draft.Display.Mode = settings.Fullscreen
+		case settings.Fullscreen:
+			ui.draft.Display.Mode = settings.Windowed
+		}
+		ui.liveSettingsDirty = true
+		return
+	case "TXT-SET-RESOLUTION":
+		type resolution struct{ width, height int }
+		presets := [...]resolution{{width: 1280, height: 720}, {width: 1600, height: 900}, {width: 1920, height: 1080}}
+		display := &ui.draft.Display
+		choice := presets[0]
+		for _, preset := range presets {
+			if preset.width > display.Width || (preset.width == display.Width && preset.height > display.Height) {
+				choice = preset
+				break
+			}
+		}
+		display.Width, display.Height = choice.width, choice.height
+		ui.liveSettingsDirty = true
+		return
+	case "TXT-SET-VSYNC":
+		ui.draft.Display.VSync = !ui.draft.Display.VSync
+		ui.liveSettingsDirty = true
+		return
 	case "TXT-SET-MASTER":
 		ui.draft.Audio.Master = next(ui.draft.Audio.Master)
 	case "TXT-SET-MUSIC":
@@ -590,7 +673,7 @@ func (ui *Interface) changeSetting(id string) {
 
 // MoveFocus moves through the complete list, including disabled rows.
 func (ui *Interface) MoveFocus(screen Screen, delta int) {
-	if ui == nil || len(screen.Items) == 0 {
+	if ui == nil || screen.blocksInput() || len(screen.Items) == 0 {
 		return
 	}
 	ui.focus = ((ui.focus+delta)%len(screen.Items) + len(screen.Items)) % len(screen.Items)
@@ -600,8 +683,17 @@ func (ui *Interface) MoveFocus(screen Screen, delta int) {
 // Activate returns at most one semantic action for the session. UI-local
 // filtering and tracking are handled without inventing a campaign transition.
 func (ui *Interface) Activate(screen Screen) (session.MenuSelection, bool) {
-	if ui == nil || ui.focus < 0 || ui.focus >= len(screen.Items) {
+	return ui.activate(context.Background(), screen)
+}
+
+func (ui *Interface) activate(ctx context.Context, screen Screen) (session.MenuSelection, bool) {
+	defer mon.Task()(&ctx)(nil)
+
+	if ui == nil || screen.blocksInput() || ui.focus < 0 || ui.focus >= len(screen.Items) {
 		return session.MenuSelection{}, false
+	}
+	if ui.nativeRecovery.Kind == RecoveryNone {
+		ui.lastScreen.Focus = ui.focus
 	}
 	item := screen.Items[ui.focus]
 	if item.DisabledReason != "" {
@@ -610,6 +702,12 @@ func (ui *Interface) Activate(screen Screen) (session.MenuSelection, bool) {
 	switch item.Action {
 	case "ui_setting":
 		ui.changeSetting(item.Target)
+		return session.MenuSelection{}, false
+	case "ui_binding":
+		index, err := strconv.Atoi(item.Target)
+		if err == nil && ui.draft.CycleGameplayBinding(ctx, index) {
+			ui.liveSettingsDirty = true
+		}
 		return session.MenuSelection{}, false
 	case "ui_settings_apply":
 		ui.settingsPending = ui.settingsDirty
@@ -648,8 +746,6 @@ func (ui *Interface) Activate(screen Screen) (session.MenuSelection, bool) {
 		return session.MenuSelection{}, false
 	case "ui_track":
 		ui.tracked = content.DeedID(item.Target)
-		return session.MenuSelection{}, false
-	case "ui_noop":
 		return session.MenuSelection{}, false
 	default:
 		return session.MenuSelection{Action: item.Action, Target: item.Target}, true
@@ -850,7 +946,7 @@ func (ui *Interface) enqueueProgress(ctx context.Context, before, after session.
 
 // SetFocus selects a row after the desktop's pointer hit test.
 func (ui *Interface) SetFocus(screen Screen, index int) bool {
-	if ui == nil || index < 0 || index >= len(screen.Items) {
+	if ui == nil || screen.blocksInput() || index < 0 || index >= len(screen.Items) {
 		return false
 	}
 	ui.focus, ui.detailPage = index, 0
@@ -870,6 +966,11 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 	if err != nil {
 		return session.FrameCommand{}, err
 	}
+	if screen.blocksInput() {
+		ui.armedKey = ""
+		frame.Selections = nil
+		return session.NewFrameCommand(ctx, frame)
+	}
 	modal := ui.nativeRecovery.Kind != RecoveryNone || ui.section != "" || view.Data(ctx).Confirmation != "" || (view.Data(ctx).State == session.StateTitle && !ui.adultSeen)
 	if frame.Focus == session.FocusLost {
 		ui.armedKey = ""
@@ -883,6 +984,18 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 	}
 	if ui.armedKey != "" && ui.armedKey != ui.key {
 		ui.armedKey = ""
+	}
+	var pointerRows []LayoutRow
+	if pointer.X >= 0 && pointer.Y >= 0 && len(screen.Items) > 0 && slices.Contains(frame.Edges, session.ActionEdge{Action: settings.MenuSelect, Kind: session.Pressed}) {
+		pointerRows, err = ui.MenuLayout(ctx, screen, measure)
+		if err != nil {
+			ui.armedKey = ""
+			return command, err
+		}
+	} else if screen.panel == "" && len(screen.Items) > 1 && ui.armedKey == "" {
+		if delta := ui.sampler.MenuWheel(); delta != 0 {
+			ui.MoveFocus(screen, delta)
+		}
 	}
 	for _, edge := range frame.Edges {
 		if edge.Kind == session.Pressed {
@@ -906,11 +1019,7 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 					frame.Selections = append(frame.Selections, session.MenuSelection{Action: "close_ledger"})
 				}
 			case settings.MenuSelect:
-				layout, layoutErr := ui.MenuLayout(ctx, screen, measure)
-				if layoutErr != nil {
-					return session.FrameCommand{}, layoutErr
-				}
-				for _, row := range layout {
+				for _, row := range pointerRows {
 					height := 24 * float64(ui.values.Interface.TextSize) / 100 * 1.25
 					if pointer.X < row.X || pointer.X >= row.X+row.Width || pointer.Y < row.Y || pointer.Y >= row.Y+height {
 						continue
@@ -944,7 +1053,7 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 			}
 		} else if edge.Kind == session.Released && ui.armedKey == ui.key && ui.armedAction == edge.Action {
 			ui.focus = ui.armedIndex
-			selection, ok := ui.Activate(screen)
+			selection, ok := ui.activate(ctx, screen)
 			ui.armedKey = ""
 			if ok {
 				frame.Selections = append(frame.Selections, selection)
@@ -970,6 +1079,7 @@ type LayoutRow struct {
 	ItemIndex   int
 	Focused     bool
 	LastPage    bool
+	TextSize    float64 // Logical pixels; zero uses the player's menu text size.
 }
 
 // ScrollDetails changes the page of long information or the focused item.
@@ -979,9 +1089,25 @@ func (ui *Interface) ScrollDetails(delta int) {
 	}
 }
 
-// MenuLayout paginates vertically after reserving the hazard warning and
-// space for the focused choice. The callback measures at the given text size.
+// MenuLayout returns the visible rows and hit targets for a menu. The
+// callback measures at the given logical text size.
 func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func(string, float64) float64) (_ []LayoutRow, err error) {
+	defer mon.Task()(&ctx)(&err)
+	rows, err := ui.menuRows(ctx, screen, measure)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrScreenLayout, err)
+	}
+	if screen.Saving != "" {
+		const noticeSize, noticeWidth = 16, 166
+		if measure(screen.Saving, noticeSize) > noticeWidth {
+			return nil, fmt.Errorf("%w: save notice exceeds corner width", ErrScreenLayout)
+		}
+		rows = append(rows, LayoutRow{Text: screen.Saving, X: 1090, Y: 696, Width: noticeWidth, ItemIndex: -1, TextSize: noticeSize})
+	}
+	return rows, nil
+}
+
+func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(string, float64) float64) (_ []LayoutRow, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if ui == nil || measure == nil {
 		return nil, content.ErrInvalid.New("missing layout input")
@@ -1021,88 +1147,100 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 		}
 		details = append(details, lines...)
 	}
-	var focused []string
-	if len(screen.Items) != 0 {
-		if screen.Focus < 0 || screen.Focus >= len(screen.Items) {
-			return nil, content.ErrInvalid.New("invalid menu focus")
-		}
-		item := screen.Items[screen.Focus]
+	items := make([][]string, len(screen.Items))
+	if len(items) > 0 && (screen.Focus < 0 || screen.Focus >= len(items)) {
+		return nil, content.ErrInvalid.New("invalid menu focus")
+	}
+	itemRows := 0
+	for i, item := range screen.Items {
 		label := item.Label
 		if item.DisabledReason != "" {
 			label += " — " + item.DisabledReason
 		}
-		focused, err = wrap(label, 720)
+		items[i], err = wrap(label, 720)
 		if err != nil {
 			return nil, err
 		}
+		itemRows += len(items[i])
 	}
-	// Reserve a page indicator, then divide remaining rows between information
-	// and the focused item. No focused row can leave the safe area.
+
+	// Leave room for paging and for pointer navigation independently of
+	// the number of choices that can fit in the viewport.
 	budget--
-	otherCap := 0
-	if len(screen.Items) > 1 && budget > 3 {
-		// A mouse can move focus without activating a preview. Both directions
-		// remain available even when the list is longer than the viewport.
-		budget -= 2
-		otherCap = 1
+	arrows := len(items) > 1
+	if arrows {
+		budget--
 	}
-	detailCap, itemCap := budget, 0
-	if len(focused) > 0 {
-		itemCap = min(len(focused), max(1, budget/2))
-		detailCap = budget - itemCap
-		if len(details) < detailCap {
-			itemCap = min(len(focused), itemCap+detailCap-len(details))
-			detailCap = min(detailCap, len(details))
+	if budget < 1 || (budget < 2 && len(details) > 0 && len(items) > 0) {
+		return nil, content.ErrInvalid.New("warning leaves no room for menu navigation")
+	}
+	detailCap := min(len(details), budget)
+	if len(items) > 0 && itemRows+detailCap > budget {
+		detailCap = min(detailCap, budget/2)
+	}
+	itemCap := budget - detailCap
+	pagesFor := func(lines, capacity int) int {
+		if lines == 0 {
+			return 1
 		}
+		return (lines-1)/capacity + 1
 	}
-	pages := 1
-	if detailCap > 0 {
-		pages = max(pages, (len(details)+detailCap-1)/detailCap)
+	detailPages, itemPages := pagesFor(len(details), detailCap), 1
+	if len(items) > 0 {
+		itemPages = pagesFor(len(items[screen.Focus]), itemCap)
 	}
-	if itemCap > 0 {
-		pages = max(pages, (len(focused)+itemCap-1)/itemCap)
-	}
+	pages := max(detailPages, itemPages)
 	page := min(ui.detailPage, pages-1)
 	add := func(text string, index int, focused bool) {
 		rows = append(rows, LayoutRow{Text: text, X: 280, Y: y, Width: 720, ItemIndex: index, Focused: focused})
 		y += step
 	}
-	if detailCap > 0 && len(details) > 0 {
-		start := min(page*detailCap, max(0, len(details)-detailCap))
-		for _, line := range details[start:min(len(details), start+detailCap)] {
-			add(line, -1, false)
+	start := min(page, detailPages-1) * detailCap
+	for _, line := range details[start:min(len(details), start+detailCap)] {
+		add(line, -1, false)
+	}
+	if len(items) > 0 {
+		// Move the window only as far as necessary to fit the focused item.
+		// A choice taller than the window uses the same paging as the prose.
+		first := min(ui.menuStart, screen.Focus)
+		if itemRows <= itemCap {
+			first = 0
+		}
+		needed := min(len(items[screen.Focus]), itemCap)
+		for i := first; i < screen.Focus; i++ {
+			needed += len(items[i])
+		}
+		for needed > itemCap && first < screen.Focus {
+			needed -= len(items[first])
+			first++
+		}
+		ui.menuStart = first
+		remaining := itemCap
+		for i := first; i < len(items); i++ {
+			lines := items[i]
+			if i == screen.Focus && itemPages > 1 {
+				start := min(page, itemPages-1) * itemCap
+				lines = lines[start:min(len(lines), start+itemCap)]
+			}
+			if len(lines) > remaining {
+				break
+			}
+			for _, line := range lines {
+				add(line, i, i == screen.Focus)
+			}
+			remaining -= len(lines)
 		}
 	}
-	if itemCap > 0 {
-		start := min(page*itemCap, max(0, len(focused)-itemCap))
-		for _, line := range focused[start:min(len(focused), start+itemCap)] {
-			add(line, screen.Focus, true)
-		}
-	}
-	if otherCap > 0 {
+	if arrows {
 		rows = append(rows,
 			LayoutRow{Text: "Previous item", X: 280, Y: y, Width: 350, ItemIndex: -3},
 			LayoutRow{Text: "Next item", X: 650, Y: y, Width: 350, ItemIndex: -4},
 		)
 		y += step
-		next := (screen.Focus + 1) % len(screen.Items)
-		item := screen.Items[next]
-		label := item.Label
-		if item.DisabledReason != "" {
-			label += " — " + item.DisabledReason
-		}
-		lines, wrapErr := wrap(label, 720)
-		if wrapErr != nil {
-			return nil, wrapErr
-		}
-		if len(lines) > 0 {
-			// A preview is selectable by mouse; the focused row exposes the
-			// complete label on its own pages.
-			add(lines[0], next, false)
-		}
 	}
 	if pages > 1 {
-		rows = append(rows, LayoutRow{Text: fmt.Sprintf("Page %d/%d — next", page+1, pages), X: 280, Y: y, Width: 720, ItemIndex: -2, LastPage: page == pages-1})
+		add(fmt.Sprintf("Page %d/%d — next", page+1, pages), -2, false)
+		rows[len(rows)-1].LastPage = page == pages-1
 	}
 	return rows, nil
 }
@@ -1255,26 +1393,34 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	type row struct {
 		text        string
 		x, y, width float32
+		size        float32
 		focused     bool
+		inactive    bool
 	}
 	var rows []row
-	add := func(text string, x, y, width float32, focused bool) (float32, error) {
+	add := func(line LayoutRow, x, y float32) error {
+		text := line.Text
+		width := float32(line.Width) * scale
+		textSize := size
+		if line.TextSize > 0 {
+			textSize = float32(line.TextSize) * scale
+		}
 		text = proxyFontText(text, fontStatus == content.AssetProxy)
 		for _, r := range text {
 			if r != '?' && r != '\n' && graphics.glyph(font, r) == graphics.glyph(font, '?') {
-				return y, content.ErrInvalid.New("FONT-NOTO-REGULAR: missing glyph U+%04X", r)
+				return content.ErrInvalid.New("FONT-NOTO-REGULAR: missing glyph U+%04X", r)
 			}
 		}
-		measure := func(s string) float64 { return float64(graphics.measure(font, s, size, spacing).X) }
+		measure := func(s string) float64 { return float64(graphics.measure(font, s, textSize, spacing).X) }
 		lines, wrapErr := wrapText(text, float64(width), measure)
 		if wrapErr != nil {
-			return y, wrapErr
+			return fmt.Errorf("%w: %w", ErrScreenLayout, wrapErr)
 		}
-		for _, line := range lines {
-			rows = append(rows, row{text: line, x: x, y: y, width: width, focused: focused})
-			y += size * 1.25
+		for _, textLine := range lines {
+			rows = append(rows, row{text: textLine, x: x, y: y, width: width, size: textSize, focused: line.Focused, inactive: screen.blocksInput() && line.ItemIndex != -1})
+			y += textSize * 1.25
 		}
-		return y, nil
+		return nil
 	}
 	x := float32(viewport.X)
 	y := float32(viewport.Y)
@@ -1287,10 +1433,10 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 			return float64(graphics.measure(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
 		})
 		if layoutErr != nil {
-			return layoutErr
+			return fmt.Errorf("%w: %w", ErrScreenLayout, layoutErr)
 		}
 		for _, line := range layout {
-			if _, err = add(line.Text, x+float32(line.X)*scale, y+float32(line.Y)*scale, float32(line.Width)*scale, false); err != nil {
+			if err = add(line, x+float32(line.X)*scale, y+float32(line.Y)*scale); err != nil {
 				return err
 			}
 		}
@@ -1303,8 +1449,7 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 			return layoutErr
 		}
 		for _, line := range layout {
-			_, err = add(line.Text, x+float32(line.X)*scale, y+float32(line.Y)*scale, float32(line.Width)*scale, line.Focused)
-			if err != nil {
+			if err = add(line, x+float32(line.X)*scale, y+float32(line.Y)*scale); err != nil {
 				return err
 			}
 		}
@@ -1317,16 +1462,19 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 		if strings.TrimSpace(row.text) == "" {
 			continue
 		}
-		height := size * 1.2
+		height := row.size * 1.2
 		foreground, background := paper, ink
 		if screen.panel == panelCard || screen.panel == panelEvidence {
 			foreground, background = ink, paper
+		}
+		if row.inactive {
+			foreground = rl.Gray
 		}
 		graphics.rectangle(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, background)
 		if row.focused {
 			graphics.outline(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, 3*scale, foreground)
 		}
-		graphics.text(font, row.text, rl.Vector2{X: row.x, Y: row.y}, size, spacing, foreground)
+		graphics.text(font, row.text, rl.Vector2{X: row.x, Y: row.y}, row.size, spacing, foreground)
 	}
 	if renderer.resolver == nil || fontStatus == content.AssetProxy {
 		drawProxyLabel(graphics, viewport, font)
