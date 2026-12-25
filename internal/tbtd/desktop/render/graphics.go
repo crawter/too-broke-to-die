@@ -28,6 +28,7 @@ type renderResources interface {
 type graphicsAPI struct {
 	line         func(rl.Vector2, rl.Vector2, float32, rl.Color)
 	circle       func(rl.Vector2, float32, rl.Color)
+	softOval     func(rl.Vector2, rl.Vector2, rl.Color)
 	ring         func(rl.Vector2, float32, rl.Color)
 	rectangle    func(rl.Rectangle, rl.Color)
 	outline      func(rl.Rectangle, float32, rl.Color)
@@ -43,6 +44,7 @@ func nativeGraphics() graphicsAPI {
 	return graphicsAPI{
 		line:         rl.DrawLineEx,
 		circle:       rl.DrawCircleV,
+		softOval:     drawSoftOval,
 		ring:         rl.DrawCircleLinesV,
 		rectangle:    rl.DrawRectangleRec,
 		outline:      rl.DrawRectangleLinesEx,
@@ -53,4 +55,16 @@ func nativeGraphics() graphicsAPI {
 		beginScissor: rl.BeginScissorMode,
 		endScissor:   rl.EndScissorMode,
 	}
+}
+
+// drawSoftOval deforms a radial gradient without changing its alpha falloff.
+// The calling atmosphere pass measures this native per-primitive work.
+func drawSoftOval(center, radii rl.Vector2, inner rl.Color) {
+	outer := inner
+	outer.A = 0
+	rl.PushMatrix()
+	rl.Translatef(center.X, center.Y, 0)
+	rl.Scalef(radii.X, radii.Y, 1)
+	rl.DrawCircleGradient(rl.Vector2{}, 1, inner, outer)
+	rl.PopMatrix()
 }

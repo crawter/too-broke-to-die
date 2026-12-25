@@ -387,7 +387,7 @@ func TestClosingSealRouteAndExactEnding(t *testing.T) {
 	closingSealSessionFight(t, route)
 	victory := route.store.Last()
 	pendingTick, health := route.view.World.Tick, route.view.Player.Health
-	if route.view.Save != session.SavePending || route.view.Boss.Health != 0 || slices.Contains(route.store.Snapshot().Data(ctx).Defeated, content.BossInterlock) {
+	if route.view.Save != session.SavePending || route.view.Boss.Health != 0 || slices.Contains(route.store.Snapshot().Data(ctx).Defeated, content.BossInterlock) || slices.Contains(route.view.Progress.Defeated, content.BossInterlock) {
 		t.Fatal("stopped equipment published victory before acknowledgment")
 	}
 	route.Frame(ctx, session.FrameInput{Elapsed: 4 * routeTickInterval})
@@ -395,7 +395,7 @@ func TestClosingSealRouteAndExactEnding(t *testing.T) {
 		t.Fatal("pending victory continued combat")
 	}
 	closingSealFailedWrites(t, route)
-	if !reflect.DeepEqual(victory, route.store.Last()) || slices.Contains(route.store.Snapshot().Data(ctx).Defeated, content.BossInterlock) {
+	if !reflect.DeepEqual(victory, route.store.Last()) || slices.Contains(route.store.Snapshot().Data(ctx).Defeated, content.BossInterlock) || slices.Contains(route.view.Progress.Defeated, content.BossInterlock) {
 		t.Fatal("victory retry changed the exact proposal or published it early")
 	}
 	unfinished := route.Restart(ctx)
@@ -404,13 +404,13 @@ func TestClosingSealRouteAndExactEnding(t *testing.T) {
 		t.Fatal("unacknowledged victory survived a restart")
 	}
 	route.Reply(ctx, SaveExactly)
-	if !slices.Contains(route.store.Snapshot().Data(ctx).Defeated, content.BossInterlock) || routeMarker(ctx, t, route.view, "b-interlock").Key != content.StateDefeated {
+	if !slices.Contains(route.store.Snapshot().Data(ctx).Defeated, content.BossInterlock) || !slices.Contains(route.view.Progress.Defeated, content.BossInterlock) || routeMarker(ctx, t, route.view, "b-interlock").Key != content.StateDefeated {
 		t.Fatal("saved victory did not stop the assembly durably")
 	}
 	// The saved boss anchor restores the assembly, not a fresh encounter.
 	route = route.Restart(ctx)
 	route.ReadScenes(ctx)
-	if route.view.Boss.Health != 0 || routeMarker(ctx, t, route.view, "b-interlock").Key != content.StateDefeated {
+	if route.view.Boss.Health != 0 || !slices.Contains(route.view.Progress.Defeated, content.BossInterlock) || routeMarker(ctx, t, route.view, "b-interlock").Key != content.StateDefeated {
 		t.Fatal("committed interlock restarted undefeated")
 	}
 	route.Walk(ctx, 1340)

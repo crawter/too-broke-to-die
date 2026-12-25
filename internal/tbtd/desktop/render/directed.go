@@ -415,17 +415,10 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 		textures[item.art.id] = exports[0]
 	}
 	fitPictureRigs(ctx, items, textures)
-	graphics.beginScissor(int32(viewport.X), int32(viewport.Y), int32(viewport.Width), int32(viewport.Height))
-	defer graphics.endScissor()
-	for _, item := range items {
+	air := renderer.effects.atmosphere(ctx, data, worldView, access)
+	floor := frame.geometry.Floor.Y + frame.geometry.Floor.Height
+	drawPicture := func(item directedItem) {
 		switch {
-		case item.layer == layerUI:
-			if err = renderer.drawInterface(ctx, view, viewport); err != nil {
-				return worldView, err
-			}
-		case item.layer == layerEssential:
-			item.marker.pulse = warningPulse(data.World.Tick, item.state, access)
-			drawMarkerOn(graphics, worldView, font, item.marker, access.HighContrast)
 		case item.writ:
 			drawProxyRect(graphics, worldView, item.bounds, paper)
 		case item.art.proxy:
@@ -433,6 +426,33 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 		default:
 			drawWorldPicture(graphics, worldView, textures[item.art.id], item)
 		}
+	}
+
+	graphics.beginScissor(int32(viewport.X), int32(viewport.Y), int32(viewport.Width), int32(viewport.Height))
+	defer graphics.endScissor()
+	for len(items) > 0 && items[0].layer == layerBackground {
+		drawPicture(items[0])
+		items = items[1:]
+	}
+	air.rear(ctx, graphics, floor)
+	for len(items) > 0 && items[0].layer == layerTerrain {
+		drawPicture(items[0])
+		items = items[1:]
+	}
+	air.shadows(ctx, graphics, frame.items, data.World)
+	for len(items) > 0 && items[0].layer < layerEssential {
+		drawPicture(items[0])
+		items = items[1:]
+	}
+	air.front(ctx, graphics, data.World, floor)
+	for _, item := range items {
+		if item.layer == layerEssential {
+			item.marker.pulse = warningPulse(data.World.Tick, item.state, access)
+			drawMarkerOn(graphics, worldView, font, item.marker, access.HighContrast)
+		}
+	}
+	if err = renderer.drawInterface(ctx, view, viewport); err != nil {
+		return worldView, err
 	}
 	if point, visible := reticlePoint(worldView, data.Aim, position); visible {
 		drawReticleOn(graphics, point, float32(viewport.Width/LogicalWidth))

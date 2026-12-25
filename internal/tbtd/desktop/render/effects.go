@@ -19,6 +19,15 @@ const (
 	maxStains    = 48
 )
 
+type closingLightState uint8
+
+const (
+	closingLightUnseen closingLightState = iota
+	closingLightPlum
+	closingLightFading
+	closingLightAmber
+)
+
 // effectPool holds only decorative effects, never hazards or evidence.
 type effectPool struct {
 	particles          int
@@ -30,6 +39,8 @@ type effectPool struct {
 	shake              *activeEffect
 	health             int
 	hasHealth          bool
+	closingLightState  closingLightState
+	closingChangedAt   uint64
 }
 
 type effectKey struct {
@@ -240,6 +251,31 @@ func (pool *effectPool) shakeOffset(tick uint64, access settings.Accessibility) 
 		return -magnitude
 	}
 	return magnitude
+}
+
+// closingLight fades only a newly observed committed victory. Restored views
+// already have the destination grade, and a reduced-motion frame settles it.
+func (pool *effectPool) closingLight(ctx context.Context, tick uint64, confirmed bool, access settings.Accessibility) float64 {
+	defer mon.Task()(&ctx)(nil)
+
+	if !confirmed {
+		pool.closingLightState = closingLightPlum
+		return 0
+	}
+	switch pool.closingLightState {
+	case closingLightUnseen, closingLightAmber:
+		pool.closingLightState = closingLightAmber
+		return 1
+	case closingLightPlum:
+		pool.closingLightState, pool.closingChangedAt = closingLightFading, tick
+	case closingLightFading:
+	}
+	if access.ReducedMotion || tick < pool.closingChangedAt || tick-pool.closingChangedAt >= closingGradeTicks {
+		pool.closingLightState = closingLightAmber
+		return 1
+	}
+	progress := float64(tick-pool.closingChangedAt) / closingGradeTicks
+	return progress * progress * (3 - 2*progress)
 }
 
 // reset clears decorations on a room transition. Essential state is separate.

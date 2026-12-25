@@ -107,6 +107,25 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 			}
 		})
 	}
+	t.Run("soft weather falloff", func(t *testing.T) {
+		graphics := nativeGraphics()
+		center := rl.Vector2{X: 400, Y: 320}
+		radii := rl.Vector2{X: 120, Y: 24}
+
+		image := captureWorldPixels(t, func() error {
+			graphics.softOval(center, radii, rl.Color{R: 240, G: 180, B: 80, A: 160})
+			graphics.rectangle(rl.Rectangle{X: 600, Y: 320, Width: 8, Height: 8}, paper)
+			return nil
+		})
+
+		bright := rl.GetImageColor(*image, 400, 320)
+		faded := rl.GetImageColor(*image, 460, 320)
+		outside := rl.GetImageColor(*image, 400, 350)
+		marker := rl.GetImageColor(*image, 603, 323)
+		if bright.R <= faded.R || faded.R <= outside.R || outside.R != 0 || marker != paper {
+			t.Fatalf("gradient falloff or transform restoration: %v %v %v %v", bright, faded, outside, marker)
+		}
+	})
 	t.Run("hollow immunity", func(t *testing.T) {
 		view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 360}, Offset: input.Point{X: 640, Y: 360}, Zoom: 1}
 		marker := session.WorldMarker{Kind: "immune", Key: content.StateProtected, Bounds: session.WorldRect{X: 100, Y: 100, Width: 120, Height: 100}}
