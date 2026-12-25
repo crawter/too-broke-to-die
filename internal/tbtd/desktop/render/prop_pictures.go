@@ -99,7 +99,11 @@ func appendPropPictures(items []directedItem, resolver AssetResolver, group stri
 	if picture.width > 0 && picture.height > 0 {
 		item.bounds = pictureEnvelope(bounds.X+bounds.Width/2, bounds.Y, picture.width, picture.height)
 	}
-	if item.prop == propHistoricalGate || item.key == stairsReceiver {
+	if item.prop == propHistoricalGate {
+		item.bounds.X = bounds.X
+		item.fit = pictureContainLeft
+		item.support = bounds
+	} else if item.key == stairsReceiver {
 		item.support = bounds
 	}
 	switch picture.key {

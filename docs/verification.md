@@ -118,14 +118,22 @@ exactly at that position in paint order.
 Ordinary renderer tests create missing fixtures, including when run directly
 with `go test`. No environment switch is required. An existing mismatch fails
 without overwriting the file. For an intentional layout change, removing its
-fixture lets the next `sh scripts/full.sh` run write the replacement. The full
-suite tests both behaviors with a copy of a drawn title fixture in a test-owned
-directory. `TestPierNineBoardedGateCoversSolJump` compares the delivered gate's
-top edge with Sol's rendered torso and rotated limbs at every tick of a held
-jump in the authored section. It also throws a detached arm during a held
-jump, checks that the live collision bounces it back at the barrier's near
-face, and checks that the masonry above the painted capstone covers that
-impact. The gate retains its uniform fit and ground contact.
+fixture lets the next `sh scripts/fast.sh` or `sh scripts/full.sh` run write
+its replacement. The full suite tests both behaviors with a copy of a drawn
+title fixture in a test-owned directory.
+
+The Pier Nine boarded gate keeps its full, uniformly scaled painting grounded.
+Its left edge meets the near face of the unchanged barrier at world X=1000,
+and the painting extends right past X=1020. Masonry spans the barrier's width
+from the 400-unit top down past the painting's upper edge, overlapping the
+capstone without a gap. `TestBoardedGateKeepsItsPaintedJambs` checks the full
+source, uniform fit, ground contact and drawn alignment.
+`TestPierNineBoardedGateCoversSolJump` projects the live collision bounds into
+the drawn frame to check that Sol approaches the painted edge and stops at it
+while walking and jumping. It also compares the gate's top edge with Sol's
+rendered torso and rotated limbs throughout the held jump. A detached arm
+thrown during a held jump must bounce back at the same horizontal edge above
+the capstone, where continuous masonry covers the impact.
 
 ## Pull-request regeneration evidence
 

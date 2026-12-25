@@ -30,6 +30,7 @@ const (
 	pictureTilesUp
 	pictureCentered
 	pictureFloor
+	pictureContainLeft
 )
 
 // picturePoint locates a feature in the cropped export, from its top left.
@@ -183,15 +184,16 @@ func drawPicture(graphics graphicsAPI, view input.Viewport, texture rl.Texture2D
 	case pictureTilesAcross, pictureTilesUp:
 		drawPictureTiles(graphics, view, texture, src, dest, fit, color)
 		return
-	case pictureContain, pictureCentered:
+	case pictureContain, pictureCentered, pictureContainLeft:
 		factor := min(dest.Width/src.Width, dest.Height/src.Height)
 		width, height := src.Width*factor, src.Height*factor
-		dest.X += (dest.Width - width) / 2
-		switch fit {
-		case pictureContain:
-			dest.Y += dest.Height - height
-		case pictureCentered:
+		if fit != pictureContainLeft {
+			dest.X += (dest.Width - width) / 2
+		}
+		if fit == pictureCentered {
 			dest.Y += (dest.Height - height) / 2
+		} else {
+			dest.Y += dest.Height - height
 		}
 		dest.Width, dest.Height = width, height
 	}
