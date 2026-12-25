@@ -1,371 +1,391 @@
-loft-work · 100% · viewport (0.000, 0.000; 1280.000 × 720.000)
-clip begin (0.000, 0.000; 1280.000 × 720.000)
-    picture bg-loft-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#ffffffff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-    soft-oval (90.080, 444.960; 83.520 × 108.000) rgba=#f7a95048
-    soft-oval (828.640, 180.000; 83.520 × 108.000) rgba=#f7a95048
-    soft-oval (489.216, 297.936; 179.712 × 330.624) rgba=#a6b8b816
-    line (508.147, 368.781; 1.029 × 4.962) rgba=#b9d5dc35 from=(508.647, 368.784) to=(508.676, 373.740) stroke=1.000
-    line (569.682, 382.975; 1.106 × 17.954) rgba=#b9d5dc35 from=(570.182, 382.978) to=(570.288, 400.926) stroke=1.000
-    line (631.294, 410.161; 1.035 × 5.858) rgba=#b9d5dc35 from=(631.794, 410.164) to=(631.829, 416.016) stroke=1.000
-    line (519.752, 431.206; 1.107 × 17.954) rgba=#b9d5dc35 from=(520.252, 431.209) to=(520.358, 449.157) stroke=1.000
-    line (581.364, 458.392; 1.099 × 16.667) rgba=#b9d5dc35 from=(581.864, 458.395) to=(581.963, 475.056) stroke=1.000
-    line (608.106, 427.821; 1.062 × 10.530) rgba=#b9d5dc35 from=(608.606, 427.824) to=(608.669, 438.349) stroke=1.000
-    line (531.434, 388.543; 1.106 × 17.954) rgba=#b9d5dc35 from=(531.934, 388.546) to=(532.041, 406.494) stroke=1.000
-    line (558.132, 415.729; 1.002 × 0.290) rgba=#b9d5dc35 from=(558.632, 415.732) to=(558.634, 416.016) stroke=1.000
-    line (619.744, 377.734; 1.107 × 17.954) rgba=#b9d5dc35 from=(620.244, 377.737) to=(620.351, 395.685) stroke=1.000
-    line (508.202, 463.960; 1.066 × 11.099) rgba=#b9d5dc35 from=(508.702, 463.963) to=(508.768, 475.056) stroke=1.000
-    line (569.826, 427.821; 1.095 × 16.099) rgba=#b9d5dc35 from=(570.326, 427.824) to=(570.421, 443.917) stroke=1.000
-    line (631.427, 453.151; 1.107 × 17.954) rgba=#b9d5dc35 from=(631.927, 453.154) to=(632.033, 471.102) stroke=1.000
-    picture terrain-loft [synthetic] (460.000, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(460.000, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (524.367, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(524.367, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (588.734, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(588.734, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (653.101, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(653.101, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (717.468, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(717.468, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (781.835, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(781.835, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (846.203, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(846.203, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (910.570, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(910.570, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (974.937, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(974.937, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1039.304, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1039.304, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1103.671, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1103.671, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1168.038, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1168.038, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1232.405, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1232.405, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000 visible=(1232.405, 540.000; 47.595 × 45.000)
-    soft-oval (617.500, 535.500; 45.000 × 9.000) rgba=#13101644
-    soft-oval (1787.500, 535.500; 45.000 × 9.000) rgba=#13101644 visible=(0.000, 0.000; 0.000 × 0.000)
-    soft-oval (1724.500, 535.500; 45.000 × 9.000) rgba=#13101644 visible=(0.000, 0.000; 0.000 × 0.000)
-    soft-oval (2147.500, 535.500; 45.000 × 9.000) rgba=#13101644 visible=(0.000, 0.000; 0.000 × 0.000)
-    soft-oval (2372.500, 535.500; 45.000 × 9.000) rgba=#13101644 visible=(0.000, 0.000; 0.000 × 0.000)
-    soft-oval (1135.000, 535.500; 63.000 × 9.000) rgba=#13101644
-    soft-oval (2768.500, 535.500; 63.000 × 9.000) rgba=#13101644 visible=(0.000, 0.000; 0.000 × 0.000)
-    soft-oval (608.500, 535.500; 63.000 × 9.000) rgba=#13101644
-    picture item-tally-chest [synthetic] (604.000, 489.664; 72.000 × 50.336) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(604.000, 489.664; 72.000 × 50.336) pivot=(0.000, 0.000) rotate=0.000
-    picture item-terminal-seal [synthetic] (1780.500, 498.752; 59.000 × 41.248) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1780.500, 498.752; 59.000 × 41.248) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-console-registry [synthetic] (1718.500, 500.150; 57.000 × 39.850) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1718.500, 500.150; 57.000 × 39.850) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-switch [synthetic] (2147.500, 508.540; 45.000 × 31.460) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2147.500, 508.540; 45.000 × 31.460) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-target-marked [synthetic] (2369.500, 504.345; 51.000 × 35.655) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2369.500, 504.345; 51.000 × 35.655) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture char-bailiff-leg [synthetic] (1137.250, 521.124; 27.000 × 18.876) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(1137.250, 521.124; 27.000 × 18.876) pivot=(0.000, 0.000) rotate=0.000
-    picture char-bailiff-leg [synthetic] (1168.750, 521.124; 27.000 × 18.876) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(1168.750, 521.124; 27.000 × 18.876) pivot=(0.000, 0.000) rotate=0.000
-    picture char-bailiff-core [synthetic] (1133.000, 475.585; 67.000 × 46.841) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(1133.000, 475.585; 67.000 × 46.841) pivot=(0.000, 0.000) rotate=0.000
-    picture char-bailiff-arm [synthetic] (1127.000, 494.980; 25.000 × 17.478) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(1127.000, 494.980; 25.000 × 17.478) pivot=(0.000, 0.000) rotate=0.000
-    picture char-bailiff-arm [synthetic] (1181.000, 494.980; 25.000 × 17.478) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(1181.000, 494.980; 25.000 × 17.478) pivot=(0.000, 0.000) rotate=0.000
-    picture char-wren-sheet [synthetic] (2762.000, 486.867; 76.000 × 53.133) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2762.000, 486.867; 76.000 × 53.133) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture char-sol-leg-tarnished [synthetic] (611.750, 522.522; 25.000 × 17.478) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(611.750, 522.522; 25.000 × 17.478) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-leg-tarnished [synthetic] (643.250, 522.522; 25.000 × 17.478) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(643.250, 522.522; 25.000 × 17.478) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-core [synthetic] (606.000, 476.866; 68.000 × 47.540) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(606.000, 476.866; 68.000 × 47.540) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (601.000, 495.339; 24.000 × 16.779) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(601.000, 495.339; 24.000 × 16.779) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (655.000, 495.339; 24.000 × 16.779) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(655.000, 495.339; 24.000 × 16.779) pivot=(0.000, 0.000) rotate=0.000
-    rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#683f2423
-    soft-oval (424.000, 225.000; 504.000 × 504.000) rgba=#f9b55836 visible=(424.000, 225.000; 504.000 × 495.000)
-    circle (160.526, 190.018; 1.400 × 1.400) rgba=#dfc19630
-    circle (1116.807, 382.386; 2.100 × 2.100) rgba=#dfc19630
-    circle (1060.140, 235.982; 2.800 × 2.800) rgba=#dfc19630
-    circle (954.317, 430.119; 1.400 × 1.400) rgba=#dfc19630
-    circle (846.141, 308.538; 2.100 × 2.100) rgba=#dfc19630
-    circle (786.763, 196.529; 2.800 × 2.800) rgba=#dfc19630
-    circle (782.467, 410.584; 1.400 × 1.400) rgba=#dfc19630
-    circle (786.714, 276.130; 2.100 × 2.100) rgba=#dfc19630
-    circle (747.291, 461.494; 2.800 × 2.800) rgba=#dfc19630
-    circle (652.139, 320.667; 1.400 × 1.400) rgba=#dfc19630
-    circle (538.248, 194.450; 2.100 × 2.100) rgba=#dfc19630
-    circle (462.024, 412.397; 2.800 × 2.800) rgba=#dfc19630
-    circle (445.240, 298.542; 1.400 × 1.400) rgba=#dfc19630
-    circle (452.836, 500.088; 2.100 × 2.100) rgba=#dfc19630
-    circle (429.523, 356.149; 2.800 × 2.800) rgba=#dfc19630
-    circle (348.428, 212.571; 1.400 × 1.400) rgba=#dfc19630
-    circle (233.619, 412.685; 2.100 × 2.100) rgba=#dfc19630
-    circle (142.344, 296.921; 2.800 × 2.800) rgba=#dfc19630
-clip end
-  rectangle (24.000, 54.000; 278.000 × 106.000) rgba=#101c20ff
-  rectangle (28.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (51.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (74.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (97.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (120.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (143.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (166.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (189.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (212.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (235.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  picture char-sol-leg-tarnished [synthetic] (50.000, 146.310; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(50.000, 146.310; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-arm-tarnished [synthetic] (51.000, 107.000; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(51.000, 107.000; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-core [synthetic] (35.000, 110.027; 30.000 × 20.973) rgba=#efebd7ff source=(0.000, 0.000; 113.000 × 79.000) destination=(35.000, 110.027; 30.000 × 20.973) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-arm-tarnished [synthetic] (41.000, 105.000; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(41.000, 105.000; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-leg-tarnished [synthetic] (39.000, 146.310; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(39.000, 146.310; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  ring (33.000, 101.000; 14.000 × 14.000) rgba=#cdb170ff
-  line (26.723, 105.584; 3.555 × 2.832) rgba=#cdb170ff from=(27.000, 106.000) to=(30.000, 108.000) stroke=1.000
-  line (26.723, 107.584; 3.555 × 2.832) rgba=#cdb170ff from=(30.000, 108.000) to=(27.000, 110.000) stroke=1.000
-  picture item-tally-projectile [synthetic] (84.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(84.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (110.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(110.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (136.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(136.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (162.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(162.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (188.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(188.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  rectangle (24.000, 24.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 24.000; 140.750 × 24.000) ink=(29.500, 29.250; 139.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Health: 100/100"
-  rectangle (24.000, 160.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 160.000; 103.250 × 24.000) ink=(28.750, 165.250; 102.500 × 16.500) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Left arm"
-  rectangle (24.000, 190.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 190.000; 115.500 × 24.000) ink=(28.750, 195.250; 114.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Right arm"
-  rectangle (24.000, 220.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 220.000; 95.750 × 24.000) ink=(28.750, 225.250; 94.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Left leg"
-  rectangle (24.000, 250.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 250.000; 108.000 × 24.000) ink=(28.750, 255.250; 106.500 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Right leg"
-  rectangle (24.000, 280.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 280.000; 155.750 × 24.000) ink=(28.000, 285.250; 155.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Tally weights: 5/5"
-  rectangle (24.000, 310.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 310.000; 90.750 × 24.000) ink=(28.750, 315.250; 90.000 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "> Left arm"
-  rectangle (944.000, 24.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 24.000; 155.000 × 24.000) ink=(948.750, 29.250; 154.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Saved tickets: 0/7"
-  rectangle (944.000, 54.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 54.000; 251.750 × 24.000) ink=(948.750, 59.250; 251.000 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Certify the timed equipment"
-  rectangle (944.000, 84.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 84.000; 286.000 × 24.000) ink=(948.750, 89.250; 285.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "record for Wren, inspect Ansel's"
-  rectangle (944.000, 114.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 114.000; 270.500 × 24.000) ink=(948.750, 119.250; 269.000 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "slip and the ledger, then open"
-  rectangle (944.000, 144.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 144.000; 291.750 × 24.000) ink=(948.000, 149.250; 291.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "the cellar passage and meet him"
-  rectangle (944.000, 174.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 174.000; 159.500 × 24.000) ink=(948.750, 179.250; 158.000 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "at the safe pause."
+viewport 0,0 1280×720
+p1 bg-loft-back [synthetic] 113×79
+p2 terrain-loft [synthetic] 113×79
+p3 item-tally-chest [synthetic] 113×79
+p4 item-terminal-seal [synthetic] 113×79
+p5 item-console-registry [synthetic] 113×79
+p6 item-switch [synthetic] 113×79
+p7 item-target-marked [synthetic] 113×79
+p8 char-bailiff-leg [synthetic] 113×79
+p9 char-bailiff-core [synthetic] 113×79
+p10 char-bailiff-arm [synthetic] 113×79
+p11 char-wren-sheet [synthetic] 113×79
+p12 char-sol-leg-tarnished [synthetic] 113×79
+p13 char-sol-core [synthetic] 113×79
+p14 char-sol-arm-tarnished [synthetic] 113×79
+p15 item-tally-projectile [synthetic] 113×79
+p16 item-weight-block [synthetic] 113×79
+p17 item-gate-service-pier [synthetic] 113×79
+p18 char-ansel-leg [synthetic] 113×79
+p19 char-ansel-core [synthetic] 113×79
 
-loft-cellar · 100% · viewport (0.000, 0.000; 1280.000 × 720.000)
-clip begin (0.000, 0.000; 1280.000 × 720.000)
-    picture bg-loft-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#ffffffff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-    soft-oval (90.080, 444.960; 83.520 × 108.000) rgba=#f7a95048
-    soft-oval (828.640, 180.000; 83.520 × 108.000) rgba=#f7a95048
-    soft-oval (489.216, 297.936; 179.712 × 330.624) rgba=#a6b8b816
-    line (508.147, 368.781; 1.029 × 4.962) rgba=#b9d5dc35 from=(508.647, 368.784) to=(508.676, 373.740) stroke=1.000
-    line (569.682, 382.975; 1.106 × 17.954) rgba=#b9d5dc35 from=(570.182, 382.978) to=(570.288, 400.926) stroke=1.000
-    line (631.294, 410.161; 1.035 × 5.858) rgba=#b9d5dc35 from=(631.794, 410.164) to=(631.829, 416.016) stroke=1.000
-    line (519.752, 431.206; 1.107 × 17.954) rgba=#b9d5dc35 from=(520.252, 431.209) to=(520.358, 449.157) stroke=1.000
-    line (581.364, 458.392; 1.099 × 16.667) rgba=#b9d5dc35 from=(581.864, 458.395) to=(581.963, 475.056) stroke=1.000
-    line (608.106, 427.821; 1.062 × 10.530) rgba=#b9d5dc35 from=(608.606, 427.824) to=(608.669, 438.349) stroke=1.000
-    line (531.434, 388.543; 1.106 × 17.954) rgba=#b9d5dc35 from=(531.934, 388.546) to=(532.041, 406.494) stroke=1.000
-    line (558.132, 415.729; 1.002 × 0.290) rgba=#b9d5dc35 from=(558.632, 415.732) to=(558.634, 416.016) stroke=1.000
-    line (619.744, 377.734; 1.107 × 17.954) rgba=#b9d5dc35 from=(620.244, 377.737) to=(620.351, 395.685) stroke=1.000
-    line (508.202, 463.960; 1.066 × 11.099) rgba=#b9d5dc35 from=(508.702, 463.963) to=(508.768, 475.056) stroke=1.000
-    line (569.826, 427.821; 1.095 × 16.099) rgba=#b9d5dc35 from=(570.326, 427.824) to=(570.421, 443.917) stroke=1.000
-    line (631.427, 453.151; 1.107 × 17.954) rgba=#b9d5dc35 from=(631.927, 453.154) to=(632.033, 471.102) stroke=1.000
-    picture terrain-loft [synthetic] (460.000, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(460.000, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (524.367, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(524.367, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (588.734, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(588.734, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (653.101, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(653.101, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (717.468, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(717.468, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (781.835, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(781.835, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (846.203, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(846.203, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (910.570, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(910.570, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (974.937, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(974.937, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1039.304, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1039.304, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1103.671, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1103.671, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1168.038, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1168.038, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1232.405, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1232.405, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000 visible=(1232.405, 540.000; 47.595 × 45.000)
-    picture terrain-loft [synthetic] (865.000, -585.000; 45.000 × 1125.000) rgba=#ffffffff source=(0.000, 0.000; 3.160 × 79.000) destination=(865.000, -585.000; 45.000 × 1125.000) pivot=(0.000, 0.000) rotate=0.000 visible=(865.000, 0.000; 45.000 × 540.000)
-    soft-oval (1742.500, 535.500; 90.000 × 9.000) rgba=#13101644 visible=(0.000, 0.000; 0.000 × 0.000)
-    soft-oval (1895.500, 535.500; 189.000 × 9.000) rgba=#13101644 visible=(0.000, 0.000; 0.000 × 0.000)
-    soft-oval (2282.500, 535.500; 45.000 × 9.000) rgba=#13101644 visible=(0.000, 0.000; 0.000 × 0.000)
-    soft-oval (2485.000, 535.500; 45.000 × 9.000) rgba=#13101644 visible=(0.000, 0.000; 0.000 × 0.000)
-    soft-oval (1486.000, 535.500; 63.000 × 9.000) rgba=#13101644 visible=(0.000, 0.000; 0.000 × 0.000)
-    soft-oval (595.000, 535.500; 63.000 × 9.000) rgba=#13101644
-    soft-oval (608.500, 535.500; 63.000 × 9.000) rgba=#13101644
-    picture item-weight-block [synthetic] (1742.500, 477.080; 90.000 × 62.920) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1742.500, 477.080; 90.000 × 62.920) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-switch [synthetic] (2282.500, 508.540; 45.000 × 31.460) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2282.500, 508.540; 45.000 × 31.460) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-gate-service-pier [synthetic] (2467.000, -18.717; 81.000 × 56.628) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2467.000, -18.717; 81.000 × 56.628) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-gate-service-pier [synthetic] (2467.000, 37.911; 81.000 × 56.628) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2467.000, 37.911; 81.000 × 56.628) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-gate-service-pier [synthetic] (2467.000, 94.540; 81.000 × 56.628) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2467.000, 94.540; 81.000 × 56.628) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-gate-service-pier [synthetic] (2467.000, 151.168; 81.000 × 56.628) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2467.000, 151.168; 81.000 × 56.628) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-gate-service-pier [synthetic] (2467.000, 207.796; 81.000 × 56.628) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2467.000, 207.796; 81.000 × 56.628) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-gate-service-pier [synthetic] (2467.000, 264.425; 81.000 × 56.628) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2467.000, 264.425; 81.000 × 56.628) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-gate-service-pier [synthetic] (2467.000, 321.053; 81.000 × 56.628) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2467.000, 321.053; 81.000 × 56.628) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-gate-service-pier [synthetic] (2467.000, 377.681; 81.000 × 56.628) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2467.000, 377.681; 81.000 × 56.628) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-gate-service-pier [synthetic] (2467.000, 434.310; 81.000 × 56.628) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(2467.000, 434.310; 81.000 × 56.628) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture item-gate-service-pier [synthetic] (2467.000, 490.938; 81.000 × 49.062) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 68.445) destination=(2467.000, 490.938; 81.000 × 49.062) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture char-ansel-leg [synthetic] (1492.000, 523.221; 24.000 × 16.779) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(1492.000, 523.221; 24.000 × 16.779) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture char-ansel-leg [synthetic] (1519.000, 523.221; 24.000 × 16.779) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(1519.000, 523.221; 24.000 × 16.779) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture char-ansel-core [synthetic] (1487.000, 482.834; 61.000 × 42.646) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(1487.000, 482.834; 61.000 × 42.646) pivot=(0.000, 0.000) rotate=0.000 visible=(0.000, 0.000; 0.000 × 0.000)
-    picture char-bailiff-leg [synthetic] (597.250, 521.124; 27.000 × 18.876) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(597.250, 521.124; 27.000 × 18.876) pivot=(0.000, 0.000) rotate=0.000
-    picture char-bailiff-leg [synthetic] (628.750, 521.124; 27.000 × 18.876) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(628.750, 521.124; 27.000 × 18.876) pivot=(0.000, 0.000) rotate=0.000
-    picture char-bailiff-core [synthetic] (593.000, 475.585; 67.000 × 46.841) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(593.000, 475.585; 67.000 × 46.841) pivot=(0.000, 0.000) rotate=0.000
-    picture char-bailiff-arm [synthetic] (587.000, 494.980; 25.000 × 17.478) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(587.000, 494.980; 25.000 × 17.478) pivot=(0.000, 0.000) rotate=0.000
-    picture char-bailiff-arm [synthetic] (641.000, 494.980; 25.000 × 17.478) rgba=#ffffffff source=(0.000, 0.000; -113.000 × 79.000) destination=(641.000, 494.980; 25.000 × 17.478) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-leg-tarnished [synthetic] (611.750, 522.522; 25.000 × 17.478) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(611.750, 522.522; 25.000 × 17.478) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-leg-tarnished [synthetic] (643.250, 522.522; 25.000 × 17.478) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(643.250, 522.522; 25.000 × 17.478) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-core [synthetic] (606.000, 476.866; 68.000 × 47.540) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(606.000, 476.866; 68.000 × 47.540) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (601.000, 495.339; 24.000 × 16.779) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(601.000, 495.339; 24.000 × 16.779) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (655.000, 495.339; 24.000 × 16.779) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(655.000, 495.339; 24.000 × 16.779) pivot=(0.000, 0.000) rotate=0.000
-    rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#683f2423
-    circle (160.526, 190.018; 1.400 × 1.400) rgba=#dfc19630
-    circle (1116.807, 382.386; 2.100 × 2.100) rgba=#dfc19630
-    circle (1060.140, 235.982; 2.800 × 2.800) rgba=#dfc19630
-    circle (954.317, 430.119; 1.400 × 1.400) rgba=#dfc19630
-    circle (846.141, 308.538; 2.100 × 2.100) rgba=#dfc19630
-    circle (786.763, 196.529; 2.800 × 2.800) rgba=#dfc19630
-    circle (782.467, 410.584; 1.400 × 1.400) rgba=#dfc19630
-    circle (786.714, 276.130; 2.100 × 2.100) rgba=#dfc19630
-    circle (747.291, 461.494; 2.800 × 2.800) rgba=#dfc19630
-    circle (652.139, 320.667; 1.400 × 1.400) rgba=#dfc19630
-    circle (538.248, 194.450; 2.100 × 2.100) rgba=#dfc19630
-    circle (462.024, 412.397; 2.800 × 2.800) rgba=#dfc19630
-    circle (445.240, 298.542; 1.400 × 1.400) rgba=#dfc19630
-    circle (452.836, 500.088; 2.100 × 2.100) rgba=#dfc19630
-    circle (429.523, 356.149; 2.800 × 2.800) rgba=#dfc19630
-    circle (348.428, 212.571; 1.400 × 1.400) rgba=#dfc19630
-    circle (233.619, 412.685; 2.100 × 2.100) rgba=#dfc19630
-    circle (142.344, 296.921; 2.800 × 2.800) rgba=#dfc19630
-clip end
-  rectangle (24.000, 54.000; 278.000 × 106.000) rgba=#101c20ff
-  rectangle (28.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (51.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (74.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (97.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (120.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (143.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (166.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (189.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (212.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (235.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  picture char-sol-leg-tarnished [synthetic] (50.000, 146.310; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(50.000, 146.310; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-arm-tarnished [synthetic] (51.000, 107.000; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(51.000, 107.000; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-core [synthetic] (35.000, 110.027; 30.000 × 20.973) rgba=#efebd7ff source=(0.000, 0.000; 113.000 × 79.000) destination=(35.000, 110.027; 30.000 × 20.973) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-arm-tarnished [synthetic] (41.000, 105.000; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(41.000, 105.000; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-leg-tarnished [synthetic] (39.000, 146.310; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(39.000, 146.310; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  ring (33.000, 101.000; 14.000 × 14.000) rgba=#cdb170ff
-  line (26.723, 105.584; 3.555 × 2.832) rgba=#cdb170ff from=(27.000, 106.000) to=(30.000, 108.000) stroke=1.000
-  line (26.723, 107.584; 3.555 × 2.832) rgba=#cdb170ff from=(30.000, 108.000) to=(27.000, 110.000) stroke=1.000
-  picture item-tally-projectile [synthetic] (84.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(84.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (110.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(110.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (136.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(136.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (162.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(162.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (188.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(188.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  rectangle (24.000, 24.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 24.000; 140.750 × 24.000) ink=(29.500, 29.250; 139.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Health: 100/100"
-  rectangle (24.000, 160.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 160.000; 103.250 × 24.000) ink=(28.750, 165.250; 102.500 × 16.500) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Left arm"
-  rectangle (24.000, 190.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 190.000; 115.500 × 24.000) ink=(28.750, 195.250; 114.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Right arm"
-  rectangle (24.000, 220.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 220.000; 95.750 × 24.000) ink=(28.750, 225.250; 94.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Left leg"
-  rectangle (24.000, 250.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 250.000; 108.000 × 24.000) ink=(28.750, 255.250; 106.500 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Right leg"
-  rectangle (24.000, 280.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 280.000; 155.750 × 24.000) ink=(28.000, 285.250; 155.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Tally weights: 5/5"
-  rectangle (24.000, 310.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 310.000; 90.750 × 24.000) ink=(28.750, 315.250; 90.000 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "> Left arm"
-  rectangle (944.000, 24.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 24.000; 155.000 × 24.000) ink=(948.750, 29.250; 154.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Saved tickets: 0/7"
-  rectangle (944.000, 54.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 54.000; 251.750 × 24.000) ink=(948.750, 59.250; 251.000 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Certify the timed equipment"
-  rectangle (944.000, 84.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 84.000; 286.000 × 24.000) ink=(948.750, 89.250; 285.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "record for Wren, inspect Ansel's"
-  rectangle (944.000, 114.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 114.000; 270.500 × 24.000) ink=(948.750, 119.250; 269.000 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "slip and the ledger, then open"
-  rectangle (944.000, 144.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 144.000; 291.750 × 24.000) ink=(948.000, 149.250; 291.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "the cellar passage and meet him"
-  rectangle (944.000, 174.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 174.000; 159.500 × 24.000) ink=(948.750, 179.250; 158.000 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "at the safe pause."
+loft-work · 100%
+clip 1 0,0 1280×720
+  p1 0,0 1280×720 src=0,7.719 113×63.562
+  soft-oval 90.08,444.96 83.52×108 #f7a95048
+  soft-oval 828.64,180 83.52×108 #f7a95048
+  soft-oval 489.216,297.936 179.712×330.624 #a6b8b816
+  line 508.647,368.784→508.676,373.74 #b9d5dc35 stroke=1
+  line 570.182,382.978→570.288,400.926 #b9d5dc35 stroke=1
+  line 631.794,410.164→631.829,416.016 #b9d5dc35 stroke=1
+  line 520.252,431.209→520.358,449.157 #b9d5dc35 stroke=1
+  line 581.864,458.395→581.963,475.056 #b9d5dc35 stroke=1
+  line 608.606,427.824→608.669,438.349 #b9d5dc35 stroke=1
+  line 531.934,388.546→532.041,406.494 #b9d5dc35 stroke=1
+  line 558.632,415.732→558.634,416.016 #b9d5dc35 stroke=1
+  line 620.244,377.737→620.351,395.685 #b9d5dc35 stroke=1
+  line 508.702,463.963→508.768,475.056 #b9d5dc35 stroke=1
+  line 570.326,427.824→570.421,443.917 #b9d5dc35 stroke=1
+  line 631.927,453.154→632.033,471.102 #b9d5dc35 stroke=1
+  p2 460,540 64.367×45
+  p2 524.367,540 64.367×45
+  p2 588.734,540 64.367×45
+  p2 653.101,540 64.367×45
+  p2 717.468,540 64.367×45
+  p2 781.835,540 64.367×45
+  p2 846.203,540 64.367×45
+  p2 910.57,540 64.367×45
+  p2 974.937,540 64.367×45
+  p2 1039.304,540 64.367×45
+  p2 1103.671,540 64.367×45
+  p2 1168.038,540 64.367×45
+  p2 1232.405,540 64.367×45
+  soft-oval 617.5,535.5 45×9 #13101644
+  soft-oval 1787.5,535.5 45×9 #13101644
+  soft-oval 1724.5,535.5 45×9 #13101644
+  soft-oval 2147.5,535.5 45×9 #13101644
+  soft-oval 2372.5,535.5 45×9 #13101644
+  soft-oval 1135,535.5 63×9 #13101644
+  soft-oval 2768.5,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p3 604,489.664 72×50.336
+  p4 1780.5,498.752 59×41.248
+  p5 1718.5,500.15 57×39.85
+  p6 2147.5,508.54 45×31.46
+  p7 2369.5,504.345 51×35.655
+  p8 1137.25,521.124 27×18.876 src=0,0 -113×79
+  p8 1168.75,521.124 27×18.876 src=0,0 -113×79
+  p9 1133,475.585 67×46.841 src=0,0 -113×79
+  p10 1127,494.98 25×17.478 src=0,0 -113×79
+  p10 1181,494.98 25×17.478 src=0,0 -113×79
+  p11 2762,486.867 76×53.133
+  p12 611.75,522.522 25×17.478 #d8d3c8ff
+  p12 643.25,522.522 25×17.478 #d8d3c8ff
+  p13 606,476.866 68×47.54
+  p14 601,495.339 24×16.779 #d8d3c8ff
+  p14 655,495.339 24×16.779 #d8d3c8ff
+  rectangle 0,0 1280×720 #683f2423
+  soft-oval 424,225 504×504 #f9b55836
+  circle 160.526,190.018 1.4×1.4 #dfc19630
+  circle 1116.807,382.386 2.1×2.1 #dfc19630
+  circle 1060.14,235.982 2.8×2.8 #dfc19630
+  circle 954.317,430.119 1.4×1.4 #dfc19630
+  circle 846.141,308.538 2.1×2.1 #dfc19630
+  circle 786.763,196.529 2.8×2.8 #dfc19630
+  circle 782.467,410.584 1.4×1.4 #dfc19630
+  circle 786.714,276.13 2.1×2.1 #dfc19630
+  circle 747.291,461.494 2.8×2.8 #dfc19630
+  circle 652.139,320.667 1.4×1.4 #dfc19630
+  circle 538.248,194.45 2.1×2.1 #dfc19630
+  circle 462.024,412.397 2.8×2.8 #dfc19630
+  circle 445.24,298.542 1.4×1.4 #dfc19630
+  circle 452.836,500.088 2.1×2.1 #dfc19630
+  circle 429.523,356.149 2.8×2.8 #dfc19630
+  circle 348.428,212.571 1.4×1.4 #dfc19630
+  circle 233.619,412.685 2.1×2.1 #dfc19630
+  circle 142.344,296.921 2.8×2.8 #dfc19630
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p12 50,146.31 11×7.69 #d8d3c8ff
+p14 51,107 11×7.69 #d8d3c8ff
+p13 35,110.027 30×20.973 #efebd7ff
+p14 41,105 11×7.69 #d8d3c8ff
+p12 39,146.31 11×7.69 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p15 84,116.708 18×12.584
+p15 110,116.708 18×12.584
+p15 136,116.708 18×12.584
+p15 162,116.708 18×12.584
+p15 188,116.708 18×12.584
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 251.75×24 ink=948.75,59.25 251×18 size=24 spacing=1 #efebd7ff "Certify the timed equipment"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 286×24 ink=948.75,89.25 285.25×18 size=24 spacing=1 #efebd7ff "record for Wren, inspect Ansel's"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 270.5×24 ink=948.75,119.25 269×18 size=24 spacing=1 #efebd7ff "slip and the ledger, then open"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 291.75×24 ink=948,149.25 291.75×18 size=24 spacing=1 #efebd7ff "the cellar passage and meet him"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 159.5×24 ink=948.75,179.25 158×18 size=24 spacing=1 #efebd7ff "at the safe pause."
 
-loft-exit · 100% · viewport (0.000, 0.000; 1280.000 × 720.000)
-clip begin (0.000, 0.000; 1280.000 × 720.000)
-    picture bg-loft-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#ffffffff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-    soft-oval (90.080, 444.960; 83.520 × 108.000) rgba=#f7a95048
-    soft-oval (828.640, 180.000; 83.520 × 108.000) rgba=#f7a95048
-    soft-oval (489.216, 297.936; 179.712 × 330.624) rgba=#a6b8b816
-    line (508.147, 368.781; 1.029 × 4.962) rgba=#b9d5dc35 from=(508.647, 368.784) to=(508.676, 373.740) stroke=1.000
-    line (569.682, 382.975; 1.106 × 17.954) rgba=#b9d5dc35 from=(570.182, 382.978) to=(570.288, 400.926) stroke=1.000
-    line (631.294, 410.161; 1.035 × 5.858) rgba=#b9d5dc35 from=(631.794, 410.164) to=(631.829, 416.016) stroke=1.000
-    line (519.752, 431.206; 1.107 × 17.954) rgba=#b9d5dc35 from=(520.252, 431.209) to=(520.358, 449.157) stroke=1.000
-    line (581.364, 458.392; 1.099 × 16.667) rgba=#b9d5dc35 from=(581.864, 458.395) to=(581.963, 475.056) stroke=1.000
-    line (608.106, 427.821; 1.062 × 10.530) rgba=#b9d5dc35 from=(608.606, 427.824) to=(608.669, 438.349) stroke=1.000
-    line (531.434, 388.543; 1.106 × 17.954) rgba=#b9d5dc35 from=(531.934, 388.546) to=(532.041, 406.494) stroke=1.000
-    line (558.132, 415.729; 1.002 × 0.290) rgba=#b9d5dc35 from=(558.632, 415.732) to=(558.634, 416.016) stroke=1.000
-    line (619.744, 377.734; 1.107 × 17.954) rgba=#b9d5dc35 from=(620.244, 377.737) to=(620.351, 395.685) stroke=1.000
-    line (508.202, 463.960; 1.066 × 11.099) rgba=#b9d5dc35 from=(508.702, 463.963) to=(508.768, 475.056) stroke=1.000
-    line (569.826, 427.821; 1.095 × 16.099) rgba=#b9d5dc35 from=(570.326, 427.824) to=(570.421, 443.917) stroke=1.000
-    line (631.427, 453.151; 1.107 × 17.954) rgba=#b9d5dc35 from=(631.927, 453.154) to=(632.033, 471.102) stroke=1.000
-    picture terrain-loft [synthetic] (460.000, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(460.000, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (524.367, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(524.367, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (588.734, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(588.734, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (653.101, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(653.101, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (717.468, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(717.468, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (781.835, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(781.835, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (846.203, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(846.203, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (910.570, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(910.570, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (974.937, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(974.937, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1039.304, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1039.304, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1103.671, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1103.671, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1168.038, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1168.038, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-loft [synthetic] (1232.405, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1232.405, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000 visible=(1232.405, 540.000; 47.595 × 45.000)
-    soft-oval (608.500, 535.500; 63.000 × 9.000) rgba=#13101644
-    picture char-sol-leg-tarnished [synthetic] (611.750, 522.522; 25.000 × 17.478) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(611.750, 522.522; 25.000 × 17.478) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-leg-tarnished [synthetic] (643.250, 522.522; 25.000 × 17.478) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(643.250, 522.522; 25.000 × 17.478) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-core [synthetic] (606.000, 476.866; 68.000 × 47.540) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(606.000, 476.866; 68.000 × 47.540) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (601.000, 495.339; 24.000 × 16.779) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(601.000, 495.339; 24.000 × 16.779) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (655.000, 495.339; 24.000 × 16.779) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(655.000, 495.339; 24.000 × 16.779) pivot=(0.000, 0.000) rotate=0.000
-    rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#683f2423
-    soft-oval (779.500, 211.500; 441.000 × 441.000) rgba=#f9b5582f
-    circle (160.526, 190.018; 1.400 × 1.400) rgba=#dfc19630
-    circle (1116.807, 382.386; 2.100 × 2.100) rgba=#dfc19630
-    circle (1060.140, 235.982; 2.800 × 2.800) rgba=#dfc19630
-    circle (954.317, 430.119; 1.400 × 1.400) rgba=#dfc19630
-    circle (846.141, 308.538; 2.100 × 2.100) rgba=#dfc19630
-    circle (786.763, 196.529; 2.800 × 2.800) rgba=#dfc19630
-    circle (782.467, 410.584; 1.400 × 1.400) rgba=#dfc19630
-    circle (786.714, 276.130; 2.100 × 2.100) rgba=#dfc19630
-    circle (747.291, 461.494; 2.800 × 2.800) rgba=#dfc19630
-    circle (652.139, 320.667; 1.400 × 1.400) rgba=#dfc19630
-    circle (538.248, 194.450; 2.100 × 2.100) rgba=#dfc19630
-    circle (462.024, 412.397; 2.800 × 2.800) rgba=#dfc19630
-    circle (445.240, 298.542; 1.400 × 1.400) rgba=#dfc19630
-    circle (452.836, 500.088; 2.100 × 2.100) rgba=#dfc19630
-    circle (429.523, 356.149; 2.800 × 2.800) rgba=#dfc19630
-    circle (348.428, 212.571; 1.400 × 1.400) rgba=#dfc19630
-    circle (233.619, 412.685; 2.100 × 2.100) rgba=#dfc19630
-    circle (142.344, 296.921; 2.800 × 2.800) rgba=#dfc19630
-clip end
-  rectangle (24.000, 54.000; 278.000 × 106.000) rgba=#101c20ff
-  rectangle (28.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (51.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (74.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (97.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (120.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (143.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (166.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (189.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (212.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  rectangle (235.000, 62.000; 20.000 × 12.000) rgba=#cdb170ff
-  picture char-sol-leg-tarnished [synthetic] (50.000, 146.310; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(50.000, 146.310; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-arm-tarnished [synthetic] (51.000, 107.000; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(51.000, 107.000; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-core [synthetic] (35.000, 110.027; 30.000 × 20.973) rgba=#efebd7ff source=(0.000, 0.000; 113.000 × 79.000) destination=(35.000, 110.027; 30.000 × 20.973) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-arm-tarnished [synthetic] (41.000, 105.000; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(41.000, 105.000; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  picture char-sol-leg-tarnished [synthetic] (39.000, 146.310; 11.000 × 7.690) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(39.000, 146.310; 11.000 × 7.690) pivot=(0.000, 0.000) rotate=0.000
-  ring (33.000, 101.000; 14.000 × 14.000) rgba=#cdb170ff
-  line (26.723, 105.584; 3.555 × 2.832) rgba=#cdb170ff from=(27.000, 106.000) to=(30.000, 108.000) stroke=1.000
-  line (26.723, 107.584; 3.555 × 2.832) rgba=#cdb170ff from=(30.000, 108.000) to=(27.000, 110.000) stroke=1.000
-  picture item-tally-projectile [synthetic] (84.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(84.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (110.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(110.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (136.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(136.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (162.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(162.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  picture item-tally-projectile [synthetic] (188.000, 116.708; 18.000 × 12.584) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(188.000, 116.708; 18.000 × 12.584) pivot=(0.000, 0.000) rotate=0.000
-  rectangle (24.000, 24.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 24.000; 140.750 × 24.000) ink=(29.500, 29.250; 139.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Health: 100/100"
-  rectangle (24.000, 160.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 160.000; 103.250 × 24.000) ink=(28.750, 165.250; 102.500 × 16.500) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Left arm"
-  rectangle (24.000, 190.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 190.000; 115.500 × 24.000) ink=(28.750, 195.250; 114.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Right arm"
-  rectangle (24.000, 220.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 220.000; 95.750 × 24.000) ink=(28.750, 225.250; 94.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Left leg"
-  rectangle (24.000, 250.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 250.000; 108.000 × 24.000) ink=(28.750, 255.250; 106.500 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "[+] Right leg"
-  rectangle (24.000, 280.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 280.000; 155.750 × 24.000) ink=(28.000, 285.250; 155.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Tally weights: 5/5"
-  rectangle (24.000, 310.000; 278.000 × 28.800) rgba=#101c20ff
-  text (28.000, 310.000; 90.750 × 24.000) ink=(28.750, 315.250; 90.000 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "> Left arm"
-  rectangle (944.000, 24.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 24.000; 155.000 × 24.000) ink=(948.750, 29.250; 154.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Saved tickets: 0/7"
-  rectangle (944.000, 54.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 54.000; 251.750 × 24.000) ink=(948.750, 59.250; 251.000 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Certify the timed equipment"
-  rectangle (944.000, 84.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 84.000; 286.000 × 24.000) ink=(948.750, 89.250; 285.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "record for Wren, inspect Ansel's"
-  rectangle (944.000, 114.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 114.000; 270.500 × 24.000) ink=(948.750, 119.250; 269.000 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "slip and the ledger, then open"
-  rectangle (944.000, 144.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 144.000; 291.750 × 24.000) ink=(948.000, 149.250; 291.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "the cellar passage and meet him"
-  rectangle (944.000, 174.000; 308.000 × 28.800) rgba=#101c20ff
-  text (948.000, 174.000; 159.500 × 24.000) ink=(948.750, 179.250; 158.000 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "at the safe pause."
+loft-cellar · 100%
+clip 2 0,0 1280×720
+  p1 0,0 1280×720 src=0,7.719 113×63.562
+  soft-oval 90.08,444.96 83.52×108 #f7a95048
+  soft-oval 828.64,180 83.52×108 #f7a95048
+  soft-oval 489.216,297.936 179.712×330.624 #a6b8b816
+  line 508.647,368.784→508.676,373.74 #b9d5dc35 stroke=1
+  line 570.182,382.978→570.288,400.926 #b9d5dc35 stroke=1
+  line 631.794,410.164→631.829,416.016 #b9d5dc35 stroke=1
+  line 520.252,431.209→520.358,449.157 #b9d5dc35 stroke=1
+  line 581.864,458.395→581.963,475.056 #b9d5dc35 stroke=1
+  line 608.606,427.824→608.669,438.349 #b9d5dc35 stroke=1
+  line 531.934,388.546→532.041,406.494 #b9d5dc35 stroke=1
+  line 558.632,415.732→558.634,416.016 #b9d5dc35 stroke=1
+  line 620.244,377.737→620.351,395.685 #b9d5dc35 stroke=1
+  line 508.702,463.963→508.768,475.056 #b9d5dc35 stroke=1
+  line 570.326,427.824→570.421,443.917 #b9d5dc35 stroke=1
+  line 631.927,453.154→632.033,471.102 #b9d5dc35 stroke=1
+  p2 460,540 64.367×45
+  p2 524.367,540 64.367×45
+  p2 588.734,540 64.367×45
+  p2 653.101,540 64.367×45
+  p2 717.468,540 64.367×45
+  p2 781.835,540 64.367×45
+  p2 846.203,540 64.367×45
+  p2 910.57,540 64.367×45
+  p2 974.937,540 64.367×45
+  p2 1039.304,540 64.367×45
+  p2 1103.671,540 64.367×45
+  p2 1168.038,540 64.367×45
+  p2 1232.405,540 64.367×45
+  p2 865,-585 45×1125 src=0,0 3.16×79
+  soft-oval 1742.5,535.5 90×9 #13101644
+  soft-oval 1895.5,535.5 189×9 #13101644
+  soft-oval 2282.5,535.5 45×9 #13101644
+  soft-oval 2485,535.5 45×9 #13101644
+  soft-oval 1486,535.5 63×9 #13101644
+  soft-oval 595,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p16 1742.5,477.08 90×62.92
+  p6 2282.5,508.54 45×31.46
+  p17 2467,-18.717 81×56.628
+  p17 2467,37.911 81×56.628
+  p17 2467,94.54 81×56.628
+  p17 2467,151.168 81×56.628
+  p17 2467,207.796 81×56.628
+  p17 2467,264.425 81×56.628
+  p17 2467,321.053 81×56.628
+  p17 2467,377.681 81×56.628
+  p17 2467,434.31 81×56.628
+  p17 2467,490.938 81×49.062 src=0,0 113×68.445
+  p18 1492,523.221 24×16.779 src=0,0 -113×79
+  p18 1519,523.221 24×16.779 src=0,0 -113×79
+  p19 1487,482.834 61×42.646 src=0,0 -113×79
+  p8 597.25,521.124 27×18.876 src=0,0 -113×79
+  p8 628.75,521.124 27×18.876 src=0,0 -113×79
+  p9 593,475.585 67×46.841 src=0,0 -113×79
+  p10 587,494.98 25×17.478 src=0,0 -113×79
+  p10 641,494.98 25×17.478 src=0,0 -113×79
+  p12 611.75,522.522 25×17.478 #d8d3c8ff
+  p12 643.25,522.522 25×17.478 #d8d3c8ff
+  p13 606,476.866 68×47.54
+  p14 601,495.339 24×16.779 #d8d3c8ff
+  p14 655,495.339 24×16.779 #d8d3c8ff
+  rectangle 0,0 1280×720 #683f2423
+  circle 160.526,190.018 1.4×1.4 #dfc19630
+  circle 1116.807,382.386 2.1×2.1 #dfc19630
+  circle 1060.14,235.982 2.8×2.8 #dfc19630
+  circle 954.317,430.119 1.4×1.4 #dfc19630
+  circle 846.141,308.538 2.1×2.1 #dfc19630
+  circle 786.763,196.529 2.8×2.8 #dfc19630
+  circle 782.467,410.584 1.4×1.4 #dfc19630
+  circle 786.714,276.13 2.1×2.1 #dfc19630
+  circle 747.291,461.494 2.8×2.8 #dfc19630
+  circle 652.139,320.667 1.4×1.4 #dfc19630
+  circle 538.248,194.45 2.1×2.1 #dfc19630
+  circle 462.024,412.397 2.8×2.8 #dfc19630
+  circle 445.24,298.542 1.4×1.4 #dfc19630
+  circle 452.836,500.088 2.1×2.1 #dfc19630
+  circle 429.523,356.149 2.8×2.8 #dfc19630
+  circle 348.428,212.571 1.4×1.4 #dfc19630
+  circle 233.619,412.685 2.1×2.1 #dfc19630
+  circle 142.344,296.921 2.8×2.8 #dfc19630
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p12 50,146.31 11×7.69 #d8d3c8ff
+p14 51,107 11×7.69 #d8d3c8ff
+p13 35,110.027 30×20.973 #efebd7ff
+p14 41,105 11×7.69 #d8d3c8ff
+p12 39,146.31 11×7.69 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p15 84,116.708 18×12.584
+p15 110,116.708 18×12.584
+p15 136,116.708 18×12.584
+p15 162,116.708 18×12.584
+p15 188,116.708 18×12.584
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 251.75×24 ink=948.75,59.25 251×18 size=24 spacing=1 #efebd7ff "Certify the timed equipment"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 286×24 ink=948.75,89.25 285.25×18 size=24 spacing=1 #efebd7ff "record for Wren, inspect Ansel's"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 270.5×24 ink=948.75,119.25 269×18 size=24 spacing=1 #efebd7ff "slip and the ledger, then open"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 291.75×24 ink=948,149.25 291.75×18 size=24 spacing=1 #efebd7ff "the cellar passage and meet him"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 159.5×24 ink=948.75,179.25 158×18 size=24 spacing=1 #efebd7ff "at the safe pause."
 
+loft-exit · 100%
+clip 3 0,0 1280×720
+  p1 0,0 1280×720 src=0,7.719 113×63.562
+  soft-oval 90.08,444.96 83.52×108 #f7a95048
+  soft-oval 828.64,180 83.52×108 #f7a95048
+  soft-oval 489.216,297.936 179.712×330.624 #a6b8b816
+  line 508.647,368.784→508.676,373.74 #b9d5dc35 stroke=1
+  line 570.182,382.978→570.288,400.926 #b9d5dc35 stroke=1
+  line 631.794,410.164→631.829,416.016 #b9d5dc35 stroke=1
+  line 520.252,431.209→520.358,449.157 #b9d5dc35 stroke=1
+  line 581.864,458.395→581.963,475.056 #b9d5dc35 stroke=1
+  line 608.606,427.824→608.669,438.349 #b9d5dc35 stroke=1
+  line 531.934,388.546→532.041,406.494 #b9d5dc35 stroke=1
+  line 558.632,415.732→558.634,416.016 #b9d5dc35 stroke=1
+  line 620.244,377.737→620.351,395.685 #b9d5dc35 stroke=1
+  line 508.702,463.963→508.768,475.056 #b9d5dc35 stroke=1
+  line 570.326,427.824→570.421,443.917 #b9d5dc35 stroke=1
+  line 631.927,453.154→632.033,471.102 #b9d5dc35 stroke=1
+  p2 460,540 64.367×45
+  p2 524.367,540 64.367×45
+  p2 588.734,540 64.367×45
+  p2 653.101,540 64.367×45
+  p2 717.468,540 64.367×45
+  p2 781.835,540 64.367×45
+  p2 846.203,540 64.367×45
+  p2 910.57,540 64.367×45
+  p2 974.937,540 64.367×45
+  p2 1039.304,540 64.367×45
+  p2 1103.671,540 64.367×45
+  p2 1168.038,540 64.367×45
+  p2 1232.405,540 64.367×45
+  soft-oval 608.5,535.5 63×9 #13101644
+  p12 611.75,522.522 25×17.478 #d8d3c8ff
+  p12 643.25,522.522 25×17.478 #d8d3c8ff
+  p13 606,476.866 68×47.54
+  p14 601,495.339 24×16.779 #d8d3c8ff
+  p14 655,495.339 24×16.779 #d8d3c8ff
+  rectangle 0,0 1280×720 #683f2423
+  soft-oval 779.5,211.5 441×441 #f9b5582f
+  circle 160.526,190.018 1.4×1.4 #dfc19630
+  circle 1116.807,382.386 2.1×2.1 #dfc19630
+  circle 1060.14,235.982 2.8×2.8 #dfc19630
+  circle 954.317,430.119 1.4×1.4 #dfc19630
+  circle 846.141,308.538 2.1×2.1 #dfc19630
+  circle 786.763,196.529 2.8×2.8 #dfc19630
+  circle 782.467,410.584 1.4×1.4 #dfc19630
+  circle 786.714,276.13 2.1×2.1 #dfc19630
+  circle 747.291,461.494 2.8×2.8 #dfc19630
+  circle 652.139,320.667 1.4×1.4 #dfc19630
+  circle 538.248,194.45 2.1×2.1 #dfc19630
+  circle 462.024,412.397 2.8×2.8 #dfc19630
+  circle 445.24,298.542 1.4×1.4 #dfc19630
+  circle 452.836,500.088 2.1×2.1 #dfc19630
+  circle 429.523,356.149 2.8×2.8 #dfc19630
+  circle 348.428,212.571 1.4×1.4 #dfc19630
+  circle 233.619,412.685 2.1×2.1 #dfc19630
+  circle 142.344,296.921 2.8×2.8 #dfc19630
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p12 50,146.31 11×7.69 #d8d3c8ff
+p14 51,107 11×7.69 #d8d3c8ff
+p13 35,110.027 30×20.973 #efebd7ff
+p14 41,105 11×7.69 #d8d3c8ff
+p12 39,146.31 11×7.69 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p15 84,116.708 18×12.584
+p15 110,116.708 18×12.584
+p15 136,116.708 18×12.584
+p15 162,116.708 18×12.584
+p15 188,116.708 18×12.584
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 251.75×24 ink=948.75,59.25 251×18 size=24 spacing=1 #efebd7ff "Certify the timed equipment"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 286×24 ink=948.75,89.25 285.25×18 size=24 spacing=1 #efebd7ff "record for Wren, inspect Ansel's"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 270.5×24 ink=948.75,119.25 269×18 size=24 spacing=1 #efebd7ff "slip and the ledger, then open"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 291.75×24 ink=948,149.25 291.75×18 size=24 spacing=1 #efebd7ff "the cellar passage and meet him"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 159.5×24 ink=948.75,179.25 158×18 size=24 spacing=1 #efebd7ff "at the safe pause."

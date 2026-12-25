@@ -1,150 +1,152 @@
-100% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#a3bec1ff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c20c3
-  rectangle (240.000, 84.000; 800.000 × 612.000) rgba=#122226f4
-  outline (240.000, 84.000; 800.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (260.000, 100.000; 760.000 × 28.800) rgba=#101c20ff
-  text (264.000, 100.000; 740.500 × 24.000) ink=(265.500, 105.250; 738.250 × 16.500) size=24.000 spacing=1.000 rgba=#efebd7ff "18+. Blood, removable limbs, violence, death and accounts of medical abuse and a"
-  rectangle (260.000, 130.000; 760.000 × 28.800) rgba=#101c20ff
-  text (264.000, 130.000; 82.000 × 24.000) ink=(264.000, 135.250; 81.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "fatal fire."
-  rectangle (260.000, 160.000; 760.000 × 28.800) rgba=#21393eff
-  outline (260.000, 160.000; 760.000 × 28.800) rgba=#cdb170ff stroke=2.000
-  line (246.470, 168.552; 9.060 × 6.696) rgba=#cdb170ff from=(247.000, 169.400) to=(255.000, 174.400) stroke=2.000
-  line (246.470, 173.552; 9.060 × 6.696) rgba=#cdb170ff from=(255.000, 174.400) to=(247.000, 179.400) stroke=2.000
-  text (264.000, 160.000; 79.750 × 24.000) ink=(264.750, 165.250; 79.000 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Continue"
-  rectangle (260.000, 190.000; 760.000 × 28.800) rgba=#101c20ff
-  text (264.000, 190.000; 51.250 × 24.000) ink=(264.000, 195.250; 50.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Audio"
-  rectangle (260.000, 220.000; 760.000 × 28.800) rgba=#101c20ff
-  text (264.000, 220.000; 108.750 × 24.000) ink=(264.000, 225.250; 109.500 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Accessibility"
-  rectangle (260.000, 250.000; 760.000 × 28.800) rgba=#101c20ff
-  text (264.000, 250.000; 37.500 × 24.000) ink=(264.750, 255.250; 36.750 × 16.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Quit"
-  rectangle (260.000, 280.000; 374.000 × 28.800) rgba=#101c20ff
-  text (264.000, 280.000; 76.000 × 24.000) ink=(265.500, 285.250; 74.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 280.000; 374.000 × 28.800) rgba=#101c20ff
-  text (650.000, 280.000; 40.500 × 24.000) ink=(651.500, 286.000; 39.000 × 13.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Next"
+viewport 0,0 1280×720
+p1 bg-quay-back [synthetic] 113×79
 
-100% · focus 3 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#a3bec1ff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c20c3
-  rectangle (240.000, 84.000; 800.000 × 612.000) rgba=#122226f4
-  outline (240.000, 84.000; 800.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (260.000, 100.000; 760.000 × 28.800) rgba=#101c20ff
-  text (264.000, 100.000; 740.500 × 24.000) ink=(265.500, 105.250; 738.250 × 16.500) size=24.000 spacing=1.000 rgba=#efebd7ff "18+. Blood, removable limbs, violence, death and accounts of medical abuse and a"
-  rectangle (260.000, 130.000; 760.000 × 28.800) rgba=#101c20ff
-  text (264.000, 130.000; 82.000 × 24.000) ink=(264.000, 135.250; 81.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "fatal fire."
-  rectangle (260.000, 160.000; 760.000 × 28.800) rgba=#101c20ff
-  text (264.000, 160.000; 79.750 × 24.000) ink=(264.750, 165.250; 79.000 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Continue"
-  rectangle (260.000, 190.000; 760.000 × 28.800) rgba=#101c20ff
-  text (264.000, 190.000; 51.250 × 24.000) ink=(264.000, 195.250; 50.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Audio"
-  rectangle (260.000, 220.000; 760.000 × 28.800) rgba=#101c20ff
-  text (264.000, 220.000; 108.750 × 24.000) ink=(264.000, 225.250; 109.500 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Accessibility"
-  rectangle (260.000, 250.000; 760.000 × 28.800) rgba=#21393eff
-  outline (260.000, 250.000; 760.000 × 28.800) rgba=#cdb170ff stroke=2.000
-  line (246.470, 258.552; 9.060 × 6.696) rgba=#cdb170ff from=(247.000, 259.400) to=(255.000, 264.400) stroke=2.000
-  line (246.470, 263.552; 9.060 × 6.696) rgba=#cdb170ff from=(255.000, 264.400) to=(247.000, 269.400) stroke=2.000
-  text (264.000, 250.000; 37.500 × 24.000) ink=(264.750, 255.250; 36.750 × 16.500) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Quit"
-  rectangle (260.000, 280.000; 374.000 × 28.800) rgba=#101c20ff
-  text (264.000, 280.000; 76.000 × 24.000) ink=(265.500, 285.250; 74.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 280.000; 374.000 × 28.800) rgba=#101c20ff
-  text (650.000, 280.000; 40.500 × 24.000) ink=(651.500, 286.000; 39.000 × 13.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Next"
+100% · focus 0
+p1 0,0 1280×720 src=0,7.719 113×63.562 #a3bec1ff
+rectangle 0,0 1280×720 #101c20c3
+rectangle 240,84 800×612 #122226f4
+outline 240,84 800×612 #9d8f66ff stroke=1
+rectangle 260,100 760×28.8 #101c20ff
+text 264,100 740.5×24 ink=265.5,105.25 738.25×16.5 size=24 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and accounts of medical abuse and a"
+rectangle 260,130 760×28.8 #101c20ff
+text 264,130 82×24 ink=264,135.25 81.25×14.25 size=24 spacing=1 #efebd7ff "fatal fire."
+rectangle 260,160 760×28.8 #21393eff
+outline 260,160 760×28.8 #cdb170ff stroke=2
+line 247,169.4→255,174.4 #cdb170ff stroke=2
+line 255,174.4→247,179.4 #cdb170ff stroke=2
+text 264,160 79.75×24 ink=264.75,165.25 79×14.25 size=24 spacing=1 #efebd7ff focused "Continue"
+rectangle 260,190 760×28.8 #101c20ff
+text 264,190 51.25×24 ink=264,195.25 50.5×14.25 size=24 spacing=1 #efebd7ff "Audio"
+rectangle 260,220 760×28.8 #101c20ff
+text 264,220 108.75×24 ink=264,225.25 109.5×18 size=24 spacing=1 #efebd7ff "Accessibility"
+rectangle 260,250 760×28.8 #101c20ff
+text 264,250 37.5×24 ink=264.75,255.25 36.75×16.5 size=24 spacing=1 #efebd7ff "Quit"
+rectangle 260,280 374×28.8 #101c20ff
+text 264,280 76×24 ink=265.5,285.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
+rectangle 646,280 374×28.8 #101c20ff
+text 650,280 40.5×24 ink=651.5,286 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
-125% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#a3bec1ff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c20c3
-  rectangle (240.000, 84.000; 800.000 × 612.000) rgba=#122226f4
-  outline (240.000, 84.000; 800.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (260.000, 100.000; 760.000 × 36.000) rgba=#101c20ff
-  text (264.000, 100.000; 673.062 × 30.000) ink=(265.875, 106.562; 673.062 × 20.625) size=30.000 spacing=1.000 rgba=#efebd7ff "18+. Blood, removable limbs, violence, death and accounts of"
-  rectangle (260.000, 137.500; 760.000 × 36.000) rgba=#101c20ff
-  text (264.000, 137.500; 332.812 × 30.000) ink=(264.938, 144.062; 330.938 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "medical abuse and a fatal fire."
-  rectangle (260.000, 175.000; 760.000 × 36.000) rgba=#21393eff
-  outline (260.000, 175.000; 760.000 × 36.000) rgba=#cdb170ff stroke=2.000
-  line (246.470, 187.152; 9.060 × 6.696) rgba=#cdb170ff from=(247.000, 188.000) to=(255.000, 193.000) stroke=2.000
-  line (246.470, 192.152; 9.060 × 6.696) rgba=#cdb170ff from=(255.000, 193.000) to=(247.000, 198.000) stroke=2.000
-  text (264.000, 175.000; 97.938 × 30.000) ink=(264.938, 181.562; 97.000 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Continue"
-  rectangle (260.000, 212.500; 760.000 × 36.000) rgba=#101c20ff
-  text (264.000, 212.500; 63.062 × 30.000) ink=(264.000, 219.062; 62.125 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Audio"
-  rectangle (260.000, 250.000; 760.000 × 36.000) rgba=#101c20ff
-  text (264.000, 250.000; 132.938 × 30.000) ink=(264.000, 256.562; 133.875 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Accessibility"
-  rectangle (260.000, 287.500; 760.000 × 36.000) rgba=#101c20ff
-  text (264.000, 287.500; 46.125 × 30.000) ink=(264.938, 294.062; 45.188 × 20.625) size=30.000 spacing=1.000 rgba=#efebd7ff "Quit"
-  rectangle (260.000, 325.000; 374.000 × 36.000) rgba=#101c20ff
-  text (264.000, 325.000; 93.250 × 30.000) ink=(265.875, 331.562; 91.375 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 325.000; 374.000 × 36.000) rgba=#101c20ff
-  text (650.000, 325.000; 49.875 × 30.000) ink=(651.875, 332.500; 48.000 × 16.875) size=30.000 spacing=1.000 rgba=#efebd7ff "Next"
+100% · focus 3
+p1 0,0 1280×720 src=0,7.719 113×63.562 #a3bec1ff
+rectangle 0,0 1280×720 #101c20c3
+rectangle 240,84 800×612 #122226f4
+outline 240,84 800×612 #9d8f66ff stroke=1
+rectangle 260,100 760×28.8 #101c20ff
+text 264,100 740.5×24 ink=265.5,105.25 738.25×16.5 size=24 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and accounts of medical abuse and a"
+rectangle 260,130 760×28.8 #101c20ff
+text 264,130 82×24 ink=264,135.25 81.25×14.25 size=24 spacing=1 #efebd7ff "fatal fire."
+rectangle 260,160 760×28.8 #101c20ff
+text 264,160 79.75×24 ink=264.75,165.25 79×14.25 size=24 spacing=1 #efebd7ff "Continue"
+rectangle 260,190 760×28.8 #101c20ff
+text 264,190 51.25×24 ink=264,195.25 50.5×14.25 size=24 spacing=1 #efebd7ff "Audio"
+rectangle 260,220 760×28.8 #101c20ff
+text 264,220 108.75×24 ink=264,225.25 109.5×18 size=24 spacing=1 #efebd7ff "Accessibility"
+rectangle 260,250 760×28.8 #21393eff
+outline 260,250 760×28.8 #cdb170ff stroke=2
+line 247,259.4→255,264.4 #cdb170ff stroke=2
+line 255,264.4→247,269.4 #cdb170ff stroke=2
+text 264,250 37.5×24 ink=264.75,255.25 36.75×16.5 size=24 spacing=1 #efebd7ff focused "Quit"
+rectangle 260,280 374×28.8 #101c20ff
+text 264,280 76×24 ink=265.5,285.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
+rectangle 646,280 374×28.8 #101c20ff
+text 650,280 40.5×24 ink=651.5,286 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
-125% · focus 3 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#a3bec1ff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c20c3
-  rectangle (240.000, 84.000; 800.000 × 612.000) rgba=#122226f4
-  outline (240.000, 84.000; 800.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (260.000, 100.000; 760.000 × 36.000) rgba=#101c20ff
-  text (264.000, 100.000; 673.062 × 30.000) ink=(265.875, 106.562; 673.062 × 20.625) size=30.000 spacing=1.000 rgba=#efebd7ff "18+. Blood, removable limbs, violence, death and accounts of"
-  rectangle (260.000, 137.500; 760.000 × 36.000) rgba=#101c20ff
-  text (264.000, 137.500; 332.812 × 30.000) ink=(264.938, 144.062; 330.938 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "medical abuse and a fatal fire."
-  rectangle (260.000, 175.000; 760.000 × 36.000) rgba=#101c20ff
-  text (264.000, 175.000; 97.938 × 30.000) ink=(264.938, 181.562; 97.000 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Continue"
-  rectangle (260.000, 212.500; 760.000 × 36.000) rgba=#101c20ff
-  text (264.000, 212.500; 63.062 × 30.000) ink=(264.000, 219.062; 62.125 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Audio"
-  rectangle (260.000, 250.000; 760.000 × 36.000) rgba=#101c20ff
-  text (264.000, 250.000; 132.938 × 30.000) ink=(264.000, 256.562; 133.875 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Accessibility"
-  rectangle (260.000, 287.500; 760.000 × 36.000) rgba=#21393eff
-  outline (260.000, 287.500; 760.000 × 36.000) rgba=#cdb170ff stroke=2.000
-  line (246.470, 299.652; 9.060 × 6.696) rgba=#cdb170ff from=(247.000, 300.500) to=(255.000, 305.500) stroke=2.000
-  line (246.470, 304.652; 9.060 × 6.696) rgba=#cdb170ff from=(255.000, 305.500) to=(247.000, 310.500) stroke=2.000
-  text (264.000, 287.500; 46.125 × 30.000) ink=(264.938, 294.062; 45.188 × 20.625) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Quit"
-  rectangle (260.000, 325.000; 374.000 × 36.000) rgba=#101c20ff
-  text (264.000, 325.000; 93.250 × 30.000) ink=(265.875, 331.562; 91.375 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 325.000; 374.000 × 36.000) rgba=#101c20ff
-  text (650.000, 325.000; 49.875 × 30.000) ink=(651.875, 332.500; 48.000 × 16.875) size=30.000 spacing=1.000 rgba=#efebd7ff "Next"
+125% · focus 0
+p1 0,0 1280×720 src=0,7.719 113×63.562 #a3bec1ff
+rectangle 0,0 1280×720 #101c20c3
+rectangle 240,84 800×612 #122226f4
+outline 240,84 800×612 #9d8f66ff stroke=1
+rectangle 260,100 760×36 #101c20ff
+text 264,100 673.062×30 ink=265.875,106.562 673.062×20.625 size=30 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and accounts of"
+rectangle 260,137.5 760×36 #101c20ff
+text 264,137.5 332.812×30 ink=264.938,144.062 330.938×17.812 size=30 spacing=1 #efebd7ff "medical abuse and a fatal fire."
+rectangle 260,175 760×36 #21393eff
+outline 260,175 760×36 #cdb170ff stroke=2
+line 247,188→255,193 #cdb170ff stroke=2
+line 255,193→247,198 #cdb170ff stroke=2
+text 264,175 97.938×30 ink=264.938,181.562 97×17.812 size=30 spacing=1 #efebd7ff focused "Continue"
+rectangle 260,212.5 760×36 #101c20ff
+text 264,212.5 63.062×30 ink=264,219.062 62.125×17.812 size=30 spacing=1 #efebd7ff "Audio"
+rectangle 260,250 760×36 #101c20ff
+text 264,250 132.938×30 ink=264,256.562 133.875×22.5 size=30 spacing=1 #efebd7ff "Accessibility"
+rectangle 260,287.5 760×36 #101c20ff
+text 264,287.5 46.125×30 ink=264.938,294.062 45.188×20.625 size=30 spacing=1 #efebd7ff "Quit"
+rectangle 260,325 374×36 #101c20ff
+text 264,325 93.25×30 ink=265.875,331.562 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
+rectangle 646,325 374×36 #101c20ff
+text 650,325 49.875×30 ink=651.875,332.5 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
-150% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#a3bec1ff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c20c3
-  rectangle (240.000, 84.000; 800.000 × 612.000) rgba=#122226f4
-  outline (240.000, 84.000; 800.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (260.000, 100.000; 760.000 × 43.200) rgba=#101c20ff
-  text (264.000, 100.000; 637.625 × 36.000) ink=(266.250, 107.875; 634.250 × 24.750) size=36.000 spacing=1.000 rgba=#efebd7ff "18+. Blood, removable limbs, violence, death and"
-  rectangle (260.000, 145.000; 760.000 × 43.200) rgba=#101c20ff
-  text (264.000, 145.000; 551.625 × 36.000) ink=(265.125, 152.875; 549.375 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "accounts of medical abuse and a fatal fire."
-  rectangle (260.000, 190.000; 760.000 × 43.200) rgba=#21393eff
-  outline (260.000, 190.000; 760.000 × 43.200) rgba=#cdb170ff stroke=2.000
-  line (246.470, 205.752; 9.060 × 6.696) rgba=#cdb170ff from=(247.000, 206.600) to=(255.000, 211.600) stroke=2.000
-  line (246.470, 210.752; 9.060 × 6.696) rgba=#cdb170ff from=(255.000, 211.600) to=(247.000, 216.600) stroke=2.000
-  text (264.000, 190.000; 116.125 × 36.000) ink=(265.125, 197.875; 115.000 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Continue"
-  rectangle (260.000, 235.000; 760.000 × 43.200) rgba=#101c20ff
-  text (264.000, 235.000; 74.875 × 36.000) ink=(264.000, 242.875; 73.750 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Audio"
-  rectangle (260.000, 280.000; 760.000 × 43.200) rgba=#101c20ff
-  text (264.000, 280.000; 157.125 × 36.000) ink=(264.000, 287.875; 158.250 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Accessibility"
-  rectangle (260.000, 325.000; 760.000 × 43.200) rgba=#101c20ff
-  text (264.000, 325.000; 54.750 × 36.000) ink=(265.125, 332.875; 53.625 × 24.750) size=36.000 spacing=1.000 rgba=#efebd7ff "Quit"
-  rectangle (260.000, 370.000; 374.000 × 43.200) rgba=#101c20ff
-  text (264.000, 370.000; 110.500 × 36.000) ink=(266.250, 377.875; 108.250 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 370.000; 374.000 × 43.200) rgba=#101c20ff
-  text (650.000, 370.000; 59.250 × 36.000) ink=(652.250, 379.000; 57.000 × 20.250) size=36.000 spacing=1.000 rgba=#efebd7ff "Next"
+125% · focus 3
+p1 0,0 1280×720 src=0,7.719 113×63.562 #a3bec1ff
+rectangle 0,0 1280×720 #101c20c3
+rectangle 240,84 800×612 #122226f4
+outline 240,84 800×612 #9d8f66ff stroke=1
+rectangle 260,100 760×36 #101c20ff
+text 264,100 673.062×30 ink=265.875,106.562 673.062×20.625 size=30 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and accounts of"
+rectangle 260,137.5 760×36 #101c20ff
+text 264,137.5 332.812×30 ink=264.938,144.062 330.938×17.812 size=30 spacing=1 #efebd7ff "medical abuse and a fatal fire."
+rectangle 260,175 760×36 #101c20ff
+text 264,175 97.938×30 ink=264.938,181.562 97×17.812 size=30 spacing=1 #efebd7ff "Continue"
+rectangle 260,212.5 760×36 #101c20ff
+text 264,212.5 63.062×30 ink=264,219.062 62.125×17.812 size=30 spacing=1 #efebd7ff "Audio"
+rectangle 260,250 760×36 #101c20ff
+text 264,250 132.938×30 ink=264,256.562 133.875×22.5 size=30 spacing=1 #efebd7ff "Accessibility"
+rectangle 260,287.5 760×36 #21393eff
+outline 260,287.5 760×36 #cdb170ff stroke=2
+line 247,300.5→255,305.5 #cdb170ff stroke=2
+line 255,305.5→247,310.5 #cdb170ff stroke=2
+text 264,287.5 46.125×30 ink=264.938,294.062 45.188×20.625 size=30 spacing=1 #efebd7ff focused "Quit"
+rectangle 260,325 374×36 #101c20ff
+text 264,325 93.25×30 ink=265.875,331.562 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
+rectangle 646,325 374×36 #101c20ff
+text 650,325 49.875×30 ink=651.875,332.5 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
-150% · focus 3 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#a3bec1ff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c20c3
-  rectangle (240.000, 84.000; 800.000 × 612.000) rgba=#122226f4
-  outline (240.000, 84.000; 800.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (260.000, 100.000; 760.000 × 43.200) rgba=#101c20ff
-  text (264.000, 100.000; 637.625 × 36.000) ink=(266.250, 107.875; 634.250 × 24.750) size=36.000 spacing=1.000 rgba=#efebd7ff "18+. Blood, removable limbs, violence, death and"
-  rectangle (260.000, 145.000; 760.000 × 43.200) rgba=#101c20ff
-  text (264.000, 145.000; 551.625 × 36.000) ink=(265.125, 152.875; 549.375 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "accounts of medical abuse and a fatal fire."
-  rectangle (260.000, 190.000; 760.000 × 43.200) rgba=#101c20ff
-  text (264.000, 190.000; 116.125 × 36.000) ink=(265.125, 197.875; 115.000 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Continue"
-  rectangle (260.000, 235.000; 760.000 × 43.200) rgba=#101c20ff
-  text (264.000, 235.000; 74.875 × 36.000) ink=(264.000, 242.875; 73.750 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Audio"
-  rectangle (260.000, 280.000; 760.000 × 43.200) rgba=#101c20ff
-  text (264.000, 280.000; 157.125 × 36.000) ink=(264.000, 287.875; 158.250 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Accessibility"
-  rectangle (260.000, 325.000; 760.000 × 43.200) rgba=#21393eff
-  outline (260.000, 325.000; 760.000 × 43.200) rgba=#cdb170ff stroke=2.000
-  line (246.470, 340.752; 9.060 × 6.696) rgba=#cdb170ff from=(247.000, 341.600) to=(255.000, 346.600) stroke=2.000
-  line (246.470, 345.752; 9.060 × 6.696) rgba=#cdb170ff from=(255.000, 346.600) to=(247.000, 351.600) stroke=2.000
-  text (264.000, 325.000; 54.750 × 36.000) ink=(265.125, 332.875; 53.625 × 24.750) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Quit"
-  rectangle (260.000, 370.000; 374.000 × 43.200) rgba=#101c20ff
-  text (264.000, 370.000; 110.500 × 36.000) ink=(266.250, 377.875; 108.250 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 370.000; 374.000 × 43.200) rgba=#101c20ff
-  text (650.000, 370.000; 59.250 × 36.000) ink=(652.250, 379.000; 57.000 × 20.250) size=36.000 spacing=1.000 rgba=#efebd7ff "Next"
+150% · focus 0
+p1 0,0 1280×720 src=0,7.719 113×63.562 #a3bec1ff
+rectangle 0,0 1280×720 #101c20c3
+rectangle 240,84 800×612 #122226f4
+outline 240,84 800×612 #9d8f66ff stroke=1
+rectangle 260,100 760×43.2 #101c20ff
+text 264,100 637.625×36 ink=266.25,107.875 634.25×24.75 size=36 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and"
+rectangle 260,145 760×43.2 #101c20ff
+text 264,145 551.625×36 ink=265.125,152.875 549.375×21.375 size=36 spacing=1 #efebd7ff "accounts of medical abuse and a fatal fire."
+rectangle 260,190 760×43.2 #21393eff
+outline 260,190 760×43.2 #cdb170ff stroke=2
+line 247,206.6→255,211.6 #cdb170ff stroke=2
+line 255,211.6→247,216.6 #cdb170ff stroke=2
+text 264,190 116.125×36 ink=265.125,197.875 115×21.375 size=36 spacing=1 #efebd7ff focused "Continue"
+rectangle 260,235 760×43.2 #101c20ff
+text 264,235 74.875×36 ink=264,242.875 73.75×21.375 size=36 spacing=1 #efebd7ff "Audio"
+rectangle 260,280 760×43.2 #101c20ff
+text 264,280 157.125×36 ink=264,287.875 158.25×27 size=36 spacing=1 #efebd7ff "Accessibility"
+rectangle 260,325 760×43.2 #101c20ff
+text 264,325 54.75×36 ink=265.125,332.875 53.625×24.75 size=36 spacing=1 #efebd7ff "Quit"
+rectangle 260,370 374×43.2 #101c20ff
+text 264,370 110.5×36 ink=266.25,377.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
+rectangle 646,370 374×43.2 #101c20ff
+text 650,370 59.25×36 ink=652.25,379 57×20.25 size=36 spacing=1 #efebd7ff "Next"
 
+150% · focus 3
+p1 0,0 1280×720 src=0,7.719 113×63.562 #a3bec1ff
+rectangle 0,0 1280×720 #101c20c3
+rectangle 240,84 800×612 #122226f4
+outline 240,84 800×612 #9d8f66ff stroke=1
+rectangle 260,100 760×43.2 #101c20ff
+text 264,100 637.625×36 ink=266.25,107.875 634.25×24.75 size=36 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and"
+rectangle 260,145 760×43.2 #101c20ff
+text 264,145 551.625×36 ink=265.125,152.875 549.375×21.375 size=36 spacing=1 #efebd7ff "accounts of medical abuse and a fatal fire."
+rectangle 260,190 760×43.2 #101c20ff
+text 264,190 116.125×36 ink=265.125,197.875 115×21.375 size=36 spacing=1 #efebd7ff "Continue"
+rectangle 260,235 760×43.2 #101c20ff
+text 264,235 74.875×36 ink=264,242.875 73.75×21.375 size=36 spacing=1 #efebd7ff "Audio"
+rectangle 260,280 760×43.2 #101c20ff
+text 264,280 157.125×36 ink=264,287.875 158.25×27 size=36 spacing=1 #efebd7ff "Accessibility"
+rectangle 260,325 760×43.2 #21393eff
+outline 260,325 760×43.2 #cdb170ff stroke=2
+line 247,341.6→255,346.6 #cdb170ff stroke=2
+line 255,346.6→247,351.6 #cdb170ff stroke=2
+text 264,325 54.75×36 ink=265.125,332.875 53.625×24.75 size=36 spacing=1 #efebd7ff focused "Quit"
+rectangle 260,370 374×43.2 #101c20ff
+text 264,370 110.5×36 ink=266.25,377.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
+rectangle 646,370 374×43.2 #101c20ff
+text 650,370 59.25×36 ink=652.25,379 57×20.25 size=36 spacing=1 #efebd7ff "Next"

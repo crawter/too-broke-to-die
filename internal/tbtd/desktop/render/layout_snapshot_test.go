@@ -16,6 +16,7 @@ import (
 
 	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
+	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
 	"too-broke-to-die/internal/tbtd/settings"
 )
@@ -122,13 +123,13 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 	font := loadLayoutFont(t, files)
 	resources := newLayoutResources(t, files, ui.levels, manifest, font)
 	createMissing := os.Getenv(writeLayoutSnapshots) == "1"
-	retain := func(t *testing.T, category, name string, text *strings.Builder) {
+	retain := func(t *testing.T, category, name string, snapshot *layoutSnapshot) {
 		t.Helper()
 		if t.Failed() {
 			return
 		}
 		path := filepath.Join("testdata", "layout", category, name+".txt")
-		if err := compareLayoutSnapshot(root, path, []byte(text.String()), createMissing); err != nil {
+		if err := compareLayoutSnapshot(root, path, []byte(snapshot.String()), createMissing); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -136,7 +137,7 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 	t.Run("screens", func(t *testing.T) {
 		for _, scene := range layoutScreens(t, ui) {
 			t.Run(scene.name, func(t *testing.T) {
-				var snapshot strings.Builder
+				var snapshot layoutSnapshot
 				for _, size := range []int{100, 125, 150} {
 					menu := layoutInterface(t, ui, size)
 					captureLayoutScreen(t, menu, resources, font, scene, size, &snapshot)
@@ -152,7 +153,7 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 		}
 		for _, doc := range ui.levels.Levels {
 			t.Run(string(doc.Level.ID), func(t *testing.T) {
-				var snapshot strings.Builder
+				var snapshot layoutSnapshot
 				for _, section := range doc.Level.Sections {
 					data := sectionPictureView(doc, section)
 					data.Player.Feces, data.Player.SelectedSocket = 5, "LIM-LA"
@@ -172,7 +173,7 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 							t.Errorf("%s at %d%%: section did not draw pictures and an unclipped HUD", section.ID, size)
 						}
 						if size == 100 {
-							fmt.Fprintf(&snapshot, "%s · %d%% · viewport %s\n%s\n", section.ID, size, layoutRect(capture.canvas), capture.trace.String())
+							snapshot.addFrame(fmt.Sprintf("%s · %d%%", section.ID, size), capture)
 						}
 					}
 				}
@@ -180,6 +181,42 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 			})
 		}
 	})
+}
+
+func TestPendingLevelSaveKeepsMarkerAndHUDReadable(t *testing.T) {
+	files := openLayoutRoot(t, "../../../..").FS()
+	manifest, err := content.GenerateManifest(t.Context(), files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ui := englishInterface(t)
+	font := loadLayoutFont(t, files)
+	resources := newLayoutResources(t, files, ui.levels, manifest, font)
+	renderer, capture := newLayoutCapture(t, ui, resources, font)
+	data := quayFirstFrame(t, ui)
+	viewport, err := renderer.Draw(t.Context(), frameView(t, data), 1280, 720, 0, ui.values.Accessibility)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A marker here normally draws its label directly across the saving notice.
+	anchor, ok := viewport.WorldPoint(t.Context(), input.Point{X: 1092, Y: 718})
+	if !ok {
+		t.Fatal("marker anchor is outside the play view")
+	}
+	const label = "Toll gate"
+	data.World.Markers = append(data.World.Markers, session.WorldMarker{
+		ID: "toll", Kind: "gate", Label: label,
+		Bounds: session.WorldRect{X: anchor.X, Y: anchor.Y - 12, Width: 12, Height: 12},
+	})
+	data.State, data.Save = session.StateSaving, session.SavePending
+
+	drawLayoutFrame(t, renderer, capture, frameView(t, data))
+
+	for _, text := range []string{label, "Health: 100/100", "Saving…"} {
+		if !slices.ContainsFunc(capture.texts, func(drawn capturedText) bool { return drawn.value == text }) {
+			t.Errorf("pending save did not draw %q", text)
+		}
+	}
 }
 
 func layoutInterface(t *testing.T, base *Interface, size int) *Interface {
@@ -310,7 +347,7 @@ func layoutScreens(t *testing.T, ui *Interface) []layoutScreenCase {
 	}
 }
 
-func captureLayoutScreen(t *testing.T, ui *Interface, resources *layoutResources, font layoutFont, scene layoutScreenCase, size int, snapshot *strings.Builder) {
+func captureLayoutScreen(t *testing.T, ui *Interface, resources *layoutResources, font layoutFont, scene layoutScreenCase, size int, snapshot *layoutSnapshot) {
 	t.Helper()
 	ui.adultSeen, ui.section, ui.settingsTab = scene.adult, scene.section, scene.tab
 	ui.SetWindowedRecovery(scene.windowed)
@@ -345,7 +382,7 @@ func captureLayoutScreen(t *testing.T, ui *Interface, resources *layoutResources
 			initial = drawnWords(capture.texts)
 		}
 		if index == 0 || index == len(screen.Items)-1 {
-			fmt.Fprintf(snapshot, "%d%% · focus %d · viewport %s\n%s\n", size, index, layoutRect(capture.canvas), capture.trace.String())
+			snapshot.addFrame(fmt.Sprintf("%d%% · focus %d", size, index), capture)
 		}
 	}
 	if !strings.Contains(strings.Join(initial, " "), scene.want) {
@@ -371,7 +408,7 @@ func captureLayoutScreen(t *testing.T, ui *Interface, resources *layoutResources
 			}
 		}
 		if page > 1 {
-			fmt.Fprintf(snapshot, "%d%% · details page %d\n%s\n", size, page, capture.trace.String())
+			snapshot.addFrame(fmt.Sprintf("%d%% · details page %d", size, page), capture)
 		}
 		if slices.ContainsFunc(capture.texts, func(text capturedText) bool {
 			return strings.HasPrefix(text.value, fmt.Sprintf("Page %d/%d ", page, page))
@@ -416,14 +453,14 @@ func checkDrawnFocus(t *testing.T, capture *layoutCapture, items []Item, index i
 
 func drawLayoutFrame(t *testing.T, renderer *Renderer, capture *layoutCapture, view session.FrameView) {
 	t.Helper()
-	capture.trace.Reset()
+	capture.trace, capture.clips = capture.trace[:0], capture.clips[:0]
 	capture.texts, capture.outlines = capture.texts[:0], capture.outlines[:0]
 	capture.pictures = 0
 	_, err := renderer.Draw(t.Context(), view, 1280, 720, 0, renderer.interfaceUI.values.Accessibility)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if capture.clipped || capture.trace.Len() == 0 {
+	if capture.clipped || len(capture.trace) == 0 {
 		t.Fatal("incomplete frame at the graphics boundary")
 	}
 }

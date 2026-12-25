@@ -448,18 +448,32 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 		items = items[1:]
 	}
 	air.front(ctx, graphics, data.World, floor)
+	var labels []markerLabel
 	for _, item := range items {
-		if item.layer == layerEssential {
-			item.marker.pulse = warningPulse(data.World.Tick, item.state, access)
-			// Keep the world marks in the tableau without competing with panel text.
-			if data.State != session.StateActive {
-				item.marker.label = ""
+		if item.layer != layerEssential {
+			continue
+		}
+		item.marker.pulse = warningPulse(data.World.Tick, item.state, access)
+		switch data.State {
+		case session.StateSaving:
+			// Place labels once the retained HUD and saving notice are laid out.
+			if label := paintMarker(graphics, worldView, font, item.marker, access.HighContrast); label.text != "" {
+				labels = append(labels, label)
 			}
+		case session.StateActive:
+			drawMarkerOn(graphics, worldView, font, item.marker, access.HighContrast)
+		default:
+			// Keep the marks in modal tableaux without competing with panel text.
+			item.marker.label = ""
 			drawMarkerOn(graphics, worldView, font, item.marker, access.HighContrast)
 		}
 	}
 	graphics.endScissor()
-	if err = renderer.drawInterface(ctx, view, viewport); err != nil {
+	screen, err := renderer.interfaceUI.Plan(ctx, view)
+	if err != nil {
+		return worldView, err
+	}
+	if err = renderer.drawScreenWithLabels(ctx, viewport, screen, data, labels); err != nil {
 		return worldView, err
 	}
 	// The reticle stays above the HUD, but must not paint into letterboxing.

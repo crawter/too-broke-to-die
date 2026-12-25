@@ -19,17 +19,14 @@ go build ./...
 # tests may create missing layout fixtures when the check enables generation.
 levels=false
 test_timeout=45m
-focused=false
 if [ "$#" -eq 0 ]; then
     levels=true
     packages=$(go list ./...)
     set -f
     set -- $packages
 else
-    # Emit test starts and time out inside the focused gate so a stall
-    # leaves test names and goroutine stacks instead of a silent kill.
+    # Time out inside the focused gate so a stall leaves diagnostics.
     test_timeout=16m
-    focused=true
 fi
 for package in "$@"; do
     shift
@@ -46,11 +43,7 @@ fi
 # The levels package plays its routes on one goroutine without the race detector.
 levels_pid=
 if "$levels"; then
-    if "$focused"; then
-        go test -json -timeout "$test_timeout" ./internal/tbtd/levels &
-    else
-        go test -timeout "$test_timeout" ./internal/tbtd/levels &
-    fi
+    go test -timeout "$test_timeout" ./internal/tbtd/levels &
     levels_pid=$!
 fi
 race_status=0
@@ -58,11 +51,7 @@ race_status=0
 if [ "${RECEIPT_WRITE_LAYOUT_SNAPSHOTS:-}" = 1 ]; then
     set -- -count=1 "$@"
 fi
-if "$focused"; then
-    go test -json -race -timeout "$test_timeout" "$@" || race_status=$?
-else
-    go test -race -timeout "$test_timeout" "$@" || race_status=$?
-fi
+go test -race -timeout "$test_timeout" "$@" || race_status=$?
 if [ -n "$levels_pid" ]; then
     wait "$levels_pid" || exit "$?"
 fi

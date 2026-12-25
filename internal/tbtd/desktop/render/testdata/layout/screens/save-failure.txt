@@ -1,180 +1,181 @@
-100% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 100.000; 237.000 × 24.000) ink=(281.500, 105.250; 234.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 130.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 130.000; 190.500 × 24.000) ink=(280.750, 135.250; 189.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Counting House Gate"
-  rectangle (276.000, 160.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 160.000; 81.500 × 24.000) ink=(280.000, 165.250; 82.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "The offer"
-  rectangle (276.000, 190.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 190.000; 155.000 × 24.000) ink=(280.750, 195.250; 154.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Saved tickets: 4/7"
-  rectangle (276.000, 220.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 220.000; 435.000 × 24.000) ink=(281.500, 225.250; 433.500 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
-  rectangle (276.000, 250.000; 728.000 × 28.800) rgba=#21393eff
-  outline (276.000, 250.000; 728.000 × 28.800) rgba=#cdb170ff stroke=2.000
-  line (262.470, 258.552; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 259.400) to=(271.000, 264.400) stroke=2.000
-  line (262.470, 263.552; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 264.400) to=(263.000, 269.400) stroke=2.000
-  text (280.000, 250.000; 90.750 × 24.000) ink=(281.500, 256.000; 89.250 × 17.250) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Retry save"
-  rectangle (276.000, 280.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 280.000; 126.250 × 24.000) ink=(281.500, 285.250; 124.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Load last save"
-  rectangle (276.000, 310.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 310.000; 174.750 × 24.000) ink=(280.750, 315.250; 173.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Quit without saving"
-  rectangle (276.000, 340.000; 358.000 × 28.800) rgba=#101c20ff
-  text (280.000, 340.000; 76.000 × 24.000) ink=(281.500, 345.250; 74.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 340.000; 358.000 × 28.800) rgba=#101c20ff
-  text (650.000, 340.000; 40.500 × 24.000) ink=(651.500, 346.000; 39.000 × 13.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Next"
+viewport 0,0 1280×720
 
-100% · focus 2 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 100.000; 237.000 × 24.000) ink=(281.500, 105.250; 234.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 130.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 130.000; 190.500 × 24.000) ink=(280.750, 135.250; 189.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Counting House Gate"
-  rectangle (276.000, 160.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 160.000; 81.500 × 24.000) ink=(280.000, 165.250; 82.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "The offer"
-  rectangle (276.000, 190.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 190.000; 155.000 × 24.000) ink=(280.750, 195.250; 154.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Saved tickets: 4/7"
-  rectangle (276.000, 220.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 220.000; 435.000 × 24.000) ink=(281.500, 225.250; 433.500 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
-  rectangle (276.000, 250.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 250.000; 90.750 × 24.000) ink=(281.500, 256.000; 89.250 × 17.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Retry save"
-  rectangle (276.000, 280.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 280.000; 126.250 × 24.000) ink=(281.500, 285.250; 124.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Load last save"
-  rectangle (276.000, 310.000; 728.000 × 28.800) rgba=#21393eff
-  outline (276.000, 310.000; 728.000 × 28.800) rgba=#cdb170ff stroke=2.000
-  line (262.470, 318.552; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 319.400) to=(271.000, 324.400) stroke=2.000
-  line (262.470, 323.552; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 324.400) to=(263.000, 329.400) stroke=2.000
-  text (280.000, 310.000; 174.750 × 24.000) ink=(280.750, 315.250; 173.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Quit without saving"
-  rectangle (276.000, 340.000; 358.000 × 28.800) rgba=#101c20ff
-  text (280.000, 340.000; 76.000 × 24.000) ink=(281.500, 345.250; 74.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 340.000; 358.000 × 28.800) rgba=#101c20ff
-  text (650.000, 340.000; 40.500 × 24.000) ink=(651.500, 346.000; 39.000 × 13.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Next"
+100% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×28.8 #101c20ff
+text 280,100 237×24 ink=281.5,105.25 234.75×18 size=24 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,130 728×28.8 #101c20ff
+text 280,130 190.5×24 ink=280.75,135.25 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
+rectangle 276,160 728×28.8 #101c20ff
+text 280,160 81.5×24 ink=280,165.25 82.25×14.25 size=24 spacing=1 #efebd7ff "The offer"
+rectangle 276,190 728×28.8 #101c20ff
+text 280,190 155×24 ink=280.75,195.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 4/7"
+rectangle 276,220 728×28.8 #101c20ff
+text 280,220 435×24 ink=281.5,225.25 433.5×18 size=24 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
+rectangle 276,250 728×28.8 #21393eff
+outline 276,250 728×28.8 #cdb170ff stroke=2
+line 263,259.4→271,264.4 #cdb170ff stroke=2
+line 271,264.4→263,269.4 #cdb170ff stroke=2
+text 280,250 90.75×24 ink=281.5,256 89.25×17.25 size=24 spacing=1 #efebd7ff focused "Retry save"
+rectangle 276,280 728×28.8 #101c20ff
+text 280,280 126.25×24 ink=281.5,285.25 124.75×14.25 size=24 spacing=1 #efebd7ff "Load last save"
+rectangle 276,310 728×28.8 #101c20ff
+text 280,310 174.75×24 ink=280.75,315.25 173.25×18 size=24 spacing=1 #efebd7ff "Quit without saving"
+rectangle 276,340 358×28.8 #101c20ff
+text 280,340 76×24 ink=281.5,345.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
+rectangle 646,340 358×28.8 #101c20ff
+text 650,340 40.5×24 ink=651.5,346 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
-125% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 100.000; 290.250 × 30.000) ink=(281.875, 106.562; 287.438 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 137.500; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 137.500; 233.625 × 30.000) ink=(280.938, 144.062; 232.688 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Counting House Gate"
-  rectangle (276.000, 175.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 175.000; 99.875 × 30.000) ink=(280.000, 181.562; 100.812 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "The offer"
-  rectangle (276.000, 212.500; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 212.500; 189.500 × 30.000) ink=(280.938, 219.062; 188.562 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Saved tickets: 4/7"
-  rectangle (276.000, 250.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 250.000; 532.500 × 30.000) ink=(281.875, 256.562; 530.625 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
-  rectangle (276.000, 287.500; 728.000 × 36.000) rgba=#21393eff
-  outline (276.000, 287.500; 728.000 × 36.000) rgba=#cdb170ff stroke=2.000
-  line (262.470, 299.652; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 300.500) to=(271.000, 305.500) stroke=2.000
-  line (262.470, 304.652; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 305.500) to=(263.000, 310.500) stroke=2.000
-  text (280.000, 287.500; 111.188 × 30.000) ink=(281.875, 295.000; 109.312 × 21.562) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Retry save"
-  rectangle (276.000, 325.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 325.000; 154.562 × 30.000) ink=(281.875, 331.562; 152.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Load last save"
-  rectangle (276.000, 362.500; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 362.500; 213.938 × 30.000) ink=(280.938, 369.062; 212.062 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Quit without saving"
-  rectangle (276.000, 400.000; 358.000 × 36.000) rgba=#101c20ff
-  text (280.000, 400.000; 93.250 × 30.000) ink=(281.875, 406.562; 91.375 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 400.000; 358.000 × 36.000) rgba=#101c20ff
-  text (650.000, 400.000; 49.875 × 30.000) ink=(651.875, 407.500; 48.000 × 16.875) size=30.000 spacing=1.000 rgba=#efebd7ff "Next"
+100% · focus 2
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×28.8 #101c20ff
+text 280,100 237×24 ink=281.5,105.25 234.75×18 size=24 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,130 728×28.8 #101c20ff
+text 280,130 190.5×24 ink=280.75,135.25 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
+rectangle 276,160 728×28.8 #101c20ff
+text 280,160 81.5×24 ink=280,165.25 82.25×14.25 size=24 spacing=1 #efebd7ff "The offer"
+rectangle 276,190 728×28.8 #101c20ff
+text 280,190 155×24 ink=280.75,195.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 4/7"
+rectangle 276,220 728×28.8 #101c20ff
+text 280,220 435×24 ink=281.5,225.25 433.5×18 size=24 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
+rectangle 276,250 728×28.8 #101c20ff
+text 280,250 90.75×24 ink=281.5,256 89.25×17.25 size=24 spacing=1 #efebd7ff "Retry save"
+rectangle 276,280 728×28.8 #101c20ff
+text 280,280 126.25×24 ink=281.5,285.25 124.75×14.25 size=24 spacing=1 #efebd7ff "Load last save"
+rectangle 276,310 728×28.8 #21393eff
+outline 276,310 728×28.8 #cdb170ff stroke=2
+line 263,319.4→271,324.4 #cdb170ff stroke=2
+line 271,324.4→263,329.4 #cdb170ff stroke=2
+text 280,310 174.75×24 ink=280.75,315.25 173.25×18 size=24 spacing=1 #efebd7ff focused "Quit without saving"
+rectangle 276,340 358×28.8 #101c20ff
+text 280,340 76×24 ink=281.5,345.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
+rectangle 646,340 358×28.8 #101c20ff
+text 650,340 40.5×24 ink=651.5,346 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
-125% · focus 2 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 100.000; 290.250 × 30.000) ink=(281.875, 106.562; 287.438 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 137.500; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 137.500; 233.625 × 30.000) ink=(280.938, 144.062; 232.688 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Counting House Gate"
-  rectangle (276.000, 175.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 175.000; 99.875 × 30.000) ink=(280.000, 181.562; 100.812 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "The offer"
-  rectangle (276.000, 212.500; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 212.500; 189.500 × 30.000) ink=(280.938, 219.062; 188.562 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Saved tickets: 4/7"
-  rectangle (276.000, 250.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 250.000; 532.500 × 30.000) ink=(281.875, 256.562; 530.625 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
-  rectangle (276.000, 287.500; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 287.500; 111.188 × 30.000) ink=(281.875, 295.000; 109.312 × 21.562) size=30.000 spacing=1.000 rgba=#efebd7ff "Retry save"
-  rectangle (276.000, 325.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 325.000; 154.562 × 30.000) ink=(281.875, 331.562; 152.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Load last save"
-  rectangle (276.000, 362.500; 728.000 × 36.000) rgba=#21393eff
-  outline (276.000, 362.500; 728.000 × 36.000) rgba=#cdb170ff stroke=2.000
-  line (262.470, 374.652; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 375.500) to=(271.000, 380.500) stroke=2.000
-  line (262.470, 379.652; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 380.500) to=(263.000, 385.500) stroke=2.000
-  text (280.000, 362.500; 213.938 × 30.000) ink=(280.938, 369.062; 212.062 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Quit without saving"
-  rectangle (276.000, 400.000; 358.000 × 36.000) rgba=#101c20ff
-  text (280.000, 400.000; 93.250 × 30.000) ink=(281.875, 406.562; 91.375 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 400.000; 358.000 × 36.000) rgba=#101c20ff
-  text (650.000, 400.000; 49.875 × 30.000) ink=(651.875, 407.500; 48.000 × 16.875) size=30.000 spacing=1.000 rgba=#efebd7ff "Next"
+125% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×36 #101c20ff
+text 280,100 290.25×30 ink=281.875,106.562 287.438×22.5 size=30 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,137.5 728×36 #101c20ff
+text 280,137.5 233.625×30 ink=280.938,144.062 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
+rectangle 276,175 728×36 #101c20ff
+text 280,175 99.875×30 ink=280,181.562 100.812×17.812 size=30 spacing=1 #efebd7ff "The offer"
+rectangle 276,212.5 728×36 #101c20ff
+text 280,212.5 189.5×30 ink=280.938,219.062 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 4/7"
+rectangle 276,250 728×36 #101c20ff
+text 280,250 532.5×30 ink=281.875,256.562 530.625×22.5 size=30 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
+rectangle 276,287.5 728×36 #21393eff
+outline 276,287.5 728×36 #cdb170ff stroke=2
+line 263,300.5→271,305.5 #cdb170ff stroke=2
+line 271,305.5→263,310.5 #cdb170ff stroke=2
+text 280,287.5 111.188×30 ink=281.875,295 109.312×21.562 size=30 spacing=1 #efebd7ff focused "Retry save"
+rectangle 276,325 728×36 #101c20ff
+text 280,325 154.562×30 ink=281.875,331.562 152.688×17.812 size=30 spacing=1 #efebd7ff "Load last save"
+rectangle 276,362.5 728×36 #101c20ff
+text 280,362.5 213.938×30 ink=280.938,369.062 212.062×22.5 size=30 spacing=1 #efebd7ff "Quit without saving"
+rectangle 276,400 358×36 #101c20ff
+text 280,400 93.25×30 ink=281.875,406.562 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
+rectangle 646,400 358×36 #101c20ff
+text 650,400 49.875×30 ink=651.875,407.5 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
-150% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 100.000; 343.500 × 36.000) ink=(282.250, 107.875; 340.125 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 145.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 145.000; 276.750 × 36.000) ink=(281.125, 152.875; 275.625 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Counting House Gate"
-  rectangle (276.000, 190.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 190.000; 118.250 × 36.000) ink=(280.000, 197.875; 119.375 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "The offer"
-  rectangle (276.000, 235.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 235.000; 224.000 × 36.000) ink=(281.125, 242.875; 222.875 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Saved tickets: 4/7"
-  rectangle (276.000, 280.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 280.000; 630.000 × 36.000) ink=(282.250, 287.875; 627.750 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
-  rectangle (276.000, 325.000; 728.000 × 43.200) rgba=#21393eff
-  outline (276.000, 325.000; 728.000 × 43.200) rgba=#cdb170ff stroke=2.000
-  line (262.470, 340.752; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 341.600) to=(271.000, 346.600) stroke=2.000
-  line (262.470, 345.752; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 346.600) to=(263.000, 351.600) stroke=2.000
-  text (280.000, 325.000; 131.625 × 36.000) ink=(282.250, 334.000; 129.375 × 25.875) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Retry save"
-  rectangle (276.000, 370.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 370.000; 182.875 × 36.000) ink=(282.250, 377.875; 180.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Load last save"
-  rectangle (276.000, 415.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 415.000; 253.125 × 36.000) ink=(281.125, 422.875; 250.875 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Quit without saving"
-  rectangle (276.000, 460.000; 358.000 × 43.200) rgba=#101c20ff
-  text (280.000, 460.000; 110.500 × 36.000) ink=(282.250, 467.875; 108.250 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 460.000; 358.000 × 43.200) rgba=#101c20ff
-  text (650.000, 460.000; 59.250 × 36.000) ink=(652.250, 469.000; 57.000 × 20.250) size=36.000 spacing=1.000 rgba=#efebd7ff "Next"
+125% · focus 2
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×36 #101c20ff
+text 280,100 290.25×30 ink=281.875,106.562 287.438×22.5 size=30 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,137.5 728×36 #101c20ff
+text 280,137.5 233.625×30 ink=280.938,144.062 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
+rectangle 276,175 728×36 #101c20ff
+text 280,175 99.875×30 ink=280,181.562 100.812×17.812 size=30 spacing=1 #efebd7ff "The offer"
+rectangle 276,212.5 728×36 #101c20ff
+text 280,212.5 189.5×30 ink=280.938,219.062 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 4/7"
+rectangle 276,250 728×36 #101c20ff
+text 280,250 532.5×30 ink=281.875,256.562 530.625×22.5 size=30 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
+rectangle 276,287.5 728×36 #101c20ff
+text 280,287.5 111.188×30 ink=281.875,295 109.312×21.562 size=30 spacing=1 #efebd7ff "Retry save"
+rectangle 276,325 728×36 #101c20ff
+text 280,325 154.562×30 ink=281.875,331.562 152.688×17.812 size=30 spacing=1 #efebd7ff "Load last save"
+rectangle 276,362.5 728×36 #21393eff
+outline 276,362.5 728×36 #cdb170ff stroke=2
+line 263,375.5→271,380.5 #cdb170ff stroke=2
+line 271,380.5→263,385.5 #cdb170ff stroke=2
+text 280,362.5 213.938×30 ink=280.938,369.062 212.062×22.5 size=30 spacing=1 #efebd7ff focused "Quit without saving"
+rectangle 276,400 358×36 #101c20ff
+text 280,400 93.25×30 ink=281.875,406.562 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
+rectangle 646,400 358×36 #101c20ff
+text 650,400 49.875×30 ink=651.875,407.5 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
-150% · focus 2 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 100.000; 343.500 × 36.000) ink=(282.250, 107.875; 340.125 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 145.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 145.000; 276.750 × 36.000) ink=(281.125, 152.875; 275.625 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Counting House Gate"
-  rectangle (276.000, 190.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 190.000; 118.250 × 36.000) ink=(280.000, 197.875; 119.375 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "The offer"
-  rectangle (276.000, 235.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 235.000; 224.000 × 36.000) ink=(281.125, 242.875; 222.875 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Saved tickets: 4/7"
-  rectangle (276.000, 280.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 280.000; 630.000 × 36.000) ink=(282.250, 287.875; 627.750 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
-  rectangle (276.000, 325.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 325.000; 131.625 × 36.000) ink=(282.250, 334.000; 129.375 × 25.875) size=36.000 spacing=1.000 rgba=#efebd7ff "Retry save"
-  rectangle (276.000, 370.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 370.000; 182.875 × 36.000) ink=(282.250, 377.875; 180.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Load last save"
-  rectangle (276.000, 415.000; 728.000 × 43.200) rgba=#21393eff
-  outline (276.000, 415.000; 728.000 × 43.200) rgba=#cdb170ff stroke=2.000
-  line (262.470, 430.752; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 431.600) to=(271.000, 436.600) stroke=2.000
-  line (262.470, 435.752; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 436.600) to=(263.000, 441.600) stroke=2.000
-  text (280.000, 415.000; 253.125 × 36.000) ink=(281.125, 422.875; 250.875 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Quit without saving"
-  rectangle (276.000, 460.000; 358.000 × 43.200) rgba=#101c20ff
-  text (280.000, 460.000; 110.500 × 36.000) ink=(282.250, 467.875; 108.250 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 460.000; 358.000 × 43.200) rgba=#101c20ff
-  text (650.000, 460.000; 59.250 × 36.000) ink=(652.250, 469.000; 57.000 × 20.250) size=36.000 spacing=1.000 rgba=#efebd7ff "Next"
+150% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×43.2 #101c20ff
+text 280,100 343.5×36 ink=282.25,107.875 340.125×27 size=36 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,145 728×43.2 #101c20ff
+text 280,145 276.75×36 ink=281.125,152.875 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
+rectangle 276,190 728×43.2 #101c20ff
+text 280,190 118.25×36 ink=280,197.875 119.375×21.375 size=36 spacing=1 #efebd7ff "The offer"
+rectangle 276,235 728×43.2 #101c20ff
+text 280,235 224×36 ink=281.125,242.875 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 4/7"
+rectangle 276,280 728×43.2 #101c20ff
+text 280,280 630×36 ink=282.25,287.875 627.75×27 size=36 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
+rectangle 276,325 728×43.2 #21393eff
+outline 276,325 728×43.2 #cdb170ff stroke=2
+line 263,341.6→271,346.6 #cdb170ff stroke=2
+line 271,346.6→263,351.6 #cdb170ff stroke=2
+text 280,325 131.625×36 ink=282.25,334 129.375×25.875 size=36 spacing=1 #efebd7ff focused "Retry save"
+rectangle 276,370 728×43.2 #101c20ff
+text 280,370 182.875×36 ink=282.25,377.875 180.625×21.375 size=36 spacing=1 #efebd7ff "Load last save"
+rectangle 276,415 728×43.2 #101c20ff
+text 280,415 253.125×36 ink=281.125,422.875 250.875×27 size=36 spacing=1 #efebd7ff "Quit without saving"
+rectangle 276,460 358×43.2 #101c20ff
+text 280,460 110.5×36 ink=282.25,467.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
+rectangle 646,460 358×43.2 #101c20ff
+text 650,460 59.25×36 ink=652.25,469 57×20.25 size=36 spacing=1 #efebd7ff "Next"
 
+150% · focus 2
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×43.2 #101c20ff
+text 280,100 343.5×36 ink=282.25,107.875 340.125×27 size=36 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,145 728×43.2 #101c20ff
+text 280,145 276.75×36 ink=281.125,152.875 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
+rectangle 276,190 728×43.2 #101c20ff
+text 280,190 118.25×36 ink=280,197.875 119.375×21.375 size=36 spacing=1 #efebd7ff "The offer"
+rectangle 276,235 728×43.2 #101c20ff
+text 280,235 224×36 ink=281.125,242.875 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 4/7"
+rectangle 276,280 728×43.2 #101c20ff
+text 280,280 630×36 ink=282.25,287.875 627.75×27 size=36 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
+rectangle 276,325 728×43.2 #101c20ff
+text 280,325 131.625×36 ink=282.25,334 129.375×25.875 size=36 spacing=1 #efebd7ff "Retry save"
+rectangle 276,370 728×43.2 #101c20ff
+text 280,370 182.875×36 ink=282.25,377.875 180.625×21.375 size=36 spacing=1 #efebd7ff "Load last save"
+rectangle 276,415 728×43.2 #21393eff
+outline 276,415 728×43.2 #cdb170ff stroke=2
+line 263,431.6→271,436.6 #cdb170ff stroke=2
+line 271,436.6→263,441.6 #cdb170ff stroke=2
+text 280,415 253.125×36 ink=281.125,422.875 250.875×27 size=36 spacing=1 #efebd7ff focused "Quit without saving"
+rectangle 276,460 358×43.2 #101c20ff
+text 280,460 110.5×36 ink=282.25,467.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
+rectangle 646,460 358×43.2 #101c20ff
+text 650,460 59.25×36 ink=652.25,469 57×20.25 size=36 spacing=1 #efebd7ff "Next"

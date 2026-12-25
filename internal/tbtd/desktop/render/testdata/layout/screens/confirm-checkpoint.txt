@@ -1,128 +1,129 @@
-100% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
-  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (340.000, 100.000; 600.000 × 28.800) rgba=#101c20ff
-  text (344.000, 100.000; 580.500 × 24.000) ink=(345.500, 105.250; 578.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint. Uncertified attempt work resets."
-  rectangle (340.000, 130.000; 600.000 × 28.800) rgba=#101c20ff
-  text (344.000, 130.000; 283.500 × 24.000) ink=(345.500, 135.250; 281.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint."
-  rectangle (340.000, 160.000; 600.000 × 28.800) rgba=#21393eff
-  outline (340.000, 160.000; 600.000 × 28.800) rgba=#cdb170ff stroke=2.000
-  line (326.470, 168.552; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 169.400) to=(335.000, 174.400) stroke=2.000
-  line (326.470, 173.552; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 174.400) to=(327.000, 179.400) stroke=2.000
-  text (344.000, 160.000; 58.250 × 24.000) ink=(344.750, 165.250; 56.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
-  rectangle (340.000, 190.000; 600.000 × 28.800) rgba=#101c20ff
-  text (344.000, 190.000; 70.500 × 24.000) ink=(344.750, 195.250; 69.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Confirm"
-  rectangle (340.000, 220.000; 294.000 × 28.800) rgba=#101c20ff
-  text (344.000, 220.000; 76.000 × 24.000) ink=(345.500, 225.250; 74.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 220.000; 294.000 × 28.800) rgba=#101c20ff
-  text (650.000, 220.000; 40.500 × 24.000) ink=(651.500, 226.000; 39.000 × 13.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Next"
+viewport 0,0 1280×720
 
-100% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
-  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (340.000, 100.000; 600.000 × 28.800) rgba=#101c20ff
-  text (344.000, 100.000; 580.500 × 24.000) ink=(345.500, 105.250; 578.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint. Uncertified attempt work resets."
-  rectangle (340.000, 130.000; 600.000 × 28.800) rgba=#101c20ff
-  text (344.000, 130.000; 283.500 × 24.000) ink=(345.500, 135.250; 281.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint."
-  rectangle (340.000, 160.000; 600.000 × 28.800) rgba=#101c20ff
-  text (344.000, 160.000; 58.250 × 24.000) ink=(344.750, 165.250; 56.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Cancel"
-  rectangle (340.000, 190.000; 600.000 × 28.800) rgba=#21393eff
-  outline (340.000, 190.000; 600.000 × 28.800) rgba=#cdb170ff stroke=2.000
-  line (326.470, 198.552; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 199.400) to=(335.000, 204.400) stroke=2.000
-  line (326.470, 203.552; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 204.400) to=(327.000, 209.400) stroke=2.000
-  text (344.000, 190.000; 70.500 × 24.000) ink=(344.750, 195.250; 69.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Confirm"
-  rectangle (340.000, 220.000; 294.000 × 28.800) rgba=#101c20ff
-  text (344.000, 220.000; 76.000 × 24.000) ink=(345.500, 225.250; 74.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 220.000; 294.000 × 28.800) rgba=#101c20ff
-  text (650.000, 220.000; 40.500 × 24.000) ink=(651.500, 226.000; 39.000 × 13.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Next"
+100% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 320,84 640×612 #122226f4
+outline 320,84 640×612 #9d8f66ff stroke=1
+rectangle 340,100 600×28.8 #101c20ff
+text 344,100 580.5×24 ink=345.5,105.25 578.25×18 size=24 spacing=1 #efebd7ff "Return to the saved checkpoint. Uncertified attempt work resets."
+rectangle 340,130 600×28.8 #101c20ff
+text 344,130 283.5×24 ink=345.5,135.25 281.25×18 size=24 spacing=1 #efebd7ff "Return to the saved checkpoint."
+rectangle 340,160 600×28.8 #21393eff
+outline 340,160 600×28.8 #cdb170ff stroke=2
+line 327,169.4→335,174.4 #cdb170ff stroke=2
+line 335,174.4→327,179.4 #cdb170ff stroke=2
+text 344,160 58.25×24 ink=344.75,165.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
+rectangle 340,190 600×28.8 #101c20ff
+text 344,190 70.5×24 ink=344.75,195.25 69.75×14.25 size=24 spacing=1 #efebd7ff "Confirm"
+rectangle 340,220 294×28.8 #101c20ff
+text 344,220 76×24 ink=345.5,225.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
+rectangle 646,220 294×28.8 #101c20ff
+text 650,220 40.5×24 ink=651.5,226 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
-125% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
-  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (340.000, 100.000; 600.000 × 36.000) rgba=#101c20ff
-  text (344.000, 100.000; 569.375 × 30.000) ink=(345.875, 106.562; 567.500 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint. Uncertified attempt"
-  rectangle (340.000, 137.500; 600.000 × 36.000) rgba=#101c20ff
-  text (344.000, 137.500; 132.875 × 30.000) ink=(344.000, 144.062; 131.938 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "work resets."
-  rectangle (340.000, 175.000; 600.000 × 36.000) rgba=#101c20ff
-  text (344.000, 175.000; 346.875 × 30.000) ink=(345.875, 181.562; 344.062 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint."
-  rectangle (340.000, 212.500; 600.000 × 36.000) rgba=#21393eff
-  outline (340.000, 212.500; 600.000 × 36.000) rgba=#cdb170ff stroke=2.000
-  line (326.470, 224.652; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 225.500) to=(335.000, 230.500) stroke=2.000
-  line (326.470, 229.652; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 230.500) to=(327.000, 235.500) stroke=2.000
-  text (344.000, 212.500; 71.562 × 30.000) ink=(344.938, 219.062; 69.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
-  rectangle (340.000, 250.000; 600.000 × 36.000) rgba=#101c20ff
-  text (344.000, 250.000; 86.625 × 30.000) ink=(344.938, 256.562; 85.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Confirm"
-  rectangle (340.000, 287.500; 294.000 × 36.000) rgba=#101c20ff
-  text (344.000, 287.500; 93.250 × 30.000) ink=(345.875, 294.062; 91.375 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 287.500; 294.000 × 36.000) rgba=#101c20ff
-  text (650.000, 287.500; 49.875 × 30.000) ink=(651.875, 295.000; 48.000 × 16.875) size=30.000 spacing=1.000 rgba=#efebd7ff "Next"
+100% · focus 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 320,84 640×612 #122226f4
+outline 320,84 640×612 #9d8f66ff stroke=1
+rectangle 340,100 600×28.8 #101c20ff
+text 344,100 580.5×24 ink=345.5,105.25 578.25×18 size=24 spacing=1 #efebd7ff "Return to the saved checkpoint. Uncertified attempt work resets."
+rectangle 340,130 600×28.8 #101c20ff
+text 344,130 283.5×24 ink=345.5,135.25 281.25×18 size=24 spacing=1 #efebd7ff "Return to the saved checkpoint."
+rectangle 340,160 600×28.8 #101c20ff
+text 344,160 58.25×24 ink=344.75,165.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
+rectangle 340,190 600×28.8 #21393eff
+outline 340,190 600×28.8 #cdb170ff stroke=2
+line 327,199.4→335,204.4 #cdb170ff stroke=2
+line 335,204.4→327,209.4 #cdb170ff stroke=2
+text 344,190 70.5×24 ink=344.75,195.25 69.75×14.25 size=24 spacing=1 #efebd7ff focused "Confirm"
+rectangle 340,220 294×28.8 #101c20ff
+text 344,220 76×24 ink=345.5,225.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
+rectangle 646,220 294×28.8 #101c20ff
+text 650,220 40.5×24 ink=651.5,226 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
-125% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
-  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (340.000, 100.000; 600.000 × 36.000) rgba=#101c20ff
-  text (344.000, 100.000; 569.375 × 30.000) ink=(345.875, 106.562; 567.500 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint. Uncertified attempt"
-  rectangle (340.000, 137.500; 600.000 × 36.000) rgba=#101c20ff
-  text (344.000, 137.500; 132.875 × 30.000) ink=(344.000, 144.062; 131.938 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "work resets."
-  rectangle (340.000, 175.000; 600.000 × 36.000) rgba=#101c20ff
-  text (344.000, 175.000; 346.875 × 30.000) ink=(345.875, 181.562; 344.062 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint."
-  rectangle (340.000, 212.500; 600.000 × 36.000) rgba=#101c20ff
-  text (344.000, 212.500; 71.562 × 30.000) ink=(344.938, 219.062; 69.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Cancel"
-  rectangle (340.000, 250.000; 600.000 × 36.000) rgba=#21393eff
-  outline (340.000, 250.000; 600.000 × 36.000) rgba=#cdb170ff stroke=2.000
-  line (326.470, 262.152; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 263.000) to=(335.000, 268.000) stroke=2.000
-  line (326.470, 267.152; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 268.000) to=(327.000, 273.000) stroke=2.000
-  text (344.000, 250.000; 86.625 × 30.000) ink=(344.938, 256.562; 85.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Confirm"
-  rectangle (340.000, 287.500; 294.000 × 36.000) rgba=#101c20ff
-  text (344.000, 287.500; 93.250 × 30.000) ink=(345.875, 294.062; 91.375 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 287.500; 294.000 × 36.000) rgba=#101c20ff
-  text (650.000, 287.500; 49.875 × 30.000) ink=(651.875, 295.000; 48.000 × 16.875) size=30.000 spacing=1.000 rgba=#efebd7ff "Next"
+125% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 320,84 640×612 #122226f4
+outline 320,84 640×612 #9d8f66ff stroke=1
+rectangle 340,100 600×36 #101c20ff
+text 344,100 569.375×30 ink=345.875,106.562 567.5×22.5 size=30 spacing=1 #efebd7ff "Return to the saved checkpoint. Uncertified attempt"
+rectangle 340,137.5 600×36 #101c20ff
+text 344,137.5 132.875×30 ink=344,144.062 131.938×17.812 size=30 spacing=1 #efebd7ff "work resets."
+rectangle 340,175 600×36 #101c20ff
+text 344,175 346.875×30 ink=345.875,181.562 344.062×22.5 size=30 spacing=1 #efebd7ff "Return to the saved checkpoint."
+rectangle 340,212.5 600×36 #21393eff
+outline 340,212.5 600×36 #cdb170ff stroke=2
+line 327,225.5→335,230.5 #cdb170ff stroke=2
+line 335,230.5→327,235.5 #cdb170ff stroke=2
+text 344,212.5 71.562×30 ink=344.938,219.062 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
+rectangle 340,250 600×36 #101c20ff
+text 344,250 86.625×30 ink=344.938,256.562 85.688×17.812 size=30 spacing=1 #efebd7ff "Confirm"
+rectangle 340,287.5 294×36 #101c20ff
+text 344,287.5 93.25×30 ink=345.875,294.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
+rectangle 646,287.5 294×36 #101c20ff
+text 650,287.5 49.875×30 ink=651.875,295 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
-150% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
-  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (340.000, 100.000; 600.000 × 43.200) rgba=#101c20ff
-  text (344.000, 100.000; 562.875 × 36.000) ink=(346.250, 107.875; 559.500 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint. Uncertified"
-  rectangle (340.000, 145.000; 600.000 × 43.200) rgba=#101c20ff
-  text (344.000, 145.000; 267.625 × 36.000) ink=(345.125, 152.875; 265.375 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "attempt work resets."
-  rectangle (340.000, 190.000; 600.000 × 43.200) rgba=#101c20ff
-  text (344.000, 190.000; 410.250 × 36.000) ink=(346.250, 197.875; 406.875 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint."
-  rectangle (340.000, 235.000; 600.000 × 43.200) rgba=#21393eff
-  outline (340.000, 235.000; 600.000 × 43.200) rgba=#cdb170ff stroke=2.000
-  line (326.470, 250.752; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 251.600) to=(335.000, 256.600) stroke=2.000
-  line (326.470, 255.752; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 256.600) to=(327.000, 261.600) stroke=2.000
-  text (344.000, 235.000; 84.875 × 36.000) ink=(345.125, 242.875; 82.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
-  rectangle (340.000, 280.000; 600.000 × 43.200) rgba=#101c20ff
-  text (344.000, 280.000; 102.750 × 36.000) ink=(345.125, 287.875; 101.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Confirm"
-  rectangle (340.000, 325.000; 294.000 × 43.200) rgba=#101c20ff
-  text (344.000, 325.000; 110.500 × 36.000) ink=(346.250, 332.875; 108.250 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 325.000; 294.000 × 43.200) rgba=#101c20ff
-  text (650.000, 325.000; 59.250 × 36.000) ink=(652.250, 334.000; 57.000 × 20.250) size=36.000 spacing=1.000 rgba=#efebd7ff "Next"
+125% · focus 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 320,84 640×612 #122226f4
+outline 320,84 640×612 #9d8f66ff stroke=1
+rectangle 340,100 600×36 #101c20ff
+text 344,100 569.375×30 ink=345.875,106.562 567.5×22.5 size=30 spacing=1 #efebd7ff "Return to the saved checkpoint. Uncertified attempt"
+rectangle 340,137.5 600×36 #101c20ff
+text 344,137.5 132.875×30 ink=344,144.062 131.938×17.812 size=30 spacing=1 #efebd7ff "work resets."
+rectangle 340,175 600×36 #101c20ff
+text 344,175 346.875×30 ink=345.875,181.562 344.062×22.5 size=30 spacing=1 #efebd7ff "Return to the saved checkpoint."
+rectangle 340,212.5 600×36 #101c20ff
+text 344,212.5 71.562×30 ink=344.938,219.062 69.688×17.812 size=30 spacing=1 #efebd7ff "Cancel"
+rectangle 340,250 600×36 #21393eff
+outline 340,250 600×36 #cdb170ff stroke=2
+line 327,263→335,268 #cdb170ff stroke=2
+line 335,268→327,273 #cdb170ff stroke=2
+text 344,250 86.625×30 ink=344.938,256.562 85.688×17.812 size=30 spacing=1 #efebd7ff focused "Confirm"
+rectangle 340,287.5 294×36 #101c20ff
+text 344,287.5 93.25×30 ink=345.875,294.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
+rectangle 646,287.5 294×36 #101c20ff
+text 650,287.5 49.875×30 ink=651.875,295 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
-150% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
-  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (340.000, 100.000; 600.000 × 43.200) rgba=#101c20ff
-  text (344.000, 100.000; 562.875 × 36.000) ink=(346.250, 107.875; 559.500 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint. Uncertified"
-  rectangle (340.000, 145.000; 600.000 × 43.200) rgba=#101c20ff
-  text (344.000, 145.000; 267.625 × 36.000) ink=(345.125, 152.875; 265.375 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "attempt work resets."
-  rectangle (340.000, 190.000; 600.000 × 43.200) rgba=#101c20ff
-  text (344.000, 190.000; 410.250 × 36.000) ink=(346.250, 197.875; 406.875 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Return to the saved checkpoint."
-  rectangle (340.000, 235.000; 600.000 × 43.200) rgba=#101c20ff
-  text (344.000, 235.000; 84.875 × 36.000) ink=(345.125, 242.875; 82.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Cancel"
-  rectangle (340.000, 280.000; 600.000 × 43.200) rgba=#21393eff
-  outline (340.000, 280.000; 600.000 × 43.200) rgba=#cdb170ff stroke=2.000
-  line (326.470, 295.752; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 296.600) to=(335.000, 301.600) stroke=2.000
-  line (326.470, 300.752; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 301.600) to=(327.000, 306.600) stroke=2.000
-  text (344.000, 280.000; 102.750 × 36.000) ink=(345.125, 287.875; 101.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Confirm"
-  rectangle (340.000, 325.000; 294.000 × 43.200) rgba=#101c20ff
-  text (344.000, 325.000; 110.500 × 36.000) ink=(346.250, 332.875; 108.250 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 325.000; 294.000 × 43.200) rgba=#101c20ff
-  text (650.000, 325.000; 59.250 × 36.000) ink=(652.250, 334.000; 57.000 × 20.250) size=36.000 spacing=1.000 rgba=#efebd7ff "Next"
+150% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 320,84 640×612 #122226f4
+outline 320,84 640×612 #9d8f66ff stroke=1
+rectangle 340,100 600×43.2 #101c20ff
+text 344,100 562.875×36 ink=346.25,107.875 559.5×27 size=36 spacing=1 #efebd7ff "Return to the saved checkpoint. Uncertified"
+rectangle 340,145 600×43.2 #101c20ff
+text 344,145 267.625×36 ink=345.125,152.875 265.375×27 size=36 spacing=1 #efebd7ff "attempt work resets."
+rectangle 340,190 600×43.2 #101c20ff
+text 344,190 410.25×36 ink=346.25,197.875 406.875×27 size=36 spacing=1 #efebd7ff "Return to the saved checkpoint."
+rectangle 340,235 600×43.2 #21393eff
+outline 340,235 600×43.2 #cdb170ff stroke=2
+line 327,251.6→335,256.6 #cdb170ff stroke=2
+line 335,256.6→327,261.6 #cdb170ff stroke=2
+text 344,235 84.875×36 ink=345.125,242.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
+rectangle 340,280 600×43.2 #101c20ff
+text 344,280 102.75×36 ink=345.125,287.875 101.625×21.375 size=36 spacing=1 #efebd7ff "Confirm"
+rectangle 340,325 294×43.2 #101c20ff
+text 344,325 110.5×36 ink=346.25,332.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
+rectangle 646,325 294×43.2 #101c20ff
+text 650,325 59.25×36 ink=652.25,334 57×20.25 size=36 spacing=1 #efebd7ff "Next"
 
+150% · focus 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 320,84 640×612 #122226f4
+outline 320,84 640×612 #9d8f66ff stroke=1
+rectangle 340,100 600×43.2 #101c20ff
+text 344,100 562.875×36 ink=346.25,107.875 559.5×27 size=36 spacing=1 #efebd7ff "Return to the saved checkpoint. Uncertified"
+rectangle 340,145 600×43.2 #101c20ff
+text 344,145 267.625×36 ink=345.125,152.875 265.375×27 size=36 spacing=1 #efebd7ff "attempt work resets."
+rectangle 340,190 600×43.2 #101c20ff
+text 344,190 410.25×36 ink=346.25,197.875 406.875×27 size=36 spacing=1 #efebd7ff "Return to the saved checkpoint."
+rectangle 340,235 600×43.2 #101c20ff
+text 344,235 84.875×36 ink=345.125,242.875 82.625×21.375 size=36 spacing=1 #efebd7ff "Cancel"
+rectangle 340,280 600×43.2 #21393eff
+outline 340,280 600×43.2 #cdb170ff stroke=2
+line 327,296.6→335,301.6 #cdb170ff stroke=2
+line 335,301.6→327,306.6 #cdb170ff stroke=2
+text 344,280 102.75×36 ink=345.125,287.875 101.625×21.375 size=36 spacing=1 #efebd7ff focused "Confirm"
+rectangle 340,325 294×43.2 #101c20ff
+text 344,325 110.5×36 ink=346.25,332.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
+rectangle 646,325 294×43.2 #101c20ff
+text 650,325 59.25×36 ink=652.25,334 57×20.25 size=36 spacing=1 #efebd7ff "Next"

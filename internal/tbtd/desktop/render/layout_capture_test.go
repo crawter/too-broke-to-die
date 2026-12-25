@@ -6,6 +6,7 @@ package render
 import (
 	"fmt"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -19,10 +20,26 @@ type layoutCapture struct {
 	canvas   rl.Rectangle
 	clip     rl.Rectangle
 	clipped  bool
-	trace    strings.Builder
+	trace    []layoutOp
+	clips    []layoutClip
 	texts    []capturedText
 	outlines []rl.Rectangle
 	pictures int
+}
+
+type layoutOp struct {
+	line    string
+	picture layoutPicture
+}
+
+type layoutPicture struct {
+	name          string
+	width, height int32
+}
+
+type layoutClip struct {
+	start, end int
+	area       rl.Rectangle
 }
 
 type capturedText struct {
@@ -43,7 +60,8 @@ func (capture *layoutCapture) api() graphicsAPI {
 				dy = float32(math.Abs(float64(to.X-from.X))/length) * width / 2
 			}
 			bounds := layoutBox(min(from.X, to.X)-dx, min(from.Y, to.Y)-dy, max(from.X, to.X)+dx, max(from.Y, to.Y)+dy)
-			capture.shape("line", bounds, color, " from="+layoutPoint(from)+" to="+layoutPoint(to)+fmt.Sprintf(" stroke=%.3f", width))
+			capture.checkShape("line", bounds)
+			capture.record("line %s→%s %s stroke=%s", layoutPoint(from), layoutPoint(to), layoutColor(color), layoutNumber(width))
 		},
 		circle: func(at rl.Vector2, radius float32, color rl.Color) {
 			capture.oval("circle", at, rl.Vector2{X: radius, Y: radius}, color)
@@ -54,7 +72,7 @@ func (capture *layoutCapture) api() graphicsAPI {
 		softOval:  func(at, radii rl.Vector2, color rl.Color) { capture.oval("soft-oval", at, radii, color) },
 		rectangle: func(rect rl.Rectangle, color rl.Color) { capture.shape("rectangle", rect, color, "") },
 		outline: func(rect rl.Rectangle, stroke float32, color rl.Color) {
-			capture.shape("outline", rect, color, fmt.Sprintf(" stroke=%.3f", stroke))
+			capture.shape("outline", rect, color, " stroke="+layoutNumber(stroke))
 			if color == lamp || color == paper {
 				capture.outlines = append(capture.outlines, rect)
 			}
@@ -68,18 +86,20 @@ func (capture *layoutCapture) api() graphicsAPI {
 		beginScissor: func(x, y, width, height int32) {
 			if capture.clipped {
 				capture.t.Error("nested scissor would replace the active raylib scissor")
+				return
 			}
 			capture.clipped = true
 			capture.clip = rl.Rectangle{X: float32(x), Y: float32(y), Width: float32(width), Height: float32(height)}
 			capture.checkBounds("scissor", capture.clip, capture.canvas)
-			fmt.Fprintf(&capture.trace, "clip begin %s\n", layoutRect(capture.clip))
+			capture.clips = append(capture.clips, layoutClip{start: len(capture.trace), area: capture.clip})
 		},
 		endScissor: func() {
 			if !capture.clipped {
 				capture.t.Error("scissor ended without beginning")
+				return
 			}
 			capture.clipped = false
-			capture.trace.WriteString("clip end\n")
+			capture.clips[len(capture.clips)-1].end = len(capture.trace)
 		},
 	}
 }
@@ -107,8 +127,8 @@ func (capture *layoutCapture) text(_ rl.Font, text string, at rl.Vector2, size, 
 	if focused {
 		mark = " focused"
 	}
-	fmt.Fprintf(&capture.trace, "%s text %s ink=%s size=%.3f spacing=%.3f rgba=%s%s %q\n",
-		capture.indent(), layoutRect(logical), layoutRect(ink), size, spacing, layoutColor(color), mark, text)
+	capture.record("text %s ink=%s size=%s spacing=%s %s%s %q",
+		layoutRect(logical), layoutRect(ink), layoutNumber(size), layoutNumber(spacing), layoutColor(color), mark, text)
 }
 
 func (capture *layoutCapture) picture(texture rl.Texture2D, source, dest rl.Rectangle, origin rl.Vector2, angle float32, color rl.Color) {
@@ -124,9 +144,26 @@ func (capture *layoutCapture) picture(texture rl.Texture2D, source, dest rl.Rect
 		math.Abs(float64(dest.Width/crop.Width-dest.Height/crop.Height)) > 0.0001*float64(dest.Width/crop.Width) {
 		capture.t.Errorf("distorted picture %s: source %s, destination %s", name, layoutRect(source), layoutRect(dest))
 	}
-	capture.checkBounds("source crop "+name, crop, rl.Rectangle{Width: float32(texture.Width), Height: float32(texture.Height)})
-	capture.shape("picture "+name, layoutRotatedBounds(dest, origin, angle), color,
-		fmt.Sprintf(" source=%s destination=%s pivot=%s rotate=%.3f", layoutRect(source), layoutRect(dest), layoutPoint(origin), angle))
+	full := rl.Rectangle{Width: float32(texture.Width), Height: float32(texture.Height)}
+	capture.checkBounds("source crop "+name, crop, full)
+	bounds := layoutRotatedBounds(dest, origin, angle)
+	capture.checkShape("picture "+name, bounds)
+
+	var detail strings.Builder
+	detail.WriteString(layoutRect(dest))
+	if source != full {
+		fmt.Fprintf(&detail, " src=%s", layoutRect(source))
+	}
+	if origin != (rl.Vector2{}) || angle != 0 {
+		fmt.Fprintf(&detail, " pivot=%s rot=%s bounds=%s", layoutPoint(origin), layoutNumber(angle), layoutRect(bounds))
+	}
+	if color != rl.White {
+		fmt.Fprintf(&detail, " %s", layoutColor(color))
+	}
+	capture.trace = append(capture.trace, layoutOp{
+		line:    detail.String(),
+		picture: layoutPicture{name: name, width: texture.Width, height: texture.Height},
+	})
 }
 
 func (capture *layoutCapture) oval(kind string, at, radii rl.Vector2, color rl.Color) {
@@ -134,15 +171,19 @@ func (capture *layoutCapture) oval(kind string, at, radii rl.Vector2, color rl.C
 }
 
 func (capture *layoutCapture) shape(kind string, rect rl.Rectangle, color rl.Color, detail string) {
+	capture.checkShape(kind, rect)
+	capture.record("%s %s %s%s", kind, layoutRect(rect), layoutColor(color), detail)
+}
+
+func (capture *layoutCapture) checkShape(kind string, rect rl.Rectangle) {
 	capture.checkBounds(kind, rect, rect)
-	visible := ""
-	if capture.clipped && !layoutContains(capture.clip, rect) {
-		visible = " visible=" + layoutRect(layoutIntersection(capture.clip, rect))
-	}
 	if !capture.clipped {
 		capture.checkBounds(kind, rect, capture.canvas)
 	}
-	fmt.Fprintf(&capture.trace, "%s %s %s rgba=%s%s%s\n", capture.indent(), kind, layoutRect(rect), layoutColor(color), detail, visible)
+}
+
+func (capture *layoutCapture) record(format string, args ...any) {
+	capture.trace = append(capture.trace, layoutOp{line: fmt.Sprintf(format, args...)})
 }
 
 func (capture *layoutCapture) checkBounds(name string, rect, area rl.Rectangle) {
@@ -156,13 +197,6 @@ func (capture *layoutCapture) visibleArea() rl.Rectangle {
 		return capture.clip
 	}
 	return capture.canvas
-}
-
-func (capture *layoutCapture) indent() string {
-	if capture.clipped {
-		return "   "
-	}
-	return " "
 }
 
 const layoutEpsilon = .01
@@ -199,11 +233,20 @@ func layoutBox(x, y, right, bottom float32) rl.Rectangle {
 }
 
 func layoutRect(rect rl.Rectangle) string {
-	return fmt.Sprintf("(%.3f, %.3f; %.3f × %.3f)", rect.X, rect.Y, rect.Width, rect.Height)
+	return layoutNumber(rect.X) + "," + layoutNumber(rect.Y) + " " + layoutNumber(rect.Width) + "×" + layoutNumber(rect.Height)
 }
 
 func layoutPoint(point rl.Vector2) string {
-	return fmt.Sprintf("(%.3f, %.3f)", point.X, point.Y)
+	return layoutNumber(point.X) + "," + layoutNumber(point.Y)
+}
+
+func layoutNumber(number float32) string {
+	decimal := strings.TrimRight(strconv.FormatFloat(float64(number), 'f', 3, 32), "0")
+	decimal = strings.TrimSuffix(decimal, ".")
+	if decimal == "-0" {
+		return "0"
+	}
+	return decimal
 }
 
 func layoutColor(color rl.Color) string {

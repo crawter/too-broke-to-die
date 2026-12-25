@@ -1,36 +1,37 @@
-100% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (56.000, 24.000; 1168.000 × 672.000) rgba=#122226f4
-  outline (56.000, 24.000; 1168.000 × 672.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (76.000, 36.000; 1128.000 × 28.800) rgba=#101c20ff
-  text (80.000, 36.000; 168.250 × 24.000) ink=(81.500, 41.250; 166.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Recorded evidence"
-  rectangle (76.000, 88.000; 528.000 × 28.800) rgba=#21393eff
-  outline (76.000, 88.000; 528.000 × 28.800) rgba=#cdb170ff stroke=2.000
-  line (62.470, 96.552; 9.060 × 6.696) rgba=#cdb170ff from=(63.000, 97.400) to=(71.000, 102.400) stroke=2.000
-  line (62.470, 101.552; 9.060 × 6.696) rgba=#cdb170ff from=(71.000, 102.400) to=(63.000, 107.400) stroke=2.000
-  text (80.000, 88.000; 58.250 × 24.000) ink=(80.750, 93.250; 56.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
+viewport 0,0 1280×720
 
-125% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (56.000, 24.000; 1168.000 × 672.000) rgba=#122226f4
-  outline (56.000, 24.000; 1168.000 × 672.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (76.000, 36.000; 1128.000 × 36.000) rgba=#101c20ff
-  text (80.000, 36.000; 206.312 × 30.000) ink=(81.875, 42.562; 204.438 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Recorded evidence"
-  rectangle (76.000, 88.000; 528.000 × 36.000) rgba=#21393eff
-  outline (76.000, 88.000; 528.000 × 36.000) rgba=#cdb170ff stroke=2.000
-  line (62.470, 100.152; 9.060 × 6.696) rgba=#cdb170ff from=(63.000, 101.000) to=(71.000, 106.000) stroke=2.000
-  line (62.470, 105.152; 9.060 × 6.696) rgba=#cdb170ff from=(71.000, 106.000) to=(63.000, 111.000) stroke=2.000
-  text (80.000, 88.000; 71.562 × 30.000) ink=(80.938, 94.562; 69.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
+100% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 56,24 1168×672 #122226f4
+outline 56,24 1168×672 #9d8f66ff stroke=1
+rectangle 76,36 1128×28.8 #101c20ff
+text 80,36 168.25×24 ink=81.5,41.25 166.75×14.25 size=24 spacing=1 #efebd7ff "Recorded evidence"
+rectangle 76,88 528×28.8 #21393eff
+outline 76,88 528×28.8 #cdb170ff stroke=2
+line 63,97.4→71,102.4 #cdb170ff stroke=2
+line 71,102.4→63,107.4 #cdb170ff stroke=2
+text 80,88 58.25×24 ink=80.75,93.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
 
-150% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (56.000, 24.000; 1168.000 × 672.000) rgba=#122226f4
-  outline (56.000, 24.000; 1168.000 × 672.000) rgba=#9d8f66ff stroke=1.000
-  rectangle (76.000, 36.000; 1128.000 × 43.200) rgba=#101c20ff
-  text (80.000, 36.000; 244.375 × 36.000) ink=(82.250, 43.875; 242.125 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Recorded evidence"
-  rectangle (76.000, 88.000; 528.000 × 43.200) rgba=#21393eff
-  outline (76.000, 88.000; 528.000 × 43.200) rgba=#cdb170ff stroke=2.000
-  line (62.470, 103.752; 9.060 × 6.696) rgba=#cdb170ff from=(63.000, 104.600) to=(71.000, 109.600) stroke=2.000
-  line (62.470, 108.752; 9.060 × 6.696) rgba=#cdb170ff from=(71.000, 109.600) to=(63.000, 114.600) stroke=2.000
-  text (80.000, 88.000; 84.875 × 36.000) ink=(81.125, 95.875; 82.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
+125% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 56,24 1168×672 #122226f4
+outline 56,24 1168×672 #9d8f66ff stroke=1
+rectangle 76,36 1128×36 #101c20ff
+text 80,36 206.312×30 ink=81.875,42.562 204.438×17.812 size=30 spacing=1 #efebd7ff "Recorded evidence"
+rectangle 76,88 528×36 #21393eff
+outline 76,88 528×36 #cdb170ff stroke=2
+line 63,101→71,106 #cdb170ff stroke=2
+line 71,106→63,111 #cdb170ff stroke=2
+text 80,88 71.562×30 ink=80.938,94.562 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
 
+150% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 56,24 1168×672 #122226f4
+outline 56,24 1168×672 #9d8f66ff stroke=1
+rectangle 76,36 1128×43.2 #101c20ff
+text 80,36 244.375×36 ink=82.25,43.875 242.125×21.375 size=36 spacing=1 #efebd7ff "Recorded evidence"
+rectangle 76,88 528×43.2 #21393eff
+outline 76,88 528×43.2 #cdb170ff stroke=2
+line 63,104.6→71,109.6 #cdb170ff stroke=2
+line 71,109.6→63,114.6 #cdb170ff stroke=2
+text 80,88 84.875×36 ink=81.125,95.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"

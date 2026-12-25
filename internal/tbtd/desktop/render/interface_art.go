@@ -92,6 +92,10 @@ type interfaceRow struct {
 	focused, inactive bool
 }
 
+func (row interfaceRow) backgroundBounds(scale float32) rl.Rectangle {
+	return rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: row.size * 1.2}
+}
+
 func (screen Screen) titleMenu() bool {
 	return screen.state == session.StateTitle && screen.section == "" && !screen.confirmation && !screen.contentOnly
 }
@@ -295,7 +299,7 @@ func drawInterfaceRows(ctx context.Context, graphics graphicsAPI, rows []interfa
 			continue
 		}
 		foreground, background := paper, ink
-		bounds := rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: row.size * 1.2}
+		bounds := row.backgroundBounds(scale)
 		switch row.style {
 		case rowPaper:
 			foreground = rl.Color{R: 54, G: 36, B: 25, A: 255}

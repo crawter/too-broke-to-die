@@ -1,144 +1,145 @@
-100% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 100.000; 237.000 × 24.000) ink=(281.500, 105.250; 234.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 130.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 130.000; 678.000 × 24.000) ink=(280.750, 135.250; 676.500 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Settings could not be saved. Campaign progress is unchanged. Retry saving"
-  rectangle (276.000, 160.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 160.000; 76.250 × 24.000) ink=(280.750, 165.250; 74.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "settings."
-  rectangle (276.000, 190.000; 728.000 × 28.800) rgba=#21393eff
-  outline (276.000, 190.000; 728.000 × 28.800) rgba=#cdb170ff stroke=2.000
-  line (262.470, 198.552; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 199.400) to=(271.000, 204.400) stroke=2.000
-  line (262.470, 203.552; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 204.400) to=(263.000, 209.400) stroke=2.000
-  text (280.000, 190.000; 45.250 × 24.000) ink=(281.500, 196.000; 44.500 × 17.250) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Retry"
-  rectangle (276.000, 220.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 220.000; 37.500 × 24.000) ink=(280.750, 225.250; 36.750 × 16.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Quit"
-  rectangle (276.000, 250.000; 358.000 × 28.800) rgba=#101c20ff
-  text (280.000, 250.000; 76.000 × 24.000) ink=(281.500, 255.250; 74.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 250.000; 358.000 × 28.800) rgba=#101c20ff
-  text (650.000, 250.000; 40.500 × 24.000) ink=(651.500, 256.000; 39.000 × 13.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Next"
+viewport 0,0 1280×720
 
-100% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 100.000; 237.000 × 24.000) ink=(281.500, 105.250; 234.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 130.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 130.000; 678.000 × 24.000) ink=(280.750, 135.250; 676.500 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Settings could not be saved. Campaign progress is unchanged. Retry saving"
-  rectangle (276.000, 160.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 160.000; 76.250 × 24.000) ink=(280.750, 165.250; 74.750 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "settings."
-  rectangle (276.000, 190.000; 728.000 × 28.800) rgba=#101c20ff
-  text (280.000, 190.000; 45.250 × 24.000) ink=(281.500, 196.000; 44.500 × 17.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Retry"
-  rectangle (276.000, 220.000; 728.000 × 28.800) rgba=#21393eff
-  outline (276.000, 220.000; 728.000 × 28.800) rgba=#cdb170ff stroke=2.000
-  line (262.470, 228.552; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 229.400) to=(271.000, 234.400) stroke=2.000
-  line (262.470, 233.552; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 234.400) to=(263.000, 239.400) stroke=2.000
-  text (280.000, 220.000; 37.500 × 24.000) ink=(280.750, 225.250; 36.750 × 16.500) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Quit"
-  rectangle (276.000, 250.000; 358.000 × 28.800) rgba=#101c20ff
-  text (280.000, 250.000; 76.000 × 24.000) ink=(281.500, 255.250; 74.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 250.000; 358.000 × 28.800) rgba=#101c20ff
-  text (650.000, 250.000; 40.500 × 24.000) ink=(651.500, 256.000; 39.000 × 13.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Next"
+100% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×28.8 #101c20ff
+text 280,100 237×24 ink=281.5,105.25 234.75×18 size=24 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,130 728×28.8 #101c20ff
+text 280,130 678×24 ink=280.75,135.25 676.5×18 size=24 spacing=1 #efebd7ff "Settings could not be saved. Campaign progress is unchanged. Retry saving"
+rectangle 276,160 728×28.8 #101c20ff
+text 280,160 76.25×24 ink=280.75,165.25 74.75×18 size=24 spacing=1 #efebd7ff "settings."
+rectangle 276,190 728×28.8 #21393eff
+outline 276,190 728×28.8 #cdb170ff stroke=2
+line 263,199.4→271,204.4 #cdb170ff stroke=2
+line 271,204.4→263,209.4 #cdb170ff stroke=2
+text 280,190 45.25×24 ink=281.5,196 44.5×17.25 size=24 spacing=1 #efebd7ff focused "Retry"
+rectangle 276,220 728×28.8 #101c20ff
+text 280,220 37.5×24 ink=280.75,225.25 36.75×16.5 size=24 spacing=1 #efebd7ff "Quit"
+rectangle 276,250 358×28.8 #101c20ff
+text 280,250 76×24 ink=281.5,255.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
+rectangle 646,250 358×28.8 #101c20ff
+text 650,250 40.5×24 ink=651.5,256 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
-125% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 100.000; 290.250 × 30.000) ink=(281.875, 106.562; 287.438 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 137.500; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 137.500; 689.000 × 30.000) ink=(280.938, 144.062; 687.125 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Settings could not be saved. Campaign progress is unchanged."
-  rectangle (276.000, 175.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 175.000; 233.812 × 30.000) ink=(281.875, 181.562; 231.000 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Retry saving settings."
-  rectangle (276.000, 212.500; 728.000 × 36.000) rgba=#21393eff
-  outline (276.000, 212.500; 728.000 × 36.000) rgba=#cdb170ff stroke=2.000
-  line (262.470, 224.652; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 225.500) to=(271.000, 230.500) stroke=2.000
-  line (262.470, 229.652; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 230.500) to=(263.000, 235.500) stroke=2.000
-  text (280.000, 212.500; 55.562 × 30.000) ink=(281.875, 220.000; 54.625 × 21.562) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Retry"
-  rectangle (276.000, 250.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 250.000; 46.125 × 30.000) ink=(280.938, 256.562; 45.188 × 20.625) size=30.000 spacing=1.000 rgba=#efebd7ff "Quit"
-  rectangle (276.000, 287.500; 358.000 × 36.000) rgba=#101c20ff
-  text (280.000, 287.500; 93.250 × 30.000) ink=(281.875, 294.062; 91.375 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 287.500; 358.000 × 36.000) rgba=#101c20ff
-  text (650.000, 287.500; 49.875 × 30.000) ink=(651.875, 295.000; 48.000 × 16.875) size=30.000 spacing=1.000 rgba=#efebd7ff "Next"
+100% · focus 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×28.8 #101c20ff
+text 280,100 237×24 ink=281.5,105.25 234.75×18 size=24 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,130 728×28.8 #101c20ff
+text 280,130 678×24 ink=280.75,135.25 676.5×18 size=24 spacing=1 #efebd7ff "Settings could not be saved. Campaign progress is unchanged. Retry saving"
+rectangle 276,160 728×28.8 #101c20ff
+text 280,160 76.25×24 ink=280.75,165.25 74.75×18 size=24 spacing=1 #efebd7ff "settings."
+rectangle 276,190 728×28.8 #101c20ff
+text 280,190 45.25×24 ink=281.5,196 44.5×17.25 size=24 spacing=1 #efebd7ff "Retry"
+rectangle 276,220 728×28.8 #21393eff
+outline 276,220 728×28.8 #cdb170ff stroke=2
+line 263,229.4→271,234.4 #cdb170ff stroke=2
+line 271,234.4→263,239.4 #cdb170ff stroke=2
+text 280,220 37.5×24 ink=280.75,225.25 36.75×16.5 size=24 spacing=1 #efebd7ff focused "Quit"
+rectangle 276,250 358×28.8 #101c20ff
+text 280,250 76×24 ink=281.5,255.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
+rectangle 646,250 358×28.8 #101c20ff
+text 650,250 40.5×24 ink=651.5,256 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
-125% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 100.000; 290.250 × 30.000) ink=(281.875, 106.562; 287.438 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 137.500; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 137.500; 689.000 × 30.000) ink=(280.938, 144.062; 687.125 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Settings could not be saved. Campaign progress is unchanged."
-  rectangle (276.000, 175.000; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 175.000; 233.812 × 30.000) ink=(281.875, 181.562; 231.000 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Retry saving settings."
-  rectangle (276.000, 212.500; 728.000 × 36.000) rgba=#101c20ff
-  text (280.000, 212.500; 55.562 × 30.000) ink=(281.875, 220.000; 54.625 × 21.562) size=30.000 spacing=1.000 rgba=#efebd7ff "Retry"
-  rectangle (276.000, 250.000; 728.000 × 36.000) rgba=#21393eff
-  outline (276.000, 250.000; 728.000 × 36.000) rgba=#cdb170ff stroke=2.000
-  line (262.470, 262.152; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 263.000) to=(271.000, 268.000) stroke=2.000
-  line (262.470, 267.152; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 268.000) to=(263.000, 273.000) stroke=2.000
-  text (280.000, 250.000; 46.125 × 30.000) ink=(280.938, 256.562; 45.188 × 20.625) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Quit"
-  rectangle (276.000, 287.500; 358.000 × 36.000) rgba=#101c20ff
-  text (280.000, 287.500; 93.250 × 30.000) ink=(281.875, 294.062; 91.375 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 287.500; 358.000 × 36.000) rgba=#101c20ff
-  text (650.000, 287.500; 49.875 × 30.000) ink=(651.875, 295.000; 48.000 × 16.875) size=30.000 spacing=1.000 rgba=#efebd7ff "Next"
+125% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×36 #101c20ff
+text 280,100 290.25×30 ink=281.875,106.562 287.438×22.5 size=30 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,137.5 728×36 #101c20ff
+text 280,137.5 689×30 ink=280.938,144.062 687.125×22.5 size=30 spacing=1 #efebd7ff "Settings could not be saved. Campaign progress is unchanged."
+rectangle 276,175 728×36 #101c20ff
+text 280,175 233.812×30 ink=281.875,181.562 231×22.5 size=30 spacing=1 #efebd7ff "Retry saving settings."
+rectangle 276,212.5 728×36 #21393eff
+outline 276,212.5 728×36 #cdb170ff stroke=2
+line 263,225.5→271,230.5 #cdb170ff stroke=2
+line 271,230.5→263,235.5 #cdb170ff stroke=2
+text 280,212.5 55.562×30 ink=281.875,220 54.625×21.562 size=30 spacing=1 #efebd7ff focused "Retry"
+rectangle 276,250 728×36 #101c20ff
+text 280,250 46.125×30 ink=280.938,256.562 45.188×20.625 size=30 spacing=1 #efebd7ff "Quit"
+rectangle 276,287.5 358×36 #101c20ff
+text 280,287.5 93.25×30 ink=281.875,294.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
+rectangle 646,287.5 358×36 #101c20ff
+text 650,287.5 49.875×30 ink=651.875,295 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
-150% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 100.000; 343.500 × 36.000) ink=(282.250, 107.875; 340.125 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 145.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 145.000; 654.375 × 36.000) ink=(281.125, 152.875; 653.250 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Settings could not be saved. Campaign progress is"
-  rectangle (276.000, 190.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 190.000; 437.000 × 36.000) ink=(281.125, 197.875; 434.750 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "unchanged. Retry saving settings."
-  rectangle (276.000, 235.000; 728.000 × 43.200) rgba=#21393eff
-  outline (276.000, 235.000; 728.000 × 43.200) rgba=#cdb170ff stroke=2.000
-  line (262.470, 250.752; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 251.600) to=(271.000, 256.600) stroke=2.000
-  line (262.470, 255.752; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 256.600) to=(263.000, 261.600) stroke=2.000
-  text (280.000, 235.000; 65.875 × 36.000) ink=(282.250, 244.000; 64.750 × 25.875) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Retry"
-  rectangle (276.000, 280.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 280.000; 54.750 × 36.000) ink=(281.125, 287.875; 53.625 × 24.750) size=36.000 spacing=1.000 rgba=#efebd7ff "Quit"
-  rectangle (276.000, 325.000; 358.000 × 43.200) rgba=#101c20ff
-  text (280.000, 325.000; 110.500 × 36.000) ink=(282.250, 332.875; 108.250 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 325.000; 358.000 × 43.200) rgba=#101c20ff
-  text (650.000, 325.000; 59.250 × 36.000) ink=(652.250, 334.000; 57.000 × 20.250) size=36.000 spacing=1.000 rgba=#efebd7ff "Next"
+125% · focus 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×36 #101c20ff
+text 280,100 290.25×30 ink=281.875,106.562 287.438×22.5 size=30 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,137.5 728×36 #101c20ff
+text 280,137.5 689×30 ink=280.938,144.062 687.125×22.5 size=30 spacing=1 #efebd7ff "Settings could not be saved. Campaign progress is unchanged."
+rectangle 276,175 728×36 #101c20ff
+text 280,175 233.812×30 ink=281.875,181.562 231×22.5 size=30 spacing=1 #efebd7ff "Retry saving settings."
+rectangle 276,212.5 728×36 #101c20ff
+text 280,212.5 55.562×30 ink=281.875,220 54.625×21.562 size=30 spacing=1 #efebd7ff "Retry"
+rectangle 276,250 728×36 #21393eff
+outline 276,250 728×36 #cdb170ff stroke=2
+line 263,263→271,268 #cdb170ff stroke=2
+line 271,268→263,273 #cdb170ff stroke=2
+text 280,250 46.125×30 ink=280.938,256.562 45.188×20.625 size=30 spacing=1 #efebd7ff focused "Quit"
+rectangle 276,287.5 358×36 #101c20ff
+text 280,287.5 93.25×30 ink=281.875,294.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
+rectangle 646,287.5 358×36 #101c20ff
+text 650,287.5 49.875×30 ink=651.875,295 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
-150% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (256.000, 84.000; 768.000 × 612.000) rgba=#122226f4
-  outline (256.000, 84.000; 768.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 92.000) to=(272.000, 100.000) stroke=2.000
-  line (263.293, 91.293; 9.414 × 9.414) rgba=#cdb170ff from=(264.000, 100.000) to=(272.000, 92.000) stroke=2.000
-  rectangle (276.000, 100.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 100.000; 343.500 × 36.000) ink=(282.250, 107.875; 340.125 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Not enough space to save."
-  rectangle (276.000, 145.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 145.000; 654.375 × 36.000) ink=(281.125, 152.875; 653.250 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Settings could not be saved. Campaign progress is"
-  rectangle (276.000, 190.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 190.000; 437.000 × 36.000) ink=(281.125, 197.875; 434.750 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "unchanged. Retry saving settings."
-  rectangle (276.000, 235.000; 728.000 × 43.200) rgba=#101c20ff
-  text (280.000, 235.000; 65.875 × 36.000) ink=(282.250, 244.000; 64.750 × 25.875) size=36.000 spacing=1.000 rgba=#efebd7ff "Retry"
-  rectangle (276.000, 280.000; 728.000 × 43.200) rgba=#21393eff
-  outline (276.000, 280.000; 728.000 × 43.200) rgba=#cdb170ff stroke=2.000
-  line (262.470, 295.752; 9.060 × 6.696) rgba=#cdb170ff from=(263.000, 296.600) to=(271.000, 301.600) stroke=2.000
-  line (262.470, 300.752; 9.060 × 6.696) rgba=#cdb170ff from=(271.000, 301.600) to=(263.000, 306.600) stroke=2.000
-  text (280.000, 280.000; 54.750 × 36.000) ink=(281.125, 287.875; 53.625 × 24.750) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Quit"
-  rectangle (276.000, 325.000; 358.000 × 43.200) rgba=#101c20ff
-  text (280.000, 325.000; 110.500 × 36.000) ink=(282.250, 332.875; 108.250 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Previous"
-  rectangle (646.000, 325.000; 358.000 × 43.200) rgba=#101c20ff
-  text (650.000, 325.000; 59.250 × 36.000) ink=(652.250, 334.000; 57.000 × 20.250) size=36.000 spacing=1.000 rgba=#efebd7ff "Next"
+150% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×43.2 #101c20ff
+text 280,100 343.5×36 ink=282.25,107.875 340.125×27 size=36 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,145 728×43.2 #101c20ff
+text 280,145 654.375×36 ink=281.125,152.875 653.25×27 size=36 spacing=1 #efebd7ff "Settings could not be saved. Campaign progress is"
+rectangle 276,190 728×43.2 #101c20ff
+text 280,190 437×36 ink=281.125,197.875 434.75×27 size=36 spacing=1 #efebd7ff "unchanged. Retry saving settings."
+rectangle 276,235 728×43.2 #21393eff
+outline 276,235 728×43.2 #cdb170ff stroke=2
+line 263,251.6→271,256.6 #cdb170ff stroke=2
+line 271,256.6→263,261.6 #cdb170ff stroke=2
+text 280,235 65.875×36 ink=282.25,244 64.75×25.875 size=36 spacing=1 #efebd7ff focused "Retry"
+rectangle 276,280 728×43.2 #101c20ff
+text 280,280 54.75×36 ink=281.125,287.875 53.625×24.75 size=36 spacing=1 #efebd7ff "Quit"
+rectangle 276,325 358×43.2 #101c20ff
+text 280,325 110.5×36 ink=282.25,332.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
+rectangle 646,325 358×43.2 #101c20ff
+text 650,325 59.25×36 ink=652.25,334 57×20.25 size=36 spacing=1 #efebd7ff "Next"
 
+150% · focus 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×43.2 #101c20ff
+text 280,100 343.5×36 ink=282.25,107.875 340.125×27 size=36 spacing=1 #efebd7ff "Not enough space to save."
+rectangle 276,145 728×43.2 #101c20ff
+text 280,145 654.375×36 ink=281.125,152.875 653.25×27 size=36 spacing=1 #efebd7ff "Settings could not be saved. Campaign progress is"
+rectangle 276,190 728×43.2 #101c20ff
+text 280,190 437×36 ink=281.125,197.875 434.75×27 size=36 spacing=1 #efebd7ff "unchanged. Retry saving settings."
+rectangle 276,235 728×43.2 #101c20ff
+text 280,235 65.875×36 ink=282.25,244 64.75×25.875 size=36 spacing=1 #efebd7ff "Retry"
+rectangle 276,280 728×43.2 #21393eff
+outline 276,280 728×43.2 #cdb170ff stroke=2
+line 263,296.6→271,301.6 #cdb170ff stroke=2
+line 271,301.6→263,306.6 #cdb170ff stroke=2
+text 280,280 54.75×36 ink=281.125,287.875 53.625×24.75 size=36 spacing=1 #efebd7ff focused "Quit"
+rectangle 276,325 358×43.2 #101c20ff
+text 280,325 110.5×36 ink=282.25,332.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
+rectangle 646,325 358×43.2 #101c20ff
+text 650,325 59.25×36 ink=652.25,334 57×20.25 size=36 spacing=1 #efebd7ff "Next"

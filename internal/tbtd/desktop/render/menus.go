@@ -1437,7 +1437,11 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	return renderer.drawScreen(ctx, viewport, screen, view.Data(ctx))
 }
 
-func (renderer *Renderer) drawScreen(ctx context.Context, viewport input.Viewport, screen Screen, data session.FrameViewData) (err error) {
+func (renderer *Renderer) drawScreen(ctx context.Context, viewport input.Viewport, screen Screen, data session.FrameViewData) error {
+	return renderer.drawScreenWithLabels(ctx, viewport, screen, data, nil)
+}
+
+func (renderer *Renderer) drawScreenWithLabels(ctx context.Context, viewport input.Viewport, screen Screen, data session.FrameViewData, labels []markerLabel) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	ui := renderer.interfaceUI
@@ -1545,6 +1549,9 @@ func (renderer *Renderer) drawScreen(ctx context.Context, viewport input.Viewpor
 		}
 		if err = renderer.drawHUDPictures(ctx, viewport, data.Player, healthBarY, size/scale); err != nil {
 			return err
+		}
+		if len(labels) > 0 {
+			drawSavingMarkerLabels(ctx, graphics, viewport, font, rows, labels, scale)
 		}
 	} else if err = renderer.drawMenuSurfaces(ctx, viewport, screen, rows, data.World.Tick); err != nil {
 		return err

@@ -4,6 +4,7 @@
 package render
 
 import (
+	"context"
 	"math"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -203,6 +204,26 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 }
 
 func drawMarkerOn(graphics graphicsAPI, view input.Viewport, font rl.Font, item drawItem, highContrast bool) {
+	label := paintMarker(graphics, view, font, item, highContrast)
+	if label.text != "" {
+		label.draw(graphics, font)
+	}
+}
+
+type markerLabel struct {
+	text          string
+	box           rl.Rectangle
+	at            rl.Vector2
+	size, spacing float32
+	color         rl.Color
+}
+
+func (label markerLabel) draw(graphics graphicsAPI, font rl.Font) {
+	graphics.rectangle(label.box, rl.Black)
+	graphics.text(font, label.text, label.at, label.size, label.spacing, label.color)
+}
+
+func paintMarker(graphics graphicsAPI, view input.Viewport, font rl.Font, item drawItem, highContrast bool) markerLabel {
 	scale := float32(worldScale(view))
 	color := paper
 	if item.shape == shapeActive || item.shape == shapeSerrated {
@@ -219,14 +240,14 @@ func drawMarkerOn(graphics graphicsAPI, view input.Viewport, font rl.Font, item 
 				graphics.line(start, end, thickness+2*scale, ink)
 				graphics.line(start, end, thickness, color)
 			}
-			return
+			return markerLabel{}
 		}
 		for i, point := range item.path {
 			if i%4 == 0 || i == len(item.path)-1 {
 				graphics.circle(screenPoint(view, point), 2.5*scale, color)
 			}
 		}
-		return
+		return markerLabel{}
 	}
 	bounds := item.bounds
 	if bounds.Width == 0 && bounds.Height == 0 {
@@ -245,7 +266,7 @@ func drawMarkerOn(graphics graphicsAPI, view input.Viewport, font rl.Font, item 
 		if item.edgeCue {
 			drawEdgeCue(graphics, view, rl.Vector2{X: left + w/2, Y: upper + h/2}, color, highContrast)
 		}
-		return
+		return markerLabel{}
 	}
 	line := func(x1, y1, x2, y2 float32) {
 		start, end := rl.Vector2{X: x1, Y: y1}, rl.Vector2{X: x2, Y: y2}
@@ -254,7 +275,7 @@ func drawMarkerOn(graphics graphicsAPI, view input.Viewport, font rl.Font, item 
 	}
 	switch item.shape {
 	case shapeSerrated:
-		drawMarkerOn(graphics, view, font, drawItem{bounds: bounds, shape: shapeDormant}, highContrast)
+		paintMarker(graphics, view, font, drawItem{bounds: bounds, shape: shapeDormant}, highContrast)
 		for i := 0; i < 4; i++ {
 			x := left + float32(i+1)*w/5
 			staff := float32(i+1) * 5 * scale
@@ -397,9 +418,82 @@ func drawMarkerOn(graphics graphicsAPI, view input.Viewport, font rl.Font, item 
 		maxX := float32(view.X+view.Width) - size.X - padding
 		maxY := float32(view.Y+view.Height) - size.Y - padding
 		position := rl.Vector2{X: max(minX, min(maxX, left)), Y: max(minY, min(maxY, upper-size.Y-padding))}
-		graphics.rectangle(rl.Rectangle{X: position.X - padding, Y: position.Y, Width: size.X + 2*padding, Height: size.Y}, rl.Black)
-		graphics.text(font, item.label, position, fontSize, canvasScale, color)
+		return markerLabel{
+			text: item.label, at: position, size: fontSize, spacing: canvasScale, color: color,
+			box: rl.Rectangle{X: position.X - padding, Y: position.Y, Width: size.X + 2*padding, Height: size.Y},
+		}
 	}
+	return markerLabel{}
+}
+
+// drawSavingMarkerLabels places world callouts before the retained HUD rows,
+// leaving both the callouts and the saving notice unobscured.
+func drawSavingMarkerLabels(ctx context.Context, graphics graphicsAPI, view input.Viewport, font rl.Font, rows []interfaceRow, labels []markerLabel, scale float32) {
+	defer mon.Task()(&ctx)(nil)
+
+	canvas := rl.Rectangle{X: float32(view.X), Y: float32(view.Y), Width: float32(view.Width), Height: float32(view.Height)}
+	occupied := make([]rl.Rectangle, 0, len(rows)+len(labels))
+	for _, row := range rows {
+		box := row.backgroundBounds(scale)
+		if row.style == rowSaving {
+			// The saving ring sits 13 px left of the text, with a 4 px radius.
+			left := row.x - 17*scale
+			box.Width += box.X - left
+			box.X = left
+		}
+		occupied = append(occupied, box)
+	}
+	for _, label := range labels {
+		if box, ok := nearestLabelBox(canvas, label.box, occupied, 4*scale); ok {
+			label.at.X += box.X - label.box.X
+			label.at.Y += box.Y - label.box.Y
+			label.box = box
+			label.draw(graphics, font)
+			occupied = append(occupied, box)
+		}
+	}
+}
+
+func nearestLabelBox(canvas, anchor rl.Rectangle, occupied []rl.Rectangle, gap float32) (rl.Rectangle, bool) {
+	minX, minY := canvas.X, canvas.Y
+	maxX, maxY := minX+canvas.Width-anchor.Width, minY+canvas.Height-anchor.Height
+	if maxX < minX || maxY < minY {
+		return rl.Rectangle{}, false
+	}
+	// The nearest free position lies at the anchor, a canvas edge, or along
+	// an occupied box's clearance boundary on each axis.
+	xs := []float32{min(max(anchor.X, minX), maxX), minX, maxX}
+	ys := []float32{min(max(anchor.Y, minY), maxY), minY, maxY}
+	for _, box := range occupied {
+		xs = append(xs, box.X-anchor.Width-gap, box.X+box.Width+gap)
+		ys = append(ys, box.Y-anchor.Height-gap, box.Y+box.Height+gap)
+	}
+	var result rl.Rectangle
+	best := float32(math.Inf(1))
+	for _, x := range xs {
+		if x < minX || x > maxX {
+			continue
+		}
+		for _, y := range ys {
+			dx, dy := x-anchor.X, y-anchor.Y
+			distance := dx*dx + dy*dy
+			if y < minY || y > maxY || distance >= best {
+				continue
+			}
+			blocked := false
+			for _, box := range occupied {
+				if x < box.X+box.Width && x+anchor.Width > box.X && y < box.Y+box.Height && y+anchor.Height > box.Y {
+					blocked = true
+					break
+				}
+			}
+			if !blocked {
+				result = rl.Rectangle{X: x, Y: y, Width: anchor.Width, Height: anchor.Height}
+				best = distance
+			}
+		}
+	}
+	return result, !math.IsInf(float64(best), 1)
 }
 
 // drawEdgeCue replaces completely off-screen geometry with a directional cue

@@ -1,758 +1,223 @@
-100% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-clip begin (0.000, 0.000; 1280.000 × 720.000)
-    picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#ffffffff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (155.000, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(155.000, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (219.367, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(219.367, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (283.734, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(283.734, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (348.101, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(348.101, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (412.468, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(412.468, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (476.835, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(476.835, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (541.203, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(541.203, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (605.570, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(605.570, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (669.937, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(669.937, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (734.304, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(734.304, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (798.671, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(798.671, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (863.038, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(863.038, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (927.405, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(927.405, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (991.772, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(991.772, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1056.139, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1056.139, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1120.506, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1120.506, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1184.873, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1184.873, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1249.240, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1249.240, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000 visible=(1249.240, 540.000; 30.760 × 45.000)
-    picture terrain-dropthrough [synthetic] (740.000, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(740.000, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (765.747, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(765.747, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (791.494, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(791.494, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (817.240, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(817.240, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (842.987, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(842.987, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (868.734, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(868.734, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (894.481, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(894.481, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (920.228, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(920.228, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (945.975, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(945.975, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (971.722, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(971.722, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (997.468, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(997.468, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1023.215, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1023.215, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1048.962, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1048.962, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1074.709, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1074.709, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1100.456, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1100.456, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1126.203, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1126.203, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1151.949, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1151.949, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1177.696, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1177.696, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1203.443, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1203.443, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1229.190, 297.000; 5.810 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 25.500 × 79.000) destination=(1229.190, 297.000; 5.810 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    soft-oval (447.500, 535.500; 90.000 × 9.000) rgba=#13101644
-    soft-oval (551.000, 535.500; 63.000 × 9.000) rgba=#13101644
-    soft-oval (303.500, 535.500; 63.000 × 9.000) rgba=#13101644
-    picture item-crate-sealed [synthetic] (447.500, 477.080; 90.000 × 62.920) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(447.500, 477.080; 90.000 × 62.920) pivot=(0.000, 0.000) rotate=0.000
-    picture char-quay-worker [synthetic] (542.500, 484.071; 80.000 × 55.929) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(542.500, 484.071; 80.000 × 55.929) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-leg-tarnished [synthetic] (301.961, 518.659; 29.177 × 24.348) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(319.250, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=18.000
-    picture char-sol-leg-tarnished [synthetic] (339.713, 516.654; 30.279 × 27.169) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(350.750, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=-28.000
-    picture char-sol-core [synthetic] (301.000, 476.866; 68.000 × 47.540) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(301.000, 476.866; 68.000 × 47.540) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (299.082, 487.309; 29.063 × 28.528) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(308.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-42.000
-    picture char-sol-arm-tarnished [synthetic] (351.124, 490.268; 28.842 × 25.350) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(362.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-25.000
-    rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#163e453a
-    soft-oval (254.000, 123.750; 567.000 × 567.000) rgba=#f9b55835
-    line (4.301, 0.000; 0.000 × 0.000) rgba=#b9d5dc35 from=(4.301, 0.000) to=(4.301, 0.000) stroke=1.000
-    line (566.580, 289.253; 6.287 × 18.994) rgba=#b9d5dc35 from=(567.061, 289.389) to=(572.386, 308.109) stroke=1.000
-    line (1132.730, 596.765; 7.311 × 22.594) rgba=#b9d5dc35 from=(1133.211, 596.902) to=(1139.559, 619.222) stroke=1.000
-    line (426.369, 169.447; 5.263 × 15.394) rgba=#b9d5dc35 from=(426.850, 169.584) to=(431.151, 184.704) stroke=1.000
-    line (993.087, 474.861; 6.287 × 18.994) rgba=#b9d5dc35 from=(993.568, 474.997) to=(998.893, 493.717) stroke=1.000
-    line (285.243, 40.957; 7.311 × 22.594) rgba=#b9d5dc35 from=(285.724, 41.094) to=(292.073, 63.414) stroke=1.000
-    line (853.219, 354.150; 5.263 × 15.394) rgba=#b9d5dc35 from=(853.700, 354.287) to=(858.001, 369.407) stroke=1.000
-    line (144.919, 660.469; 6.287 × 18.994) rgba=#b9d5dc35 from=(145.400, 660.605) to=(150.725, 679.325) stroke=1.000
-    line (711.408, 227.470; 7.311 × 22.594) rgba=#b9d5dc35 from=(711.889, 227.607) to=(718.237, 249.927) stroke=1.000
-    line (4.370, 538.854; 5.263 × 15.394) rgba=#b9d5dc35 from=(4.851, 538.991) to=(9.151, 554.111) stroke=1.000
-    line (571.427, 107.357; 6.287 × 18.994) rgba=#b9d5dc35 from=(571.907, 107.493) to=(577.232, 126.213) stroke=1.000
-    line (1137.572, 413.983; 7.311 × 22.594) rgba=#b9d5dc35 from=(1138.053, 414.119) to=(1144.402, 436.439) stroke=1.000
-    line (434.470, -0.137; 2.013 × 3.968) rgba=#b9d5dc35 from=(434.951, 0.000) to=(436.001, 3.694) stroke=1.000 visible=(434.470, 0.000; 2.013 × 3.831)
-    line (997.934, 292.965; 6.287 × 18.994) rgba=#b9d5dc35 from=(998.415, 293.102) to=(1003.740, 311.822) stroke=1.000
-    line (290.086, 600.495; 7.311 × 22.594) rgba=#b9d5dc35 from=(290.567, 600.632) to=(296.916, 622.952) stroke=1.000
-    line (858.070, 173.141; 5.263 × 15.394) rgba=#b9d5dc35 from=(858.550, 173.278) to=(862.851, 188.398) stroke=1.000
-    line (149.766, 478.573; 6.287 × 18.994) rgba=#b9d5dc35 from=(150.247, 478.710) to=(155.572, 497.430) stroke=1.000
-    line (716.251, 44.688; 7.311 × 22.594) rgba=#b9d5dc35 from=(716.732, 44.825) to=(723.080, 67.145) stroke=1.000
-    line (9.220, 357.844; 5.263 × 15.394) rgba=#b9d5dc35 from=(9.701, 357.981) to=(14.002, 373.101) stroke=1.000
-    line (576.273, 664.181; 6.287 × 18.994) rgba=#b9d5dc35 from=(576.754, 664.318) to=(582.079, 683.038) stroke=1.000
-    line (1142.415, 231.200; 7.311 × 22.594) rgba=#b9d5dc35 from=(1142.896, 231.337) to=(1149.245, 253.657) stroke=1.000
-    line (436.070, 542.548; 5.263 × 15.394) rgba=#b9d5dc35 from=(436.551, 542.685) to=(440.852, 557.805) stroke=1.000
-    line (1002.781, 111.069; 6.287 × 18.994) rgba=#b9d5dc35 from=(1003.261, 111.206) to=(1008.586, 129.926) stroke=1.000
-    line (294.929, 417.713; 7.311 × 22.594) rgba=#b9d5dc35 from=(295.410, 417.850) to=(301.758, 440.170) stroke=1.000
-    line (865.119, -0.137; 3.063 × 7.662) rgba=#b9d5dc35 from=(865.600, 0.000) to=(867.702, 7.388) stroke=1.000 visible=(865.119, 0.000; 3.063 × 7.525)
-    line (154.613, 296.677; 6.287 × 18.994) rgba=#b9d5dc35 from=(155.094, 296.814) to=(160.418, 315.534) stroke=1.000
-    line (721.093, 604.225; 7.311 × 22.594) rgba=#b9d5dc35 from=(721.574, 604.362) to=(727.923, 626.682) stroke=1.000
-    line (14.071, 176.835; 5.263 × 15.394) rgba=#b9d5dc35 from=(14.552, 176.972) to=(18.853, 192.092) stroke=1.000
-    line (581.120, 482.285; 6.287 × 18.994) rgba=#b9d5dc35 from=(581.601, 482.422) to=(586.926, 501.142) stroke=1.000
-    line (1147.258, 48.418; 7.311 × 22.594) rgba=#b9d5dc35 from=(1147.739, 48.555) to=(1154.088, 70.875) stroke=1.000
-    line (440.921, 361.538; 5.263 × 15.394) rgba=#b9d5dc35 from=(441.402, 361.675) to=(445.702, 376.795) stroke=1.000
-    line (1007.627, 667.893; 6.287 × 18.994) rgba=#b9d5dc35 from=(1008.108, 668.030) to=(1013.433, 686.750) stroke=1.000
-    line (299.771, 234.931; 7.311 × 22.594) rgba=#b9d5dc35 from=(300.252, 235.067) to=(306.601, 257.387) stroke=1.000
-    line (867.771, 546.242; 5.263 × 15.394) rgba=#b9d5dc35 from=(868.252, 546.379) to=(872.552, 561.499) stroke=1.000
-    line (159.459, 114.781; 6.287 × 18.994) rgba=#b9d5dc35 from=(159.940, 114.918) to=(165.265, 133.638) stroke=1.000
-    line (725.936, 421.443; 7.311 × 22.594) rgba=#b9d5dc35 from=(726.417, 421.580) to=(732.766, 443.900) stroke=1.000
-    line (20.070, -0.137; 4.114 × 11.356) rgba=#b9d5dc35 from=(20.551, 0.000) to=(23.703, 11.082) stroke=1.000 visible=(20.070, 0.000; 4.114 × 11.219)
-    line (585.967, 300.389; 6.287 × 18.994) rgba=#b9d5dc35 from=(586.448, 300.526) to=(591.772, 319.246) stroke=1.000
-    line (1152.101, 607.956; 7.311 × 22.594) rgba=#b9d5dc35 from=(1152.582, 608.092) to=(1158.931, 630.412) stroke=1.000
-    line (445.771, 180.529; 5.263 × 15.394) rgba=#b9d5dc35 from=(446.252, 180.666) to=(450.553, 195.786) stroke=1.000
-    line (1012.474, 485.997; 6.287 × 18.994) rgba=#b9d5dc35 from=(1012.955, 486.134) to=(1018.280, 504.854) stroke=1.000
-    line (304.614, 52.148; 7.311 × 22.594) rgba=#b9d5dc35 from=(305.095, 52.285) to=(311.444, 74.605) stroke=1.000
-    line (872.621, 365.232; 5.263 × 15.394) rgba=#b9d5dc35 from=(873.102, 365.369) to=(877.403, 380.489) stroke=1.000
-    line (164.306, 671.605; 6.287 × 18.994) rgba=#b9d5dc35 from=(164.787, 671.742) to=(170.112, 690.462) stroke=1.000
-    line (730.779, 238.661; 7.311 × 22.594) rgba=#b9d5dc35 from=(731.260, 238.798) to=(737.609, 261.118) stroke=1.000
-    line (23.772, 549.936; 5.263 × 15.394) rgba=#b9d5dc35 from=(24.253, 550.073) to=(28.554, 565.193) stroke=1.000
-    line (590.813, 118.493; 6.287 × 18.994) rgba=#b9d5dc35 from=(591.294, 118.630) to=(596.619, 137.350) stroke=1.000
-    line (1156.943, 425.173; 7.311 × 22.594) rgba=#b9d5dc35 from=(1157.424, 425.310) to=(1163.773, 447.630) stroke=1.000
-    line (450.720, -0.137; 5.165 × 15.050) rgba=#b9d5dc35 from=(451.201, 0.000) to=(455.404, 14.776) stroke=1.000 visible=(450.720, 0.000; 5.165 × 14.913)
-    line (1017.321, 304.101; 6.287 × 18.994) rgba=#b9d5dc35 from=(1017.802, 304.238) to=(1023.126, 322.958) stroke=1.000
-    line (309.457, 611.686; 7.311 × 22.594) rgba=#b9d5dc35 from=(309.938, 611.823) to=(316.287, 634.143) stroke=1.000
-    line (877.472, 184.223; 5.263 × 15.394) rgba=#b9d5dc35 from=(877.953, 184.360) to=(882.253, 199.480) stroke=1.000
-    line (169.153, 489.709; 6.287 × 18.994) rgba=#b9d5dc35 from=(169.634, 489.846) to=(174.958, 508.566) stroke=1.000
-    line (735.622, 55.878; 7.311 × 22.594) rgba=#b9d5dc35 from=(736.103, 56.015) to=(742.451, 78.335) stroke=1.000
-    soft-oval (595.533, 534.641; 11.619 × 3.600) rgba=#b9d5dc2d
-    line (365.760, 432.061; 82.480 × 22.378) rgba=#101c20ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=9.000
-    line (366.130, 434.281; 81.740 × 17.939) rgba=#efebd7ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=4.500
-clip end
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (216.000, 84.000; 848.000 × 612.000) rgba=#122226f4
-  outline (216.000, 84.000; 848.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  picture ui-card-paper [synthetic] (224.000, 88.000; 800.000 × 520.000) rgba=#ffffffff source=(0.000, 2.775; 113.000 × 73.450) destination=(224.000, 88.000; 800.000 × 520.000) pivot=(0.000, 0.000) rotate=0.000
-  outline (224.000, 88.000; 800.000 × 520.000) rgba=#9d8f66ff stroke=1.000
-  text (240.000, 100.000; 735.000 × 24.000) ink=(240.750, 105.250; 733.500 × 14.250) size=24.000 spacing=1.000 rgba=#362419ff "Select an arm. Stand still on the deck and hold Remove to free the collar. Removal"
-  text (240.000, 130.000; 339.250 × 24.000) ink=(240.750, 135.250; 337.750 × 16.500) size=24.000 spacing=1.000 rgba=#362419ff "costs health; there is no combat here."
-  rectangle (236.000, 608.000; 388.000 × 28.800) rgba=#21393eff
-  outline (236.000, 608.000; 388.000 × 28.800) rgba=#cdb170ff stroke=2.000
-  line (222.470, 616.552; 9.060 × 6.696) rgba=#cdb170ff from=(223.000, 617.400) to=(231.000, 622.400) stroke=2.000
-  line (222.470, 621.552; 9.060 × 6.696) rgba=#cdb170ff from=(231.000, 622.400) to=(223.000, 627.400) stroke=2.000
-  text (240.000, 608.000; 79.750 × 24.000) ink=(240.750, 613.250; 79.000 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Continue"
-  rectangle (636.000, 608.000; 388.000 × 28.800) rgba=#101c20ff
-  text (640.000, 608.000; 93.000 × 24.000) ink=(640.750, 613.250; 92.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Skip scene"
+viewport 0,0 1280×720
+p1 bg-quay-back [synthetic] 113×79
+p2 terrain-quay [synthetic] 113×79
+p3 terrain-dropthrough [synthetic] 113×79
+p4 item-crate-sealed [synthetic] 113×79
+p5 char-quay-worker [synthetic] 113×79
+p6 char-sol-leg-tarnished [synthetic] 113×79
+p7 char-sol-core [synthetic] 113×79
+p8 char-sol-arm-tarnished [synthetic] 113×79
+p9 ui-card-paper [synthetic] 113×79
 
-100% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
-clip begin (0.000, 0.000; 1280.000 × 720.000)
-    picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#ffffffff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (155.000, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(155.000, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (219.367, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(219.367, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (283.734, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(283.734, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (348.101, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(348.101, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (412.468, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(412.468, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (476.835, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(476.835, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (541.203, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(541.203, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (605.570, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(605.570, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (669.937, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(669.937, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (734.304, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(734.304, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (798.671, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(798.671, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (863.038, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(863.038, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (927.405, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(927.405, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (991.772, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(991.772, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1056.139, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1056.139, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1120.506, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1120.506, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1184.873, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1184.873, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1249.240, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1249.240, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000 visible=(1249.240, 540.000; 30.760 × 45.000)
-    picture terrain-dropthrough [synthetic] (740.000, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(740.000, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (765.747, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(765.747, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (791.494, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(791.494, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (817.240, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(817.240, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (842.987, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(842.987, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (868.734, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(868.734, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (894.481, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(894.481, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (920.228, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(920.228, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (945.975, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(945.975, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (971.722, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(971.722, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (997.468, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(997.468, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1023.215, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1023.215, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1048.962, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1048.962, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1074.709, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1074.709, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1100.456, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1100.456, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1126.203, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1126.203, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1151.949, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1151.949, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1177.696, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1177.696, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1203.443, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1203.443, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1229.190, 297.000; 5.810 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 25.500 × 79.000) destination=(1229.190, 297.000; 5.810 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    soft-oval (447.500, 535.500; 90.000 × 9.000) rgba=#13101644
-    soft-oval (551.000, 535.500; 63.000 × 9.000) rgba=#13101644
-    soft-oval (303.500, 535.500; 63.000 × 9.000) rgba=#13101644
-    picture item-crate-sealed [synthetic] (447.500, 477.080; 90.000 × 62.920) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(447.500, 477.080; 90.000 × 62.920) pivot=(0.000, 0.000) rotate=0.000
-    picture char-quay-worker [synthetic] (542.500, 484.071; 80.000 × 55.929) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(542.500, 484.071; 80.000 × 55.929) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-leg-tarnished [synthetic] (301.961, 518.659; 29.177 × 24.348) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(319.250, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=18.000
-    picture char-sol-leg-tarnished [synthetic] (339.713, 516.654; 30.279 × 27.169) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(350.750, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=-28.000
-    picture char-sol-core [synthetic] (301.000, 476.866; 68.000 × 47.540) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(301.000, 476.866; 68.000 × 47.540) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (299.082, 487.309; 29.063 × 28.528) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(308.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-42.000
-    picture char-sol-arm-tarnished [synthetic] (351.124, 490.268; 28.842 × 25.350) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(362.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-25.000
-    rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#163e453a
-    soft-oval (254.000, 123.750; 567.000 × 567.000) rgba=#f9b55835
-    line (4.301, 0.000; 0.000 × 0.000) rgba=#b9d5dc35 from=(4.301, 0.000) to=(4.301, 0.000) stroke=1.000
-    line (566.580, 289.253; 6.287 × 18.994) rgba=#b9d5dc35 from=(567.061, 289.389) to=(572.386, 308.109) stroke=1.000
-    line (1132.730, 596.765; 7.311 × 22.594) rgba=#b9d5dc35 from=(1133.211, 596.902) to=(1139.559, 619.222) stroke=1.000
-    line (426.369, 169.447; 5.263 × 15.394) rgba=#b9d5dc35 from=(426.850, 169.584) to=(431.151, 184.704) stroke=1.000
-    line (993.087, 474.861; 6.287 × 18.994) rgba=#b9d5dc35 from=(993.568, 474.997) to=(998.893, 493.717) stroke=1.000
-    line (285.243, 40.957; 7.311 × 22.594) rgba=#b9d5dc35 from=(285.724, 41.094) to=(292.073, 63.414) stroke=1.000
-    line (853.219, 354.150; 5.263 × 15.394) rgba=#b9d5dc35 from=(853.700, 354.287) to=(858.001, 369.407) stroke=1.000
-    line (144.919, 660.469; 6.287 × 18.994) rgba=#b9d5dc35 from=(145.400, 660.605) to=(150.725, 679.325) stroke=1.000
-    line (711.408, 227.470; 7.311 × 22.594) rgba=#b9d5dc35 from=(711.889, 227.607) to=(718.237, 249.927) stroke=1.000
-    line (4.370, 538.854; 5.263 × 15.394) rgba=#b9d5dc35 from=(4.851, 538.991) to=(9.151, 554.111) stroke=1.000
-    line (571.427, 107.357; 6.287 × 18.994) rgba=#b9d5dc35 from=(571.907, 107.493) to=(577.232, 126.213) stroke=1.000
-    line (1137.572, 413.983; 7.311 × 22.594) rgba=#b9d5dc35 from=(1138.053, 414.119) to=(1144.402, 436.439) stroke=1.000
-    line (434.470, -0.137; 2.013 × 3.968) rgba=#b9d5dc35 from=(434.951, 0.000) to=(436.001, 3.694) stroke=1.000 visible=(434.470, 0.000; 2.013 × 3.831)
-    line (997.934, 292.965; 6.287 × 18.994) rgba=#b9d5dc35 from=(998.415, 293.102) to=(1003.740, 311.822) stroke=1.000
-    line (290.086, 600.495; 7.311 × 22.594) rgba=#b9d5dc35 from=(290.567, 600.632) to=(296.916, 622.952) stroke=1.000
-    line (858.070, 173.141; 5.263 × 15.394) rgba=#b9d5dc35 from=(858.550, 173.278) to=(862.851, 188.398) stroke=1.000
-    line (149.766, 478.573; 6.287 × 18.994) rgba=#b9d5dc35 from=(150.247, 478.710) to=(155.572, 497.430) stroke=1.000
-    line (716.251, 44.688; 7.311 × 22.594) rgba=#b9d5dc35 from=(716.732, 44.825) to=(723.080, 67.145) stroke=1.000
-    line (9.220, 357.844; 5.263 × 15.394) rgba=#b9d5dc35 from=(9.701, 357.981) to=(14.002, 373.101) stroke=1.000
-    line (576.273, 664.181; 6.287 × 18.994) rgba=#b9d5dc35 from=(576.754, 664.318) to=(582.079, 683.038) stroke=1.000
-    line (1142.415, 231.200; 7.311 × 22.594) rgba=#b9d5dc35 from=(1142.896, 231.337) to=(1149.245, 253.657) stroke=1.000
-    line (436.070, 542.548; 5.263 × 15.394) rgba=#b9d5dc35 from=(436.551, 542.685) to=(440.852, 557.805) stroke=1.000
-    line (1002.781, 111.069; 6.287 × 18.994) rgba=#b9d5dc35 from=(1003.261, 111.206) to=(1008.586, 129.926) stroke=1.000
-    line (294.929, 417.713; 7.311 × 22.594) rgba=#b9d5dc35 from=(295.410, 417.850) to=(301.758, 440.170) stroke=1.000
-    line (865.119, -0.137; 3.063 × 7.662) rgba=#b9d5dc35 from=(865.600, 0.000) to=(867.702, 7.388) stroke=1.000 visible=(865.119, 0.000; 3.063 × 7.525)
-    line (154.613, 296.677; 6.287 × 18.994) rgba=#b9d5dc35 from=(155.094, 296.814) to=(160.418, 315.534) stroke=1.000
-    line (721.093, 604.225; 7.311 × 22.594) rgba=#b9d5dc35 from=(721.574, 604.362) to=(727.923, 626.682) stroke=1.000
-    line (14.071, 176.835; 5.263 × 15.394) rgba=#b9d5dc35 from=(14.552, 176.972) to=(18.853, 192.092) stroke=1.000
-    line (581.120, 482.285; 6.287 × 18.994) rgba=#b9d5dc35 from=(581.601, 482.422) to=(586.926, 501.142) stroke=1.000
-    line (1147.258, 48.418; 7.311 × 22.594) rgba=#b9d5dc35 from=(1147.739, 48.555) to=(1154.088, 70.875) stroke=1.000
-    line (440.921, 361.538; 5.263 × 15.394) rgba=#b9d5dc35 from=(441.402, 361.675) to=(445.702, 376.795) stroke=1.000
-    line (1007.627, 667.893; 6.287 × 18.994) rgba=#b9d5dc35 from=(1008.108, 668.030) to=(1013.433, 686.750) stroke=1.000
-    line (299.771, 234.931; 7.311 × 22.594) rgba=#b9d5dc35 from=(300.252, 235.067) to=(306.601, 257.387) stroke=1.000
-    line (867.771, 546.242; 5.263 × 15.394) rgba=#b9d5dc35 from=(868.252, 546.379) to=(872.552, 561.499) stroke=1.000
-    line (159.459, 114.781; 6.287 × 18.994) rgba=#b9d5dc35 from=(159.940, 114.918) to=(165.265, 133.638) stroke=1.000
-    line (725.936, 421.443; 7.311 × 22.594) rgba=#b9d5dc35 from=(726.417, 421.580) to=(732.766, 443.900) stroke=1.000
-    line (20.070, -0.137; 4.114 × 11.356) rgba=#b9d5dc35 from=(20.551, 0.000) to=(23.703, 11.082) stroke=1.000 visible=(20.070, 0.000; 4.114 × 11.219)
-    line (585.967, 300.389; 6.287 × 18.994) rgba=#b9d5dc35 from=(586.448, 300.526) to=(591.772, 319.246) stroke=1.000
-    line (1152.101, 607.956; 7.311 × 22.594) rgba=#b9d5dc35 from=(1152.582, 608.092) to=(1158.931, 630.412) stroke=1.000
-    line (445.771, 180.529; 5.263 × 15.394) rgba=#b9d5dc35 from=(446.252, 180.666) to=(450.553, 195.786) stroke=1.000
-    line (1012.474, 485.997; 6.287 × 18.994) rgba=#b9d5dc35 from=(1012.955, 486.134) to=(1018.280, 504.854) stroke=1.000
-    line (304.614, 52.148; 7.311 × 22.594) rgba=#b9d5dc35 from=(305.095, 52.285) to=(311.444, 74.605) stroke=1.000
-    line (872.621, 365.232; 5.263 × 15.394) rgba=#b9d5dc35 from=(873.102, 365.369) to=(877.403, 380.489) stroke=1.000
-    line (164.306, 671.605; 6.287 × 18.994) rgba=#b9d5dc35 from=(164.787, 671.742) to=(170.112, 690.462) stroke=1.000
-    line (730.779, 238.661; 7.311 × 22.594) rgba=#b9d5dc35 from=(731.260, 238.798) to=(737.609, 261.118) stroke=1.000
-    line (23.772, 549.936; 5.263 × 15.394) rgba=#b9d5dc35 from=(24.253, 550.073) to=(28.554, 565.193) stroke=1.000
-    line (590.813, 118.493; 6.287 × 18.994) rgba=#b9d5dc35 from=(591.294, 118.630) to=(596.619, 137.350) stroke=1.000
-    line (1156.943, 425.173; 7.311 × 22.594) rgba=#b9d5dc35 from=(1157.424, 425.310) to=(1163.773, 447.630) stroke=1.000
-    line (450.720, -0.137; 5.165 × 15.050) rgba=#b9d5dc35 from=(451.201, 0.000) to=(455.404, 14.776) stroke=1.000 visible=(450.720, 0.000; 5.165 × 14.913)
-    line (1017.321, 304.101; 6.287 × 18.994) rgba=#b9d5dc35 from=(1017.802, 304.238) to=(1023.126, 322.958) stroke=1.000
-    line (309.457, 611.686; 7.311 × 22.594) rgba=#b9d5dc35 from=(309.938, 611.823) to=(316.287, 634.143) stroke=1.000
-    line (877.472, 184.223; 5.263 × 15.394) rgba=#b9d5dc35 from=(877.953, 184.360) to=(882.253, 199.480) stroke=1.000
-    line (169.153, 489.709; 6.287 × 18.994) rgba=#b9d5dc35 from=(169.634, 489.846) to=(174.958, 508.566) stroke=1.000
-    line (735.622, 55.878; 7.311 × 22.594) rgba=#b9d5dc35 from=(736.103, 56.015) to=(742.451, 78.335) stroke=1.000
-    soft-oval (595.533, 534.641; 11.619 × 3.600) rgba=#b9d5dc2d
-    line (365.760, 432.061; 82.480 × 22.378) rgba=#101c20ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=9.000
-    line (366.130, 434.281; 81.740 × 17.939) rgba=#efebd7ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=4.500
-clip end
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (216.000, 84.000; 848.000 × 612.000) rgba=#122226f4
-  outline (216.000, 84.000; 848.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  picture ui-card-paper [synthetic] (224.000, 88.000; 800.000 × 520.000) rgba=#ffffffff source=(0.000, 2.775; 113.000 × 73.450) destination=(224.000, 88.000; 800.000 × 520.000) pivot=(0.000, 0.000) rotate=0.000
-  outline (224.000, 88.000; 800.000 × 520.000) rgba=#9d8f66ff stroke=1.000
-  text (240.000, 100.000; 735.000 × 24.000) ink=(240.750, 105.250; 733.500 × 14.250) size=24.000 spacing=1.000 rgba=#362419ff "Select an arm. Stand still on the deck and hold Remove to free the collar. Removal"
-  text (240.000, 130.000; 339.250 × 24.000) ink=(240.750, 135.250; 337.750 × 16.500) size=24.000 spacing=1.000 rgba=#362419ff "costs health; there is no combat here."
-  rectangle (236.000, 608.000; 388.000 × 28.800) rgba=#101c20ff
-  text (240.000, 608.000; 79.750 × 24.000) ink=(240.750, 613.250; 79.000 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Continue"
-  rectangle (636.000, 608.000; 388.000 × 28.800) rgba=#21393eff
-  outline (636.000, 608.000; 388.000 × 28.800) rgba=#cdb170ff stroke=2.000
-  line (622.470, 616.552; 9.060 × 6.696) rgba=#cdb170ff from=(623.000, 617.400) to=(631.000, 622.400) stroke=2.000
-  line (622.470, 621.552; 9.060 × 6.696) rgba=#cdb170ff from=(631.000, 622.400) to=(623.000, 627.400) stroke=2.000
-  text (640.000, 608.000; 93.000 × 24.000) ink=(640.750, 613.250; 92.250 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Skip scene"
+100% · focus 0
+clip 1 0,0 1280×720
+  p1 0,0 1280×720 src=0,7.719 113×63.562
+  p2 155,540 64.367×45
+  p2 219.367,540 64.367×45
+  p2 283.734,540 64.367×45
+  p2 348.101,540 64.367×45
+  p2 412.468,540 64.367×45
+  p2 476.835,540 64.367×45
+  p2 541.203,540 64.367×45
+  p2 605.57,540 64.367×45
+  p2 669.937,540 64.367×45
+  p2 734.304,540 64.367×45
+  p2 798.671,540 64.367×45
+  p2 863.038,540 64.367×45
+  p2 927.405,540 64.367×45
+  p2 991.772,540 64.367×45
+  p2 1056.139,540 64.367×45
+  p2 1120.506,540 64.367×45
+  p2 1184.873,540 64.367×45
+  p2 1249.24,540 64.367×45
+  p3 740,297 25.747×18
+  p3 765.747,297 25.747×18
+  p3 791.494,297 25.747×18
+  p3 817.24,297 25.747×18
+  p3 842.987,297 25.747×18
+  p3 868.734,297 25.747×18
+  p3 894.481,297 25.747×18
+  p3 920.228,297 25.747×18
+  p3 945.975,297 25.747×18
+  p3 971.722,297 25.747×18
+  p3 997.468,297 25.747×18
+  p3 1023.215,297 25.747×18
+  p3 1048.962,297 25.747×18
+  p3 1074.709,297 25.747×18
+  p3 1100.456,297 25.747×18
+  p3 1126.203,297 25.747×18
+  p3 1151.949,297 25.747×18
+  p3 1177.696,297 25.747×18
+  p3 1203.443,297 25.747×18
+  p3 1229.19,297 5.81×18 src=0,0 25.5×79
+  soft-oval 447.5,535.5 90×9 #13101644
+  soft-oval 551,535.5 63×9 #13101644
+  soft-oval 303.5,535.5 63×9 #13101644
+  p4 447.5,477.08 90×62.92
+  p5 542.5,484.071 80×55.929
+  p6 319.25,522.522 25×17.478 pivot=12.5,0 rot=18 bounds=301.961,518.659 29.177×24.348 #d8d3c8ff
+  p6 350.75,522.522 25×17.478 pivot=12.5,0 rot=-28 bounds=339.713,516.654 30.279×27.169 #d8d3c8ff
+  p7 301,476.866 68×47.54
+  p8 308,495.339 24×16.779 pivot=12,0 rot=-42 bounds=299.082,487.309 29.063×28.528 #d8d3c8ff
+  p8 362,495.339 24×16.779 pivot=12,0 rot=-25 bounds=351.124,490.268 28.842×25.35 #d8d3c8ff
+  rectangle 0,0 1280×720 #163e453a
+  soft-oval 254,123.75 567×567 #f9b55835
+  line 4.301,0→4.301,0 #b9d5dc35 stroke=1
+  line 567.061,289.389→572.386,308.109 #b9d5dc35 stroke=1
+  line 1133.211,596.902→1139.559,619.222 #b9d5dc35 stroke=1
+  line 426.85,169.584→431.151,184.704 #b9d5dc35 stroke=1
+  line 993.568,474.997→998.893,493.717 #b9d5dc35 stroke=1
+  line 285.724,41.094→292.073,63.414 #b9d5dc35 stroke=1
+  line 853.7,354.287→858.001,369.407 #b9d5dc35 stroke=1
+  line 145.4,660.605→150.725,679.325 #b9d5dc35 stroke=1
+  line 711.889,227.607→718.237,249.927 #b9d5dc35 stroke=1
+  line 4.851,538.991→9.151,554.111 #b9d5dc35 stroke=1
+  line 571.907,107.493→577.232,126.213 #b9d5dc35 stroke=1
+  line 1138.053,414.119→1144.402,436.439 #b9d5dc35 stroke=1
+  line 434.951,0→436.001,3.694 #b9d5dc35 stroke=1
+  line 998.415,293.102→1003.74,311.822 #b9d5dc35 stroke=1
+  line 290.567,600.632→296.916,622.952 #b9d5dc35 stroke=1
+  line 858.55,173.278→862.851,188.398 #b9d5dc35 stroke=1
+  line 150.247,478.71→155.572,497.43 #b9d5dc35 stroke=1
+  line 716.732,44.825→723.08,67.145 #b9d5dc35 stroke=1
+  line 9.701,357.981→14.002,373.101 #b9d5dc35 stroke=1
+  line 576.754,664.318→582.079,683.038 #b9d5dc35 stroke=1
+  line 1142.896,231.337→1149.245,253.657 #b9d5dc35 stroke=1
+  line 436.551,542.685→440.852,557.805 #b9d5dc35 stroke=1
+  line 1003.261,111.206→1008.586,129.926 #b9d5dc35 stroke=1
+  line 295.41,417.85→301.758,440.17 #b9d5dc35 stroke=1
+  line 865.6,0→867.702,7.388 #b9d5dc35 stroke=1
+  line 155.094,296.814→160.418,315.534 #b9d5dc35 stroke=1
+  line 721.574,604.362→727.923,626.682 #b9d5dc35 stroke=1
+  line 14.552,176.972→18.853,192.092 #b9d5dc35 stroke=1
+  line 581.601,482.422→586.926,501.142 #b9d5dc35 stroke=1
+  line 1147.739,48.555→1154.088,70.875 #b9d5dc35 stroke=1
+  line 441.402,361.675→445.702,376.795 #b9d5dc35 stroke=1
+  line 1008.108,668.03→1013.433,686.75 #b9d5dc35 stroke=1
+  line 300.252,235.067→306.601,257.387 #b9d5dc35 stroke=1
+  line 868.252,546.379→872.552,561.499 #b9d5dc35 stroke=1
+  line 159.94,114.918→165.265,133.638 #b9d5dc35 stroke=1
+  line 726.417,421.58→732.766,443.9 #b9d5dc35 stroke=1
+  line 20.551,0→23.703,11.082 #b9d5dc35 stroke=1
+  line 586.448,300.526→591.772,319.246 #b9d5dc35 stroke=1
+  line 1152.582,608.092→1158.931,630.412 #b9d5dc35 stroke=1
+  line 446.252,180.666→450.553,195.786 #b9d5dc35 stroke=1
+  line 1012.955,486.134→1018.28,504.854 #b9d5dc35 stroke=1
+  line 305.095,52.285→311.444,74.605 #b9d5dc35 stroke=1
+  line 873.102,365.369→877.403,380.489 #b9d5dc35 stroke=1
+  line 164.787,671.742→170.112,690.462 #b9d5dc35 stroke=1
+  line 731.26,238.798→737.609,261.118 #b9d5dc35 stroke=1
+  line 24.253,550.073→28.554,565.193 #b9d5dc35 stroke=1
+  line 591.294,118.63→596.619,137.35 #b9d5dc35 stroke=1
+  line 1157.424,425.31→1163.773,447.63 #b9d5dc35 stroke=1
+  line 451.201,0→455.404,14.776 #b9d5dc35 stroke=1
+  line 1017.802,304.238→1023.126,322.958 #b9d5dc35 stroke=1
+  line 309.938,611.823→316.287,634.143 #b9d5dc35 stroke=1
+  line 877.953,184.36→882.253,199.48 #b9d5dc35 stroke=1
+  line 169.634,489.846→174.958,508.566 #b9d5dc35 stroke=1
+  line 736.103,56.015→742.451,78.335 #b9d5dc35 stroke=1
+  soft-oval 595.533,534.641 11.619×3.6 #b9d5dc2d
+  line 447.5,450→366.5,436.5 #101c20ff stroke=9
+  line 447.5,450→366.5,436.5 #efebd7ff stroke=4.5
+end clip
+rectangle 0,0 1280×720 #101c2070
+rectangle 216,84 848×612 #122226f4
+outline 216,84 848×612 #9d8f66ff stroke=1
+p9 224,88 800×520 src=0,2.775 113×73.45
+outline 224,88 800×520 #9d8f66ff stroke=1
+text 240,100 735×24 ink=240.75,105.25 733.5×14.25 size=24 spacing=1 #362419ff "Select an arm. Stand still on the deck and hold Remove to free the collar. Removal"
+text 240,130 339.25×24 ink=240.75,135.25 337.75×16.5 size=24 spacing=1 #362419ff "costs health; there is no combat here."
+rectangle 236,608 388×28.8 #21393eff
+outline 236,608 388×28.8 #cdb170ff stroke=2
+line 223,617.4→231,622.4 #cdb170ff stroke=2
+line 231,622.4→223,627.4 #cdb170ff stroke=2
+text 240,608 79.75×24 ink=240.75,613.25 79×14.25 size=24 spacing=1 #efebd7ff focused "Continue"
+rectangle 636,608 388×28.8 #101c20ff
+text 640,608 93×24 ink=640.75,613.25 92.25×18 size=24 spacing=1 #efebd7ff "Skip scene"
 
-125% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-clip begin (0.000, 0.000; 1280.000 × 720.000)
-    picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#ffffffff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (155.000, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(155.000, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (219.367, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(219.367, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (283.734, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(283.734, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (348.101, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(348.101, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (412.468, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(412.468, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (476.835, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(476.835, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (541.203, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(541.203, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (605.570, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(605.570, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (669.937, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(669.937, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (734.304, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(734.304, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (798.671, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(798.671, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (863.038, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(863.038, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (927.405, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(927.405, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (991.772, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(991.772, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1056.139, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1056.139, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1120.506, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1120.506, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1184.873, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1184.873, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1249.240, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1249.240, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000 visible=(1249.240, 540.000; 30.760 × 45.000)
-    picture terrain-dropthrough [synthetic] (740.000, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(740.000, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (765.747, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(765.747, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (791.494, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(791.494, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (817.240, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(817.240, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (842.987, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(842.987, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (868.734, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(868.734, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (894.481, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(894.481, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (920.228, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(920.228, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (945.975, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(945.975, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (971.722, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(971.722, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (997.468, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(997.468, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1023.215, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1023.215, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1048.962, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1048.962, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1074.709, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1074.709, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1100.456, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1100.456, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1126.203, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1126.203, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1151.949, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1151.949, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1177.696, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1177.696, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1203.443, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1203.443, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1229.190, 297.000; 5.810 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 25.500 × 79.000) destination=(1229.190, 297.000; 5.810 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    soft-oval (447.500, 535.500; 90.000 × 9.000) rgba=#13101644
-    soft-oval (551.000, 535.500; 63.000 × 9.000) rgba=#13101644
-    soft-oval (303.500, 535.500; 63.000 × 9.000) rgba=#13101644
-    picture item-crate-sealed [synthetic] (447.500, 477.080; 90.000 × 62.920) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(447.500, 477.080; 90.000 × 62.920) pivot=(0.000, 0.000) rotate=0.000
-    picture char-quay-worker [synthetic] (542.500, 484.071; 80.000 × 55.929) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(542.500, 484.071; 80.000 × 55.929) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-leg-tarnished [synthetic] (301.961, 518.659; 29.177 × 24.348) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(319.250, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=18.000
-    picture char-sol-leg-tarnished [synthetic] (339.713, 516.654; 30.279 × 27.169) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(350.750, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=-28.000
-    picture char-sol-core [synthetic] (301.000, 476.866; 68.000 × 47.540) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(301.000, 476.866; 68.000 × 47.540) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (299.082, 487.309; 29.063 × 28.528) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(308.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-42.000
-    picture char-sol-arm-tarnished [synthetic] (351.124, 490.268; 28.842 × 25.350) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(362.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-25.000
-    rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#163e453a
-    soft-oval (254.000, 123.750; 567.000 × 567.000) rgba=#f9b55835
-    line (4.301, 0.000; 0.000 × 0.000) rgba=#b9d5dc35 from=(4.301, 0.000) to=(4.301, 0.000) stroke=1.000
-    line (566.580, 289.253; 6.287 × 18.994) rgba=#b9d5dc35 from=(567.061, 289.389) to=(572.386, 308.109) stroke=1.000
-    line (1132.730, 596.765; 7.311 × 22.594) rgba=#b9d5dc35 from=(1133.211, 596.902) to=(1139.559, 619.222) stroke=1.000
-    line (426.369, 169.447; 5.263 × 15.394) rgba=#b9d5dc35 from=(426.850, 169.584) to=(431.151, 184.704) stroke=1.000
-    line (993.087, 474.861; 6.287 × 18.994) rgba=#b9d5dc35 from=(993.568, 474.997) to=(998.893, 493.717) stroke=1.000
-    line (285.243, 40.957; 7.311 × 22.594) rgba=#b9d5dc35 from=(285.724, 41.094) to=(292.073, 63.414) stroke=1.000
-    line (853.219, 354.150; 5.263 × 15.394) rgba=#b9d5dc35 from=(853.700, 354.287) to=(858.001, 369.407) stroke=1.000
-    line (144.919, 660.469; 6.287 × 18.994) rgba=#b9d5dc35 from=(145.400, 660.605) to=(150.725, 679.325) stroke=1.000
-    line (711.408, 227.470; 7.311 × 22.594) rgba=#b9d5dc35 from=(711.889, 227.607) to=(718.237, 249.927) stroke=1.000
-    line (4.370, 538.854; 5.263 × 15.394) rgba=#b9d5dc35 from=(4.851, 538.991) to=(9.151, 554.111) stroke=1.000
-    line (571.427, 107.357; 6.287 × 18.994) rgba=#b9d5dc35 from=(571.907, 107.493) to=(577.232, 126.213) stroke=1.000
-    line (1137.572, 413.983; 7.311 × 22.594) rgba=#b9d5dc35 from=(1138.053, 414.119) to=(1144.402, 436.439) stroke=1.000
-    line (434.470, -0.137; 2.013 × 3.968) rgba=#b9d5dc35 from=(434.951, 0.000) to=(436.001, 3.694) stroke=1.000 visible=(434.470, 0.000; 2.013 × 3.831)
-    line (997.934, 292.965; 6.287 × 18.994) rgba=#b9d5dc35 from=(998.415, 293.102) to=(1003.740, 311.822) stroke=1.000
-    line (290.086, 600.495; 7.311 × 22.594) rgba=#b9d5dc35 from=(290.567, 600.632) to=(296.916, 622.952) stroke=1.000
-    line (858.070, 173.141; 5.263 × 15.394) rgba=#b9d5dc35 from=(858.550, 173.278) to=(862.851, 188.398) stroke=1.000
-    line (149.766, 478.573; 6.287 × 18.994) rgba=#b9d5dc35 from=(150.247, 478.710) to=(155.572, 497.430) stroke=1.000
-    line (716.251, 44.688; 7.311 × 22.594) rgba=#b9d5dc35 from=(716.732, 44.825) to=(723.080, 67.145) stroke=1.000
-    line (9.220, 357.844; 5.263 × 15.394) rgba=#b9d5dc35 from=(9.701, 357.981) to=(14.002, 373.101) stroke=1.000
-    line (576.273, 664.181; 6.287 × 18.994) rgba=#b9d5dc35 from=(576.754, 664.318) to=(582.079, 683.038) stroke=1.000
-    line (1142.415, 231.200; 7.311 × 22.594) rgba=#b9d5dc35 from=(1142.896, 231.337) to=(1149.245, 253.657) stroke=1.000
-    line (436.070, 542.548; 5.263 × 15.394) rgba=#b9d5dc35 from=(436.551, 542.685) to=(440.852, 557.805) stroke=1.000
-    line (1002.781, 111.069; 6.287 × 18.994) rgba=#b9d5dc35 from=(1003.261, 111.206) to=(1008.586, 129.926) stroke=1.000
-    line (294.929, 417.713; 7.311 × 22.594) rgba=#b9d5dc35 from=(295.410, 417.850) to=(301.758, 440.170) stroke=1.000
-    line (865.119, -0.137; 3.063 × 7.662) rgba=#b9d5dc35 from=(865.600, 0.000) to=(867.702, 7.388) stroke=1.000 visible=(865.119, 0.000; 3.063 × 7.525)
-    line (154.613, 296.677; 6.287 × 18.994) rgba=#b9d5dc35 from=(155.094, 296.814) to=(160.418, 315.534) stroke=1.000
-    line (721.093, 604.225; 7.311 × 22.594) rgba=#b9d5dc35 from=(721.574, 604.362) to=(727.923, 626.682) stroke=1.000
-    line (14.071, 176.835; 5.263 × 15.394) rgba=#b9d5dc35 from=(14.552, 176.972) to=(18.853, 192.092) stroke=1.000
-    line (581.120, 482.285; 6.287 × 18.994) rgba=#b9d5dc35 from=(581.601, 482.422) to=(586.926, 501.142) stroke=1.000
-    line (1147.258, 48.418; 7.311 × 22.594) rgba=#b9d5dc35 from=(1147.739, 48.555) to=(1154.088, 70.875) stroke=1.000
-    line (440.921, 361.538; 5.263 × 15.394) rgba=#b9d5dc35 from=(441.402, 361.675) to=(445.702, 376.795) stroke=1.000
-    line (1007.627, 667.893; 6.287 × 18.994) rgba=#b9d5dc35 from=(1008.108, 668.030) to=(1013.433, 686.750) stroke=1.000
-    line (299.771, 234.931; 7.311 × 22.594) rgba=#b9d5dc35 from=(300.252, 235.067) to=(306.601, 257.387) stroke=1.000
-    line (867.771, 546.242; 5.263 × 15.394) rgba=#b9d5dc35 from=(868.252, 546.379) to=(872.552, 561.499) stroke=1.000
-    line (159.459, 114.781; 6.287 × 18.994) rgba=#b9d5dc35 from=(159.940, 114.918) to=(165.265, 133.638) stroke=1.000
-    line (725.936, 421.443; 7.311 × 22.594) rgba=#b9d5dc35 from=(726.417, 421.580) to=(732.766, 443.900) stroke=1.000
-    line (20.070, -0.137; 4.114 × 11.356) rgba=#b9d5dc35 from=(20.551, 0.000) to=(23.703, 11.082) stroke=1.000 visible=(20.070, 0.000; 4.114 × 11.219)
-    line (585.967, 300.389; 6.287 × 18.994) rgba=#b9d5dc35 from=(586.448, 300.526) to=(591.772, 319.246) stroke=1.000
-    line (1152.101, 607.956; 7.311 × 22.594) rgba=#b9d5dc35 from=(1152.582, 608.092) to=(1158.931, 630.412) stroke=1.000
-    line (445.771, 180.529; 5.263 × 15.394) rgba=#b9d5dc35 from=(446.252, 180.666) to=(450.553, 195.786) stroke=1.000
-    line (1012.474, 485.997; 6.287 × 18.994) rgba=#b9d5dc35 from=(1012.955, 486.134) to=(1018.280, 504.854) stroke=1.000
-    line (304.614, 52.148; 7.311 × 22.594) rgba=#b9d5dc35 from=(305.095, 52.285) to=(311.444, 74.605) stroke=1.000
-    line (872.621, 365.232; 5.263 × 15.394) rgba=#b9d5dc35 from=(873.102, 365.369) to=(877.403, 380.489) stroke=1.000
-    line (164.306, 671.605; 6.287 × 18.994) rgba=#b9d5dc35 from=(164.787, 671.742) to=(170.112, 690.462) stroke=1.000
-    line (730.779, 238.661; 7.311 × 22.594) rgba=#b9d5dc35 from=(731.260, 238.798) to=(737.609, 261.118) stroke=1.000
-    line (23.772, 549.936; 5.263 × 15.394) rgba=#b9d5dc35 from=(24.253, 550.073) to=(28.554, 565.193) stroke=1.000
-    line (590.813, 118.493; 6.287 × 18.994) rgba=#b9d5dc35 from=(591.294, 118.630) to=(596.619, 137.350) stroke=1.000
-    line (1156.943, 425.173; 7.311 × 22.594) rgba=#b9d5dc35 from=(1157.424, 425.310) to=(1163.773, 447.630) stroke=1.000
-    line (450.720, -0.137; 5.165 × 15.050) rgba=#b9d5dc35 from=(451.201, 0.000) to=(455.404, 14.776) stroke=1.000 visible=(450.720, 0.000; 5.165 × 14.913)
-    line (1017.321, 304.101; 6.287 × 18.994) rgba=#b9d5dc35 from=(1017.802, 304.238) to=(1023.126, 322.958) stroke=1.000
-    line (309.457, 611.686; 7.311 × 22.594) rgba=#b9d5dc35 from=(309.938, 611.823) to=(316.287, 634.143) stroke=1.000
-    line (877.472, 184.223; 5.263 × 15.394) rgba=#b9d5dc35 from=(877.953, 184.360) to=(882.253, 199.480) stroke=1.000
-    line (169.153, 489.709; 6.287 × 18.994) rgba=#b9d5dc35 from=(169.634, 489.846) to=(174.958, 508.566) stroke=1.000
-    line (735.622, 55.878; 7.311 × 22.594) rgba=#b9d5dc35 from=(736.103, 56.015) to=(742.451, 78.335) stroke=1.000
-    soft-oval (595.533, 534.641; 11.619 × 3.600) rgba=#b9d5dc2d
-    line (365.760, 432.061; 82.480 × 22.378) rgba=#101c20ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=9.000
-    line (366.130, 434.281; 81.740 × 17.939) rgba=#efebd7ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=4.500
-clip end
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (216.000, 84.000; 848.000 × 612.000) rgba=#122226f4
-  outline (216.000, 84.000; 848.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  picture ui-card-paper [synthetic] (224.000, 88.000; 800.000 × 520.000) rgba=#ffffffff source=(0.000, 2.775; 113.000 × 73.450) destination=(224.000, 88.000; 800.000 × 520.000) pivot=(0.000, 0.000) rotate=0.000
-  outline (224.000, 88.000; 800.000 × 520.000) rgba=#9d8f66ff stroke=1.000
-  text (240.000, 100.000; 724.062 × 30.000) ink=(240.938, 106.562; 723.125 × 17.812) size=30.000 spacing=1.000 rgba=#362419ff "Select an arm. Stand still on the deck and hold Remove to free the"
-  text (240.000, 137.500; 589.250 × 30.000) ink=(240.938, 144.062; 587.375 × 20.625) size=30.000 spacing=1.000 rgba=#362419ff "collar. Removal costs health; there is no combat here."
-  rectangle (236.000, 608.000; 388.000 × 36.000) rgba=#21393eff
-  outline (236.000, 608.000; 388.000 × 36.000) rgba=#cdb170ff stroke=2.000
-  line (222.470, 620.152; 9.060 × 6.696) rgba=#cdb170ff from=(223.000, 621.000) to=(231.000, 626.000) stroke=2.000
-  line (222.470, 625.152; 9.060 × 6.696) rgba=#cdb170ff from=(231.000, 626.000) to=(223.000, 631.000) stroke=2.000
-  text (240.000, 608.000; 97.938 × 30.000) ink=(240.938, 614.562; 97.000 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Continue"
-  rectangle (636.000, 608.000; 388.000 × 36.000) rgba=#101c20ff
-  text (640.000, 608.000; 114.000 × 30.000) ink=(640.938, 614.562; 113.062 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Skip scene"
+100% · focus 1
+reuse clip 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 216,84 848×612 #122226f4
+outline 216,84 848×612 #9d8f66ff stroke=1
+p9 224,88 800×520 src=0,2.775 113×73.45
+outline 224,88 800×520 #9d8f66ff stroke=1
+text 240,100 735×24 ink=240.75,105.25 733.5×14.25 size=24 spacing=1 #362419ff "Select an arm. Stand still on the deck and hold Remove to free the collar. Removal"
+text 240,130 339.25×24 ink=240.75,135.25 337.75×16.5 size=24 spacing=1 #362419ff "costs health; there is no combat here."
+rectangle 236,608 388×28.8 #101c20ff
+text 240,608 79.75×24 ink=240.75,613.25 79×14.25 size=24 spacing=1 #efebd7ff "Continue"
+rectangle 636,608 388×28.8 #21393eff
+outline 636,608 388×28.8 #cdb170ff stroke=2
+line 623,617.4→631,622.4 #cdb170ff stroke=2
+line 631,622.4→623,627.4 #cdb170ff stroke=2
+text 640,608 93×24 ink=640.75,613.25 92.25×18 size=24 spacing=1 #efebd7ff focused "Skip scene"
 
-125% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
-clip begin (0.000, 0.000; 1280.000 × 720.000)
-    picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#ffffffff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (155.000, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(155.000, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (219.367, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(219.367, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (283.734, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(283.734, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (348.101, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(348.101, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (412.468, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(412.468, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (476.835, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(476.835, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (541.203, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(541.203, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (605.570, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(605.570, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (669.937, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(669.937, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (734.304, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(734.304, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (798.671, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(798.671, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (863.038, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(863.038, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (927.405, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(927.405, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (991.772, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(991.772, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1056.139, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1056.139, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1120.506, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1120.506, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1184.873, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1184.873, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1249.240, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1249.240, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000 visible=(1249.240, 540.000; 30.760 × 45.000)
-    picture terrain-dropthrough [synthetic] (740.000, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(740.000, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (765.747, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(765.747, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (791.494, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(791.494, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (817.240, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(817.240, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (842.987, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(842.987, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (868.734, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(868.734, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (894.481, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(894.481, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (920.228, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(920.228, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (945.975, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(945.975, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (971.722, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(971.722, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (997.468, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(997.468, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1023.215, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1023.215, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1048.962, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1048.962, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1074.709, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1074.709, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1100.456, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1100.456, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1126.203, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1126.203, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1151.949, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1151.949, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1177.696, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1177.696, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1203.443, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1203.443, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1229.190, 297.000; 5.810 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 25.500 × 79.000) destination=(1229.190, 297.000; 5.810 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    soft-oval (447.500, 535.500; 90.000 × 9.000) rgba=#13101644
-    soft-oval (551.000, 535.500; 63.000 × 9.000) rgba=#13101644
-    soft-oval (303.500, 535.500; 63.000 × 9.000) rgba=#13101644
-    picture item-crate-sealed [synthetic] (447.500, 477.080; 90.000 × 62.920) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(447.500, 477.080; 90.000 × 62.920) pivot=(0.000, 0.000) rotate=0.000
-    picture char-quay-worker [synthetic] (542.500, 484.071; 80.000 × 55.929) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(542.500, 484.071; 80.000 × 55.929) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-leg-tarnished [synthetic] (301.961, 518.659; 29.177 × 24.348) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(319.250, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=18.000
-    picture char-sol-leg-tarnished [synthetic] (339.713, 516.654; 30.279 × 27.169) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(350.750, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=-28.000
-    picture char-sol-core [synthetic] (301.000, 476.866; 68.000 × 47.540) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(301.000, 476.866; 68.000 × 47.540) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (299.082, 487.309; 29.063 × 28.528) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(308.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-42.000
-    picture char-sol-arm-tarnished [synthetic] (351.124, 490.268; 28.842 × 25.350) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(362.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-25.000
-    rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#163e453a
-    soft-oval (254.000, 123.750; 567.000 × 567.000) rgba=#f9b55835
-    line (4.301, 0.000; 0.000 × 0.000) rgba=#b9d5dc35 from=(4.301, 0.000) to=(4.301, 0.000) stroke=1.000
-    line (566.580, 289.253; 6.287 × 18.994) rgba=#b9d5dc35 from=(567.061, 289.389) to=(572.386, 308.109) stroke=1.000
-    line (1132.730, 596.765; 7.311 × 22.594) rgba=#b9d5dc35 from=(1133.211, 596.902) to=(1139.559, 619.222) stroke=1.000
-    line (426.369, 169.447; 5.263 × 15.394) rgba=#b9d5dc35 from=(426.850, 169.584) to=(431.151, 184.704) stroke=1.000
-    line (993.087, 474.861; 6.287 × 18.994) rgba=#b9d5dc35 from=(993.568, 474.997) to=(998.893, 493.717) stroke=1.000
-    line (285.243, 40.957; 7.311 × 22.594) rgba=#b9d5dc35 from=(285.724, 41.094) to=(292.073, 63.414) stroke=1.000
-    line (853.219, 354.150; 5.263 × 15.394) rgba=#b9d5dc35 from=(853.700, 354.287) to=(858.001, 369.407) stroke=1.000
-    line (144.919, 660.469; 6.287 × 18.994) rgba=#b9d5dc35 from=(145.400, 660.605) to=(150.725, 679.325) stroke=1.000
-    line (711.408, 227.470; 7.311 × 22.594) rgba=#b9d5dc35 from=(711.889, 227.607) to=(718.237, 249.927) stroke=1.000
-    line (4.370, 538.854; 5.263 × 15.394) rgba=#b9d5dc35 from=(4.851, 538.991) to=(9.151, 554.111) stroke=1.000
-    line (571.427, 107.357; 6.287 × 18.994) rgba=#b9d5dc35 from=(571.907, 107.493) to=(577.232, 126.213) stroke=1.000
-    line (1137.572, 413.983; 7.311 × 22.594) rgba=#b9d5dc35 from=(1138.053, 414.119) to=(1144.402, 436.439) stroke=1.000
-    line (434.470, -0.137; 2.013 × 3.968) rgba=#b9d5dc35 from=(434.951, 0.000) to=(436.001, 3.694) stroke=1.000 visible=(434.470, 0.000; 2.013 × 3.831)
-    line (997.934, 292.965; 6.287 × 18.994) rgba=#b9d5dc35 from=(998.415, 293.102) to=(1003.740, 311.822) stroke=1.000
-    line (290.086, 600.495; 7.311 × 22.594) rgba=#b9d5dc35 from=(290.567, 600.632) to=(296.916, 622.952) stroke=1.000
-    line (858.070, 173.141; 5.263 × 15.394) rgba=#b9d5dc35 from=(858.550, 173.278) to=(862.851, 188.398) stroke=1.000
-    line (149.766, 478.573; 6.287 × 18.994) rgba=#b9d5dc35 from=(150.247, 478.710) to=(155.572, 497.430) stroke=1.000
-    line (716.251, 44.688; 7.311 × 22.594) rgba=#b9d5dc35 from=(716.732, 44.825) to=(723.080, 67.145) stroke=1.000
-    line (9.220, 357.844; 5.263 × 15.394) rgba=#b9d5dc35 from=(9.701, 357.981) to=(14.002, 373.101) stroke=1.000
-    line (576.273, 664.181; 6.287 × 18.994) rgba=#b9d5dc35 from=(576.754, 664.318) to=(582.079, 683.038) stroke=1.000
-    line (1142.415, 231.200; 7.311 × 22.594) rgba=#b9d5dc35 from=(1142.896, 231.337) to=(1149.245, 253.657) stroke=1.000
-    line (436.070, 542.548; 5.263 × 15.394) rgba=#b9d5dc35 from=(436.551, 542.685) to=(440.852, 557.805) stroke=1.000
-    line (1002.781, 111.069; 6.287 × 18.994) rgba=#b9d5dc35 from=(1003.261, 111.206) to=(1008.586, 129.926) stroke=1.000
-    line (294.929, 417.713; 7.311 × 22.594) rgba=#b9d5dc35 from=(295.410, 417.850) to=(301.758, 440.170) stroke=1.000
-    line (865.119, -0.137; 3.063 × 7.662) rgba=#b9d5dc35 from=(865.600, 0.000) to=(867.702, 7.388) stroke=1.000 visible=(865.119, 0.000; 3.063 × 7.525)
-    line (154.613, 296.677; 6.287 × 18.994) rgba=#b9d5dc35 from=(155.094, 296.814) to=(160.418, 315.534) stroke=1.000
-    line (721.093, 604.225; 7.311 × 22.594) rgba=#b9d5dc35 from=(721.574, 604.362) to=(727.923, 626.682) stroke=1.000
-    line (14.071, 176.835; 5.263 × 15.394) rgba=#b9d5dc35 from=(14.552, 176.972) to=(18.853, 192.092) stroke=1.000
-    line (581.120, 482.285; 6.287 × 18.994) rgba=#b9d5dc35 from=(581.601, 482.422) to=(586.926, 501.142) stroke=1.000
-    line (1147.258, 48.418; 7.311 × 22.594) rgba=#b9d5dc35 from=(1147.739, 48.555) to=(1154.088, 70.875) stroke=1.000
-    line (440.921, 361.538; 5.263 × 15.394) rgba=#b9d5dc35 from=(441.402, 361.675) to=(445.702, 376.795) stroke=1.000
-    line (1007.627, 667.893; 6.287 × 18.994) rgba=#b9d5dc35 from=(1008.108, 668.030) to=(1013.433, 686.750) stroke=1.000
-    line (299.771, 234.931; 7.311 × 22.594) rgba=#b9d5dc35 from=(300.252, 235.067) to=(306.601, 257.387) stroke=1.000
-    line (867.771, 546.242; 5.263 × 15.394) rgba=#b9d5dc35 from=(868.252, 546.379) to=(872.552, 561.499) stroke=1.000
-    line (159.459, 114.781; 6.287 × 18.994) rgba=#b9d5dc35 from=(159.940, 114.918) to=(165.265, 133.638) stroke=1.000
-    line (725.936, 421.443; 7.311 × 22.594) rgba=#b9d5dc35 from=(726.417, 421.580) to=(732.766, 443.900) stroke=1.000
-    line (20.070, -0.137; 4.114 × 11.356) rgba=#b9d5dc35 from=(20.551, 0.000) to=(23.703, 11.082) stroke=1.000 visible=(20.070, 0.000; 4.114 × 11.219)
-    line (585.967, 300.389; 6.287 × 18.994) rgba=#b9d5dc35 from=(586.448, 300.526) to=(591.772, 319.246) stroke=1.000
-    line (1152.101, 607.956; 7.311 × 22.594) rgba=#b9d5dc35 from=(1152.582, 608.092) to=(1158.931, 630.412) stroke=1.000
-    line (445.771, 180.529; 5.263 × 15.394) rgba=#b9d5dc35 from=(446.252, 180.666) to=(450.553, 195.786) stroke=1.000
-    line (1012.474, 485.997; 6.287 × 18.994) rgba=#b9d5dc35 from=(1012.955, 486.134) to=(1018.280, 504.854) stroke=1.000
-    line (304.614, 52.148; 7.311 × 22.594) rgba=#b9d5dc35 from=(305.095, 52.285) to=(311.444, 74.605) stroke=1.000
-    line (872.621, 365.232; 5.263 × 15.394) rgba=#b9d5dc35 from=(873.102, 365.369) to=(877.403, 380.489) stroke=1.000
-    line (164.306, 671.605; 6.287 × 18.994) rgba=#b9d5dc35 from=(164.787, 671.742) to=(170.112, 690.462) stroke=1.000
-    line (730.779, 238.661; 7.311 × 22.594) rgba=#b9d5dc35 from=(731.260, 238.798) to=(737.609, 261.118) stroke=1.000
-    line (23.772, 549.936; 5.263 × 15.394) rgba=#b9d5dc35 from=(24.253, 550.073) to=(28.554, 565.193) stroke=1.000
-    line (590.813, 118.493; 6.287 × 18.994) rgba=#b9d5dc35 from=(591.294, 118.630) to=(596.619, 137.350) stroke=1.000
-    line (1156.943, 425.173; 7.311 × 22.594) rgba=#b9d5dc35 from=(1157.424, 425.310) to=(1163.773, 447.630) stroke=1.000
-    line (450.720, -0.137; 5.165 × 15.050) rgba=#b9d5dc35 from=(451.201, 0.000) to=(455.404, 14.776) stroke=1.000 visible=(450.720, 0.000; 5.165 × 14.913)
-    line (1017.321, 304.101; 6.287 × 18.994) rgba=#b9d5dc35 from=(1017.802, 304.238) to=(1023.126, 322.958) stroke=1.000
-    line (309.457, 611.686; 7.311 × 22.594) rgba=#b9d5dc35 from=(309.938, 611.823) to=(316.287, 634.143) stroke=1.000
-    line (877.472, 184.223; 5.263 × 15.394) rgba=#b9d5dc35 from=(877.953, 184.360) to=(882.253, 199.480) stroke=1.000
-    line (169.153, 489.709; 6.287 × 18.994) rgba=#b9d5dc35 from=(169.634, 489.846) to=(174.958, 508.566) stroke=1.000
-    line (735.622, 55.878; 7.311 × 22.594) rgba=#b9d5dc35 from=(736.103, 56.015) to=(742.451, 78.335) stroke=1.000
-    soft-oval (595.533, 534.641; 11.619 × 3.600) rgba=#b9d5dc2d
-    line (365.760, 432.061; 82.480 × 22.378) rgba=#101c20ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=9.000
-    line (366.130, 434.281; 81.740 × 17.939) rgba=#efebd7ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=4.500
-clip end
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (216.000, 84.000; 848.000 × 612.000) rgba=#122226f4
-  outline (216.000, 84.000; 848.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  picture ui-card-paper [synthetic] (224.000, 88.000; 800.000 × 520.000) rgba=#ffffffff source=(0.000, 2.775; 113.000 × 73.450) destination=(224.000, 88.000; 800.000 × 520.000) pivot=(0.000, 0.000) rotate=0.000
-  outline (224.000, 88.000; 800.000 × 520.000) rgba=#9d8f66ff stroke=1.000
-  text (240.000, 100.000; 724.062 × 30.000) ink=(240.938, 106.562; 723.125 × 17.812) size=30.000 spacing=1.000 rgba=#362419ff "Select an arm. Stand still on the deck and hold Remove to free the"
-  text (240.000, 137.500; 589.250 × 30.000) ink=(240.938, 144.062; 587.375 × 20.625) size=30.000 spacing=1.000 rgba=#362419ff "collar. Removal costs health; there is no combat here."
-  rectangle (236.000, 608.000; 388.000 × 36.000) rgba=#101c20ff
-  text (240.000, 608.000; 97.938 × 30.000) ink=(240.938, 614.562; 97.000 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Continue"
-  rectangle (636.000, 608.000; 388.000 × 36.000) rgba=#21393eff
-  outline (636.000, 608.000; 388.000 × 36.000) rgba=#cdb170ff stroke=2.000
-  line (622.470, 620.152; 9.060 × 6.696) rgba=#cdb170ff from=(623.000, 621.000) to=(631.000, 626.000) stroke=2.000
-  line (622.470, 625.152; 9.060 × 6.696) rgba=#cdb170ff from=(631.000, 626.000) to=(623.000, 631.000) stroke=2.000
-  text (640.000, 608.000; 114.000 × 30.000) ink=(640.938, 614.562; 113.062 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Skip scene"
+125% · focus 0
+reuse clip 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 216,84 848×612 #122226f4
+outline 216,84 848×612 #9d8f66ff stroke=1
+p9 224,88 800×520 src=0,2.775 113×73.45
+outline 224,88 800×520 #9d8f66ff stroke=1
+text 240,100 724.062×30 ink=240.938,106.562 723.125×17.812 size=30 spacing=1 #362419ff "Select an arm. Stand still on the deck and hold Remove to free the"
+text 240,137.5 589.25×30 ink=240.938,144.062 587.375×20.625 size=30 spacing=1 #362419ff "collar. Removal costs health; there is no combat here."
+rectangle 236,608 388×36 #21393eff
+outline 236,608 388×36 #cdb170ff stroke=2
+line 223,621→231,626 #cdb170ff stroke=2
+line 231,626→223,631 #cdb170ff stroke=2
+text 240,608 97.938×30 ink=240.938,614.562 97×17.812 size=30 spacing=1 #efebd7ff focused "Continue"
+rectangle 636,608 388×36 #101c20ff
+text 640,608 114×30 ink=640.938,614.562 113.062×22.5 size=30 spacing=1 #efebd7ff "Skip scene"
 
-150% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
-clip begin (0.000, 0.000; 1280.000 × 720.000)
-    picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#ffffffff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (155.000, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(155.000, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (219.367, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(219.367, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (283.734, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(283.734, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (348.101, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(348.101, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (412.468, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(412.468, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (476.835, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(476.835, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (541.203, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(541.203, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (605.570, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(605.570, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (669.937, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(669.937, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (734.304, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(734.304, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (798.671, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(798.671, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (863.038, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(863.038, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (927.405, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(927.405, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (991.772, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(991.772, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1056.139, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1056.139, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1120.506, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1120.506, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1184.873, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1184.873, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1249.240, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1249.240, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000 visible=(1249.240, 540.000; 30.760 × 45.000)
-    picture terrain-dropthrough [synthetic] (740.000, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(740.000, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (765.747, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(765.747, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (791.494, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(791.494, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (817.240, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(817.240, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (842.987, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(842.987, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (868.734, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(868.734, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (894.481, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(894.481, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (920.228, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(920.228, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (945.975, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(945.975, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (971.722, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(971.722, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (997.468, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(997.468, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1023.215, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1023.215, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1048.962, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1048.962, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1074.709, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1074.709, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1100.456, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1100.456, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1126.203, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1126.203, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1151.949, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1151.949, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1177.696, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1177.696, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1203.443, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1203.443, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1229.190, 297.000; 5.810 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 25.500 × 79.000) destination=(1229.190, 297.000; 5.810 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    soft-oval (447.500, 535.500; 90.000 × 9.000) rgba=#13101644
-    soft-oval (551.000, 535.500; 63.000 × 9.000) rgba=#13101644
-    soft-oval (303.500, 535.500; 63.000 × 9.000) rgba=#13101644
-    picture item-crate-sealed [synthetic] (447.500, 477.080; 90.000 × 62.920) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(447.500, 477.080; 90.000 × 62.920) pivot=(0.000, 0.000) rotate=0.000
-    picture char-quay-worker [synthetic] (542.500, 484.071; 80.000 × 55.929) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(542.500, 484.071; 80.000 × 55.929) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-leg-tarnished [synthetic] (301.961, 518.659; 29.177 × 24.348) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(319.250, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=18.000
-    picture char-sol-leg-tarnished [synthetic] (339.713, 516.654; 30.279 × 27.169) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(350.750, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=-28.000
-    picture char-sol-core [synthetic] (301.000, 476.866; 68.000 × 47.540) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(301.000, 476.866; 68.000 × 47.540) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (299.082, 487.309; 29.063 × 28.528) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(308.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-42.000
-    picture char-sol-arm-tarnished [synthetic] (351.124, 490.268; 28.842 × 25.350) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(362.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-25.000
-    rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#163e453a
-    soft-oval (254.000, 123.750; 567.000 × 567.000) rgba=#f9b55835
-    line (4.301, 0.000; 0.000 × 0.000) rgba=#b9d5dc35 from=(4.301, 0.000) to=(4.301, 0.000) stroke=1.000
-    line (566.580, 289.253; 6.287 × 18.994) rgba=#b9d5dc35 from=(567.061, 289.389) to=(572.386, 308.109) stroke=1.000
-    line (1132.730, 596.765; 7.311 × 22.594) rgba=#b9d5dc35 from=(1133.211, 596.902) to=(1139.559, 619.222) stroke=1.000
-    line (426.369, 169.447; 5.263 × 15.394) rgba=#b9d5dc35 from=(426.850, 169.584) to=(431.151, 184.704) stroke=1.000
-    line (993.087, 474.861; 6.287 × 18.994) rgba=#b9d5dc35 from=(993.568, 474.997) to=(998.893, 493.717) stroke=1.000
-    line (285.243, 40.957; 7.311 × 22.594) rgba=#b9d5dc35 from=(285.724, 41.094) to=(292.073, 63.414) stroke=1.000
-    line (853.219, 354.150; 5.263 × 15.394) rgba=#b9d5dc35 from=(853.700, 354.287) to=(858.001, 369.407) stroke=1.000
-    line (144.919, 660.469; 6.287 × 18.994) rgba=#b9d5dc35 from=(145.400, 660.605) to=(150.725, 679.325) stroke=1.000
-    line (711.408, 227.470; 7.311 × 22.594) rgba=#b9d5dc35 from=(711.889, 227.607) to=(718.237, 249.927) stroke=1.000
-    line (4.370, 538.854; 5.263 × 15.394) rgba=#b9d5dc35 from=(4.851, 538.991) to=(9.151, 554.111) stroke=1.000
-    line (571.427, 107.357; 6.287 × 18.994) rgba=#b9d5dc35 from=(571.907, 107.493) to=(577.232, 126.213) stroke=1.000
-    line (1137.572, 413.983; 7.311 × 22.594) rgba=#b9d5dc35 from=(1138.053, 414.119) to=(1144.402, 436.439) stroke=1.000
-    line (434.470, -0.137; 2.013 × 3.968) rgba=#b9d5dc35 from=(434.951, 0.000) to=(436.001, 3.694) stroke=1.000 visible=(434.470, 0.000; 2.013 × 3.831)
-    line (997.934, 292.965; 6.287 × 18.994) rgba=#b9d5dc35 from=(998.415, 293.102) to=(1003.740, 311.822) stroke=1.000
-    line (290.086, 600.495; 7.311 × 22.594) rgba=#b9d5dc35 from=(290.567, 600.632) to=(296.916, 622.952) stroke=1.000
-    line (858.070, 173.141; 5.263 × 15.394) rgba=#b9d5dc35 from=(858.550, 173.278) to=(862.851, 188.398) stroke=1.000
-    line (149.766, 478.573; 6.287 × 18.994) rgba=#b9d5dc35 from=(150.247, 478.710) to=(155.572, 497.430) stroke=1.000
-    line (716.251, 44.688; 7.311 × 22.594) rgba=#b9d5dc35 from=(716.732, 44.825) to=(723.080, 67.145) stroke=1.000
-    line (9.220, 357.844; 5.263 × 15.394) rgba=#b9d5dc35 from=(9.701, 357.981) to=(14.002, 373.101) stroke=1.000
-    line (576.273, 664.181; 6.287 × 18.994) rgba=#b9d5dc35 from=(576.754, 664.318) to=(582.079, 683.038) stroke=1.000
-    line (1142.415, 231.200; 7.311 × 22.594) rgba=#b9d5dc35 from=(1142.896, 231.337) to=(1149.245, 253.657) stroke=1.000
-    line (436.070, 542.548; 5.263 × 15.394) rgba=#b9d5dc35 from=(436.551, 542.685) to=(440.852, 557.805) stroke=1.000
-    line (1002.781, 111.069; 6.287 × 18.994) rgba=#b9d5dc35 from=(1003.261, 111.206) to=(1008.586, 129.926) stroke=1.000
-    line (294.929, 417.713; 7.311 × 22.594) rgba=#b9d5dc35 from=(295.410, 417.850) to=(301.758, 440.170) stroke=1.000
-    line (865.119, -0.137; 3.063 × 7.662) rgba=#b9d5dc35 from=(865.600, 0.000) to=(867.702, 7.388) stroke=1.000 visible=(865.119, 0.000; 3.063 × 7.525)
-    line (154.613, 296.677; 6.287 × 18.994) rgba=#b9d5dc35 from=(155.094, 296.814) to=(160.418, 315.534) stroke=1.000
-    line (721.093, 604.225; 7.311 × 22.594) rgba=#b9d5dc35 from=(721.574, 604.362) to=(727.923, 626.682) stroke=1.000
-    line (14.071, 176.835; 5.263 × 15.394) rgba=#b9d5dc35 from=(14.552, 176.972) to=(18.853, 192.092) stroke=1.000
-    line (581.120, 482.285; 6.287 × 18.994) rgba=#b9d5dc35 from=(581.601, 482.422) to=(586.926, 501.142) stroke=1.000
-    line (1147.258, 48.418; 7.311 × 22.594) rgba=#b9d5dc35 from=(1147.739, 48.555) to=(1154.088, 70.875) stroke=1.000
-    line (440.921, 361.538; 5.263 × 15.394) rgba=#b9d5dc35 from=(441.402, 361.675) to=(445.702, 376.795) stroke=1.000
-    line (1007.627, 667.893; 6.287 × 18.994) rgba=#b9d5dc35 from=(1008.108, 668.030) to=(1013.433, 686.750) stroke=1.000
-    line (299.771, 234.931; 7.311 × 22.594) rgba=#b9d5dc35 from=(300.252, 235.067) to=(306.601, 257.387) stroke=1.000
-    line (867.771, 546.242; 5.263 × 15.394) rgba=#b9d5dc35 from=(868.252, 546.379) to=(872.552, 561.499) stroke=1.000
-    line (159.459, 114.781; 6.287 × 18.994) rgba=#b9d5dc35 from=(159.940, 114.918) to=(165.265, 133.638) stroke=1.000
-    line (725.936, 421.443; 7.311 × 22.594) rgba=#b9d5dc35 from=(726.417, 421.580) to=(732.766, 443.900) stroke=1.000
-    line (20.070, -0.137; 4.114 × 11.356) rgba=#b9d5dc35 from=(20.551, 0.000) to=(23.703, 11.082) stroke=1.000 visible=(20.070, 0.000; 4.114 × 11.219)
-    line (585.967, 300.389; 6.287 × 18.994) rgba=#b9d5dc35 from=(586.448, 300.526) to=(591.772, 319.246) stroke=1.000
-    line (1152.101, 607.956; 7.311 × 22.594) rgba=#b9d5dc35 from=(1152.582, 608.092) to=(1158.931, 630.412) stroke=1.000
-    line (445.771, 180.529; 5.263 × 15.394) rgba=#b9d5dc35 from=(446.252, 180.666) to=(450.553, 195.786) stroke=1.000
-    line (1012.474, 485.997; 6.287 × 18.994) rgba=#b9d5dc35 from=(1012.955, 486.134) to=(1018.280, 504.854) stroke=1.000
-    line (304.614, 52.148; 7.311 × 22.594) rgba=#b9d5dc35 from=(305.095, 52.285) to=(311.444, 74.605) stroke=1.000
-    line (872.621, 365.232; 5.263 × 15.394) rgba=#b9d5dc35 from=(873.102, 365.369) to=(877.403, 380.489) stroke=1.000
-    line (164.306, 671.605; 6.287 × 18.994) rgba=#b9d5dc35 from=(164.787, 671.742) to=(170.112, 690.462) stroke=1.000
-    line (730.779, 238.661; 7.311 × 22.594) rgba=#b9d5dc35 from=(731.260, 238.798) to=(737.609, 261.118) stroke=1.000
-    line (23.772, 549.936; 5.263 × 15.394) rgba=#b9d5dc35 from=(24.253, 550.073) to=(28.554, 565.193) stroke=1.000
-    line (590.813, 118.493; 6.287 × 18.994) rgba=#b9d5dc35 from=(591.294, 118.630) to=(596.619, 137.350) stroke=1.000
-    line (1156.943, 425.173; 7.311 × 22.594) rgba=#b9d5dc35 from=(1157.424, 425.310) to=(1163.773, 447.630) stroke=1.000
-    line (450.720, -0.137; 5.165 × 15.050) rgba=#b9d5dc35 from=(451.201, 0.000) to=(455.404, 14.776) stroke=1.000 visible=(450.720, 0.000; 5.165 × 14.913)
-    line (1017.321, 304.101; 6.287 × 18.994) rgba=#b9d5dc35 from=(1017.802, 304.238) to=(1023.126, 322.958) stroke=1.000
-    line (309.457, 611.686; 7.311 × 22.594) rgba=#b9d5dc35 from=(309.938, 611.823) to=(316.287, 634.143) stroke=1.000
-    line (877.472, 184.223; 5.263 × 15.394) rgba=#b9d5dc35 from=(877.953, 184.360) to=(882.253, 199.480) stroke=1.000
-    line (169.153, 489.709; 6.287 × 18.994) rgba=#b9d5dc35 from=(169.634, 489.846) to=(174.958, 508.566) stroke=1.000
-    line (735.622, 55.878; 7.311 × 22.594) rgba=#b9d5dc35 from=(736.103, 56.015) to=(742.451, 78.335) stroke=1.000
-    soft-oval (595.533, 534.641; 11.619 × 3.600) rgba=#b9d5dc2d
-    line (365.760, 432.061; 82.480 × 22.378) rgba=#101c20ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=9.000
-    line (366.130, 434.281; 81.740 × 17.939) rgba=#efebd7ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=4.500
-clip end
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (216.000, 84.000; 848.000 × 612.000) rgba=#122226f4
-  outline (216.000, 84.000; 848.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  picture ui-card-paper [synthetic] (224.000, 88.000; 800.000 × 520.000) rgba=#ffffffff source=(0.000, 2.775; 113.000 × 73.450) destination=(224.000, 88.000; 800.000 × 520.000) pivot=(0.000, 0.000) rotate=0.000
-  outline (224.000, 88.000; 800.000 × 520.000) rgba=#9d8f66ff stroke=1.000
-  text (240.000, 100.000; 745.625 × 36.000) ink=(241.125, 107.875; 743.375 × 21.375) size=36.000 spacing=1.000 rgba=#362419ff "Select an arm. Stand still on the deck and hold Remove to"
-  text (240.000, 145.000; 732.125 × 36.000) ink=(240.000, 152.875; 732.125 × 24.750) size=36.000 spacing=1.000 rgba=#362419ff "free the collar. Removal costs health; there is no combat"
-  text (240.000, 190.000; 65.875 × 36.000) ink=(241.125, 197.875; 63.625 × 21.375) size=36.000 spacing=1.000 rgba=#362419ff "here."
-  rectangle (236.000, 608.000; 388.000 × 43.200) rgba=#21393eff
-  outline (236.000, 608.000; 388.000 × 43.200) rgba=#cdb170ff stroke=2.000
-  line (222.470, 623.752; 9.060 × 6.696) rgba=#cdb170ff from=(223.000, 624.600) to=(231.000, 629.600) stroke=2.000
-  line (222.470, 628.752; 9.060 × 6.696) rgba=#cdb170ff from=(231.000, 629.600) to=(223.000, 634.600) stroke=2.000
-  text (240.000, 608.000; 116.125 × 36.000) ink=(241.125, 615.875; 115.000 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Continue"
-  rectangle (636.000, 608.000; 388.000 × 43.200) rgba=#101c20ff
-  text (640.000, 608.000; 135.000 × 36.000) ink=(641.125, 615.875; 133.875 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Skip scene"
+125% · focus 1
+reuse clip 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 216,84 848×612 #122226f4
+outline 216,84 848×612 #9d8f66ff stroke=1
+p9 224,88 800×520 src=0,2.775 113×73.45
+outline 224,88 800×520 #9d8f66ff stroke=1
+text 240,100 724.062×30 ink=240.938,106.562 723.125×17.812 size=30 spacing=1 #362419ff "Select an arm. Stand still on the deck and hold Remove to free the"
+text 240,137.5 589.25×30 ink=240.938,144.062 587.375×20.625 size=30 spacing=1 #362419ff "collar. Removal costs health; there is no combat here."
+rectangle 236,608 388×36 #101c20ff
+text 240,608 97.938×30 ink=240.938,614.562 97×17.812 size=30 spacing=1 #efebd7ff "Continue"
+rectangle 636,608 388×36 #21393eff
+outline 636,608 388×36 #cdb170ff stroke=2
+line 623,621→631,626 #cdb170ff stroke=2
+line 631,626→623,631 #cdb170ff stroke=2
+text 640,608 114×30 ink=640.938,614.562 113.062×22.5 size=30 spacing=1 #efebd7ff focused "Skip scene"
 
-150% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
-clip begin (0.000, 0.000; 1280.000 × 720.000)
-    picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#ffffffff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (155.000, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(155.000, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (219.367, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(219.367, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (283.734, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(283.734, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (348.101, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(348.101, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (412.468, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(412.468, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (476.835, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(476.835, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (541.203, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(541.203, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (605.570, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(605.570, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (669.937, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(669.937, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (734.304, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(734.304, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (798.671, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(798.671, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (863.038, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(863.038, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (927.405, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(927.405, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (991.772, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(991.772, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1056.139, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1056.139, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1120.506, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1120.506, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1184.873, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1184.873, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-quay [synthetic] (1249.240, 540.000; 64.367 × 45.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1249.240, 540.000; 64.367 × 45.000) pivot=(0.000, 0.000) rotate=0.000 visible=(1249.240, 540.000; 30.760 × 45.000)
-    picture terrain-dropthrough [synthetic] (740.000, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(740.000, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (765.747, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(765.747, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (791.494, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(791.494, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (817.240, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(817.240, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (842.987, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(842.987, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (868.734, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(868.734, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (894.481, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(894.481, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (920.228, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(920.228, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (945.975, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(945.975, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (971.722, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(971.722, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (997.468, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(997.468, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1023.215, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1023.215, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1048.962, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1048.962, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1074.709, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1074.709, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1100.456, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1100.456, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1126.203, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1126.203, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1151.949, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1151.949, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1177.696, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1177.696, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1203.443, 297.000; 25.747 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(1203.443, 297.000; 25.747 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    picture terrain-dropthrough [synthetic] (1229.190, 297.000; 5.810 × 18.000) rgba=#ffffffff source=(0.000, 0.000; 25.500 × 79.000) destination=(1229.190, 297.000; 5.810 × 18.000) pivot=(0.000, 0.000) rotate=0.000
-    soft-oval (447.500, 535.500; 90.000 × 9.000) rgba=#13101644
-    soft-oval (551.000, 535.500; 63.000 × 9.000) rgba=#13101644
-    soft-oval (303.500, 535.500; 63.000 × 9.000) rgba=#13101644
-    picture item-crate-sealed [synthetic] (447.500, 477.080; 90.000 × 62.920) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(447.500, 477.080; 90.000 × 62.920) pivot=(0.000, 0.000) rotate=0.000
-    picture char-quay-worker [synthetic] (542.500, 484.071; 80.000 × 55.929) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(542.500, 484.071; 80.000 × 55.929) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-leg-tarnished [synthetic] (301.961, 518.659; 29.177 × 24.348) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(319.250, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=18.000
-    picture char-sol-leg-tarnished [synthetic] (339.713, 516.654; 30.279 × 27.169) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(350.750, 522.522; 25.000 × 17.478) pivot=(12.500, 0.000) rotate=-28.000
-    picture char-sol-core [synthetic] (301.000, 476.866; 68.000 × 47.540) rgba=#ffffffff source=(0.000, 0.000; 113.000 × 79.000) destination=(301.000, 476.866; 68.000 × 47.540) pivot=(0.000, 0.000) rotate=0.000
-    picture char-sol-arm-tarnished [synthetic] (299.082, 487.309; 29.063 × 28.528) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(308.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-42.000
-    picture char-sol-arm-tarnished [synthetic] (351.124, 490.268; 28.842 × 25.350) rgba=#d8d3c8ff source=(0.000, 0.000; 113.000 × 79.000) destination=(362.000, 495.339; 24.000 × 16.779) pivot=(12.000, 0.000) rotate=-25.000
-    rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#163e453a
-    soft-oval (254.000, 123.750; 567.000 × 567.000) rgba=#f9b55835
-    line (4.301, 0.000; 0.000 × 0.000) rgba=#b9d5dc35 from=(4.301, 0.000) to=(4.301, 0.000) stroke=1.000
-    line (566.580, 289.253; 6.287 × 18.994) rgba=#b9d5dc35 from=(567.061, 289.389) to=(572.386, 308.109) stroke=1.000
-    line (1132.730, 596.765; 7.311 × 22.594) rgba=#b9d5dc35 from=(1133.211, 596.902) to=(1139.559, 619.222) stroke=1.000
-    line (426.369, 169.447; 5.263 × 15.394) rgba=#b9d5dc35 from=(426.850, 169.584) to=(431.151, 184.704) stroke=1.000
-    line (993.087, 474.861; 6.287 × 18.994) rgba=#b9d5dc35 from=(993.568, 474.997) to=(998.893, 493.717) stroke=1.000
-    line (285.243, 40.957; 7.311 × 22.594) rgba=#b9d5dc35 from=(285.724, 41.094) to=(292.073, 63.414) stroke=1.000
-    line (853.219, 354.150; 5.263 × 15.394) rgba=#b9d5dc35 from=(853.700, 354.287) to=(858.001, 369.407) stroke=1.000
-    line (144.919, 660.469; 6.287 × 18.994) rgba=#b9d5dc35 from=(145.400, 660.605) to=(150.725, 679.325) stroke=1.000
-    line (711.408, 227.470; 7.311 × 22.594) rgba=#b9d5dc35 from=(711.889, 227.607) to=(718.237, 249.927) stroke=1.000
-    line (4.370, 538.854; 5.263 × 15.394) rgba=#b9d5dc35 from=(4.851, 538.991) to=(9.151, 554.111) stroke=1.000
-    line (571.427, 107.357; 6.287 × 18.994) rgba=#b9d5dc35 from=(571.907, 107.493) to=(577.232, 126.213) stroke=1.000
-    line (1137.572, 413.983; 7.311 × 22.594) rgba=#b9d5dc35 from=(1138.053, 414.119) to=(1144.402, 436.439) stroke=1.000
-    line (434.470, -0.137; 2.013 × 3.968) rgba=#b9d5dc35 from=(434.951, 0.000) to=(436.001, 3.694) stroke=1.000 visible=(434.470, 0.000; 2.013 × 3.831)
-    line (997.934, 292.965; 6.287 × 18.994) rgba=#b9d5dc35 from=(998.415, 293.102) to=(1003.740, 311.822) stroke=1.000
-    line (290.086, 600.495; 7.311 × 22.594) rgba=#b9d5dc35 from=(290.567, 600.632) to=(296.916, 622.952) stroke=1.000
-    line (858.070, 173.141; 5.263 × 15.394) rgba=#b9d5dc35 from=(858.550, 173.278) to=(862.851, 188.398) stroke=1.000
-    line (149.766, 478.573; 6.287 × 18.994) rgba=#b9d5dc35 from=(150.247, 478.710) to=(155.572, 497.430) stroke=1.000
-    line (716.251, 44.688; 7.311 × 22.594) rgba=#b9d5dc35 from=(716.732, 44.825) to=(723.080, 67.145) stroke=1.000
-    line (9.220, 357.844; 5.263 × 15.394) rgba=#b9d5dc35 from=(9.701, 357.981) to=(14.002, 373.101) stroke=1.000
-    line (576.273, 664.181; 6.287 × 18.994) rgba=#b9d5dc35 from=(576.754, 664.318) to=(582.079, 683.038) stroke=1.000
-    line (1142.415, 231.200; 7.311 × 22.594) rgba=#b9d5dc35 from=(1142.896, 231.337) to=(1149.245, 253.657) stroke=1.000
-    line (436.070, 542.548; 5.263 × 15.394) rgba=#b9d5dc35 from=(436.551, 542.685) to=(440.852, 557.805) stroke=1.000
-    line (1002.781, 111.069; 6.287 × 18.994) rgba=#b9d5dc35 from=(1003.261, 111.206) to=(1008.586, 129.926) stroke=1.000
-    line (294.929, 417.713; 7.311 × 22.594) rgba=#b9d5dc35 from=(295.410, 417.850) to=(301.758, 440.170) stroke=1.000
-    line (865.119, -0.137; 3.063 × 7.662) rgba=#b9d5dc35 from=(865.600, 0.000) to=(867.702, 7.388) stroke=1.000 visible=(865.119, 0.000; 3.063 × 7.525)
-    line (154.613, 296.677; 6.287 × 18.994) rgba=#b9d5dc35 from=(155.094, 296.814) to=(160.418, 315.534) stroke=1.000
-    line (721.093, 604.225; 7.311 × 22.594) rgba=#b9d5dc35 from=(721.574, 604.362) to=(727.923, 626.682) stroke=1.000
-    line (14.071, 176.835; 5.263 × 15.394) rgba=#b9d5dc35 from=(14.552, 176.972) to=(18.853, 192.092) stroke=1.000
-    line (581.120, 482.285; 6.287 × 18.994) rgba=#b9d5dc35 from=(581.601, 482.422) to=(586.926, 501.142) stroke=1.000
-    line (1147.258, 48.418; 7.311 × 22.594) rgba=#b9d5dc35 from=(1147.739, 48.555) to=(1154.088, 70.875) stroke=1.000
-    line (440.921, 361.538; 5.263 × 15.394) rgba=#b9d5dc35 from=(441.402, 361.675) to=(445.702, 376.795) stroke=1.000
-    line (1007.627, 667.893; 6.287 × 18.994) rgba=#b9d5dc35 from=(1008.108, 668.030) to=(1013.433, 686.750) stroke=1.000
-    line (299.771, 234.931; 7.311 × 22.594) rgba=#b9d5dc35 from=(300.252, 235.067) to=(306.601, 257.387) stroke=1.000
-    line (867.771, 546.242; 5.263 × 15.394) rgba=#b9d5dc35 from=(868.252, 546.379) to=(872.552, 561.499) stroke=1.000
-    line (159.459, 114.781; 6.287 × 18.994) rgba=#b9d5dc35 from=(159.940, 114.918) to=(165.265, 133.638) stroke=1.000
-    line (725.936, 421.443; 7.311 × 22.594) rgba=#b9d5dc35 from=(726.417, 421.580) to=(732.766, 443.900) stroke=1.000
-    line (20.070, -0.137; 4.114 × 11.356) rgba=#b9d5dc35 from=(20.551, 0.000) to=(23.703, 11.082) stroke=1.000 visible=(20.070, 0.000; 4.114 × 11.219)
-    line (585.967, 300.389; 6.287 × 18.994) rgba=#b9d5dc35 from=(586.448, 300.526) to=(591.772, 319.246) stroke=1.000
-    line (1152.101, 607.956; 7.311 × 22.594) rgba=#b9d5dc35 from=(1152.582, 608.092) to=(1158.931, 630.412) stroke=1.000
-    line (445.771, 180.529; 5.263 × 15.394) rgba=#b9d5dc35 from=(446.252, 180.666) to=(450.553, 195.786) stroke=1.000
-    line (1012.474, 485.997; 6.287 × 18.994) rgba=#b9d5dc35 from=(1012.955, 486.134) to=(1018.280, 504.854) stroke=1.000
-    line (304.614, 52.148; 7.311 × 22.594) rgba=#b9d5dc35 from=(305.095, 52.285) to=(311.444, 74.605) stroke=1.000
-    line (872.621, 365.232; 5.263 × 15.394) rgba=#b9d5dc35 from=(873.102, 365.369) to=(877.403, 380.489) stroke=1.000
-    line (164.306, 671.605; 6.287 × 18.994) rgba=#b9d5dc35 from=(164.787, 671.742) to=(170.112, 690.462) stroke=1.000
-    line (730.779, 238.661; 7.311 × 22.594) rgba=#b9d5dc35 from=(731.260, 238.798) to=(737.609, 261.118) stroke=1.000
-    line (23.772, 549.936; 5.263 × 15.394) rgba=#b9d5dc35 from=(24.253, 550.073) to=(28.554, 565.193) stroke=1.000
-    line (590.813, 118.493; 6.287 × 18.994) rgba=#b9d5dc35 from=(591.294, 118.630) to=(596.619, 137.350) stroke=1.000
-    line (1156.943, 425.173; 7.311 × 22.594) rgba=#b9d5dc35 from=(1157.424, 425.310) to=(1163.773, 447.630) stroke=1.000
-    line (450.720, -0.137; 5.165 × 15.050) rgba=#b9d5dc35 from=(451.201, 0.000) to=(455.404, 14.776) stroke=1.000 visible=(450.720, 0.000; 5.165 × 14.913)
-    line (1017.321, 304.101; 6.287 × 18.994) rgba=#b9d5dc35 from=(1017.802, 304.238) to=(1023.126, 322.958) stroke=1.000
-    line (309.457, 611.686; 7.311 × 22.594) rgba=#b9d5dc35 from=(309.938, 611.823) to=(316.287, 634.143) stroke=1.000
-    line (877.472, 184.223; 5.263 × 15.394) rgba=#b9d5dc35 from=(877.953, 184.360) to=(882.253, 199.480) stroke=1.000
-    line (169.153, 489.709; 6.287 × 18.994) rgba=#b9d5dc35 from=(169.634, 489.846) to=(174.958, 508.566) stroke=1.000
-    line (735.622, 55.878; 7.311 × 22.594) rgba=#b9d5dc35 from=(736.103, 56.015) to=(742.451, 78.335) stroke=1.000
-    soft-oval (595.533, 534.641; 11.619 × 3.600) rgba=#b9d5dc2d
-    line (365.760, 432.061; 82.480 × 22.378) rgba=#101c20ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=9.000
-    line (366.130, 434.281; 81.740 × 17.939) rgba=#efebd7ff from=(447.500, 450.000) to=(366.500, 436.500) stroke=4.500
-clip end
-  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
-  rectangle (216.000, 84.000; 848.000 × 612.000) rgba=#122226f4
-  outline (216.000, 84.000; 848.000 × 612.000) rgba=#9d8f66ff stroke=1.000
-  picture ui-card-paper [synthetic] (224.000, 88.000; 800.000 × 520.000) rgba=#ffffffff source=(0.000, 2.775; 113.000 × 73.450) destination=(224.000, 88.000; 800.000 × 520.000) pivot=(0.000, 0.000) rotate=0.000
-  outline (224.000, 88.000; 800.000 × 520.000) rgba=#9d8f66ff stroke=1.000
-  text (240.000, 100.000; 745.625 × 36.000) ink=(241.125, 107.875; 743.375 × 21.375) size=36.000 spacing=1.000 rgba=#362419ff "Select an arm. Stand still on the deck and hold Remove to"
-  text (240.000, 145.000; 732.125 × 36.000) ink=(240.000, 152.875; 732.125 × 24.750) size=36.000 spacing=1.000 rgba=#362419ff "free the collar. Removal costs health; there is no combat"
-  text (240.000, 190.000; 65.875 × 36.000) ink=(241.125, 197.875; 63.625 × 21.375) size=36.000 spacing=1.000 rgba=#362419ff "here."
-  rectangle (236.000, 608.000; 388.000 × 43.200) rgba=#101c20ff
-  text (240.000, 608.000; 116.125 × 36.000) ink=(241.125, 615.875; 115.000 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Continue"
-  rectangle (636.000, 608.000; 388.000 × 43.200) rgba=#21393eff
-  outline (636.000, 608.000; 388.000 × 43.200) rgba=#cdb170ff stroke=2.000
-  line (622.470, 623.752; 9.060 × 6.696) rgba=#cdb170ff from=(623.000, 624.600) to=(631.000, 629.600) stroke=2.000
-  line (622.470, 628.752; 9.060 × 6.696) rgba=#cdb170ff from=(631.000, 629.600) to=(623.000, 634.600) stroke=2.000
-  text (640.000, 608.000; 135.000 × 36.000) ink=(641.125, 615.875; 133.875 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Skip scene"
+150% · focus 0
+reuse clip 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 216,84 848×612 #122226f4
+outline 216,84 848×612 #9d8f66ff stroke=1
+p9 224,88 800×520 src=0,2.775 113×73.45
+outline 224,88 800×520 #9d8f66ff stroke=1
+text 240,100 745.625×36 ink=241.125,107.875 743.375×21.375 size=36 spacing=1 #362419ff "Select an arm. Stand still on the deck and hold Remove to"
+text 240,145 732.125×36 ink=240,152.875 732.125×24.75 size=36 spacing=1 #362419ff "free the collar. Removal costs health; there is no combat"
+text 240,190 65.875×36 ink=241.125,197.875 63.625×21.375 size=36 spacing=1 #362419ff "here."
+rectangle 236,608 388×43.2 #21393eff
+outline 236,608 388×43.2 #cdb170ff stroke=2
+line 223,624.6→231,629.6 #cdb170ff stroke=2
+line 231,629.6→223,634.6 #cdb170ff stroke=2
+text 240,608 116.125×36 ink=241.125,615.875 115×21.375 size=36 spacing=1 #efebd7ff focused "Continue"
+rectangle 636,608 388×43.2 #101c20ff
+text 640,608 135×36 ink=641.125,615.875 133.875×27 size=36 spacing=1 #efebd7ff "Skip scene"
 
+150% · focus 1
+reuse clip 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 216,84 848×612 #122226f4
+outline 216,84 848×612 #9d8f66ff stroke=1
+p9 224,88 800×520 src=0,2.775 113×73.45
+outline 224,88 800×520 #9d8f66ff stroke=1
+text 240,100 745.625×36 ink=241.125,107.875 743.375×21.375 size=36 spacing=1 #362419ff "Select an arm. Stand still on the deck and hold Remove to"
+text 240,145 732.125×36 ink=240,152.875 732.125×24.75 size=36 spacing=1 #362419ff "free the collar. Removal costs health; there is no combat"
+text 240,190 65.875×36 ink=241.125,197.875 63.625×21.375 size=36 spacing=1 #362419ff "here."
+rectangle 236,608 388×43.2 #101c20ff
+text 240,608 116.125×36 ink=241.125,615.875 115×21.375 size=36 spacing=1 #efebd7ff "Continue"
+rectangle 636,608 388×43.2 #21393eff
+outline 636,608 388×43.2 #cdb170ff stroke=2
+line 623,624.6→631,629.6 #cdb170ff stroke=2
+line 631,629.6→623,634.6 #cdb170ff stroke=2
+text 640,608 135×36 ink=641.125,615.875 133.875×27 size=36 spacing=1 #efebd7ff focused "Skip scene"

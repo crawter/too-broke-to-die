@@ -52,10 +52,15 @@ For the final combined artifact, execute `go run ./cmd/tbtdcontent generate` onc
 
 The display-free renderer tests keep text fixtures in
 `internal/tbtd/desktop/render/testdata/layout/`. Each frame lists the drawing
-operations in paint order at 1280×720. Picture entries include the source crop,
-destination, pivot and rotation; clips show which world geometry reaches the
-viewport. Text bounds use the bundled Noto Sans face. Unbound pictures are
-marked synthetic.
+operations in paint order at 1280×720. Boxes use `x,y width×height`; lines
+use endpoints and stroke width. Text includes its Noto Sans ink bounds.
+Picture IDs such as `p1` refer to the resource list at the top of the fixture,
+which includes source dimensions and identifies synthetic pictures. A picture
+placement always lists its destination. Without overrides it uses the full
+source, a zero pivot and rotation, and white tint. Nonzero transforms also
+show the transformed bounds. The active clip applies to every indented
+operation; `reuse clip N` repeats that numbered block, including its scissor,
+exactly at that position in paint order.
 
 The fast and full checks create missing fixtures and retain them in the
 checkout. They fail on a mismatch without overwriting the existing file.
