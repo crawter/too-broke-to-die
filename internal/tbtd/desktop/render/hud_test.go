@@ -33,9 +33,29 @@ func checkHUDPictures(t *testing.T, ui *Interface, bindings AssetResolver, resou
 	renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
 	player := session.PlayerView{
 		Health: 70, Feces: 3, Limbs: [4]bool{true, false, true, true}, RegrownLimbs: [4]bool{true},
-		SelectedSocket: "LIM-RA", SelectedPayload: "feces",
+		SelectedSocket: "LIM-RA", SelectedPayload: "feces", Facing: -1,
 	}
 	view := frameView(t, session.FrameViewData{State: session.StateActive, Player: player})
+	var shoulder rl.Vector2
+	var rigOrder []uint32
+	core, arm, leg := resources.pictures["char-sol-core"].ID, resources.pictures["char-sol-arm-tarnished"].ID, resources.pictures["char-sol-leg-tarnished"].ID
+	draw := renderer.graphics.texture
+	renderer.graphics.texture = func(texture rl.Texture2D, src, dest rl.Rectangle, origin rl.Vector2, angle float32, tint rl.Color) {
+		switch texture.ID {
+		case core, arm, leg:
+			rigOrder = append(rigOrder, texture.ID)
+			if src.Width >= 0 {
+				t.Error("HUD picture ignored Sol's facing")
+			}
+		}
+		if texture.ID == arm {
+			shoulder = rl.Vector2{X: dest.X, Y: dest.Y}
+			if tint.G != 243 {
+				t.Error("HUD arm lost its regrown tint")
+			}
+		}
+		draw(texture, src, dest, origin, angle, tint)
+	}
 
 	err := renderer.drawInterface(t.Context(), view, Camera{}.Viewport(1280, 720))
 	if err != nil {
@@ -47,10 +67,23 @@ func checkHUDPictures(t *testing.T, ui *Interface, bindings AssetResolver, resou
 		if len(pictures) != want {
 			t.Errorf("%s: got %d draws, want %d", id, len(pictures), want)
 		}
+		right := float32(220)
+		if id != "item-tally-projectile" {
+			right = 84 // The figure must stop before the first tally pip.
+		}
 		for _, rect := range pictures {
-			if rect.X < 28 || rect.X+rect.Width > 220 || rect.Y < 84 || rect.Y+rect.Height > 154 {
+			if (rect.X < 28 && !nearPicturePixel(rect.X, 28)) || (rect.X+rect.Width > right && !nearPicturePixel(rect.X+rect.Width, right)) || rect.Y < 84 || rect.Y+rect.Height > 154 {
 				t.Errorf("%s escaped the HUD picture band: %+v", id, rect)
 			}
+		}
+	}
+	if !slices.Equal(rigOrder, []uint32{leg, arm, core, leg}) {
+		t.Errorf("HUD did not leave the near arm collar exposed: %v", rigOrder)
+	}
+	if torsos := draws[core]; len(torsos) == 1 {
+		torso := torsos[0]
+		if !nearPicturePixel(shoulder.X, torso.X+.88*torso.Width) || !nearPicturePixel(shoulder.Y, torso.Y+.40*torso.Height) {
+			t.Errorf("HUD arm misses the far shoulder at the live facing: shoulder %v, torso %+v", shoulder, torso)
 		}
 	}
 	if surface.colorAt(35, 68) != lamp || surface.colorAt(194, 68) != ink {

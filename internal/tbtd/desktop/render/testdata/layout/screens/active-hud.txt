@@ -5,18 +5,17 @@ p3 terrain-dropthrough 2016×155
 p4 item-crate-sealed 861×607
 p5 char-quay-worker 490×1354
 p6 char-sol-leg-tarnished 401×1312
-p7 char-sol-core 540×1335
-p8 char-sol-arm-tarnished 299×1348
+p7 char-sol-arm-tarnished 299×1348
+p8 char-sol-core 540×1335
 p9 item-tally-projectile 680×754
 
 100% · focus 0
 clip 1 0,0 1280×720
   p1 0,0 1280×720 src=0,0.813 1670×939.375
-  p2 155,540 235.764×45
-  p2 390.764,540 235.764×45
-  p2 626.527,540 235.764×45
-  p2 862.291,540 235.764×45
-  p2 1098.055,540 235.764×45
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -788.055,540 943.055×180
+  p2 155,540 943.055×180
+  p2 1098.055,540 181.945×180 src=0,0 350.75×347
   p3 740,297 234.116×18
   p3 974.116,297 234.116×18
   p3 1208.232,297 26.768×18 src=0,0 230.5×155
@@ -25,9 +24,9 @@ clip 1 0,0 1280×720
   soft-oval 303.5,535.5 63×9 #13101644
   p4 447.5,476.551 90×63.449
   p5 555.539,391 53.922×149
-  p6 326.381,482 17.727×58 pivot=8.864,0 rot=18 bounds=300.028,479.261 34.782×60.639 #d8d3c8ff
-  p7 316.393,396.25 37.213×92
-  p8 320.224,432 11.978×54 pivot=5.989,0 rot=-42 bounds=315.773,427.993 45.034×48.144 #fff3c6ff
+  p6 350.258,479.369 21.895×71.636 pivot=8.758,8.596 rot=18 bounds=322.448,468.487 42.96×74.896 #d8d3c8ff
+  p7 320.859,435.209 11.978×54 pivot=5.39,5.94 rot=-42 bounds=312.879,426.386 45.034×48.145 #fff3c6ff
+  p8 316.393,398.409 37.213×92
   rectangle 0,0 1280×720 #163e453a
   soft-oval 254,123.75 567×567 #f9b55835
   line 4.301,0→4.301,0 #b9d5dc35 stroke=1
@@ -122,17 +121,17 @@ outline 166,62 20×12 #9d8f66ff stroke=1
 outline 189,62 20×12 #9d8f66ff stroke=1
 outline 212,62 20×12 #9d8f66ff stroke=1
 outline 235,62 20×12 #9d8f66ff stroke=1
-p7 41.708,90 16.584×41 #efebd7ff
-p8 43.838,105 5.323×24 #fff3c6ff
-p6 40.527,128 7.947×26 #d8d3c8ff
+p6 56.781,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.889,122.162 9.731×31.838 #d8d3c8ff
+p7 43.715,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.32,103.716 5.323×24 #fff3c6ff
+p8 41.73,90 16.539×40.889
 line 38,103→42,103 #efebd7ff stroke=1
 ring 33,101 14×14 #cdb170ff
 line 27,106→30,108 #cdb170ff stroke=1
 line 30,108→27,110 #cdb170ff stroke=1
-line 56,105→64,105 #efebd7ff stroke=1
-line 56,115→64,115 #efebd7ff stroke=1
-line 57,107→63,113 #efebd7ff stroke=1
-line 57,113→63,107 #efebd7ff stroke=1
+line 56,103→64,103 #efebd7ff stroke=1
+line 56,113→64,113 #efebd7ff stroke=1
+line 57,105→63,111 #efebd7ff stroke=1
+line 57,111→63,105 #efebd7ff stroke=1
 line 56,126→64,126 #efebd7ff stroke=1
 line 56,136→64,136 #efebd7ff stroke=1
 line 57,128→63,134 #efebd7ff stroke=1
@@ -229,17 +228,17 @@ outline 166,69.5 20×12 #9d8f66ff stroke=1
 outline 189,69.5 20×12 #9d8f66ff stroke=1
 outline 212,69.5 20×12 #9d8f66ff stroke=1
 outline 235,69.5 20×12 #9d8f66ff stroke=1
-p7 41.708,105 16.584×41 #efebd7ff
-p8 43.838,120 5.323×24 #fff3c6ff
-p6 40.527,143 7.947×26 #d8d3c8ff
+p6 56.781,140.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.889,137.162 9.731×31.838 #d8d3c8ff
+p7 43.715,121.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.32,118.716 5.323×24 #fff3c6ff
+p8 41.73,105 16.539×40.889
 line 38,118→42,118 #efebd7ff stroke=1
 ring 33,116 14×14 #cdb170ff
 line 27,121→30,123 #cdb170ff stroke=1
 line 30,123→27,125 #cdb170ff stroke=1
-line 56,120→64,120 #efebd7ff stroke=1
-line 56,130→64,130 #efebd7ff stroke=1
-line 57,122→63,128 #efebd7ff stroke=1
-line 57,128→63,122 #efebd7ff stroke=1
+line 56,118→64,118 #efebd7ff stroke=1
+line 56,128→64,128 #efebd7ff stroke=1
+line 57,120→63,126 #efebd7ff stroke=1
+line 57,126→63,120 #efebd7ff stroke=1
 line 56,141→64,141 #efebd7ff stroke=1
 line 56,151→64,151 #efebd7ff stroke=1
 line 57,143→63,149 #efebd7ff stroke=1
@@ -338,17 +337,17 @@ outline 166,77 20×12 #9d8f66ff stroke=1
 outline 189,77 20×12 #9d8f66ff stroke=1
 outline 212,77 20×12 #9d8f66ff stroke=1
 outline 235,77 20×12 #9d8f66ff stroke=1
-p7 41.708,120 16.584×41 #efebd7ff
-p8 43.838,135 5.323×24 #fff3c6ff
-p6 40.527,158 7.947×26 #d8d3c8ff
+p6 56.781,155.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.889,152.162 9.731×31.838 #d8d3c8ff
+p7 43.715,136.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.32,133.716 5.323×24 #fff3c6ff
+p8 41.73,120 16.539×40.889
 line 38,133→42,133 #efebd7ff stroke=1
 ring 33,131 14×14 #cdb170ff
 line 27,136→30,138 #cdb170ff stroke=1
 line 30,138→27,140 #cdb170ff stroke=1
-line 56,135→64,135 #efebd7ff stroke=1
-line 56,145→64,145 #efebd7ff stroke=1
-line 57,137→63,143 #efebd7ff stroke=1
-line 57,143→63,137 #efebd7ff stroke=1
+line 56,133→64,133 #efebd7ff stroke=1
+line 56,143→64,143 #efebd7ff stroke=1
+line 57,135→63,141 #efebd7ff stroke=1
+line 57,141→63,135 #efebd7ff stroke=1
 line 56,156→64,156 #efebd7ff stroke=1
 line 56,166→64,166 #efebd7ff stroke=1
 line 57,158→63,164 #efebd7ff stroke=1

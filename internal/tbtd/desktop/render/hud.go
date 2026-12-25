@@ -22,6 +22,8 @@ const (
 	hudTop          = 24
 	hudLeft         = 28
 	hudPictureBand  = 76
+	hudRigInset     = 4
+	hudTallyOffset  = 56
 )
 
 // hudText contains only live combat values and acknowledged progression.
@@ -169,7 +171,7 @@ func (renderer *Renderer) drawHUDPictures(ctx context.Context, view input.Viewpo
 	}
 
 	bodyY := barY + step + 6
-	if err = renderer.drawInterfaceSol(ctx, view, hudLeft+4, bodyY, 1, player, true); err != nil {
+	if err = renderer.drawInterfaceSol(ctx, view, hudLeft+hudRigInset, bodyY, 1, player, true); err != nil {
 		return rl.Rectangle{}, err
 	}
 	var tally rl.Texture2D
@@ -180,7 +182,7 @@ func (renderer *Renderer) drawHUDPictures(ctx context.Context, view input.Viewpo
 		}
 	}
 	for i := range tallyPips {
-		pip := interfaceRect(view, rl.Rectangle{X: hudLeft + 56 + float32(i)*26, Y: bodyY + 24, Width: 18, Height: 18})
+		pip := interfaceRect(view, rl.Rectangle{X: hudLeft + hudTallyOffset + float32(i)*26, Y: bodyY + 24, Width: 18, Height: 18})
 		if i < player.Feces && tally.ID != 0 {
 			drawPicture(graphics, view, tally, pip, pictureCentered, false, 0, rl.White)
 		} else if i < player.Feces {
@@ -190,7 +192,7 @@ func (renderer *Renderer) drawHUDPictures(ctx context.Context, view input.Viewpo
 		}
 	}
 	if player.SelectedPayload == "feces" {
-		graphics.rectangle(interfaceRect(view, rl.Rectangle{X: hudLeft + 56, Y: bodyY + 47, Width: 122, Height: 2}), lamp)
+		graphics.rectangle(interfaceRect(view, rl.Rectangle{X: hudLeft + hudTallyOffset, Y: bodyY + 47, Width: 122, Height: 2}), lamp)
 	}
 	return panel, nil
 }
@@ -219,53 +221,65 @@ func (renderer *Renderer) drawInterfaceSol(ctx context.Context, view input.Viewp
 		}
 	}
 
+	const bodyWidth = 36
+	rig := actorPictureRig(actorSol)
+	textures := map[string]rl.Texture2D{string(uiSolCore): core, string(uiSolArm): arm, string(uiSolLeg): leg}
+	actor := directedItem{actor: actorSol, facing: player.Facing, mask: player.Limbs, bounds: session.WorldRect{Width: bodyWidth}}
+	parts, _ := rig.appendBody(nil, actor, rigPose{}, resolvedArt{id: string(uiSolCore)}, func(i int, _ rigPicture) (resolvedArt, rl.Color) {
+		key := uiSolArm
+		if i >= 2 {
+			key = uiSolLeg
+		}
+		color := brass
+		if textures[string(key)].ID != 0 {
+			color = solLimbTint(false)
+		}
+		if player.RegrownLimbs[i] {
+			color = solLimbTint(true)
+		}
+		return resolvedArt{id: string(key)}, color
+	})
+	fitPictureRigs(ctx, parts, textures)
+
 	graphics := renderer.graphics
 	place := func(rect rl.Rectangle) rl.Rectangle {
 		return interfaceRect(view, rl.Rectangle{X: x + rect.X*factor, Y: y + rect.Y*factor, Width: rect.Width * factor, Height: rect.Height * factor})
 	}
-	part := func(texture rl.Texture2D, rect rl.Rectangle, color rl.Color, fit pictureFit) {
+	const center = bodyWidth / 2
+	rigScale := 1.0
+	if sockets {
+		// Fit the assembled silhouette, not individual cut-outs, so wider
+		// exports cannot spill past the HUD margin or into tally pips.
+		const leftRoom = center + hudRigInset
+		const rightRoom = hudTallyOffset - hudRigInset - center
+		overflow := 1.0
+		for _, part := range parts {
+			bounds := part.bounds
+			overflow = max(overflow, (center-bounds.X)/leftRoom, (bounds.X+bounds.Width-center)/rightRoom)
+		}
+		rigScale = 1 / overflow
+	}
+	for _, part := range parts {
+		bounds := part.bounds
+		dest := place(rl.Rectangle{
+			X:      float32(center + (bounds.X-center)*rigScale),
+			Y:      playerHeight - float32((bounds.Y+bounds.Height)*rigScale),
+			Width:  float32(bounds.Width * rigScale),
+			Height: float32(bounds.Height * rigScale),
+		})
+		texture := textures[part.art.id]
 		if texture.ID == 0 {
-			graphics.rectangle(place(rect), color)
-			return
+			graphics.rectangle(dest, part.tint)
+			continue
 		}
-		drawPicture(graphics, view, texture, place(rect), fit, false, 0, color)
-	}
-	limbs := [...]struct {
-		id      string
-		texture rl.Texture2D
-		bounds  rl.Rectangle
-	}{
-		{id: "LIM-LA", texture: arm, bounds: rl.Rectangle{X: 9, Y: 15, Width: 11, Height: 24}},
-		{id: "LIM-RA", texture: arm, bounds: rl.Rectangle{X: 19, Y: 17, Width: 11, Height: 24}},
-		{id: "LIM-LL", texture: leg, bounds: rl.Rectangle{X: 7, Y: 38, Width: 11, Height: 26}},
-		{id: "LIM-RL", texture: leg, bounds: rl.Rectangle{X: 18, Y: 38, Width: 11, Height: 26}},
-	}
-	for _, i := range [...]int{3, 1, 0, 2} {
-		if i == 0 {
-			part(core, rl.Rectangle{X: 3, Width: 30, Height: 41}, paper, pictureContain)
-		}
-		limb := limbs[i]
-		if player.Limbs[i] {
-			color := brass
-			if limb.texture.ID != 0 {
-				color = rl.Color{R: 216, G: 211, B: 200, A: 255}
-			}
-			if player.RegrownLimbs[i] {
-				color = rl.Color{R: 255, G: 243, B: 198, A: 255}
-			}
-			fit := pictureSocket
-			if i >= 2 {
-				fit = pictureContain
-			}
-			part(limb.texture, limb.bounds, color, fit)
-		}
+		drawPlacedPicture(graphics, view, texture, dest, part)
 	}
 	if sockets {
-		for i, limb := range limbs {
-			// Spread the schematic marks enough to distinguish neighbouring sockets.
-			markX := float32(8 + 20*(i%2))
-			point := place(rl.Rectangle{X: markX, Y: limb.bounds.Y + 3})
-			renderer.drawHUDSocket(view, rl.Vector2{X: point.X, Y: point.Y}, player.Limbs[i], player.RegrownLimbs[i], player.SelectedSocket == limb.id)
+		// Spread the schematic marks so neighbours stay legible even when
+		// the painted sockets overlap in depth.
+		for i, id := range [...]string{"LIM-LA", "LIM-RA", "LIM-LL", "LIM-RL"} {
+			point := place(rl.Rectangle{X: float32(8 + 20*(i%2)), Y: float32(18 + 23*(i/2))})
+			renderer.drawHUDSocket(view, rl.Vector2{X: point.X, Y: point.Y}, player.Limbs[i], player.RegrownLimbs[i], player.SelectedSocket == id)
 		}
 	}
 	return nil

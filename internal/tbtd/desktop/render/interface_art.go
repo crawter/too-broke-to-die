@@ -169,14 +169,14 @@ func (renderer *Renderer) drawTitleScene(ctx context.Context, view input.Viewpor
 		return nil
 	}
 
-	const deckY = LogicalHeight - 63
+	const deckY = 3 * LogicalHeight / 4
 	for _, prop := range []struct {
 		key    content.PresentationID
 		rect   rl.Rectangle
 		fit    pictureFit
 		backup rl.Color
 	}{
-		{key: uiTitleDeck, rect: rl.Rectangle{Y: deckY, Width: LogicalWidth, Height: 63}, fit: pictureTilesAcross, backup: ink},
+		{key: uiTitleDeck, rect: rl.Rectangle{Y: deckY, Width: LogicalWidth, Height: LogicalHeight - deckY}, fit: pictureFloor, backup: ink},
 		{key: uiTitleCrate, rect: rl.Rectangle{X: 884, Y: deckY - 90, Width: 90, Height: 90}, fit: pictureContain, backup: slate},
 		{key: uiTitleConsole, rect: rl.Rectangle{X: 1032, Y: deckY - 90, Width: 57, Height: 90}, fit: pictureContain, backup: deepTeal},
 	} {
@@ -191,7 +191,7 @@ func (renderer *Renderer) drawTitleScene(ctx context.Context, view input.Viewpor
 			drawPicture(graphics, view, texture, bounds, prop.fit, false, 0, rl.White)
 		}
 	}
-	light := interfaceRect(view, rl.Rectangle{X: 884, Y: 602, Width: LogicalHeight - 602})
+	light := interfaceRect(view, rl.Rectangle{X: 884, Y: deckY - 55, Width: 118})
 	for i := range 6 {
 		graphics.circle(rl.Vector2{X: light.X, Y: light.Y}, light.Width-float32(i)*light.Width/9, rl.Color{R: 219, G: 164, B: 82, A: 10})
 	}
