@@ -924,13 +924,18 @@ func TestNativeCompositionRejectsMissingFinalFonts(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	config := testConfig(t)
+	fixture := canvasContent(t)
+	removeFixtureFonts(fixture)
+	config.ContentDir = contentDirectory(t, fixture)
 	window := &recordingWindow{}
 	files := filesystemBoundary{
 		open: os.OpenRoot, create: platform.CreateRoot,
 		close: func(root *os.Root) error { return root.Close() },
 	}
+
 	program, err := newWithNative(t.Context(), config, files, window)
-	if err == nil || program != nil || PresentError(err).Code != session.ContentInvalid {
+
+	if !errors.Is(err, content.ErrFinalMediaMissing) || program != nil || PresentError(err).Code != session.ContentInvalid {
 		t.Fatalf("missing final fonts must reject startup: %v", err)
 	}
 	if !slices.Equal(window.events, []string{"open", "close"}) {

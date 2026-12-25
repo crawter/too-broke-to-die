@@ -156,6 +156,12 @@ func releaseCanvasContent(t *testing.T) fstest.MapFS {
 	return files
 }
 
+func removeFixtureFonts(files fstest.MapFS) {
+	for _, name := range []string{"NotoSans-Regular.ttf", "NotoSans-Bold.ttf", "OFL.txt", "provenance.json"} {
+		delete(files, "content/fonts/"+name)
+	}
+}
+
 func addStartupCue(t *testing.T, files fstest.MapFS) {
 	t.Helper()
 	index := slices.IndexFunc(audiogen.Recipes(), func(recipe audiogen.Recipe) bool { return recipe.ID == "sfx-service-accept" })

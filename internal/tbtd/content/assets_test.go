@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
 	"reflect"
@@ -227,11 +228,21 @@ func TestCampaignVisualInventory(t *testing.T) {
 			continue
 		}
 		id := strings.TrimSpace(columns[1])
+		picture := scheduledVisual{path: strings.TrimSpace(columns[2]), size: strings.TrimSpace(columns[3])}
 		switch strings.TrimSpace(columns[6]) {
 		case "runtime":
-			expected[id] = scheduledVisual{status: AssetAccepted, path: strings.TrimSpace(columns[2]), size: strings.TrimSpace(columns[3])}
+			picture.status = AssetAccepted
 		case "reference-only":
-			expected[id] = scheduledVisual{status: AssetReferenceOnly}
+			picture.status = AssetReferenceOnly
+		default:
+			continue
+		}
+		expected[id] = picture
+		info, err := fs.Stat(inputs, picture.path)
+		if err != nil {
+			t.Errorf("%s: scheduled picture %s: %v", id, picture.path, err)
+		} else if !info.Mode().IsRegular() || info.Size() == 0 {
+			t.Errorf("%s: scheduled picture %s is not a nonempty regular file", id, picture.path)
 		}
 	}
 

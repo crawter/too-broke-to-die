@@ -12,11 +12,12 @@ import (
 )
 
 type layoutSnapshot struct {
-	canvas   rl.Rectangle
-	frames   strings.Builder
-	pictures []layoutPicture
-	aliases  map[layoutPicture]int
-	clips    map[string]int
+	canvas          rl.Rectangle
+	frames          strings.Builder
+	pictures        []layoutPicture
+	visiblePictures map[string]bool
+	aliases         map[layoutPicture]int
+	clips           map[string]int
 }
 
 func (snapshot *layoutSnapshot) addFrame(title string, capture *layoutCapture) {
@@ -24,6 +25,7 @@ func (snapshot *layoutSnapshot) addFrame(title string, capture *layoutCapture) {
 		snapshot.canvas = capture.canvas
 		snapshot.aliases = make(map[layoutPicture]int)
 		snapshot.clips = make(map[string]int)
+		snapshot.visiblePictures = make(map[string]bool)
 	}
 	fmt.Fprintf(&snapshot.frames, "\n%s\n", title)
 	start := 0
@@ -53,6 +55,9 @@ func (snapshot *layoutSnapshot) writeOps(dst *strings.Builder, ops []layoutOp, i
 			fmt.Fprintf(dst, "%s%s\n", indent, op.line)
 			continue
 		}
+		if op.visible {
+			snapshot.visiblePictures[op.picture.name] = true
+		}
 		id, ok := snapshot.aliases[op.picture]
 		if !ok {
 			snapshot.pictures = append(snapshot.pictures, op.picture)
@@ -71,6 +76,49 @@ func (snapshot *layoutSnapshot) String() string {
 	}
 	text.WriteString(snapshot.frames.String())
 	return text.String()
+}
+
+func TestLayoutSnapshotCountsOnlyVisiblePictures(t *testing.T) {
+	canvas := rl.Rectangle{Width: 100, Height: 100}
+	texture := rl.Texture2D{ID: 7, Width: 10, Height: 10}
+	source := rl.Rectangle{Width: 10, Height: 10}
+	for _, tc := range []struct {
+		name        string
+		x, y        float32
+		clipHeight  int32
+		origin      rl.Vector2
+		angle       float32
+		tint        rl.Color
+		wantVisible bool
+	}{
+		{name: "outside viewport", x: 105, y: 20, clipHeight: 100, tint: rl.White},
+		{name: "outside scissor", x: 25, y: 20, clipHeight: 19, tint: rl.White},
+		{name: "touching viewport edge", x: 100, y: 20, clipHeight: 100, tint: rl.White},
+		{name: "partially visible", x: 95, y: 20, clipHeight: 25, tint: rl.White, wantVisible: true},
+		{name: "only rotated bounds overlap", x: 103, clipHeight: 2, angle: 45, tint: rl.White},
+		{name: "rotates into view about pivot", x: 105, y: 20, clipHeight: 100, origin: rl.Vector2{X: 5, Y: 2}, angle: 90, tint: rl.White, wantVisible: true},
+		{name: "fully transparent tint", x: 25, y: 20, clipHeight: 100, tint: rl.Color{R: 255, G: 255, B: 255}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const name = "painted-tile"
+			capture := &layoutCapture{t: t, names: map[uint32]string{7: name}, canvas: canvas}
+			api := capture.api()
+			dest := rl.Rectangle{X: tc.x, Y: tc.y, Width: 10, Height: 10}
+			var snapshot layoutSnapshot
+
+			api.beginScissor(0, 0, 100, tc.clipHeight)
+			api.texture(texture, source, dest, tc.origin, tc.angle, tc.tint)
+			api.endScissor()
+			snapshot.addFrame("scene", capture)
+
+			if got := snapshot.visiblePictures[name]; got != tc.wantVisible {
+				t.Errorf("picture visibility = %v, want %v", got, tc.wantVisible)
+			}
+			if !strings.Contains(snapshot.String(), "  p1 ") {
+				t.Error("visibility filtering removed the draw from the layout snapshot")
+			}
+		})
+	}
 }
 
 func TestLayoutSnapshotCompactDrawing(t *testing.T) {

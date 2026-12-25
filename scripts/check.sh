@@ -25,8 +25,9 @@ if [ "$#" -eq 0 ]; then
     set -f
     set -- $packages
 else
-    # Bound the focused gate while leaving time for the startup smoke test.
-    test_timeout=20m
+    # Leave room for native test teardown under race instrumentation, while
+    # reserving time in the focused gate for manifest verification and smoke.
+    test_timeout=22m
 fi
 for package in "$@"; do
     shift

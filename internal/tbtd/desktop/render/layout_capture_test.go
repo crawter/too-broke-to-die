@@ -30,6 +30,7 @@ type layoutCapture struct {
 type layoutOp struct {
 	line    string
 	picture layoutPicture
+	visible bool
 }
 
 type layoutPicture struct {
@@ -160,10 +161,42 @@ func (capture *layoutCapture) picture(texture rl.Texture2D, source, dest rl.Rect
 	if color != rl.White {
 		fmt.Fprintf(&detail, " %s", layoutColor(color))
 	}
+	area := layoutIntersection(capture.canvas, capture.visibleArea())
 	capture.trace = append(capture.trace, layoutOp{
 		line:    detail.String(),
 		picture: layoutPicture{name: name, width: texture.Width, height: texture.Height},
+		visible: color.A != 0 && layoutPictureIntersects(dest, origin, angle, bounds, area),
 	})
+}
+
+func layoutPictureIntersects(dest rl.Rectangle, origin rl.Vector2, angle float32, bounds, area rl.Rectangle) bool {
+	overlap := layoutIntersection(bounds, area)
+	if overlap.Width <= layoutEpsilon || overlap.Height <= layoutEpsilon {
+		return false
+	}
+	if angle == 0 {
+		return true
+	}
+
+	// Bounds test the screen axes. Also compare projections on the two
+	// picture axes so an empty corner of the rotated bounds cannot count.
+	sin, cos := math.Sincos(float64(angle) * math.Pi / 180)
+	dx := float64(area.X) + float64(area.Width)/2 - float64(dest.X)
+	dy := float64(area.Y) + float64(area.Height)/2 - float64(dest.Y)
+	halfWidth, halfHeight := float64(area.Width)/2, float64(area.Height)/2
+	for _, axis := range [2]struct {
+		x, y, pivot, extent float64
+	}{
+		{x: cos, y: sin, pivot: float64(origin.X), extent: float64(dest.Width)},
+		{x: -sin, y: cos, pivot: float64(origin.Y), extent: float64(dest.Height)},
+	} {
+		center := dx*axis.x + dy*axis.y + axis.pivot
+		radius := halfWidth*math.Abs(axis.x) + halfHeight*math.Abs(axis.y)
+		if min(axis.extent, center+radius)-max(0, center-radius) <= layoutEpsilon {
+			return false
+		}
+	}
+	return true
 }
 
 func (capture *layoutCapture) oval(kind string, at, radii rl.Vector2, color rl.Color) {

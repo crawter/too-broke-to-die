@@ -12,7 +12,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"image/png"
 	"io"
 	"io/fs"
 	"math"
@@ -888,33 +887,6 @@ func validateMediaHeader(ctx context.Context, filesystem fs.FS, path, kind strin
 	if err != nil {
 		return Error.Wrap(err)
 	}
-	if kind == "visual" && !source {
-		const (
-			pngColorTypeOffset = 25
-			pngRGBAColorType   = 6
-		)
-		var header [pngColorTypeOffset + 1]byte
-		if _, err = io.ReadFull(file, header[:]); err != nil {
-			return ErrInvalid.Wrap(fmt.Errorf("%s: invalid PNG header: %w", path, err))
-		}
-		if header[pngColorTypeOffset] != pngRGBAColorType {
-			return ErrInvalid.New("%s: expected RGBA PNG", path)
-		}
-		config, decodeErr := png.DecodeConfig(io.LimitReader(io.MultiReader(bytes.NewReader(header[:]), file), 1<<20))
-		if decodeErr != nil || config.Width <= 0 || config.Height <= 0 || config.Width > maxImageDimension || config.Height > maxImageDimension {
-			return ErrInvalid.New("%s: invalid PNG or atlas dimensions", path)
-		}
-		imageFile, openErr := filesystem.Open(path)
-		if openErr != nil {
-			return Error.Wrap(openErr)
-		}
-		_, decodeErr = png.Decode(imageFile)
-		closeErr := imageFile.Close()
-		if decodeErr != nil || closeErr != nil {
-			return ErrInvalid.Wrap(fmt.Errorf("%s: incomplete PNG: %w", path, errors.Join(decodeErr, closeErr)))
-		}
-		return nil
-	}
 	if kind == "font" && !source {
 		if info.Size() > 32<<20 {
 			return ErrInvalid.New("%s: font exceeds size limit", path)
@@ -1038,7 +1010,7 @@ func VerifyManifest(ctx context.Context, filesystem fs.FS, committedBytes []byte
 	if mode == VerifyDevelopmentProxy {
 		return nil
 	}
-	return validateManifest(ctx, filesystem, manifest, true, nil)
+	return validateManifest(ctx, filesystem, manifest, true, manifest)
 }
 
 // ValidateManifest checks references, metadata and, in release mode, final
@@ -1285,7 +1257,7 @@ func validateDelivery(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			}
 		}
 		if record.File != nil && !absentAudio[record.ID] {
-			if err = validateMediaHeader(ctx, filesystem, record.ExportPath, record.Kind, false); err != nil {
+			if err = validateExport(ctx, filesystem, record.Kind, record.File, canonical); err != nil {
 				return fmt.Errorf("%s export: %w", record.ID, err)
 			}
 		}
@@ -1294,7 +1266,7 @@ func validateDelivery(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 				continue // Notice and provenance are verified by the pinned bundle verifier.
 			}
 			if record.AdditionalFiles[i] != nil {
-				if err = validateMediaHeader(ctx, filesystem, path, record.Kind, false); err != nil {
+				if err = validateExport(ctx, filesystem, record.Kind, record.AdditionalFiles[i], canonical); err != nil {
 					return fmt.Errorf("%s export: %w", record.ID, err)
 				}
 			}

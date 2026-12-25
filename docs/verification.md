@@ -33,7 +33,8 @@ when `content/fonts/FETCH` is present and font provenance is absent, then genera
 the manifest. It retains the font files, licence notice, provenance and manifest in
 the checkout. The fast check needs the source-check prerequisites above, Bash and
 Git for package selection, network access for a fresh font fetch, and Xvfb and
-software OpenGL for `sh scripts/start.sh` in development-proxy mode.
+software OpenGL for `sh scripts/start.sh`. The smoke test uses the game's
+default asset mode and waits for its first successful frame before timing play.
 
 The measured full-suite fast run was killed at the **30m0s** gate limit before the
 source suite returned a verdict or the smoke check started. The fast check therefore

@@ -4,7 +4,11 @@
 package content
 
 import (
+	"bufio"
 	"context"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"image/png"
@@ -86,6 +90,74 @@ func registerScheduledPicture(ctx context.Context, filesystem fs.FS, record *Man
 
 	record.ExportPath, record.File, record.Measurements = file.Path, file, measurements
 	record.VisualHandoff = &VisualHandoff{LogicalWidth: sidecar.LogicalWidth, LogicalHeight: sidecar.LogicalHeight, Pivot: "renderer-defined"}
+	return nil
+}
+
+func validateExport(ctx context.Context, filesystem fs.FS, kind string, file *FileMetadata, canonical *Manifest) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if kind != "visual" {
+		return validateMediaHeader(ctx, filesystem, file.Path, kind, false)
+	}
+	// A freshly generated canonical record has already decoded these pixels.
+	// The caller has checked both record equality and the current fingerprint.
+	if canonical != nil {
+		return nil
+	}
+	return verifyPNGExport(ctx, filesystem, file)
+}
+
+// verifyPNGExport ties the full decode to the very bytes fingerprinted in the
+// manifest. A later pass can reuse the decode by matching that fingerprint.
+func verifyPNGExport(ctx context.Context, filesystem fs.FS, expected *FileMetadata) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	file, err := filesystem.Open(expected.Path)
+	if err != nil {
+		return Error.Wrap(err)
+	}
+	defer func() { err = errors.Join(err, file.Close()) }()
+
+	remaining := &io.LimitedReader{R: file, N: expected.Size}
+	digest := sha256.New()
+	stream := bufio.NewReader(io.TeeReader(remaining, digest))
+	const (
+		pngChunkTypeOffset = 12
+		pngWidthOffset     = 16
+		pngHeightOffset    = 20
+		pngColorTypeOffset = 25
+		pngRGBAColorType   = 6
+	)
+	header, err := stream.Peek(pngColorTypeOffset + 1)
+	if err != nil {
+		return ErrInvalid.Wrap(fmt.Errorf("%s: invalid PNG header: %w", expected.Path, err))
+	}
+	if string(header[pngChunkTypeOffset:pngWidthOffset]) != "IHDR" {
+		return ErrInvalid.New("%s: PNG does not start with IHDR", expected.Path)
+	}
+	if header[pngColorTypeOffset] != pngRGBAColorType {
+		return ErrInvalid.New("%s: expected RGBA PNG", expected.Path)
+	}
+	width := binary.BigEndian.Uint32(header[pngWidthOffset:pngHeightOffset])
+	height := binary.BigEndian.Uint32(header[pngHeightOffset:])
+	if width == 0 || height == 0 || width > maxImageDimension || height > maxImageDimension {
+		return ErrInvalid.New("%s: invalid PNG or atlas dimensions", expected.Path)
+	}
+	if _, err = png.Decode(stream); err != nil {
+		return ErrInvalid.Wrap(fmt.Errorf("%s: incomplete PNG: %w", expected.Path, err))
+	}
+	// PNG decoding stops at IEND, but the manifest digest includes every byte.
+	if _, err = io.Copy(io.Discard, stream); err != nil {
+		return Error.Wrap(err)
+	}
+	var extra [1]byte
+	if _, err = io.ReadFull(file, extra[:]); err != nil && !errors.Is(err, io.EOF) {
+		return Error.Wrap(err)
+	}
+	if err == nil || remaining.N != 0 || hex.EncodeToString(digest.Sum(nil)) != expected.SHA256 {
+		return ErrInvalid.New("%s: PNG changed during validation", expected.Path)
+	}
+
 	return nil
 }
 

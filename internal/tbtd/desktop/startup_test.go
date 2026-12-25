@@ -261,11 +261,8 @@ func TestDefaultStartupRejectsInvalidDelivery(t *testing.T) {
 			})
 			putInstalledJSON(t, files, path, register)
 		}},
-		{name: "proxy font", wantMissing: true, change: func(t *testing.T, files fstest.MapFS) {
-			t.Helper()
-			for _, name := range []string{"NotoSans-Regular.ttf", "NotoSans-Bold.ttf", "OFL.txt", "provenance.json"} {
-				delete(files, "content/fonts/"+name)
-			}
+		{name: "proxy font", wantMissing: true, change: func(_ *testing.T, files fstest.MapFS) {
+			removeFixtureFonts(files)
 		}},
 		{name: "invalid present audio", corrupt: true},
 	} {

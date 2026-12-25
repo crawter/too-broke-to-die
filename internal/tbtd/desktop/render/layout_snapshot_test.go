@@ -126,8 +126,8 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 		if t.Failed() {
 			return
 		}
-		for _, picture := range snapshot.pictures {
-			recorded[picture.name] = true
+		for name := range snapshot.visiblePictures {
+			recorded[name] = true
 		}
 		path := filepath.Join("testdata", "layout", category, name+".txt")
 		if err := compareLayoutSnapshot(root, path, []byte(snapshot.String()), createMissing); err != nil {
@@ -195,7 +195,7 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 				t.Errorf("%s/%s: expected delivered %s, got %q (proxy=%v)", lookup.group, lookup.key, art.id, id, proxy)
 			}
 			if !recorded[art.id] {
-				t.Errorf("scheduled %s absent from all recorded frames", art.id)
+				t.Errorf("scheduled %s not visible in any recorded frame", art.id)
 			}
 		}
 	}
