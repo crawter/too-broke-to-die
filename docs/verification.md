@@ -156,7 +156,8 @@ workflow also runs the direct renderer deletion check, `scripts/full.sh` on
 unmodified inputs, and `scripts/start.sh` on unmodified inputs, each as its
 own step. It reports unexpected writes before disposing of a check's worktree.
 The evidence is the step result and log for that exact PR head, not a result on
-an earlier revision. Qualification tests cover the step configuration, failure
+an earlier revision. Until a result is recorded for that head, the check is
+pending, not passed. Qualification tests cover the step configuration, failure
 propagation and clean inputs for later steps with controlled commands in test-owned
 Git checkouts. They do not recursively run the suites or provide candidate
 execution evidence. The separate readiness workflow also records full and

@@ -2,6 +2,18 @@
 # Run in a clean candidate checkout. Logs belong to the CI job, not the tree.
 set -eu
 
+usage() {
+    printf '%s\n' 'Usage: sh scripts/regeneration-evidence.sh MODE' \
+        '  fonts [BASE]       Acquire and verify the pinned Noto Sans bundle.' \
+        '  replace-snapshot  Require full.sh to replace a deleted layout.' \
+        '  reject-snapshot   Require full.sh to reject an altered layout without overwriting it.' \
+        '  direct-snapshot   Require renderer tests to replace a deleted layout.'
+}
+
+case ${1-} in
+    -h|--help) usage; exit 0 ;;
+esac
+
 cd "$(dirname "$0")/.."
 
 fail() {
@@ -136,5 +148,5 @@ case ${1-} in
         go test -race -count=1 -timeout 22m ./internal/tbtd/desktop/render
         compare_committed "$1" || fail "Direct renderer tests did not restore committed snapshot bytes: $1"
         ;;
-    *) fail 'Usage: sh scripts/regeneration-evidence.sh fonts [BASE] | replace-snapshot | reject-snapshot | direct-snapshot' ;;
+    *) usage >&2; exit 1 ;;
 esac

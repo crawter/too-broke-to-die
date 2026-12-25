@@ -401,6 +401,56 @@ func TestLinuxEvidenceChecksRemainIndependent(t *testing.T) {
 	}
 }
 
+func TestCandidateCheckHelpHasNoSideEffects(t *testing.T) {
+	checkEvidenceHelp(t, "candidate-check.sh", "COMMAND [ARG ...]", "disposable worktree")
+}
+
+func TestRegenerationEvidenceHelpHasNoSideEffects(t *testing.T) {
+	checkEvidenceHelp(t, "regeneration-evidence.sh", "fonts [BASE]", "replace-snapshot", "reject-snapshot", "direct-snapshot")
+}
+
+func checkEvidenceHelp(t *testing.T, script string, details ...string) {
+	t.Helper()
+	for _, flag := range []string{"--help", "-h"} {
+		t.Run(flag, func(t *testing.T) {
+			root, tools := checkFixture(t)
+			path := filepath.Join("scripts", script)
+			writeReleaseFixture(t, filepath.Join(root, path), readReleaseFixture(t, filepath.Join("..", "..", "..", path)), 0700)
+			prepareCheckChanges(t, root, false)
+			if err := os.Remove(filepath.Join(root, "content", "art", "sprite.png")); err != nil {
+				t.Fatal(err)
+			}
+			scratch := t.TempDir()
+			// Detect even a transient attempt to locate the checkout or allocate a worktree.
+			for _, name := range []string{"dirname", "git", "mktemp"} {
+				writeReleaseFixture(t, filepath.Join(tools, name), []byte("#!/bin/sh\nprintf '%s\\n' \"$0\" >> \"$TMPDIR/unexpected-call\"\nexit 97\n"), 0700)
+			}
+			command := checkCommand(t, root, tools, script, 0, 0)
+			command.Env = append(command.Env, "TMPDIR="+scratch)
+			command.Args = append(command.Args, flag)
+
+			output, err := command.Output()
+			requireCheckExit(t, output, err, 0)
+
+			for _, want := range append([]string{"Usage: sh scripts/" + script}, details...) {
+				if !strings.Contains(string(output), want) {
+					t.Errorf("help does not describe %q:\n%s", want, output)
+				}
+			}
+			entries, err := os.ReadDir(scratch)
+			if err != nil || len(entries) != 0 {
+				t.Errorf("help touched temporary storage or invoked a checkout tool: %v, %v", entries, err)
+			}
+			git := exec.CommandContext(t.Context(), "git", "status", "--porcelain")
+			git.Dir, git.Env = root, checkEnvironment()
+			status, statusErr := git.CombinedOutput()
+			if statusErr != nil || len(status) != 0 {
+				t.Errorf("help changed the fixture checkout: %v\n%s", statusErr, status)
+			}
+		})
+	}
+}
+
 func TestCandidateCheckPreservesFailureAndIsolatesTheNextCheck(t *testing.T) {
 	root, tools := checkFixture(t)
 	const script = "candidate-check.sh"

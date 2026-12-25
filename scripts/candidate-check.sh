@@ -2,8 +2,17 @@
 # Give each check the same committed inputs, even when another check writes files.
 set -eu
 
+usage() {
+    printf '%s\n' 'Usage: sh scripts/candidate-check.sh COMMAND [ARG ...]' \
+        'Run COMMAND in a disposable worktree at HEAD and report any changes it leaves.'
+}
+
+case ${1-} in
+    -h|--help) usage; exit 0 ;;
+esac
+[ "$#" -gt 0 ] || { usage >&2; exit 2; }
+
 cd "$(dirname "$0")/.."
-[ "$#" -gt 0 ] || { printf '%s\n' 'Usage: sh scripts/candidate-check.sh COMMAND [ARG ...]' >&2; exit 2; }
 root=$(pwd -P)
 scratch=$(mktemp -d)
 worktree=$scratch/candidate
