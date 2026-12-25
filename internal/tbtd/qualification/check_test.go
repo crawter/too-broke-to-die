@@ -17,7 +17,7 @@ import (
 const (
 	generateCall = "run ./cmd/tbtdcontent generate\n"
 	sourceCalls  = "mod tidy\nlint run ./...\nrun ./cmd/tbtdcontent verify -mode development-proxy\nvet ./...\nbuild ./...\n"
-	focusedTests = "test -json -race -timeout 16m ./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render"
+	focusedTests = "test -race -timeout 22m -count=1 ./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render"
 )
 
 func TestFastCheck(t *testing.T) {
@@ -177,8 +177,9 @@ func checkCommand(t *testing.T, root, tools, script string, levelsExit, raceExit
 	t.Helper()
 	command := exec.CommandContext(t.Context(), "timeout", "10", "sh", filepath.Join("scripts", script))
 	command.Dir = root
+	// The scripts must enable snapshot writes themselves, even when the parent check enables them.
 	command.Env = append(os.Environ(), "PATH="+tools+string(os.PathListSeparator)+os.Getenv("PATH"),
-		"LEVELS_EXIT="+strconv.Itoa(levelsExit), "RACE_EXIT="+strconv.Itoa(raceExit))
+		"RECEIPT_WRITE_LAYOUT_SNAPSHOTS=", "LEVELS_EXIT="+strconv.Itoa(levelsExit), "RACE_EXIT="+strconv.Itoa(raceExit))
 	return command
 }
 
@@ -234,16 +235,20 @@ case "$*" in
         printf 'levels finished\n'
         exit "$LEVELS_EXIT"
         ;;
-    'test -race -timeout 45m example.test/cmd/game example.test/internal/tbtd/render')
+    'test -race -timeout 45m -count=1 example.test/cmd/game example.test/internal/tbtd/render')
         read -r ready < test-groups
         [ "$ready" = ready ]
+        [ "$RECEIPT_WRITE_LAYOUT_SNAPSHOTS" = 1 ]
         printf 'race finished\n'
         exit "$RACE_EXIT"
         ;;
 esac
 printf '%s\n' "$*" >> calls
 case "$*" in
-    'test -json -race -timeout 16m '*) exit "$RACE_EXIT" ;;
+    'test -race -timeout 22m -count=1 '*)
+        [ "$RECEIPT_WRITE_LAYOUT_SNAPSHOTS" = 1 ]
+        exit "$RACE_EXIT"
+        ;;
     'mod tidy'|'vet ./...'|'build ./...') ;;
     'list ./...')
         printf '%s\n' example.test/cmd/game example.test/internal/tbtd/levels example.test/internal/tbtd/render
