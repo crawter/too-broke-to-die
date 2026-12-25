@@ -4,12 +4,49 @@
 package render
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/session"
 )
+
+func TestScheduledHUDPicturesFollowLiveInventory(t *testing.T) {
+	ui := englishInterface(t)
+	_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+	renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
+	player := session.PlayerView{
+		Health: 70, Feces: 3, Limbs: [4]bool{true, false, true, true}, RegrownLimbs: [4]bool{true},
+		SelectedSocket: "LIM-RA", SelectedPayload: "feces",
+	}
+	view := frameView(t, session.FrameViewData{State: session.StateActive, Player: player})
+
+	err := renderer.drawInterface(t.Context(), view, Camera{}.Viewport(1280, 720))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for id, want := range map[string]int{"char-sol-core": 1, "char-sol-arm-tarnished": 1, "char-sol-leg-tarnished": 2, "item-tally-projectile": 3} {
+		pictures := draws[resources.pictures[id].ID]
+		if len(pictures) != want {
+			t.Errorf("%s: got %d draws, want %d", id, len(pictures), want)
+		}
+		for _, rect := range pictures {
+			if rect.X < 28 || rect.X+rect.Width > 220 || rect.Y < 84 || rect.Y+rect.Height > 154 {
+				t.Errorf("%s escaped the HUD picture band: %+v", id, rect)
+			}
+		}
+	}
+	if surface.colorAt(35, 68) != lamp || surface.colorAt(194, 68) != ink {
+		t.Fatal("the segmented meter did not distinguish filled from empty health")
+	}
+	for _, text := range []string{"Health: 70/100", "[X] Right arm", "Tally weights: 3/5", "Saved tickets: 0/7"} {
+		if !slices.Contains(surface.texts, text) {
+			t.Errorf("live HUD lost %q: %v", text, surface.texts)
+		}
+	}
+}
 
 func TestBossCaptionsAndRejectedAction(t *testing.T) {
 	ui, _ := interfaceFixture(t)

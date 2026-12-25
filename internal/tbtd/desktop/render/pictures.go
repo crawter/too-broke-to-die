@@ -93,25 +93,29 @@ func drawWorldPicture(graphics graphicsAPI, view input.Viewport, texture rl.Text
 	point := screenPoint(view, session.Point{X: bounds.X, Y: bounds.Y + bounds.Height})
 	scale := float32(view.Width / LogicalWidth)
 	dest := rl.Rectangle{X: point.X, Y: point.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}
+	drawPicture(graphics, view, texture, dest, item.fit, item.mirror, item.angle, item.tint)
+}
+
+// drawPicture uses the same uniform mapping for world and screen pictures.
+func drawPicture(graphics graphicsAPI, view input.Viewport, texture rl.Texture2D, dest rl.Rectangle, fit pictureFit, mirror bool, angle float32, color rl.Color) {
 	src := rl.Rectangle{Width: float32(texture.Width), Height: float32(texture.Height)}
-	color := item.tint
 	if color.A == 0 {
 		color = rl.White
 	}
-	switch item.fit {
+	switch fit {
 	case pictureCover:
 		factor := max(dest.Width/src.Width, dest.Height/src.Height)
 		width, height := dest.Width/factor, dest.Height/factor
 		src.X, src.Y = (src.Width-width)/2, (src.Height-height)/2
 		src.Width, src.Height = width, height
 	case pictureTilesAcross, pictureTilesUp:
-		drawPictureTiles(graphics, view, texture, src, dest, item.fit, color)
+		drawPictureTiles(graphics, view, texture, src, dest, fit, color)
 		return
 	case pictureContain, pictureSocket, pictureHinge, pictureCentered:
 		factor := min(dest.Width/src.Width, dest.Height/src.Height)
 		width, height := src.Width*factor, src.Height*factor
 		dest.X += (dest.Width - width) / 2
-		switch item.fit {
+		switch fit {
 		case pictureContain:
 			dest.Y += dest.Height - height
 		case pictureCentered:
@@ -122,13 +126,13 @@ func drawWorldPicture(graphics graphicsAPI, view input.Viewport, texture rl.Text
 		}
 		dest.Width, dest.Height = width, height
 	}
-	if item.mirror {
+	if mirror {
 		src.Width = -src.Width
 	}
 	var origin rl.Vector2
-	if item.angle != 0 {
+	if angle != 0 {
 		origin = rl.Vector2{X: dest.Width / 2, Y: dest.Height / 2}
-		switch item.fit {
+		switch fit {
 		case pictureSocket:
 			origin.Y = 0
 		case pictureHinge:
@@ -137,7 +141,7 @@ func drawWorldPicture(graphics graphicsAPI, view input.Viewport, texture rl.Text
 		dest.X += origin.X
 		dest.Y += origin.Y
 	}
-	graphics.texture(texture, src, dest, origin, item.angle, color)
+	graphics.texture(texture, src, dest, origin, angle, color)
 }
 
 func drawPictureTiles(graphics graphicsAPI, view input.Viewport, texture rl.Texture2D, src, dest rl.Rectangle, fit pictureFit, color rl.Color) {

@@ -5,9 +5,11 @@ package render
 
 import (
 	"context"
+	"maps"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"syscall"
 	"testing"
 	"time"
@@ -16,6 +18,7 @@ import (
 
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/desktop/assets"
+	"too-broke-to-die/internal/tbtd/session"
 )
 
 var _ renderResources = (*nativePictureResources)(nil)
@@ -70,7 +73,7 @@ func TestNativeQuayFirstFrame(t *testing.T) {
 		}
 	}()
 	ui := englishInterface(t)
-	bindings, scheduled := scheduledPictures(t, ui.levels)
+	bindings, uiBindings, scheduled := scheduledPictureFixtures(t, ui.levels)
 	background := rl.Color{R: 43, G: 76, B: 98, A: 255}
 	pixels := rl.GenImageColor(97, 59, background)
 	if pixels == nil {
@@ -118,5 +121,53 @@ func TestNativeQuayFirstFrame(t *testing.T) {
 	}
 	if actual := rl.GetImageColor(*image, 1270, 10); actual != background {
 		t.Fatalf("synthetic backdrop was not drawn to the native framebuffer: %v", actual)
+	}
+
+	maps.Copy(bindings, uiBindings)
+	checkNativeTitleFont(t, renderer, ui, cache)
+}
+
+func checkNativeTitleFont(t *testing.T, renderer *Renderer, ui *Interface, cache *assets.Cache) {
+	t.Helper()
+	ctx := t.Context()
+	font, err := cache.Font(ctx, "FONT-NOTO-REGULAR")
+	if err != nil {
+		t.Fatal(err)
+	}
+	status, err := cache.Status(ctx, "FONT-NOTO-REGULAR")
+	if err != nil || status != content.AssetAccepted {
+		t.Fatalf("bundled Noto Sans is not active: %s %v", status, err)
+	}
+	ui.adultSeen = true
+	title := frameView(t, session.FrameViewData{State: session.StateTitle})
+	saving := frameView(t, session.FrameViewData{State: session.StateSaving, Save: session.SavePending})
+	card := frameView(t, session.FrameViewData{
+		State: session.StateScene,
+		Scene: session.SceneView{Paused: true, Kind: content.UnitDocument},
+		Texts: []session.TextView{{Kind: content.UnitDocument, Text: "Archive — Sol's copy."}},
+	})
+	var text []string
+	original := renderer.graphics.text
+	defer func() { renderer.graphics.text = original }()
+	renderer.graphics.text = func(face rl.Font, value string, point rl.Vector2, size, spacing float32, color rl.Color) {
+		if face.Texture.ID != font.Texture.ID {
+			t.Errorf("%q was drawn without the Noto Sans atlas", value)
+		}
+		text = append(text, value)
+		original(face, value, point, size, spacing, color)
+	}
+
+	for _, view := range []session.FrameView{title, saving, card} {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.Black)
+		_, drawErr := renderer.Draw(ctx, view, 1280, 720, 0, ui.values.Accessibility)
+		rl.EndDrawing()
+		if drawErr != nil {
+			t.Fatal(drawErr)
+		}
+	}
+
+	if !slices.Contains(text, "The Last Receipt") || !slices.Contains(text, "Saving…") || !slices.Contains(text, "Archive — Sol's copy.") {
+		t.Fatalf("native interface lost authored typography: %v", text)
 	}
 }

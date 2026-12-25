@@ -46,11 +46,17 @@ func (resources *scheduledResources) Texture(ctx context.Context, id string) ([]
 
 func scheduledPictures(t *testing.T, levels *content.LevelSet) (bindingFixture, *scheduledResources) {
 	t.Helper()
+	world, _, resources := scheduledPictureFixtures(t, levels)
+	return world, resources
+}
+
+func scheduledPictureFixtures(t *testing.T, levels *content.LevelSet) (bindingFixture, bindingFixture, *scheduledResources) {
+	t.Helper()
 	body, err := os.ReadFile("../../../../docs/the-last-receipt/asset-schedule.md")
 	if err != nil {
 		t.Fatal(err)
 	}
-	bindings := bindingFixture{}
+	bindings, uiBindings := bindingFixture{}, bindingFixture{}
 	resources := &scheduledResources{pictures: make(map[string]rl.Texture2D)}
 	var handle uint32
 	for _, line := range strings.Split(string(body), "\n") {
@@ -63,6 +69,12 @@ func scheduledPictures(t *testing.T, levels *content.LevelSet) (bindingFixture, 
 		// Unequal source dimensions deliberately differ from the drawing envelopes.
 		resources.pictures[id] = rl.Texture2D{ID: handle, Width: 113, Height: 79}
 		places := strings.Split(columns[4], ",")
+		for _, key := range strings.Split(columns[5], ",") {
+			key = strings.TrimSpace(key)
+			if strings.HasPrefix(key, "ART-UI-") {
+				uiBindings[bindingLookup{group: "shared", key: content.PresentationID(key)}] = resolvedArt{id: id}
+			}
+		}
 		for _, doc := range levels.Levels {
 			if !slices.ContainsFunc(places, func(place string) bool {
 				place = strings.TrimSpace(place)
@@ -78,7 +90,7 @@ func scheduledPictures(t *testing.T, levels *content.LevelSet) (bindingFixture, 
 			}
 		}
 	}
-	return bindings, resources
+	return bindings, uiBindings, resources
 }
 
 func sectionPictureView(doc content.LevelDocument, section content.LevelSection) session.FrameViewData {

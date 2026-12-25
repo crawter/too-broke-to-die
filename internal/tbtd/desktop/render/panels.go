@@ -13,14 +13,18 @@ import (
 	"too-broke-to-die/internal/tbtd/session"
 )
 
-const maxFrameCaptions = 64
+const (
+	maxFrameCaptions        = 64
+	comparisonDocumentCount = 3
+)
 
 type panelKind string
 
 const (
-	panelCard     panelKind = "receipt-card"
-	panelDialogue panelKind = "dialogue"
-	panelEvidence panelKind = "evidence-list"
+	panelCard       panelKind = "receipt-card"
+	panelDialogue   panelKind = "dialogue"
+	panelEvidence   panelKind = "evidence-list"
+	panelComparison panelKind = "document-comparison"
 )
 
 // SetSoundCaptions supplies meaningful cues for the next Advance on the UI
@@ -127,6 +131,16 @@ func (ui *Interface) sceneScreen(ctx context.Context, screen *Screen, data sessi
 		case content.UnitEvidence:
 			text = strings.ToUpper(string(item.Evidence)) + " — " + text
 		case content.UnitDocument:
+			if item.ID == "TXT-VAULT-THREE-DOCUMENTS" {
+				// The folio's blank lines delimit its heading, three documents and closing note.
+				parts := strings.Split(text, "\n\n")
+				if len(parts) != comparisonDocumentCount+2 {
+					return content.ErrInvalid.New("Vault folio requires a heading, three documents and a closing note")
+				}
+				screen.panel = panelComparison
+				screen.Lines = append(screen.Lines, parts...)
+				continue
+			}
 		}
 		screen.Lines = append(screen.Lines, text)
 	}
@@ -284,7 +298,7 @@ func (ui *Interface) menuCaptionRows(ctx context.Context, screen Screen, measure
 	y := 24.0
 	rows := make([]LayoutRow, 0, len(lines))
 	for _, line := range lines {
-		rows = append(rows, LayoutRow{Text: line, X: 80, Y: y, Width: 1120, ItemIndex: -1})
+		rows = append(rows, LayoutRow{Text: line, X: 80, Y: y, Width: 1120, ItemIndex: -1, style: rowCaption})
 		y += step
 	}
 	if len(lines) > 0 {
@@ -345,7 +359,7 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 		}
 		return rows, nil
 	}
-	x, y, width := 240.0, max(100, headingY+16), 800.0
+	x, y, width := 240.0, max(100, headingY+16), 768.0
 	capacity := int((580 - y) / step)
 	if screen.panel == panelDialogue {
 		x, y, width, capacity = 200, 480, 880, 3
@@ -353,21 +367,37 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 	if capacity <= 0 {
 		return nil, content.ErrInvalid.New("refusal leaves no room for document")
 	}
-	var lines []string
+	var documents [][]string
 	for _, text := range screen.Lines {
 		part, wrapErr := wrap(text, width)
 		if wrapErr != nil {
 			return nil, wrapErr
 		}
-		lines = append(lines, part...)
+		documents = append(documents, part)
 	}
-	pages := max(1, (len(lines)+capacity-1)/capacity)
-	page := min(ui.detailPage, pages-1)
-	start := min(page*capacity, len(lines))
 	rows := pinned
-	for _, line := range lines[start:min(len(lines), start+capacity)] {
-		rows = append(rows, LayoutRow{Text: line, X: x, Y: y, Width: width, ItemIndex: -1})
-		y += step
+	var page, pages int
+	if screen.panel == panelComparison {
+		column := comparisonPages(ctx, documents, x, y, width, step, capacity)
+		pages = len(column)
+		page = min(ui.detailPage, pages-1)
+		rows = append(rows, column[page]...)
+	} else {
+		var lines []string
+		for _, document := range documents {
+			lines = append(lines, document...)
+		}
+		pages = max(1, (len(lines)+capacity-1)/capacity)
+		page = min(ui.detailPage, pages-1)
+		start := min(page*capacity, len(lines))
+		style := rowPlain
+		if screen.panel == panelCard {
+			style = rowPaper
+		}
+		for _, line := range lines[start:min(len(lines), start+capacity)] {
+			rows = append(rows, LayoutRow{Text: line, X: x, Y: y, Width: width, ItemIndex: -1, style: style})
+			y += step
+		}
 	}
 	if pages > 1 {
 		rows = append(rows, LayoutRow{Text: fmt.Sprintf("Page %d/%d — next", page+1, pages), X: x, Y: 670, Width: width, ItemIndex: -2, LastPage: page == pages-1})
@@ -376,6 +406,47 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 		rows = append(rows, LayoutRow{Text: item.Label, X: x + float64(i)*400, Y: 624, Width: 380, ItemIndex: i, Focused: i == screen.Focus})
 	}
 	return rows, nil
+}
+
+// comparisonPages fills one column in reading order. A card moves to the
+// next page whole unless it is taller than the available reading area.
+func comparisonPages(ctx context.Context, documents [][]string, x, top, width, step float64, capacity int) [][]LayoutRow {
+	defer mon.Task()(&ctx)(nil)
+
+	const cardGap = 30
+	pages := [][]LayoutRow{nil}
+	y := top
+	focusedCard := false
+	for i, document := range documents {
+		style := rowPlain
+		var card int
+		if i == 0 {
+			style = rowHeading
+		} else if i <= comparisonDocumentCount {
+			style, card = rowPaper, i
+		}
+		for len(document) > 0 {
+			page := len(pages) - 1
+			count := min(capacity, len(document))
+			if y-top+float64(count)*step > float64(capacity)*step {
+				pages = append(pages, nil)
+				page++
+				y, focusedCard = top, false
+			}
+			for _, line := range document[:count] {
+				focus := card != 0 && !focusedCard
+				pages[page] = append(pages[page], LayoutRow{
+					Text: line, X: x, Y: y, Width: width, ItemIndex: -1,
+					style: style, paperCard: card, Focused: focus,
+				})
+				focusedCard = focusedCard || focus
+				y += step
+			}
+			document = document[count:]
+		}
+		y += cardGap
+	}
+	return pages
 }
 
 // proxyFontText preserves English punctuation meaning in the window-owned

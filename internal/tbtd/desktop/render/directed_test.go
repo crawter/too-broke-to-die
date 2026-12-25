@@ -445,6 +445,9 @@ func TestDirectedDisclosureAndSeparateGates(t *testing.T) {
 func TestRefusalSaveAndMutedCaptionReadability(t *testing.T) {
 	ui := englishInterface(t)
 	ui.values.Audio.Master = 0
+	_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+	renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
+	viewport := Camera{}.Viewport(1280, 720)
 	data := session.FrameViewData{State: session.StateActive, Player: session.PlayerView{RejectionID: "TXT-REASON-REGEN-EVIDENCE", RejectionCode: "regen_evidence_unsaved", Health: 100, Feces: 3, SelectedSocket: "LIM-LA"}}
 
 	refusal, err := ui.refusal(t.Context(), data.Player)
@@ -495,8 +498,8 @@ func TestRefusalSaveAndMutedCaptionReadability(t *testing.T) {
 		if textErr != nil {
 			t.Fatal(textErr)
 		}
-		if !slices.Contains(left, "[o][o][o][ ][ ]") || !slices.ContainsFunc(right, func(text string) bool { return strings.HasPrefix(text, test.icon) }) {
-			t.Fatalf("pips or static save status missing: %v / %v", left, right)
+		if !slices.ContainsFunc(right, func(text string) bool { return strings.HasPrefix(text, test.icon) }) {
+			t.Fatalf("static save status missing: %v", right)
 		}
 		for _, size := range []int{100, 125, 150} {
 			ui.values.Interface.TextSize = size
@@ -505,6 +508,27 @@ func TestRefusalSaveAndMutedCaptionReadability(t *testing.T) {
 				t.Fatal(layoutErr)
 			}
 			assertReadableRows(t, rows, float64(size)*24/100)
+			clear(draws)
+			surface.paints = nil
+			if drawErr := renderer.drawInterface(t.Context(), frameView(t, data), viewport); drawErr != nil {
+				t.Fatal(drawErr)
+			}
+
+			filled := draws[resources.pictures["item-tally-projectile"].ID]
+			if len(filled) != 3 {
+				t.Fatalf("text size %d: expected three filled pips, drew %d", size, len(filled))
+			}
+			for i, x := range []float32{93, 119, 145} {
+				if center := filled[i].X + filled[i].Width/2; center < x-.01 || center > x+.01 {
+					t.Errorf("text size %d: filled pip %d centered at %v, want %v", size, i+1, center, x)
+				}
+			}
+			centerY := float64(filled[0].Y + filled[0].Height/2)
+			for _, x := range []float64{171, 197} {
+				if surface.colorAt(x, centerY-8.5) != brass || surface.colorAt(x, centerY) != ink {
+					t.Errorf("text size %d: expected empty pip outline centered at %v", size, x)
+				}
+			}
 		}
 	}
 }
@@ -932,8 +956,16 @@ func TestQuayFirstFrameRigScaleAndInterface(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertReadableRows(t, rows, 24)
-	if !strings.Contains(strings.Join(left, " "), "100") || !slices.Contains(left, "[o][o][o][o][o]") {
-		t.Fatal("first-frame health or five tally pips missing")
+	if !strings.Contains(strings.Join(left, " "), "100") {
+		t.Fatal("first-frame health missing")
+	}
+	_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+	renderer, _, draws := interfaceDrawingFixture(t, ui, bindings, resources)
+	if err = renderer.drawInterface(t.Context(), frameView(t, data), Camera{}.Viewport(1280, 720)); err != nil {
+		t.Fatal(err)
+	}
+	if count := len(draws[resources.pictures["item-tally-projectile"].ID]); count != 5 {
+		t.Fatalf("first-frame HUD drew %d of five filled tally pips", count)
 	}
 	if !strings.Contains(strings.Join(right, " "), "Hold the terminal to certify Freight") {
 		t.Fatal("unaccepted ticket hid the published practical goal")

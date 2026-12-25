@@ -78,6 +78,7 @@ func (ui *Interface) nativeRecoveryScreen(ctx context.Context) (_ Screen, err er
 		}
 		screen.Lines = append(screen.Lines, text)
 	} else {
+		screen.recoveryMark = true
 		screen.Lines = append(screen.Lines, PresentError(view.Code).Message)
 		if view.Kind == RecoverySettings {
 			id := "TXT-MENU-SETTINGS"

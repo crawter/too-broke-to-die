@@ -340,7 +340,11 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 
 	data := view.Data(ctx)
 	graphics := renderer.graphics
-	frame, err := directedPlan(ctx, data, renderer.interfaceUI.levels, renderer.resolver)
+	resolver := renderer.resolver
+	if data.World.Location == content.LevelClosingSeal && data.World.Encounter == closingCounter && resolver != nil {
+		resolver = closingFrameBindings{base: resolver}
+	}
+	frame, err := directedPlan(ctx, data, renderer.interfaceUI.levels, resolver)
 	if err != nil {
 		return input.Viewport{}, err
 	}
@@ -364,7 +368,7 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 	if err != nil {
 		return viewport, err
 	}
-	items := worldPictures(ctx, frame, renderer.resolver, data, access.ReducedMotion)
+	items := worldPictures(ctx, frame, resolver, data, access.ReducedMotion)
 	textures := make(map[string]rl.Texture2D)
 	for i := range items {
 		item := &items[i]

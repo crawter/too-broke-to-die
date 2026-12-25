@@ -227,11 +227,11 @@ func TestBossHUDUsesPublishedAuthoredThresholds(t *testing.T) {
 		name       string
 		thresholds []int
 		want       string
-		wantBar    string
+		notches    []int
 		invalid    bool
 	}{
-		{name: "Rook", thresholds: []int{80, 40}, want: "Phase thresholds: 80, 40 / 120", wantBar: "[######|######|###---] 100 / 120"},
-		{name: "different authored health", thresholds: []int{90, 30}, want: "Phase thresholds: 90, 30 / 120"},
+		{name: "Rook", thresholds: []int{80, 40}, want: "Phase thresholds: 80, 40 / 120", notches: []int{733, 547}},
+		{name: "different authored health", thresholds: []int{90, 30}, want: "Phase thresholds: 90, 30 / 120", notches: []int{780, 500}},
 		{name: "absent"},
 		{name: "zero", thresholds: []int{80, 0}, invalid: true},
 		{name: "above maximum", thresholds: []int{121, 40}, invalid: true},
@@ -240,7 +240,7 @@ func TestBossHUDUsesPublishedAuthoredThresholds(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			ui := englishInterface(t)
-			data := session.FrameViewData{Boss: session.BossView{ID: content.BossRook, Health: 100, MaximumHealth: 120, Phase: 1, Protected: true, Thresholds: test.thresholds}}
+			data := session.FrameViewData{State: session.StateActive, Boss: session.BossView{ID: content.BossRook, Health: 100, MaximumHealth: 120, Phase: 1, Protected: true, Thresholds: test.thresholds}}
 
 			boss, _, err := ui.hudExtras(t.Context(), data)
 			if test.invalid {
@@ -256,8 +256,33 @@ func TestBossHUDUsesPublishedAuthoredThresholds(t *testing.T) {
 			if test.want != "" && !slices.Contains(boss, test.want) {
 				t.Fatalf("authored values missing: %v", boss)
 			}
-			if test.wantBar != "" && boss[1] != test.wantBar {
-				t.Fatalf("threshold ticks do not follow authored health: %v", boss)
+			_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+			renderer, surface, _ := interfaceDrawingFixture(t, ui, bindings, resources)
+			if drawErr := renderer.drawInterface(t.Context(), frameView(t, data), Camera{}.Viewport(1280, 720)); drawErr != nil {
+				t.Fatal(drawErr)
+			}
+			if !slices.Contains(surface.texts, "100 / 120") {
+				t.Fatalf("boss meter lost its numbers: %v", surface.texts)
+			}
+			for i := range 20 {
+				want := ink
+				if i < 17 {
+					want = lamp
+				}
+				if got := surface.colorAt(float64(373+28*i), 32); got != want {
+					t.Errorf("health segment %d: %v, want %v", i, got, want)
+				}
+			}
+			for x := 360; x < 920; x++ {
+				want := slices.ContainsFunc(test.notches, func(notch int) bool { return x >= notch-1 && x <= notch+1 })
+				if surface.colorAt(float64(x), 28) == paper && !want {
+					t.Errorf("unexpected threshold notch at x=%d", x)
+				}
+			}
+			for _, x := range test.notches {
+				if surface.colorAt(float64(x), 28) != paper {
+					t.Errorf("missing threshold notch at x=%d", x)
+				}
 			}
 			if test.want == "" && len(boss) != 2 {
 				t.Fatalf("thresholds invented: %v", boss)

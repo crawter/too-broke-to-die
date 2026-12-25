@@ -163,11 +163,13 @@ func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.Fr
 		}
 		screen.Lines = append(screen.Lines, text)
 	}
+	screen.receiptStart = len(screen.Lines)
 	for _, receipt := range data.Progress.Receipts {
 		if strings.TrimSpace(receipt.Text) == "" {
 			return content.ErrInvalid.New("missing receipt text for %s", receipt.Deed)
 		}
 		screen.Lines = append(screen.Lines, receipt.Text)
+		screen.receiptLines++
 	}
 	back, err := ui.item(ctx, "TXT-MENU-CANCEL", "close_ledger", "")
 	if err != nil {

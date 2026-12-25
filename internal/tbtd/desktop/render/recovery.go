@@ -230,6 +230,7 @@ func (ui *Interface) recovery(ctx context.Context, screen *Screen, data session.
 		}
 		return nil
 	}
+	screen.recoveryMark = true
 	screen.Lines = append(screen.Lines, PresentError(data.Error).Message)
 	if err = ui.savedSummary(ctx, screen, data.Progress); err != nil {
 		return err

@@ -4,13 +4,18 @@
 package render
 
 import (
+	"math"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 	"unicode/utf8"
 
+	rl "github.com/gen2brain/raylib-go/raylib"
+
 	"too-broke-to-die/internal/tbtd/campaign"
+	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
 	"too-broke-to-die/internal/tbtd/settings"
@@ -324,6 +329,272 @@ func TestLongNoticePagesGetIndependentPresentationTime(t *testing.T) {
 	if len(ui.notices) != 0 || strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Fatal("notice pages lost or duplicated text")
 	}
+}
+
+func TestScheduledMenuPicturesAtSupportedTextSizes(t *testing.T) {
+	titlePictures := []string{"bg-quay-back", "terrain-quay", "char-sol-core", "char-sol-arm-tarnished", "char-sol-leg-tarnished", "item-crate-sealed", "item-console-registry"}
+	for _, test := range []struct {
+		name     string
+		data     session.FrameViewData
+		adult    bool
+		section  string
+		tab      int
+		last     bool
+		pictures []string
+		label    string
+		recovery bool
+	}{
+		{name: "title", data: session.FrameViewData{State: session.StateTitle}, adult: true, pictures: titlePictures, label: "The Last Receipt"},
+		{name: "adult notice", data: session.FrameViewData{State: session.StateTitle}, pictures: []string{"bg-quay-back"}, label: "Continue"},
+		{name: "settings", data: session.FrameViewData{State: session.StateTitle}, adult: true, section: "settings", pictures: titlePictures, label: "Audio"},
+		{name: "scrolled controls", data: session.FrameViewData{State: session.StateTitle}, adult: true, section: "settings", tab: 4, last: true, pictures: titlePictures, label: "Cancel"},
+		{name: "recovery", data: session.FrameViewData{State: session.StateError, Error: session.StorageFull, Choices: []session.RecoveryChoice{session.RetrySave}}, label: "Not enough space to save.", recovery: true},
+		{name: "document", data: session.FrameViewData{State: session.StateScene, Scene: session.SceneView{Paused: true, Kind: content.UnitDocument}, Texts: []session.TextView{{Kind: content.UnitDocument, Text: "Work order — keep this copy."}}}, pictures: []string{"ui-card-paper"}, label: "Work order - keep this copy."},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			ui := englishInterface(t)
+			ui.adultSeen, ui.section, ui.settingsTab = test.adult, test.section, test.tab
+			_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+			renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
+			view := frameView(t, test.data)
+			if test.last {
+				screen, err := ui.Plan(t.Context(), view)
+				if err != nil || !ui.SetFocus(screen, len(screen.Items)-1) {
+					t.Fatalf("focus final control: %v", err)
+				}
+			}
+			viewport := Camera{}.Viewport(1600, 1000)
+			var textBounds []rl.Rectangle
+			drawText := renderer.graphics.text
+			renderer.graphics.text = func(font rl.Font, text string, at rl.Vector2, size, spacing float32, color rl.Color) {
+				measured := renderer.graphics.measure(font, text, size, spacing)
+				textBounds = append(textBounds, rl.Rectangle{X: at.X, Y: at.Y, Width: measured.X, Height: measured.Y})
+				drawText(font, text, at, size, spacing, color)
+			}
+			for _, size := range []int{100, 125, 150} {
+				ui.values.Interface.TextSize = size
+				clear(draws)
+				surface.texts, surface.paints, textBounds = nil, nil, nil
+
+				err := renderer.drawInterface(t.Context(), view, viewport)
+				if err != nil {
+					t.Fatalf("text size %d: %v", size, err)
+				}
+
+				if len(draws) != len(test.pictures) || !strings.Contains(strings.Join(surface.texts, " "), test.label) || slices.Contains(surface.texts, "DEV PROXY ART") {
+					t.Fatalf("text size %d: pictures %v, text %v", size, draws, surface.texts)
+				}
+				for _, id := range test.pictures {
+					if len(draws[resources.pictures[id].ID]) == 0 {
+						t.Errorf("text size %d: %s was not drawn", size, id)
+					}
+				}
+				if test.recovery && surface.colorAt(335, 170) != lamp {
+					t.Errorf("text size %d: recovery panel is missing its cross", size)
+				}
+				for i, rect := range textBounds {
+					if rect.X < 0 || rect.X+rect.Width > 1600 || rect.Y < 50 || rect.Y+rect.Height > 950 {
+						t.Errorf("text size %d: clipped %q at %+v", size, surface.texts[i], rect)
+					}
+					for j, other := range textBounds[:i] {
+						if rect.X < other.X+other.Width && other.X < rect.X+rect.Width && rect.Y < other.Y+other.Height && other.Y < rect.Y+rect.Height {
+							t.Errorf("text size %d: %q overlaps %q", size, surface.texts[i], surface.texts[j])
+						}
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestEndingMenuReusesClosingWorldPictures(t *testing.T) {
+	ui := englishInterface(t)
+	_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+	renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
+	index := slices.IndexFunc(ui.levels.Levels, func(doc content.LevelDocument) bool { return doc.Level.ID == content.LevelClosingSeal })
+	if index < 0 {
+		t.Fatal("missing closing level")
+	}
+	doc := ui.levels.Levels[index]
+	index = slices.IndexFunc(doc.Level.Sections, func(section content.LevelSection) bool { return section.ID == "seal-counter" })
+	if index < 0 {
+		t.Fatal("missing closing counter")
+	}
+	data := sectionPictureView(doc, doc.Level.Sections[index])
+	data.State = session.StateEnd
+
+	_, err := renderer.Draw(t.Context(), frameView(t, data), 1280, 720, 0, ui.values.Accessibility)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, id := range []string{"bg-closing-seal-back", "terrain-hall", "prop-counter", "item-terminal-seal", "char-sol-core"} {
+		if len(draws[resources.pictures[id].ID]) == 0 {
+			t.Errorf("ending did not draw %s", id)
+		}
+	}
+	if len(draws[resources.pictures["bg-quay-back"].ID]) != 0 || !slices.Contains(surface.texts, "Campaign complete") || !slices.Contains(surface.texts, "Replay ending") {
+		t.Fatalf("ending lost its world or menu: %v %v", draws, surface.texts)
+	}
+}
+
+func TestVaultComparisonDrawsThreeScrollableCards(t *testing.T) {
+	for _, size := range []int{100, 125, 150} {
+		t.Run(strconv.Itoa(size), func(t *testing.T) {
+			ui := englishInterface(t)
+			ui.values.Interface.TextSize = size
+			_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+			renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
+			data := session.FrameViewData{
+				State: session.StateScene,
+				Scene: session.SceneView{ID: "vault-inspect-documents", Unit: "vault-three-documents", Paused: true, Kind: content.UnitDocument, CanSkip: true},
+				Texts: []session.TextView{{ID: "TXT-VAULT-THREE-DOCUMENTS", Kind: content.UnitDocument}},
+			}
+			view := frameView(t, data)
+			viewport := Camera{}.Viewport(1280, 720)
+			folio, err := ui.text(t.Context(), "TXT-VAULT-THREE-DOCUMENTS", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			paperID := resources.pictures["ui-card-paper"].ID
+			var prose []string
+			var markers int
+			text := renderer.graphics.text
+			renderer.graphics.text = func(font rl.Font, value string, at rl.Vector2, size, spacing float32, color rl.Color) {
+				text(font, value, at, size, spacing, color)
+				if at.X == 240 && at.Y < 580 {
+					prose = append(prose, value)
+				}
+			}
+			renderer.graphics.line = func(from, to rl.Vector2, _ float32, _ rl.Color) {
+				if from.X < 240 && to.X < 240 && max(from.Y, to.Y) < 580 {
+					markers++
+				}
+			}
+
+			var cards, pages, largestPage int
+			for page := range 5 {
+				clear(draws)
+				surface.texts = nil
+				markers = 0
+				if err = renderer.drawInterface(t.Context(), view, viewport); err != nil {
+					t.Fatal(err)
+				}
+				layout, layoutErr := ui.MenuLayout(t.Context(), ui.lastScreen, measuredEnglish)
+				if layoutErr != nil {
+					t.Fatal(layoutErr)
+				}
+
+				pages++
+				pictures := draws[paperID]
+				cards += len(pictures)
+				largestPage = max(largestPage, len(pictures))
+				for i, rect := range pictures {
+					if rect.X != 224 || rect.Width != 800 || rect.Y < 84 || rect.Y+rect.Height > 608 || (i > 0 && pictures[i-1].Y+pictures[i-1].Height >= rect.Y) {
+						t.Errorf("page %d: overlapping or misplaced document cards: %v", page+1, pictures)
+					}
+				}
+				if len(pictures) > 0 && markers != 2 {
+					t.Errorf("page %d: expected one reading pointer, saw %d strokes", page+1, markers)
+				}
+				if !slices.Contains(surface.texts, "Continue") || !slices.Contains(surface.texts, "Skip scene") {
+					t.Errorf("page %d lost its fixed controls: %v", page+1, surface.texts)
+				}
+				if !slices.ContainsFunc(layout, func(row LayoutRow) bool { return row.ItemIndex == -2 && !row.LastPage }) {
+					break
+				}
+				ui.ScrollDetails(1)
+			}
+			if cards != 3 || (size == 100 && largestPage < 2) || (size == 150 && pages < 2) {
+				t.Errorf("expected three distinct cards in a scrolling column, got %d draws over %d pages (at most %d per page)", cards, pages, largestPage)
+			}
+			// The synthetic drawing fixture uses the fallback font's ASCII punctuation.
+			want := strings.Join(strings.Fields(strings.ReplaceAll(folio, " — ", " - ")), " ")
+			if got := strings.Join(prose, " "); got != want {
+				t.Errorf("comparison omitted or reordered folio text:\ngot  %q\nwant %q", got, want)
+			}
+		})
+	}
+}
+
+func TestUnacceptedDocumentPictureKeepsReadablePaper(t *testing.T) {
+	ui := englishInterface(t)
+	_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+	bindings[bindingLookup{group: "shared", key: "ART-UI-CARD-PAPER"}] = resolvedArt{id: "ui-card-paper", proxy: true}
+	renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
+	view := frameView(t, session.FrameViewData{
+		State: session.StateScene,
+		Scene: session.SceneView{Paused: true, Kind: content.UnitDocument},
+		Texts: []session.TextView{{Kind: content.UnitDocument, Text: "Keep this copy."}},
+	})
+
+	err := renderer.drawInterface(t.Context(), view, Camera{}.Viewport(1280, 720))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(draws) != 0 || !slices.Contains(surface.texts, "Keep this copy.") || surface.colorAt(640, 400) != paper {
+		t.Fatalf("unaccepted paper hid the document: %v %v", draws, surface.texts)
+	}
+}
+
+func TestTitleSaveRetainsSceneAndFocusMarker(t *testing.T) {
+	ui := englishInterface(t)
+	ui.adultSeen = true
+	_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+	renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
+	title := frameView(t, session.FrameViewData{State: session.StateTitle})
+	saving := frameView(t, session.FrameViewData{State: session.StateSaving, Save: session.SavePending})
+	viewport := Camera{}.Viewport(1280, 720)
+	var pointers []rl.Vector2
+	renderer.graphics.line = func(from, to rl.Vector2, _ float32, color rl.Color) {
+		if color == lamp && from.X < 104 && to.X < 104 {
+			pointers = append(pointers, from)
+		}
+	}
+	screen, err := ui.Plan(t.Context(), title)
+	if err != nil || !ui.SetFocus(screen, 1) {
+		t.Fatalf("select New game: %v", err)
+	}
+
+	if err = renderer.drawInterface(t.Context(), title, viewport); err != nil {
+		t.Fatal(err)
+	}
+	before := slices.Clone(pointers)
+	pointers, surface.texts = nil, nil
+	clear(draws)
+	if err = renderer.drawInterface(t.Context(), saving, viewport); err != nil {
+		t.Fatal(err)
+	}
+
+	if len(before) != 2 || !slices.Equal(before, pointers) || len(draws[resources.pictures["bg-quay-back"].ID]) != 1 ||
+		!slices.Contains(surface.texts, "Saving...") || !slices.Contains(surface.texts, "The Last Receipt") {
+		t.Fatalf("pending save lost its title scene, focus or notice: %v %v %v", pointers, draws, surface.texts)
+	}
+}
+
+func interfaceDrawingFixture(t *testing.T, ui *Interface, bindings bindingFixture, resources *scheduledResources) (*Renderer, *worldSurface, map[uint32][]rl.Rectangle) {
+	t.Helper()
+	surface := &worldSurface{}
+	graphics := surface.api()
+	draws := make(map[uint32][]rl.Rectangle)
+	graphics.texture = func(texture rl.Texture2D, source, dest rl.Rectangle, _ rl.Vector2, _ float32, _ rl.Color) {
+		width := math.Abs(float64(source.Width))
+		if width == 0 || min(source.Height, dest.Width, dest.Height) <= 0 || math.Abs(width/float64(source.Height)-float64(dest.Width/dest.Height)) > .0001 {
+			t.Errorf("texture %d distorted: source %+v, destination %+v", texture.ID, source, dest)
+		}
+		draws[texture.ID] = append(draws[texture.ID], dest)
+	}
+	renderer, err := newRenderer(t.Context(), resources, graphics, func() uint64 { return 1 }, ui, WithAssetResolver(bindings))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if closeErr := renderer.Close(t.Context()); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+	return renderer, surface, draws
 }
 
 func TestRecoveryDoesNotRequireWorldAssets(t *testing.T) {

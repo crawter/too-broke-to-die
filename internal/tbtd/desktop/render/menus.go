@@ -12,8 +12,6 @@ import (
 	"strings"
 	"time"
 
-	rl "github.com/gen2brain/raylib-go/raylib"
-
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
@@ -124,16 +122,24 @@ type Item struct {
 // Screen is an immutable presentation plan derived from a frame's committed
 // view. Focus indexes Items and always starts on Cancel for confirmations.
 type Screen struct {
-	panel    panelKind
-	identity string
-	Lines    []string
-	Items    []Item
-	Focus    int
-	Warning  string
-	Notice   string
-	Saving   string
-	Boss     []string
-	Captions []string
+	panel        panelKind
+	identity     string
+	state        session.AppState
+	section      string
+	confirmation bool
+	contentOnly  bool
+	recoveryMark bool
+	receiptStart int
+	receiptLines int
+	bossStatus   session.BossView
+	Lines        []string
+	Items        []Item
+	Focus        int
+	Warning      string
+	Notice       string
+	Saving       string
+	Boss         []string
+	Captions     []string
 	// CaptionPriority is the number of leading live warning captions.
 	CaptionPriority int
 	captionKeys     []session.TextView
@@ -169,8 +175,13 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 	if data.State != session.StateTitle && data.State != session.StatePause && data.State != session.StateEnd {
 		ui.section, ui.returnSection = "", ""
 	}
-	var screen Screen
-	screen.identity = data.Scene.ID + "/" + data.Scene.Unit
+	screen := Screen{
+		identity:     data.Scene.ID + "/" + data.Scene.Unit,
+		state:        data.State,
+		section:      ui.section,
+		confirmation: data.Confirmation != "",
+		contentOnly:  ui.section == "content" || (data.State == session.StateTitle && !ui.adultSeen && ui.section == "" && data.Confirmation == ""),
+	}
 	if data.Player.RejectionKey != "" || data.Player.RejectionID != "" {
 		screen.Warning, err = ui.refusal(ctx, data.Player)
 		if err != nil {
@@ -182,6 +193,7 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		if err != nil {
 			return Screen{}, err
 		}
+		screen.bossStatus = data.Boss
 	}
 	if ui.values.Interface.SoundCaptions {
 		// Live warnings precede feedback; expired, undisplayed warnings are
@@ -1080,6 +1092,8 @@ type LayoutRow struct {
 	Focused     bool
 	LastPage    bool
 	TextSize    float64 // Logical pixels; zero uses the player's menu text size.
+	style       rowStyle
+	paperCard   int // Groups the visible lines of each paper card.
 }
 
 // ScrollDetails changes the page of long information or the focused item.
@@ -1102,7 +1116,7 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 		if measure(screen.Saving, noticeSize) > noticeWidth {
 			return nil, fmt.Errorf("%w: save notice exceeds corner width", ErrScreenLayout)
 		}
-		rows = append(rows, LayoutRow{Text: screen.Saving, X: 1090, Y: 696, Width: noticeWidth, ItemIndex: -1, TextSize: noticeSize})
+		rows = append(rows, LayoutRow{Text: screen.Saving, X: 1090, Y: 696, Width: noticeWidth, ItemIndex: -1, TextSize: noticeSize, style: rowSaving})
 	}
 	return rows, nil
 }
@@ -1134,18 +1148,40 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 			y += step
 		}
 	}
-	y = max(100, y+16)
-	budget := int((696 - y) / step)
-	if budget < 2 {
-		return nil, content.ErrInvalid.New("warning leaves no room for menu")
-	}
-	var details []string
-	for _, text := range screen.Lines {
-		lines, wrapErr := wrap(text, 720)
+	column := screen.menuColumn()
+	y = max(float64(column.Y)+16, y+16)
+	x, width := float64(column.X)+24, float64(column.Width)-48
+	lines := screen.Lines
+	if screen.titleMenu() && len(lines) > 0 {
+		headingSize := size * 1.25
+		heading, wrapErr := wrapText(lines[0], width, func(text string) float64 { return measure(text, headingSize) })
 		if wrapErr != nil {
 			return nil, wrapErr
 		}
-		details = append(details, lines...)
+		for _, text := range heading {
+			rows = append(rows, LayoutRow{Text: text, X: x, Y: y, Width: width, ItemIndex: -1, TextSize: headingSize, style: rowHeading})
+			y += headingSize * 1.25
+		}
+		y += 12
+		lines = lines[1:]
+	}
+	budget := int((float64(column.Y+column.Height) - 8 - y) / step)
+	if budget < 2 {
+		return nil, content.ErrInvalid.New("warning leaves no room for menu")
+	}
+	var details []LayoutRow
+	for index, text := range lines {
+		wrapped, wrapErr := wrap(text, width)
+		if wrapErr != nil {
+			return nil, wrapErr
+		}
+		for _, line := range wrapped {
+			detail := LayoutRow{Text: line, ItemIndex: -1}
+			if index >= screen.receiptStart && index-screen.receiptStart < screen.receiptLines {
+				detail.style, detail.paperCard = rowPaper, index-screen.receiptStart+1
+			}
+			details = append(details, detail)
+		}
 	}
 	items := make([][]string, len(screen.Items))
 	if len(items) > 0 && (screen.Focus < 0 || screen.Focus >= len(items)) {
@@ -1157,7 +1193,7 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 		if item.DisabledReason != "" {
 			label += " — " + item.DisabledReason
 		}
-		items[i], err = wrap(label, 720)
+		items[i], err = wrap(label, width)
 		if err != nil {
 			return nil, err
 		}
@@ -1191,13 +1227,14 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 	}
 	pages := max(detailPages, itemPages)
 	page := min(ui.detailPage, pages-1)
-	add := func(text string, index int, focused bool) {
-		rows = append(rows, LayoutRow{Text: text, X: 280, Y: y, Width: 720, ItemIndex: index, Focused: focused})
+	add := func(row LayoutRow) {
+		row.X, row.Y, row.Width = x, y, width
+		rows = append(rows, row)
 		y += step
 	}
 	start := min(page, detailPages-1) * detailCap
 	for _, line := range details[start:min(len(details), start+detailCap)] {
-		add(line, -1, false)
+		add(line)
 	}
 	if len(items) > 0 {
 		// Move the window only as far as necessary to fit the focused item.
@@ -1226,20 +1263,22 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 				break
 			}
 			for _, line := range lines {
-				add(line, i, i == screen.Focus)
+				add(LayoutRow{Text: line, ItemIndex: i, Focused: i == screen.Focus})
 			}
 			remaining -= len(lines)
 		}
 	}
 	if arrows {
+		const gutter = 20
+		half := (width - gutter) / 2
 		rows = append(rows,
-			LayoutRow{Text: "Previous item", X: 280, Y: y, Width: 350, ItemIndex: -3},
-			LayoutRow{Text: "Next item", X: 650, Y: y, Width: 350, ItemIndex: -4},
+			LayoutRow{Text: "Previous", X: x, Y: y, Width: half, ItemIndex: -3},
+			LayoutRow{Text: "Next", X: x + half + gutter, Y: y, Width: half, ItemIndex: -4},
 		)
 		y += step
 	}
 	if pages > 1 {
-		add(fmt.Sprintf("Page %d/%d — next", page+1, pages), -2, false)
+		add(LayoutRow{Text: fmt.Sprintf("Page %d/%d — next", page+1, pages), ItemIndex: -2})
 		rows[len(rows)-1].LastPage = page == pages-1
 	}
 	return rows, nil
@@ -1249,6 +1288,12 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 // Long panels cycle through pages on the active presentation clock; warning
 // text is never displaced by a caption or a notice.
 func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, right []string, measure func(string, float64) float64) (_ []LayoutRow, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	return ui.activeLayout(ctx, screen, "", left, right, measure)
+}
+
+func (ui *Interface) activeLayout(ctx context.Context, screen Screen, health string, left, right []string, measure func(string, float64) float64) (_ []LayoutRow, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if ui == nil || measure == nil {
 		return nil, content.ErrInvalid.New("missing active layout input")
@@ -1286,7 +1331,7 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 	captionCount := len(captionLines)
 	captionY := 696 - float64(captionCount)*step
 	for i, line := range captionLines {
-		rows = append(rows, LayoutRow{Text: line, X: 360, Y: captionY + float64(i)*step, Width: 560, ItemIndex: -1})
+		rows = append(rows, LayoutRow{Text: line, X: 360, Y: captionY + float64(i)*step, Width: 560, ItemIndex: -1, style: rowCaption})
 	}
 	warning, err := wrap([]string{screen.Warning}, 560)
 	if err != nil {
@@ -1310,6 +1355,10 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 		return nil, err
 	}
 	bossY := 24 + float64(len(warning))*step
+	if screen.bossStatus.MaximumHealth > 0 && bossY+2*step <= centerEnd {
+		rows = append(rows, LayoutRow{X: 360, Y: bossY, Width: 560, ItemIndex: -1, style: rowBossBar})
+		bossY += step
+	}
 	addPage(boss, 360, bossY, 560, int((centerEnd-bossY)/step))
 	leftLines, err := wrap(left, 270)
 	if err != nil {
@@ -1352,9 +1401,24 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 		for i, line := range lines[:pinned] {
 			rows = append(rows, LayoutRow{Text: line, X: x, Y: 24 + float64(i)*step, Width: width, ItemIndex: -1})
 		}
-		addPage(lines[pinned:], x, 24+float64(pinned)*step, width, available-pinned)
+		addPage(lines[pinned:], x, hudTop+float64(pinned)*step, width, available-pinned)
 	}
-	addSide(leftLines, 28, 270, capacity)
+	if health == "" {
+		addSide(leftLines, hudLeft, 270, capacity)
+	} else {
+		healthLines, wrapErr := wrap([]string{health}, 270)
+		if wrapErr != nil {
+			return nil, wrapErr
+		}
+		barY := hudTop + float64(len(healthLines))*step
+		start := barY + step + hudPictureBand
+		if start > 696 {
+			return nil, content.ErrInvalid.New("health group exceeds active panel")
+		}
+		addPage(healthLines, hudLeft, hudTop, 270, len(healthLines))
+		rows = append(rows, LayoutRow{X: hudLeft, Y: barY, Width: 270, ItemIndex: -1, style: rowHUD})
+		addPage(leftLines, hudLeft, start, 270, int((696-start)/step))
+	}
 	addSide(rightLines, 948, 300, capacity-len(noticeLines))
 	for i, line := range noticeLines {
 		rows = append(rows, LayoutRow{Text: line, X: 948, Y: 24 + float64(capacity-len(noticeLines)+i)*step, Width: 300, ItemIndex: -1})
@@ -1366,12 +1430,18 @@ func (ui *Interface) ActiveLayout(ctx context.Context, screen Screen, left, righ
 // Proxy fonts use equivalent punctuation; accepted fonts retain Unicode glyphs.
 func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameView, viewport input.Viewport) (err error) {
 	defer mon.Task()(&ctx)(&err)
-	ui := renderer.interfaceUI
-	graphics := renderer.graphics
-	screen, err := ui.Plan(ctx, view)
+	screen, err := renderer.interfaceUI.Plan(ctx, view)
 	if err != nil {
 		return err
 	}
+	return renderer.drawScreen(ctx, viewport, screen, view.Data(ctx))
+}
+
+func (renderer *Renderer) drawScreen(ctx context.Context, viewport input.Viewport, screen Screen, data session.FrameViewData) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	ui := renderer.interfaceUI
+	graphics := renderer.graphics
 	font, err := renderer.cache.Font(ctx, "FONT-NOTO-REGULAR")
 	if err != nil {
 		return err
@@ -1383,21 +1453,14 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 	if font.Texture.ID == 0 || font.CharsCount <= 0 {
 		return content.ErrInvalid.New("FONT-NOTO-REGULAR: invalid font")
 	}
-	data := view.Data(ctx)
-	if ui.nativeRecovery.Kind != RecoveryNone {
-		data.State = session.StateError
-	}
+	active := screen.state == session.StateActive && ui.nativeRecovery.Kind == RecoveryNone
 	scale := float32(viewport.Width / LogicalWidth)
 	size := float32(24) * float32(ui.values.Interface.TextSize) / 100 * scale
 	spacing := scale
-	type row struct {
-		text        string
-		x, y, width float32
-		size        float32
-		focused     bool
-		inactive    bool
+	measure := func(text string, logicalSize float64) float64 {
+		return float64(graphics.measure(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
 	}
-	var rows []row
+	var rows []interfaceRow
 	add := func(line LayoutRow, x, y float32) error {
 		text := line.Text
 		width := float32(line.Width) * scale
@@ -1416,35 +1479,57 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 		if wrapErr != nil {
 			return fmt.Errorf("%w: %w", ErrScreenLayout, wrapErr)
 		}
+		disabled := line.ItemIndex >= 0 && line.ItemIndex < len(screen.Items) && screen.Items[line.ItemIndex].DisabledReason != ""
 		for _, textLine := range lines {
-			rows = append(rows, row{text: textLine, x: x, y: y, width: width, size: textSize, focused: line.Focused, inactive: screen.blocksInput() && line.ItemIndex != -1})
+			rows = append(rows, interfaceRow{
+				text: textLine, x: x, y: y, width: width, size: textSize, style: line.style, paperCard: line.paperCard,
+				focused: line.Focused, inactive: disabled || (screen.blocksInput() && line.ItemIndex != -1),
+			})
 			y += textSize * 1.25
 		}
 		return nil
 	}
 	x := float32(viewport.X)
 	y := float32(viewport.Y)
-	if data.State == session.StateActive {
+	var healthBarY, bossBarY float32
+	if active {
 		left, right, hudErr := ui.hudText(ctx, data)
 		if hudErr != nil {
 			return hudErr
 		}
-		layout, layoutErr := ui.ActiveLayout(ctx, screen, left, right, func(text string, logicalSize float64) float64 {
-			return float64(graphics.measure(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
-		})
+		if len(left) == 0 {
+			return content.ErrInvalid.New("missing health readout")
+		}
+		layout, layoutErr := ui.activeLayout(ctx, screen, left[0], left[1:], right, measure)
 		if layoutErr != nil {
 			return fmt.Errorf("%w: %w", ErrScreenLayout, layoutErr)
 		}
 		for _, line := range layout {
+			if line.style == rowHUD {
+				healthBarY = float32(line.Y)
+				continue
+			}
+			if line.style == rowBossBar {
+				bossBarY = float32(line.Y)
+				continue
+			}
 			if err = add(line, x+float32(line.X)*scale, y+float32(line.Y)*scale); err != nil {
 				return err
 			}
 		}
-	}
-	if data.State != session.StateActive {
-		layout, layoutErr := ui.MenuLayout(ctx, screen, func(text string, logicalSize float64) float64 {
-			return float64(graphics.measure(font, proxyFontText(text, fontStatus == content.AssetProxy), float32(logicalSize)*scale, spacing).X / scale)
-		})
+		if screen.Saving != "" {
+			saving, layoutErr := ui.MenuLayout(ctx, Screen{Saving: screen.Saving}, measure)
+			if layoutErr != nil {
+				return layoutErr
+			}
+			for _, line := range saving {
+				if err = add(line, x+float32(line.X)*scale, y+float32(line.Y)*scale); err != nil {
+					return err
+				}
+			}
+		}
+	} else {
+		layout, layoutErr := ui.MenuLayout(ctx, screen, measure)
 		if layoutErr != nil {
 			return layoutErr
 		}
@@ -1454,27 +1539,16 @@ func (renderer *Renderer) drawInterface(ctx context.Context, view session.FrameV
 			}
 		}
 	}
-	if screen.panel == panelCard || screen.panel == panelEvidence {
-		graphics.rectangle(rl.Rectangle{X: x + 56*scale, Y: y + 24*scale, Width: 1168 * scale, Height: 672 * scale}, paper)
-		graphics.outline(rl.Rectangle{X: x + 64*scale, Y: y + 32*scale, Width: 1152 * scale, Height: 656 * scale}, 2*scale, brass)
+	if active {
+		if bossBarY > 0 {
+			drawBossMeter(ctx, graphics, viewport, screen.bossStatus, bossBarY)
+		}
+		if err = renderer.drawHUDPictures(ctx, viewport, data.Player, healthBarY, size/scale); err != nil {
+			return err
+		}
+	} else if err = renderer.drawMenuSurfaces(ctx, viewport, screen, rows, data.World.Tick); err != nil {
+		return err
 	}
-	for _, row := range rows {
-		if strings.TrimSpace(row.text) == "" {
-			continue
-		}
-		height := row.size * 1.2
-		foreground, background := paper, ink
-		if screen.panel == panelCard || screen.panel == panelEvidence {
-			foreground, background = ink, paper
-		}
-		if row.inactive {
-			foreground = rl.Gray
-		}
-		graphics.rectangle(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, background)
-		if row.focused {
-			graphics.outline(rl.Rectangle{X: row.x - 4*scale, Y: row.y, Width: row.width + 8*scale, Height: height}, 3*scale, foreground)
-		}
-		graphics.text(font, row.text, rl.Vector2{X: row.x, Y: row.y}, row.size, spacing, foreground)
-	}
+	drawInterfaceRows(ctx, graphics, rows, font, scale, ui.values.Interface.CaptionOpacity, ui.values.Accessibility.HighContrast)
 	return nil
 }
