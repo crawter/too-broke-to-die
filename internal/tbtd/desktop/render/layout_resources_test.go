@@ -9,8 +9,10 @@ import (
 	"io/fs"
 	"maps"
 	"math"
+	"os"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"unicode"
 
@@ -27,6 +29,21 @@ var (
 // Raylib rasterizes the game's face at 32 px before scaling glyphs to the
 // requested draw size. LoadFontData performs that same CPU step without GL.
 const layoutFontBase = 32
+
+// Render tests share validated checkout metadata. The manifest is read-only;
+// each renderer still owns its resources and drawing state.
+var prepareCheckoutPictures = sync.OnceValues(func() (*content.Manifest, error) {
+	return content.GenerateManifest(context.Background(), os.DirFS("../../../.."))
+})
+
+func checkoutPictures(t *testing.T) *content.Manifest {
+	t.Helper()
+	manifest, err := prepareCheckoutPictures()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return manifest
+}
 
 type layoutFont map[rune]rl.GlyphInfo
 
@@ -139,40 +156,31 @@ func (font layoutFont) ink(text string, at rl.Vector2, size, spacing float32) rl
 
 type layoutResources struct {
 	*scheduledResources
-	actual    *content.AssetBindings
-	scheduled bindingFixture
-	names     map[uint32]string
-	delivered map[string]bool
-	font      rl.Font
+	actual *content.AssetBindings
+	names  map[uint32]string
+	font   rl.Font
 }
 
-func newLayoutResources(t *testing.T, files fs.FS, levels *content.LevelSet, manifest *content.Manifest, font layoutFont) *layoutResources {
+func newLayoutResources(t *testing.T, files fs.FS, manifest *content.Manifest, font layoutFont) *layoutResources {
 	t.Helper()
-	world, menus, synthetic := scheduledPictureFixtures(t, levels)
-	maps.Copy(world, menus)
 	actual, err := content.NewAssetBindings(t.Context(), manifest)
 	if err != nil {
 		t.Fatal(err)
 	}
 	resources := &layoutResources{
-		scheduledResources: synthetic, actual: actual, scheduled: world,
-		names: make(map[uint32]string), delivered: make(map[string]bool),
+		scheduledResources: &scheduledResources{pictures: make(map[string]rl.Texture2D)},
+		actual:             actual, names: make(map[uint32]string),
 		font: rl.Font{BaseSize: layoutFontBase, CharsCount: int32(len(font)), Texture: rl.Texture2D{ID: 1}},
 	}
 	var lastHandle uint32
-	for id, pic := range synthetic.pictures {
-		resources.names[pic.ID] = id + " [synthetic]"
-		lastHandle = max(lastHandle, pic.ID)
-	}
 	for _, record := range manifest.Records {
-		if record.Kind != "visual" || record.Status != content.AssetAccepted || !strings.EqualFold(record.Format, "png") || len(record.AdditionalExports) != 0 {
+		if record.Kind != "visual" || record.Status != content.AssetAccepted || record.Format != "RGBA PNG" || len(record.AdditionalExports) != 0 {
 			continue
 		}
 		width, height := layoutPNGSize(t, files, record.ExportPath)
 		lastHandle++
 		resources.pictures[record.ID] = rl.Texture2D{ID: lastHandle, Width: width, Height: height}
 		resources.names[lastHandle] = record.ID
-		resources.delivered[record.ID] = true
 	}
 	return resources
 }
@@ -196,13 +204,7 @@ func layoutPNGSize(t *testing.T, files fs.FS, path string) (int32, int32) {
 }
 
 func (resources *layoutResources) ResolveAsset(group string, key content.PresentationID) (string, bool, bool) {
-	if id, proxy, ok := resources.actual.ResolveAsset(group, key); ok && !proxy && resources.delivered[id] {
-		return id, false, true
-	}
-	if id, proxy, ok := resources.actual.ResolveAsset("shared", key); ok && !proxy && resources.delivered[id] {
-		return id, false, true
-	}
-	return resources.scheduled.ResolveAsset(group, key)
+	return resources.actual.ResolveAsset(group, key)
 }
 
 func (resources *layoutResources) Font(ctx context.Context, _ string) (rl.Font, error) {

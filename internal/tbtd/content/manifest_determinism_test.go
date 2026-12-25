@@ -82,7 +82,7 @@ func TestManifestReducedInputs(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(manifest.Campaign) != 0 || len(manifest.Records) != 87 {
+	if len(manifest.Campaign) != 0 || len(manifest.Records) != 92 {
 		t.Fatal("generation did not preserve the visual, sound and font inventory")
 	}
 	for name := range inputs {
@@ -137,7 +137,6 @@ func isolatedManifestInputs(t *testing.T) fstest.MapFS {
 	}
 	putJSON(t, inputs, "content/catalogue/en/shared.json", textDocument{SchemaVersion: 1, Entries: catalogue.ordered})
 	for _, name := range []string{
-		"content/catalogue/visuals.json",
 		"content/catalogue/audio.json",
 		"content/catalogue/fonts.json",
 		"content/catalogue/provenance.json",
@@ -149,6 +148,19 @@ func isolatedManifestInputs(t *testing.T) fstest.MapFS {
 		}
 		inputs[name] = &fstest.MapFile{Data: data, Mode: 0444}
 	}
+
+	// This isolated fixture exercises generation without any delivered media.
+	visuals, err := LoadVisualAssets(t.Context(), root.FS())
+	if err != nil {
+		t.Fatal(err)
+	}
+	records := visuals.Records(t.Context())
+	for i := range records {
+		if records[i].Status == AssetAccepted {
+			records[i].Status = AssetProxy
+		}
+	}
+	putJSON(t, inputs, "content/catalogue/visuals.json", visualRegister{SchemaVersion: 2, Records: records})
 
 	return inputs
 }

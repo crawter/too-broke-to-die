@@ -31,8 +31,29 @@ func commandInputs(t *testing.T) string {
 	if err != nil {
 		t.Fatal(err)
 	}
+	const exportedPicture = "item-tally-projectile"
+	visuals, err := content.LoadVisualAssets(t.Context(), root.FS())
+	if err != nil {
+		t.Fatal(err)
+	}
+	records := visuals.Records(t.Context())
+	for i := range records {
+		// Command tests exercise a real processed PNG without copying and
+		// decoding a whole campaign to check the command's file semantics.
+		if records[i].Status == content.AssetAccepted && records[i].ID != exportedPicture {
+			records[i].Status = content.AssetProxy
+		}
+	}
+	register, err := json.Marshal(struct {
+		SchemaVersion int                    `json:"schema_version"`
+		Records       []content.VisualRecord `json:"records"`
+	}{SchemaVersion: 2, Records: records})
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, name := range append(names, []string{
-		"content/catalogue/visuals.json",
+		"content/art/" + exportedPicture + ".png",
+		"content/art/" + exportedPicture + ".json",
 		"content/catalogue/audio.json",
 		"content/catalogue/fonts.json",
 		"content/catalogue/provenance.json",
@@ -49,6 +70,9 @@ func commandInputs(t *testing.T) string {
 		if err := os.WriteFile(path, data, 0600); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if err := os.WriteFile(filepath.Join(directory, "content", "catalogue", "visuals.json"), register, 0600); err != nil {
+		t.Fatal(err)
 	}
 	return directory
 }

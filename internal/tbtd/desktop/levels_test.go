@@ -37,14 +37,14 @@ const desktopRouteTick = (time.Second + session.TickRate - 1) / session.TickRate
 
 func installedContent(t *testing.T) fstest.MapFS {
 	t.Helper()
+	return checkoutContentFiles(t, "content", "internal/tbtd/content", "internal/tbtd/campaign")
+}
+
+func checkoutContentFiles(t *testing.T, sources ...string) fstest.MapFS {
+	t.Helper()
 	filesystem := os.DirFS(testConfig(t).ContentDir)
 	files := make(fstest.MapFS)
-	// Manifest generation fingerprints source files as well as authored content.
-	for _, source := range []string{
-		"content",
-		"internal/tbtd/content",
-		"internal/tbtd/campaign",
-	} {
+	for _, source := range sources {
 		if err := fs.WalkDir(filesystem, source, func(name string, entry fs.DirEntry, walkErr error) error {
 			if walkErr != nil {
 				return walkErr
@@ -107,7 +107,7 @@ func TestInstalledLevelsAndEnglishValidation(t *testing.T) {
 		}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			files := installedContent(t)
+			files := checkoutContentFiles(t, "content/data", "content/catalogue")
 			if test.change != nil {
 				test.change(t, files)
 			}

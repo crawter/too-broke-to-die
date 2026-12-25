@@ -10,6 +10,7 @@ import (
 	"image/png"
 	"io"
 	"io/fs"
+	"path"
 	"strings"
 )
 
@@ -32,6 +33,60 @@ type VisualInspection struct {
 	Result      InspectionResult `json:"result"`
 	InspectedBy string           `json:"inspected_by"`
 	Notes       string           `json:"notes"`
+}
+
+// PictureSidecarPath returns the authoring metadata path for a scheduled
+// delivery. An empty result means the record has no scheduled sidecar.
+func (record ManifestRecord) PictureSidecarPath() string {
+	if record.Visual == nil || record.Visual.Status != AssetAccepted || record.Status != AssetAccepted || !ValidCampaignID(record.ID) {
+		return ""
+	}
+	return pictureStem(record.ID) + ".json"
+}
+
+func pictureStem(id string) string {
+	return path.Join(pictureDirectory, id)
+}
+
+// Scheduled exports use the processed image as runtime media. The sidecar is
+// source metadata; installed bundles use the measurements and digest in the manifest.
+func registerScheduledPicture(ctx context.Context, filesystem fs.FS, record *ManifestRecord) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if !ValidCampaignID(record.ID) || record.Status != AssetAccepted || record.ExportPath != "" || record.SourcePath != "" || len(record.AdditionalExports) != 0 || record.VisualHandoff != nil {
+		return ErrInvalid.New("%s: conflicting scheduled picture delivery", record.ID)
+	}
+	stem := pictureStem(record.ID)
+	file, err := fingerprint(ctx, filesystem, stem+".png")
+	if err != nil {
+		return err
+	}
+	if file == nil {
+		return fmt.Errorf("%s: %w", stem+".png", ErrFinalMediaMissing)
+	}
+	if _, err = fs.Stat(filesystem, stem+".json"); errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("%s: %w", stem+".json", ErrSourceOmitted)
+	} else if err != nil {
+		return Error.Wrap(err)
+	}
+	var sidecar pictureSidecar
+	if err = readLevelDocument(ctx, filesystem, stem+".json", &sidecar); err != nil {
+		return err
+	}
+	if _, err = sidecar.key(); err != nil {
+		return ErrInvalid.Wrap(fmt.Errorf("%s: %w", stem, err))
+	}
+	if file.SHA256 != sidecar.SHA256 {
+		return ErrInvalid.New("%s: processed PNG digest differs from sidecar", file.Path)
+	}
+	measurements, err := measureImage(ctx, filesystem, file.Path)
+	if err != nil {
+		return err
+	}
+
+	record.ExportPath, record.File, record.Measurements = file.Path, file, measurements
+	record.VisualHandoff = &VisualHandoff{LogicalWidth: sidecar.LogicalWidth, LogicalHeight: sidecar.LogicalHeight, Pivot: "renderer-defined"}
+	return nil
 }
 
 func measureImage(ctx context.Context, filesystem fs.FS, name string) (_ *ImageMeasurements, err error) {
@@ -85,17 +140,40 @@ func validateImageDelivery(ctx context.Context, filesystem fs.FS, record Manifes
 	return nil
 }
 
-func validateCatalogueBinding(ctx context.Context, filesystem fs.FS, key string) (err error) {
+func validateManifestCatalogue(ctx context.Context, filesystem fs.FS, records []ManifestRecord, identities map[string]bool) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	catalogue, err := LoadEnglish(ctx, filesystem)
-	if err != nil {
-		return ErrInvalid.Wrap(err)
+	var catalogue *Text
+	validate := func(id, key string) error {
+		if catalogue == nil {
+			loaded, loadErr := LoadEnglish(ctx, filesystem)
+			if loadErr != nil {
+				return fmt.Errorf("%s: %w", id, ErrInvalid.Wrap(loadErr))
+			}
+			catalogue = loaded
+		}
+		if _, exists := catalogue.Entry(key); !exists {
+			return fmt.Errorf("%s: %w", id, ErrInvalid.New("dangling English catalogue binding %s", key))
+		}
+		return nil
 	}
-	if _, exists := catalogue.Entry(key); !exists {
-		return ErrInvalid.New("dangling English catalogue binding %s", key)
+	for _, record := range records {
+		for _, binding := range record.Bindings {
+			if !allText(binding) {
+				return ErrInvalid.New("%s: empty binding", record.ID)
+			}
+			if catalogueTextKey(binding) || (validPresentationID(binding) && !identities[binding]) {
+				if err = validate(record.ID, binding); err != nil {
+					return err
+				}
+			}
+		}
+		if record.Audio != nil && record.Audio.Caption != "" {
+			if err = validate(record.ID, record.Audio.Caption); err != nil {
+				return err
+			}
+		}
 	}
-
 	return nil
 }
 

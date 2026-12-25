@@ -115,18 +115,19 @@ func openLayoutRoot(t *testing.T, dir string) *os.Root {
 func TestDrawnLayoutSnapshots(t *testing.T) {
 	root := openLayoutRoot(t, ".")
 	files := openLayoutRoot(t, "../../../..").FS()
-	manifest, err := content.GenerateManifest(t.Context(), files)
-	if err != nil {
-		t.Fatal(err)
-	}
 	ui := englishInterface(t)
 	font := loadLayoutFont(t, files)
-	resources := newLayoutResources(t, files, ui.levels, manifest, font)
+	resources := newLayoutResources(t, files, checkoutPictures(t), font)
 	createMissing := os.Getenv(writeLayoutSnapshots) == "1"
+	world, menus, _ := scheduledPictureFixtures(t, ui.levels)
+	recorded := make(map[string]bool)
 	retain := func(t *testing.T, category, name string, snapshot *layoutSnapshot) {
 		t.Helper()
 		if t.Failed() {
 			return
+		}
+		for _, picture := range snapshot.pictures {
+			recorded[picture.name] = true
 		}
 		path := filepath.Join("testdata", "layout", category, name+".txt")
 		if err := compareLayoutSnapshot(root, path, []byte(snapshot.String()), createMissing); err != nil {
@@ -176,22 +177,58 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 							snapshot.addFrame(fmt.Sprintf("%s · %d%%", section.ID, size), capture)
 						}
 					}
+					recordLevelPictureStates(t, ui, resources, font, doc, section, data, &snapshot)
 				}
 				retain(t, "levels", string(doc.Level.ID), &snapshot)
 			})
 		}
 	})
+	for _, inventory := range []bindingFixture{world, menus} {
+		for lookup, art := range inventory {
+			// The two aftermath text keys identify separate authored placements
+			// in the Gate rather than aliases on every appearance of the rig.
+			if (lookup.key == "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED" || lookup.key == "TXT-COUNTING-HOUSE-GATE-HOOK-RESTING") && lookup.group != "level-counting-house-gate" {
+				continue
+			}
+			id, proxy, ok := resources.ResolveAsset(lookup.group, lookup.key)
+			if !ok || proxy || id != art.id {
+				t.Errorf("%s/%s: expected delivered %s, got %q (proxy=%v)", lookup.group, lookup.key, art.id, id, proxy)
+			}
+			if !recorded[art.id] {
+				t.Errorf("scheduled %s absent from all recorded frames", art.id)
+			}
+		}
+	}
+}
+
+func recordLevelPictureStates(t *testing.T, ui *Interface, resources *layoutResources, font layoutFont, doc content.LevelDocument, section content.LevelSection, data session.FrameViewData, snapshot *layoutSnapshot) {
+	t.Helper()
+	for _, x := range []float64{630, 1180} {
+		if x == data.Entities[0].X {
+			continue
+		}
+		data.Entities[0].X = x
+		renderer, capture := newLayoutCapture(t, layoutInterface(t, ui, 100), resources, font)
+		drawLayoutFrame(t, renderer, capture, frameView(t, data))
+		snapshot.addFrame(fmt.Sprintf("%s · camera at %g", section.ID, x), capture)
+	}
+	for _, object := range doc.Level.Objects {
+		if object.Section != section.ID || (object.Presentation != "TXT-PIER-NINE-ANSEL" && object.Presentation != "TXT-COUNTING-HOUSE-GATE-ANSEL") {
+			continue
+		}
+		data.Entities[0].X = object.Position.X
+		data.World.Markers = append(data.World.Markers, session.WorldMarker{Kind: "actor", ID: string(object.ID), TextID: object.Presentation, Key: content.StateFailed})
+		renderer, capture := newLayoutCapture(t, layoutInterface(t, ui, 100), resources, font)
+		drawLayoutFrame(t, renderer, capture, frameView(t, data))
+		snapshot.addFrame(fmt.Sprintf("%s · incapacitated Ansel", section.ID), capture)
+	}
 }
 
 func TestPendingLevelSaveKeepsMarkerAndHUDReadable(t *testing.T) {
 	files := openLayoutRoot(t, "../../../..").FS()
-	manifest, err := content.GenerateManifest(t.Context(), files)
-	if err != nil {
-		t.Fatal(err)
-	}
 	ui := englishInterface(t)
 	font := loadLayoutFont(t, files)
-	resources := newLayoutResources(t, files, ui.levels, manifest, font)
+	resources := newLayoutResources(t, files, checkoutPictures(t), font)
 	renderer, capture := newLayoutCapture(t, ui, resources, font)
 	data := quayFirstFrame(t, ui)
 	viewport, err := renderer.Draw(t.Context(), frameView(t, data), 1280, 720, 0, ui.values.Accessibility)

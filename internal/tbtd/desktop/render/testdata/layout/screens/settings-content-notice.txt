@@ -1,8 +1,8 @@
 viewport 0,0 1280×720
-p1 bg-quay-back [synthetic] 113×79
+p1 bg-quay-back 1670×941
 
 100% · focus 0
-p1 0,0 1280×720 src=0,7.719 113×63.562 #a3bec1ff
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,0 1280×720 #101c20c3
 rectangle 240,84 800×612 #122226f4
 outline 240,84 800×612 #9d8f66ff stroke=1
@@ -17,7 +17,7 @@ line 255,174.4→247,179.4 #cdb170ff stroke=2
 text 264,160 58.25×24 ink=264.75,165.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
 
 125% · focus 0
-p1 0,0 1280×720 src=0,7.719 113×63.562 #a3bec1ff
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,0 1280×720 #101c20c3
 rectangle 240,84 800×612 #122226f4
 outline 240,84 800×612 #9d8f66ff stroke=1
@@ -32,7 +32,7 @@ line 255,193→247,198 #cdb170ff stroke=2
 text 264,175 71.562×30 ink=264.938,181.562 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
 
 150% · focus 0
-p1 0,0 1280×720 src=0,7.719 113×63.562 #a3bec1ff
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,0 1280×720 #101c20c3
 rectangle 240,84 800×612 #122226f4
 outline 240,84 800×612 #9d8f66ff stroke=1

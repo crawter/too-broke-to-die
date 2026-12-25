@@ -348,6 +348,11 @@ func qualificationContentInputs(t *testing.T) fstest.MapFS {
 	if err != nil {
 		t.Fatal(err)
 	}
+	art, err := fs.Glob(root.FS(), "content/art/*")
+	if err != nil {
+		t.Fatal(err)
+	}
+	names = append(names, art...)
 	inputs := make(fstest.MapFS)
 	for _, name := range append(names,
 		"content/catalogue/visuals.json",

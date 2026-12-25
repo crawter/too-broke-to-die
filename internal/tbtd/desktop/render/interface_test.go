@@ -332,6 +332,21 @@ func TestLongNoticePagesGetIndependentPresentationTime(t *testing.T) {
 }
 
 func TestScheduledMenuPicturesAtSupportedTextSizes(t *testing.T) {
+	ui := englishInterface(t)
+	_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+	files := openLayoutRoot(t, "../../../..").FS()
+	delivered := newLayoutResources(t, files, checkoutPictures(t), nil)
+
+	t.Run("synthetic proportions", func(t *testing.T) {
+		checkScheduledMenuPictures(t, bindings, resources)
+	})
+	t.Run("delivered pictures", func(t *testing.T) {
+		checkScheduledMenuPictures(t, delivered, delivered.scheduledResources)
+	})
+}
+
+func checkScheduledMenuPictures(t *testing.T, bindings AssetResolver, resources *scheduledResources) {
+	t.Helper()
 	titlePictures := []string{"bg-quay-back", "terrain-quay", "char-sol-core", "char-sol-arm-tarnished", "char-sol-leg-tarnished", "item-crate-sealed", "item-console-registry"}
 	for _, test := range []struct {
 		name     string
@@ -354,7 +369,6 @@ func TestScheduledMenuPicturesAtSupportedTextSizes(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			ui := englishInterface(t)
 			ui.adultSeen, ui.section, ui.settingsTab = test.adult, test.section, test.tab
-			_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
 			renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
 			view := frameView(t, test.data)
 			if test.last {
@@ -573,7 +587,7 @@ func TestTitleSaveRetainsSceneAndFocusMarker(t *testing.T) {
 	}
 }
 
-func interfaceDrawingFixture(t *testing.T, ui *Interface, bindings bindingFixture, resources *scheduledResources) (*Renderer, *worldSurface, map[uint32][]rl.Rectangle) {
+func interfaceDrawingFixture(t *testing.T, ui *Interface, bindings AssetResolver, resources *scheduledResources) (*Renderer, *worldSurface, map[uint32][]rl.Rectangle) {
 	t.Helper()
 	surface := &worldSurface{}
 	graphics := surface.api()

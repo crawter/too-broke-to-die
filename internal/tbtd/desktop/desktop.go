@@ -453,7 +453,7 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 	defer mon.Task()(&ctx)(&err)
 
 	var view session.FrameView
-	var haveView bool
+	var haveView, drewFrame bool
 	var viewport input.Viewport
 	group, audioGroup := "shared", "shared"
 	last := time.Now()
@@ -566,8 +566,15 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 			targetFPS = fps
 		}
 		viewport, err = native.Draw(ctx, view, width, height, elapsed, program.values.Accessibility)
-		if err != nil && !program.reportLayoutError(ctx, data.State, "drawing", err) {
-			return err
+		if err != nil {
+			if !program.reportLayoutError(ctx, data.State, "drawing", err) {
+				return err
+			}
+		} else if !drewFrame {
+			drewFrame = true
+			if program.log != nil {
+				program.log.InfoContext(ctx, "first frame presented", "event", "desktop_first_frame")
+			}
 		}
 		if program.recorder != nil {
 			if err = program.recorder.Observe(ctx, diagnostics.FrameDuration, diagnostics.Dimensions{State: string(data.State)}, time.Since(started)); err != nil {

@@ -232,7 +232,7 @@ func TestProductionMediaWhenPresent(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		manifest := generated(t, root)
+		manifest := campaignManifestForTest(t)
 		for _, id := range []string{"FONT-NOTO-REGULAR", "FONT-NOTO-BOLD"} {
 			record := manifestEntry(t, manifest, id)
 			if record.Status != AssetAccepted || !slices.Contains(record.AdditionalExports, "content/fonts/OFL.txt") || record.Provenance.License != "OFL-1.1" {
@@ -261,7 +261,7 @@ func TestProductionMediaWhenPresent(t *testing.T) {
 		if !present {
 			t.Skip("cue production absent; no FFmpeg generation or listening is claimed")
 		}
-		manifest := generated(t, root)
+		manifest := campaignManifestForTest(t)
 		for _, cue := range bindings.Cues {
 			if _, err := fs.Stat(root, cue.Path); err == nil && manifestEntry(t, manifest, cue.ID).Status != AssetAccepted {
 				t.Fatalf("present verified cue did not register: %s", cue.ID)

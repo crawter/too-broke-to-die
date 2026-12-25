@@ -46,7 +46,9 @@ func putInstalledJSON(t *testing.T, files fstest.MapFS, name string, value any) 
 
 func canvasContent(t *testing.T) fstest.MapFS {
 	t.Helper()
-	files := installedContent(t)
+	// The fixture supplies its own visual register and export, so checkout art
+	// is not part of any of its installed or source-omission cases.
+	files := checkoutContentFiles(t, "content/audio", "content/catalogue", "content/data", "content/fonts", "internal/tbtd/content", "internal/tbtd/campaign")
 	var picture bytes.Buffer
 	if err := png.Encode(&picture, image.NewRGBA(image.Rect(0, 0, 1, 1))); err != nil {
 		t.Fatal(err)

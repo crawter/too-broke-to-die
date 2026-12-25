@@ -47,12 +47,13 @@ read -r display <"$tmp/display" || die 'no virtual display' "$tmp/xvfb.log"
 # timeout bounds the whole run and passes our SIGTERM on. In the foreground it sends
 # one: a second makes the game quit at once, with an error.
 DISPLAY=:$display XDG_DATA_HOME=$tmp/data timeout --foreground -k 15 120 \
-	"$tmp/tbtd" -windowed -asset-mode development-proxy >"$tmp/game.log" 2>&1 &
+	"$tmp/tbtd" -windowed >"$tmp/game.log" 2>&1 &
 game=$!
 
-# The window opens, and raylib logs this line, once all of content/ has been read.
-until grep -qs 'TIMER: Target time per frame' "$tmp/game.log"; do
-	kill -0 "$game" 2>/dev/null || die 'the game opened no window' "$tmp/game.log"
+# The window opens before painted assets finish loading. Start the smoke
+# interval only after the game has successfully presented a frame.
+until grep -Fqs 'event=desktop_first_frame' "$tmp/game.log"; do
+	kill -0 "$game" 2>/dev/null || die 'the game presented no frame' "$tmp/game.log"
 	sleep 0.2
 done
 sleep "$seconds"

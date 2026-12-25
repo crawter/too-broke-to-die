@@ -25,8 +25,8 @@ if [ "$#" -eq 0 ]; then
     set -f
     set -- $packages
 else
-    # Time out inside the focused gate so a stall leaves diagnostics.
-    test_timeout=16m
+    # Bound the focused gate while leaving time for the startup smoke test.
+    test_timeout=20m
 fi
 for package in "$@"; do
     shift

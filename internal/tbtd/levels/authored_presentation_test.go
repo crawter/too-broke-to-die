@@ -40,9 +40,9 @@ func TestAuthoredActorAndBoundaryBindings(t *testing.T) {
 			checkRoute(t, actorIndex >= 0, "Passage actor is missing")
 			actor := document.Level.Objects[actorIndex]
 			id, proxy, ok := bindings.ResolveAsset(string(document.Level.LoadGroup), actor.Presentation)
-			checkRoute(t, ok && proxy && id == "char-ansel-core", "Ansel's identity does not resolve independently of his refuge state")
+			checkRoute(t, ok && !proxy && id == "char-ansel-core", "Ansel's identity does not resolve independently of his refuge state")
 			id, proxy, ok = bindings.ResolveAsset(string(document.Level.LoadGroup), "ART-OBJECT-SERVICE-GATE-OPEN")
-			checkRoute(t, ok && proxy && id == "item-gate-service-pier", "Ansel's identity displaced the separate service grille")
+			checkRoute(t, ok && !proxy && id == "item-gate-service-pier", "Ansel's identity displaced the separate service grille")
 			id, proxy, ok = bindings.ResolveAsset(string(document.Level.LoadGroup), content.PresentationID(content.StateRefuge))
 			checkRoute(t, !ok && !proxy && id == "", "dotted refuge boundary must not select an actor or grille image")
 		}
@@ -51,7 +51,7 @@ func TestAuthoredActorAndBoundaryBindings(t *testing.T) {
 	id, proxy, ok := bindings.ResolveAsset("level-lantern-quay", "TXT-LANTERN-QUAY-STRAP")
 	checkRoute(t, !ok && !proxy && id == "", "tutorial strap still selects an image instead of a drawn line")
 	id, proxy, ok = bindings.ResolveAsset("level-lantern-quay", "TXT-LANTERN-QUAY-STEADY-CRATE")
-	checkRoute(t, ok && proxy && id == "item-crate-sealed", "unbinding the strap removed the tutorial crate")
+	checkRoute(t, ok && !proxy && id == "item-crate-sealed", "unbinding the strap removed the tutorial crate")
 }
 
 func TestEndingReplayCatalogueLabel(t *testing.T) {
@@ -82,13 +82,13 @@ func TestCountingHouseGateAftermathBindings(t *testing.T) {
 	checkRoute(t, slices.Equal(parts, []content.PresentationID{"ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING"}), "winded presentation does not explicitly associate both the rig and resting hook")
 	checkRoute(t, len(bindings.ResolveAssetParts("level-counting-house-hall", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED")) == 0, "winded composition escaped its authored level")
 	id, proxy, ok := bindings.ResolveAsset("level-counting-house-gate", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED")
-	checkRoute(t, ok && proxy && id == "char-rook-core", "post-fight actor has no explicit winded-rig binding")
+	checkRoute(t, ok && !proxy && id == "char-rook-core", "post-fight actor has no explicit winded-rig binding")
 	poseID, _, poseOK := bindings.ResolveAsset("level-counting-house-gate", "ART-OBJECT-ROOK-WINDED")
 	checkRoute(t, poseOK && poseID == id, "post-fight presentation and winded rig resolve to different assets")
 	index := slices.IndexFunc(manifest.Records, func(record content.ManifestRecord) bool { return record.ID == id })
 	checkRoute(t, index >= 0 && manifest.Records[index].Visual != nil && strings.Contains(manifest.Records[index].Visual.Direction, "writ in her hand"), "winded rig omits the retained writ")
 	id, proxy, ok = bindings.ResolveAsset("level-counting-house-gate", "TXT-COUNTING-HOUSE-GATE-HOOK-RESTING")
-	checkRoute(t, ok && proxy && id == "prop-rook-hook", "post-fight hook has no separate resting-prop binding")
+	checkRoute(t, ok && !proxy && id == "prop-rook-hook", "post-fight hook has no separate resting-prop binding")
 	hookID, _, hookOK := bindings.ResolveAsset("level-counting-house-gate", "ART-OBJECT-ROOK-HOOK-RESTING")
 	checkRoute(t, hookOK && hookID == id, "post-fight hook presentation does not select the resting prop")
 	_, _, ok = bindings.ResolveAsset("level-counting-house-hall", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED")

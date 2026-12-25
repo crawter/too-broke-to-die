@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"sync"
 	"testing"
 	"testing/fstest"
 )
@@ -41,6 +42,20 @@ func manifestFS() overlayFS {
 		"content/catalogue/fonts.json":      &fstest.MapFile{Data: []byte(`{"schema_version":1,"records":[]}`)},
 		"content/catalogue/provenance.json": &fstest.MapFile{Data: []byte(`{"schema_version":1,"review_policy":"fixture","deliveries":[],"sources":[],"components":[]}`)},
 	}, files: fstest.MapFS{}}
+}
+
+// Read-only checkout tests share a full validation of the delivered media.
+var prepareCampaignManifest = sync.OnceValues(func() (*Manifest, error) {
+	return GenerateManifest(context.Background(), os.DirFS("../../.."))
+})
+
+func campaignManifestForTest(t *testing.T) *Manifest {
+	t.Helper()
+	manifest, err := prepareCampaignManifest()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return manifest
 }
 
 func generated(t *testing.T, filesystem fs.FS) *Manifest {
@@ -80,7 +95,7 @@ func TestGenerateManifestArtifact(t *testing.T) {
 	if !bytes.Equal(inputs["content/manifest.json"].Data, data) {
 		t.Fatal("verification changed the isolated artifact")
 	}
-	if manifest.SchemaVersion != 2 || manifest.ContentVersion != "the-last-receipt-1" || len(manifest.Campaign) != 0 || len(manifest.Records) != 87 {
+	if manifest.SchemaVersion != 2 || manifest.ContentVersion != "the-last-receipt-1" || len(manifest.Campaign) != 0 || len(manifest.Records) != 92 {
 		t.Fatalf("visual inventory differs from the authored campaign: %+v", manifest)
 	}
 	for _, component := range manifest.Components {

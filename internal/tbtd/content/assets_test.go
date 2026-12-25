@@ -9,7 +9,9 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"math"
+	"os"
 	"reflect"
 	"slices"
 	"strings"
@@ -208,20 +210,32 @@ func putJSON(t *testing.T, files fstest.MapFS, name string, value any) {
 }
 
 func TestCampaignVisualInventory(t *testing.T) {
-	inputs := isolatedManifestInputs(t)
-	expectedRuntime := strings.Fields(`
-		bg-quay-back bg-stairs-back bg-loft-back bg-pier-back bg-annex-ward-back bg-pumps-back bg-hall-back bg-vault-back
-		terrain-quay terrain-stairs terrain-loft terrain-pier terrain-hall terrain-dropthrough
-		char-sol-core char-sol-arm-tarnished char-sol-leg-tarnished char-rook-core char-rook-arm char-rook-leg-pale char-rook-leg-dark prop-rook-hook
-		char-bailiff-core char-bailiff-arm char-bailiff-leg char-ansel-core char-ansel-leg char-ansel-down char-wren-sheet char-hale-sheet char-thessaly-sheet char-quay-worker char-hall-clerk
-		item-console-registry item-terminal-seal item-crate-sealed item-weight-block item-weight-plate item-offering-niche item-switch item-tally-chest item-tally-projectile item-target-marked
-		item-gate-toll item-gate-service-pier item-gate-pier clue-lock-plate-insert prop-emergency-release item-relay item-pickup-medical item-rail-cart prop-counter item-seal-panel item-interlock-arm`)
-	expectedReferences := []string{"concept-quay-l1", "char-sol-sheet", "char-rook-sheet", "char-bailiff-set", "char-ansel-sheet"}
-
-	manifest, err := GenerateManifest(t.Context(), inputs)
+	inputs := os.DirFS("../../..")
+	schedule, err := os.ReadFile("../../../docs/the-last-receipt/asset-schedule.md")
 	if err != nil {
 		t.Fatal(err)
 	}
+	type scheduledVisual struct {
+		status AssetStatus
+		path   string
+		size   string
+	}
+	expected := make(map[string]scheduledVisual)
+	for _, line := range strings.Split(string(schedule), "\n") {
+		columns := strings.Split(line, "|")
+		if len(columns) != 12 {
+			continue
+		}
+		id := strings.TrimSpace(columns[1])
+		switch strings.TrimSpace(columns[6]) {
+		case "runtime":
+			expected[id] = scheduledVisual{status: AssetAccepted, path: strings.TrimSpace(columns[2]), size: strings.TrimSpace(columns[3])}
+		case "reference-only":
+			expected[id] = scheduledVisual{status: AssetReferenceOnly}
+		}
+	}
+
+	manifest := campaignManifestForTest(t)
 
 	var visuals []ManifestRecord
 	for _, record := range manifest.Records {
@@ -229,34 +243,25 @@ func TestCampaignVisualInventory(t *testing.T) {
 			visuals = append(visuals, record)
 		}
 	}
-	if len(expectedRuntime) != 54 || len(visuals) != 59 {
-		t.Fatalf("inventory: %d runtime expectations, %d visuals", len(expectedRuntime), len(visuals))
-	}
-	seen := make(map[string]bool)
 	for _, record := range visuals {
-		if seen[record.ID] || record.Kind != "visual" || record.Visual == nil {
-			t.Fatalf("duplicate or non-visual inventory identity: %s", record.ID)
+		want, exists := expected[record.ID]
+		if !exists || record.Kind != "visual" || record.Status != want.status {
+			t.Fatalf("incorrect or unscheduled picture %s (%s)", record.ID, record.Status)
 		}
-		seen[record.ID] = true
-		if record.Final || record.File != nil || record.ExportPath != "" || record.Measurements != nil || record.Inspection != nil {
-			t.Fatalf("undelivered image claims delivery: %s", record.ID)
-		}
-		if slices.Contains(expectedRuntime, record.ID) {
-			if record.Status != AssetProxy || len(record.Visual.Keys) == 0 {
-				t.Fatalf("runtime image is not explicitly proxy-bound: %s", record.ID)
+		delete(expected, record.ID)
+		if want.status == AssetAccepted {
+			if !record.Final || record.File == nil || record.ExportPath != want.path || record.Measurements == nil || len(visualKeys(*record.Visual)) == 0 || record.Inspection != nil {
+				t.Errorf("incomplete delivery for %s", record.ID)
 			}
-		} else if slices.Contains(expectedReferences, record.ID) {
-			if record.Status != AssetReferenceOnly || record.Status.Runtime() || len(record.Bindings) != 0 || len(record.Visual.Keys) != 0 {
-				t.Fatalf("reference image entered runtime inventory: %s", record.ID)
+			if handoff := record.VisualHandoff; handoff == nil || fmt.Sprintf("%d×%d", handoff.LogicalWidth, handoff.LogicalHeight) != want.size {
+				t.Errorf("%s: delivered envelope does not match scheduled %s", record.ID, want.size)
 			}
-		} else {
-			t.Fatalf("unexpected image job: %s", record.ID)
+		} else if record.Final || record.File != nil || record.ExportPath != "" || record.Measurements != nil || record.Inspection != nil || len(record.Bindings) != 0 || len(visualKeys(*record.Visual)) != 0 {
+			t.Errorf("reference image entered runtime inventory: %s", record.ID)
 		}
 	}
-	for _, id := range append(expectedRuntime, expectedReferences...) {
-		if !seen[id] {
-			t.Errorf("missing planned image: %s", id)
-		}
+	if len(expected) != 0 {
+		t.Errorf("scheduled pictures missing from manifest: %v", expected)
 	}
 	if err := ValidateManifest(t.Context(), inputs, manifest, VerifyDevelopmentProxy); err != nil {
 		t.Fatal(err)
@@ -267,7 +272,7 @@ func TestCampaignVisualInventory(t *testing.T) {
 }
 
 func TestCampaignSceneAssetResolution(t *testing.T) {
-	manifest := generated(t, isolatedManifestInputs(t))
+	manifest := campaignManifestForTest(t)
 	table, err := NewAssetBindings(t.Context(), manifest)
 	if err != nil {
 		t.Fatal(err)
@@ -283,22 +288,26 @@ func TestCampaignSceneAssetResolution(t *testing.T) {
 		{group: "level-brass-stairs", backdrop: "bg-stairs-back", terrain: "terrain-stairs", actorKey: "ART-OBJECT-ROOK-CORE", actorImage: "char-rook-core"},
 		{group: "level-tally-loft", backdrop: "bg-loft-back", terrain: "terrain-loft", actorKey: "ART-OBJECT-WREN", actorImage: "char-wren-sheet"},
 		{group: "level-pier-nine", backdrop: "bg-pier-back", terrain: "terrain-pier", actorKey: "ART-OBJECT-ANSEL-CORE", actorImage: "char-ansel-core"},
-		{group: "level-counting-house-gate", backdrop: "bg-stairs-back", terrain: "terrain-stairs", actorKey: "ART-OBJECT-ANSEL-DOWN", actorImage: "char-ansel-down"},
+		{group: "level-counting-house-gate", backdrop: "bg-counting-house-gate-back", terrain: "terrain-stairs", actorKey: "ART-OBJECT-ANSEL-DOWN", actorImage: "char-ansel-down"},
 		{group: "level-suture-annex", backdrop: "bg-annex-ward-back", terrain: "terrain-hall", actorKey: "ART-OBJECT-THESSALY", actorImage: "char-thessaly-sheet"},
-		{group: "level-drowned-pumps", backdrop: "bg-pumps-back", terrain: "terrain-hall", actorKey: "ART-OBJECT-WREN", actorImage: "char-wren-sheet"},
+		{group: "level-drowned-pumps", backdrop: "bg-pumps-back", terrain: "terrain-pier", actorKey: "ART-OBJECT-WREN", actorImage: "char-wren-sheet"},
 		{group: "level-counting-house-hall", backdrop: "bg-hall-back", terrain: "terrain-hall", actorKey: "ART-OBJECT-HALE", actorImage: "char-hale-sheet"},
 		{group: "level-vault", backdrop: "bg-vault-back", terrain: "terrain-hall", actorKey: "ART-OBJECT-CLERK", actorImage: "char-hall-clerk"},
-		{group: "level-closing-seal", backdrop: "bg-stairs-back", terrain: "terrain-stairs", actorKey: "ART-OBJECT-INTERLOCK-HOUSING", actorImage: "item-seal-panel"},
+		{group: "level-closing-seal", backdrop: "bg-closing-seal-back", terrain: "terrain-hall", actorKey: "ART-OBJECT-INTERLOCK-HOUSING", actorImage: "item-seal-panel"},
 	} {
 		t.Run(test.group, func(t *testing.T) {
+			floor := AssetTerrain
+			if test.terrain == "terrain-hall" {
+				floor = "ART-WORLD-HALL-TERRAIN"
+			}
 			for _, binding := range []struct {
 				key PresentationID
 				id  string
-			}{{key: "ART-WORLD-BACKDROP", id: test.backdrop}, {key: "ART-WORLD-TERRAIN", id: test.terrain}, {key: test.actorKey, id: test.actorImage}, {key: "ART-OBJECT-SOL-CORE", id: "char-sol-core"}} {
+			}{{key: "ART-WORLD-BACKDROP", id: test.backdrop}, {key: floor, id: test.terrain}, {key: test.actorKey, id: test.actorImage}, {key: "ART-OBJECT-SOL-CORE", id: "char-sol-core"}} {
 				id, proxy, ok := table.ResolveAsset(test.group, binding.key)
 
-				if !ok || !proxy || id != binding.id {
-					t.Errorf("%s resolved to (%q, %v, %v), want proxy %s", binding.key, id, proxy, ok, binding.id)
+				if !ok || proxy || id != binding.id {
+					t.Errorf("%s resolved to (%q, %v, %v), want delivered %s", binding.key, id, proxy, ok, binding.id)
 				}
 			}
 		})
@@ -307,11 +316,11 @@ func TestCampaignSceneAssetResolution(t *testing.T) {
 		id    string
 		group string
 	}{
-		{id: "bg-quay-back", group: "level-lantern-quay"},
+		{id: "bg-quay-back", group: "shared"},
 		{id: "item-offering-niche", group: "level-brass-stairs"},
 		{id: "item-rail-cart", group: "level-brass-stairs"},
-		{id: "bg-stairs-back", group: "shared"},
-		{id: "bg-hall-back", group: "shared"},
+		{id: "bg-stairs-back", group: "level-brass-stairs"},
+		{id: "bg-hall-back", group: "level-counting-house-hall"},
 		{id: "terrain-hall", group: "shared"},
 		{id: "char-sol-core", group: "shared"},
 		{id: "prop-counter", group: "shared"},
@@ -350,7 +359,7 @@ func TestMediaBindingLoadGroups(t *testing.T) {
 }
 
 func TestAssetTransformedStatesAndDisclosure(t *testing.T) {
-	manifest := generated(t, isolatedManifestInputs(t))
+	manifest := campaignManifestForTest(t)
 	table, err := NewAssetBindings(t.Context(), manifest)
 	if err != nil {
 		t.Fatal(err)
@@ -363,22 +372,22 @@ func TestAssetTransformedStatesAndDisclosure(t *testing.T) {
 		{group: "shared", keys: []PresentationID{"ART-OBJECT-SOL-ARM", "ART-OBJECT-SOL-ARM-REGROWN", "ART-OBJECT-SOL-ARM-LOOSE"}, id: "char-sol-arm-tarnished"},
 		{group: "shared", keys: []PresentationID{"ART-OBJECT-SOL-LEG", "ART-OBJECT-SOL-LEG-REGROWN", "ART-OBJECT-SOL-LEG-LOOSE"}, id: "char-sol-leg-tarnished"},
 		{group: "level-lantern-quay", keys: []PresentationID{"ART-OBJECT-TOLL-CLOSED", "ART-OBJECT-TOLL-OPEN"}, id: "item-gate-toll"},
-		{group: "level-brass-stairs", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP"}, id: "bg-hall-back"},
-		{group: "level-counting-house-gate", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP"}, id: "bg-hall-back"},
-		{group: "level-closing-seal", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP"}, id: "bg-hall-back"},
+		{group: "level-brass-stairs", keys: []PresentationID{AssetBackdrop}, id: "bg-stairs-back"},
+		{group: "level-counting-house-gate", keys: []PresentationID{AssetBackdrop}, id: "bg-counting-house-gate-back"},
+		{group: "level-closing-seal", keys: []PresentationID{AssetBackdrop}, id: "bg-closing-seal-back"},
 		{group: "level-brass-stairs", keys: []PresentationID{"ART-OBJECT-RECEIVER", "ART-OBJECT-RECEIVER-HELD"}, id: "item-offering-niche"},
 		{group: "level-brass-stairs", keys: []PresentationID{"ART-OBJECT-CART", "ART-OBJECT-CART-RELEASED"}, id: "item-rail-cart"},
 		{group: "level-pier-nine", keys: []PresentationID{"ART-OBJECT-SERVICE-GATE-CLOSED", "ART-OBJECT-SERVICE-GATE-OPEN"}, id: "item-gate-service-pier"},
-		{group: "level-counting-house-gate", keys: []PresentationID{"ART-OBJECT-ROOK-CORE", "ART-OBJECT-ROOK-WINDED", "TXT-STATE-PROTECTED", "TXT-STATE-EXPOSED"}, id: "char-rook-core"},
+		{group: "level-counting-house-gate", keys: []PresentationID{"ART-OBJECT-ROOK-CORE", "ART-OBJECT-ROOK-WINDED"}, id: "char-rook-core"},
 		{group: "level-closing-seal", keys: []PresentationID{"ART-OBJECT-INTERLOCK-ARM", "ART-OBJECT-INTERLOCK-ARM-STOPPED"}, id: "item-interlock-arm"},
-		{group: "level-lantern-quay", keys: []PresentationID{"TXT-STATE-PENDING", "TXT-STATE-FAILED", "TXT-STATE-SAVED"}, id: "item-console-registry"},
-		{group: "level-closing-seal", keys: []PresentationID{"TXT-STATE-PENDING", "TXT-STATE-FAILED", "TXT-STATE-SAVED", "TXT-STATE-SEALED"}, id: "item-terminal-seal"},
+		{group: "level-lantern-quay", keys: []PresentationID{"ART-OBJECT-CONSOLE-IDLE", "ART-OBJECT-CONSOLE-HOLD"}, id: "item-console-registry"},
+		{group: "level-closing-seal", keys: []PresentationID{"ART-OBJECT-CERTIFICATION-TERMINAL", "TXT-CLOSING-SEAL-TERMINAL"}, id: "item-terminal-seal"},
 	} {
 		for _, key := range test.keys {
 			id, proxy, ok := table.ResolveAsset(test.group, key)
 
-			if !ok || !proxy || id != test.id {
-				t.Errorf("%s/%s = (%q, %v, %v), want proxy %s", test.group, key, id, proxy, ok, test.id)
+			if !ok || proxy || id != test.id {
+				t.Errorf("%s/%s = (%q, %v, %v), want delivered %s", test.group, key, id, proxy, ok, test.id)
 			}
 		}
 	}
@@ -433,8 +442,8 @@ func TestVisualInventoryRejectsMissingBindings(t *testing.T) {
 		{name: "duplicate image", mutate: func(records []VisualRecord) []VisualRecord { records[1] = records[0]; return records }},
 		{name: "required key", mutate: func(records []VisualRecord) []VisualRecord {
 			for i := range records {
-				if records[i].ID == "item-offering-niche" {
-					records[i].Keys = []PresentationID{"ART-OBJECT-RECEIVER-HELD"}
+				if records[i].ID == "char-sol-arm-tarnished" {
+					records[i].Keys = []PresentationID{"ART-OBJECT-SOL-ARM-REGROWN"}
 				}
 			}
 			return records

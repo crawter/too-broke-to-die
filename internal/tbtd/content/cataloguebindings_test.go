@@ -4,8 +4,44 @@
 package content
 
 import (
+	"io/fs"
 	"testing"
+	"testing/fstest"
 )
+
+var _ fs.FS = (*countedCatalogue)(nil)
+
+type countedCatalogue struct {
+	files fstest.MapFS
+	reads int
+}
+
+func (catalogue *countedCatalogue) Open(name string) (fs.File, error) {
+	if name == "content/catalogue/en/shared.json" {
+		catalogue.reads++
+	}
+	return catalogue.files.Open(name)
+}
+
+func TestManifestCatalogueUsesOneReadForMultipleCaptions(t *testing.T) {
+	files := &countedCatalogue{files: make(fstest.MapFS)}
+	putJSON(t, files.files, "content/catalogue/en/shared.json", textDocument{SchemaVersion: 1, Entries: []TextEntry{
+		{ID: "CAP-FIRST", Text: "First cue."},
+		{ID: "CAP-SECOND", Text: "Second cue."},
+	}})
+	manifest := &Manifest{SchemaVersion: ManifestSchemaVersion, ContentVersion: ProductContentVersion, Records: []ManifestRecord{
+		{ID: "SFX-FIRST", Kind: "effect", LoadGroup: "shared", Format: "wav", Status: AssetProxy, Provenance: &Provenance{}, Audio: &AudioRequirement{Caption: "CAP-FIRST", EventOwner: "first", Direction: "First cue.", RuntimeFormat: "wav", SourceFormat: "wav", Channels: "mono", TargetLoudness: "-22 dBFS", SampleRate: 48000, Variations: 1, Transition: "whole cue", Tail: "none"}},
+		{ID: "SFX-SECOND", Kind: "effect", LoadGroup: "shared", Format: "wav", Status: AssetProxy, Provenance: &Provenance{}, Audio: &AudioRequirement{Caption: "CAP-SECOND", EventOwner: "second", Direction: "Second cue.", RuntimeFormat: "wav", SourceFormat: "wav", Channels: "mono", TargetLoudness: "-22 dBFS", SampleRate: 48000, Variations: 1, Transition: "whole cue", Tail: "none"}},
+	}}
+
+	if err := validateManifest(t.Context(), files, manifest, false, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	if files.reads != 1 {
+		t.Fatalf("English catalogue read %d times for two captions, want one", files.reads)
+	}
+}
 
 func TestManifestTextRecordCannotMaskMissingCaption(t *testing.T) {
 	files, manifest := installedFixture(t)

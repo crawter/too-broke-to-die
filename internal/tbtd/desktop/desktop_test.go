@@ -381,7 +381,7 @@ func TestFrameLoopDeliversEachSampledEdgeOnce(t *testing.T) {
 	}
 }
 
-func TestFrameLoopLogsLayoutFailuresAndContinues(t *testing.T) {
+func TestFrameLoopSignalsReadinessAfterRecoveringFromLayoutFailures(t *testing.T) {
 	program := recoveryProgram(t)
 	var log bytes.Buffer
 	program.log = slog.New(slog.NewTextHandler(&log, nil))
@@ -398,8 +398,13 @@ func TestFrameLoopLogsLayoutFailuresAndContinues(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if !strings.Contains(log.String(), "screen layout failed") || !strings.Contains(log.String(), "phase=drawing") || !strings.Contains(log.String(), "phase=navigation") {
-		t.Fatalf("layout failure was not logged on both paths: %s", log.String())
+	output := log.String()
+	if !strings.Contains(output, "screen layout failed") || !strings.Contains(output, "phase=drawing") || !strings.Contains(output, "phase=navigation") {
+		t.Fatalf("layout failure was not logged on both paths: %s", output)
+	}
+	const ready = "event=desktop_first_frame"
+	if strings.Count(output, ready) != 1 || strings.Index(output, ready) < strings.Index(output, "phase=navigation") {
+		t.Fatalf("expected one readiness event after the first successful draw: %s", output)
 	}
 	if len(device.screens) != len(device.packets) || device.screens[2].Items[0].Action != "ui_adult_continue" || device.screens[4].Items[0].Action != "continue" {
 		t.Fatal("layout failure consumed a menu action or prevented subsequent input")

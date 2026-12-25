@@ -15,6 +15,19 @@ import (
 func TestScheduledHUDPicturesFollowLiveInventory(t *testing.T) {
 	ui := englishInterface(t)
 	_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+	files := openLayoutRoot(t, "../../../..").FS()
+	delivered := newLayoutResources(t, files, checkoutPictures(t), nil)
+
+	t.Run("synthetic proportions", func(t *testing.T) {
+		checkHUDPictures(t, ui, bindings, resources)
+	})
+	t.Run("delivered pictures", func(t *testing.T) {
+		checkHUDPictures(t, ui, delivered, delivered.scheduledResources)
+	})
+}
+
+func checkHUDPictures(t *testing.T, ui *Interface, bindings AssetResolver, resources *scheduledResources) {
+	t.Helper()
 	renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
 	player := session.PlayerView{
 		Health: 70, Feces: 3, Limbs: [4]bool{true, false, true, true}, RegrownLimbs: [4]bool{true},

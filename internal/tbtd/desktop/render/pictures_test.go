@@ -122,6 +122,19 @@ func sectionPictureView(doc content.LevelDocument, section content.LevelSection)
 func TestScheduledPicturesDrawInEveryLevel(t *testing.T) {
 	ui := englishInterface(t)
 	bindings, resources := scheduledPictures(t, ui.levels)
+	files := openLayoutRoot(t, "../../../..").FS()
+	delivered := newLayoutResources(t, files, checkoutPictures(t), nil)
+
+	t.Run("synthetic proportions", func(t *testing.T) {
+		checkCampaignPicturePlacement(t, ui, bindings, bindings, resources)
+	})
+	t.Run("delivered pictures", func(t *testing.T) {
+		checkCampaignPicturePlacement(t, ui, delivered, bindings, delivered.scheduledResources)
+	})
+}
+
+func checkCampaignPicturePlacement(t *testing.T, ui *Interface, resolver AssetResolver, bindings bindingFixture, resources *scheduledResources) {
+	t.Helper()
 	expected := map[content.LocationID]string{
 		content.LevelLanternQuay:       "bg-quay-back terrain-quay terrain-dropthrough char-quay-worker item-crate-sealed char-bailiff-core char-hall-clerk item-console-registry item-terminal-seal item-gate-toll prop-counter char-rook-core prop-rook-hook",
 		content.LevelBrassStairs:       "bg-stairs-back terrain-stairs terrain-dropthrough char-rook-core char-bailiff-core item-offering-niche item-switch item-console-registry item-terminal-seal item-rail-cart item-gate-service-pier",
@@ -154,7 +167,7 @@ func TestScheduledPicturesDrawInEveryLevel(t *testing.T) {
 				dest.Y -= origin.Y
 				drawn[texture.ID] = append(drawn[texture.ID], dest)
 			}
-			renderer, err := newRenderer(t.Context(), resources, graphics, func() uint64 { return 1 }, ui, WithAssetResolver(bindings))
+			renderer, err := newRenderer(t.Context(), resources, graphics, func() uint64 { return 1 }, ui, WithAssetResolver(resolver))
 			if err != nil {
 				t.Fatal(err)
 			}

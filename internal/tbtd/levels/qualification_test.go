@@ -133,7 +133,14 @@ func qualificationInstallation(t *testing.T) fs.FS {
 		t.Fatal(err)
 	}
 	installed := qualificationArchive(t, bundle.Name(), output.Bytes())
-	if err = content.VerifyManifest(t.Context(), installed, encoded, content.VerifyDevelopmentProxy); err != nil {
+	installedBytes, err := fs.ReadFile(installed, "content/manifest.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(installedBytes, encoded) {
+		t.Fatal("archive manifest differs from the verified source inventory")
+	}
+	if _, err = content.LoadInstalledManifest(t.Context(), installed, installedBytes, content.VerifyDevelopmentProxy); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, err = content.LoadCompleteCampaign(t.Context(), installed); err != nil {

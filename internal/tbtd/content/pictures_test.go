@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"image"
 	"image/color"
@@ -16,7 +17,53 @@ import (
 	"path"
 	"strings"
 	"testing"
+	"testing/fstest"
 )
+
+func TestRegisterScheduledPictureRejectsUnprocessedDelivery(t *testing.T) {
+	const stem = "content/art/fixture-picture"
+	var encoded bytes.Buffer
+	if err := png.Encode(&encoded, rgbaPicture{image.NewNRGBA(image.Rect(0, 0, 2, 3))}); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name   string
+		remove string
+		stale  bool
+		want   error
+	}{
+		{name: "processed"},
+		{name: "missing picture", remove: stem + ".png", want: ErrFinalMediaMissing},
+		{name: "omitted authoring sidecar", remove: stem + ".json", want: ErrSourceOmitted},
+		{name: "stale sidecar", stale: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			files := fstest.MapFS{stem + ".png": {Data: encoded.Bytes()}}
+			digest := fmt.Sprintf("%x", sha256.Sum256(encoded.Bytes()))
+			if tc.stale {
+				digest = strings.Repeat("0", 64)
+			}
+			putJSON(t, files, stem+".json", pictureSidecar{Cutout: true, Background: "#FFFFFF", LogicalWidth: 18, LogicalHeight: 24, SHA256: digest})
+			delete(files, tc.remove)
+			record := ManifestRecord{ID: "fixture-picture", Kind: "visual", Status: AssetAccepted, Final: true}
+
+			err := registerScheduledPicture(t.Context(), files, &record)
+
+			if tc.stale {
+				if !ErrInvalid.Has(err) {
+					t.Fatalf("stale sidecar accepted: %v", err)
+				}
+				return
+			}
+			if !errors.Is(err, tc.want) {
+				t.Fatalf("got %v, want %v", err, tc.want)
+			}
+			if tc.want == nil && (record.ExportPath != stem+".png" || record.File == nil || record.File.SHA256 != digest || record.Measurements == nil || *record.Measurements != (ImageMeasurements{Width: 2, Height: 3}) || record.VisualHandoff == nil || record.VisualHandoff.LogicalWidth != 18 || record.VisualHandoff.LogicalHeight != 24) {
+				t.Fatalf("incomplete processed delivery: %+v", record)
+			}
+		})
+	}
+}
 
 func TestDeliveredPictures(t *testing.T) {
 	expected := map[string]pictureSidecar{

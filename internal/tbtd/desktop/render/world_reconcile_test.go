@@ -25,11 +25,7 @@ var _ renderResources = (*worldResources)(nil)
 
 func worldPresentationBindings(t *testing.T) *content.AssetBindings {
 	t.Helper()
-	manifest, err := content.GenerateManifest(t.Context(), os.DirFS("../../../.."))
-	if err != nil {
-		t.Fatal(err)
-	}
-	bindings, err := content.NewAssetBindings(t.Context(), manifest)
+	bindings, err := content.NewAssetBindings(t.Context(), checkoutPictures(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -323,7 +319,7 @@ func TestBossThresholdHUDLayoutWhenMuted(t *testing.T) {
 
 func TestDirectedCommittedRookUsesActorPresentationBinding(t *testing.T) {
 	ui := englishInterface(t)
-	bindings, _ := scheduledPictures(t, ui.levels)
+	bindings := worldPresentationBindings(t)
 	data := session.FrameViewData{
 		State: session.StateActive,
 		World: session.WorldView{Location: content.LevelCountingHouseGate, Encounter: "gate-passage", Fraction: 1, Markers: []session.WorldMarker{

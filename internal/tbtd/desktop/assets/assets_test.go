@@ -1032,9 +1032,14 @@ func TestCampaignInventoryLoadsOnlyRuntimeGroups(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	absent, err := content.ValidateRuntimeManifest(t.Context(), root.FS(), manifest, content.VerifyRelease)
+	if err != nil {
+		t.Fatal(err)
+	}
+	records := slices.DeleteFunc(slices.Clone(manifest.Records), func(record content.ManifestRecord) bool { return absent[record.ID] })
 	native := &fakeNative{}
 
-	cache, err := newCache(t.Context(), root.FS(), manifest.Records, func() uint64 { return 1 }, []rune{'A'}, native, content.VerifyDevelopmentProxy)
+	cache, err := newCache(t.Context(), root.FS(), records, func() uint64 { return 1 }, []rune{'A'}, native, content.VerifyRelease)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1057,9 +1062,9 @@ func TestCampaignInventoryLoadsOnlyRuntimeGroups(t *testing.T) {
 					t.Errorf("%s %s not loaded in %s: %s, %v", record.Status, record.ID, level, status, err)
 				}
 				if record.Kind == "visual" {
-					_, textureErr := cache.Texture(t.Context(), record.ID)
-					if (textureErr == nil) != (record.Status == content.AssetAccepted) {
-						t.Errorf("%s visual %s has unexpected texture availability: %v", record.Status, record.ID, textureErr)
+					textures, textureErr := cache.Texture(t.Context(), record.ID)
+					if status != content.AssetAccepted || textureErr != nil || len(textures) != 1 || textures[0].ID == 0 {
+						t.Errorf("%s has no delivered texture in %s: %v", record.ID, level, textureErr)
 					}
 				} else if _, fontErr := cache.Font(t.Context(), record.ID); fontErr != nil {
 					t.Errorf("font %s is unavailable in %s: %v", record.ID, level, fontErr)
@@ -1091,8 +1096,16 @@ func TestProductionDefaultsToRelease(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A proxy in the place of a delivered picture must fail before native acquisition.
+	index := slices.IndexFunc(manifest.Records, func(record content.ManifestRecord) bool { return record.ID == "bg-quay-back" })
+	if index < 0 || manifest.Records[index].Status != content.AssetAccepted {
+		t.Fatal("missing accepted quay backdrop for the default-mode boundary")
+	}
+	manifest.Records[index] = content.ManifestRecord{ID: "bg-quay-back", Kind: "visual", Status: content.AssetProxy}
+
 	_, err = New(t.Context(), filesystem, manifest, func() uint64 { return 1 }, nil)
+
 	if !errors.Is(err, content.ErrFinalMediaMissing) || !content.ErrInvalid.Has(err) {
-		t.Fatalf("default loader did not report proxy delivery as invalid content before native acquisition: %v", err)
+		t.Fatalf("default loader accepted a substituted proxy before native acquisition: %v", err)
 	}
 }
