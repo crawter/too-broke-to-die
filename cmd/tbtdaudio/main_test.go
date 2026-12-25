@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"flag"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -180,5 +181,13 @@ func TestFontsHonorsCanceledCommand(t *testing.T) {
 	}
 	if len(entries) != 0 {
 		t.Fatal("canceled font command wrote files")
+	}
+}
+
+func TestHelpStopsBeforeAcquisitionOrEncoding(t *testing.T) {
+	for _, args := range [][]string{{"--help"}, {"generate", "-h"}, {"fonts", "--help"}, {"verify-fonts", "-h"}} {
+		if err := run(t.Context(), args); !errors.Is(err, flag.ErrHelp) {
+			t.Errorf("%v: expected help, got %v", args, err)
+		}
 	}
 }

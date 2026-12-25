@@ -32,6 +32,11 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	err := run(ctx, os.Args[1:])
 	stop()
+	if errors.Is(err, flag.ErrHelp) {
+		fmt.Fprintln(os.Stdout, usage)
+		fmt.Fprintln(os.Stdout, "generate writes audio with FFmpeg. fonts downloads pinned Noto Sans. verify-fonts checks the local bundle without downloading it.")
+		return
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -43,6 +48,9 @@ func run(ctx context.Context, args []string) (err error) {
 
 	if len(args) == 0 {
 		return errors.New(usage)
+	}
+	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help") {
+		return flag.ErrHelp
 	}
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	flags.SetOutput(io.Discard)

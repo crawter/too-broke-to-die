@@ -4,6 +4,13 @@
 # Needs Xvfb (xvfb) and software OpenGL (libgl1-mesa-dri).
 set -eu
 
+if [ "$#" -ne 0 ]; then
+    case "$1" in
+        -h|--help) printf '%s\n' 'Usage: sh scripts/start.sh' 'Test startup, saving and the campaign on a private Xvfb display. Use sh scripts/play.sh to play.'; exit 0 ;;
+        *) printf '%s\n' 'Usage: sh scripts/start.sh' >&2; exit 2 ;;
+    esac
+fi
+
 seconds=10
 display_start_timeout=15
 display_stop_timeout=5

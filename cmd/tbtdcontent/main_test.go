@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"flag"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -495,5 +496,18 @@ func TestGenerateInstallFailureCleansStaging(t *testing.T) {
 	}
 	if !info.IsDir() {
 		t.Fatal("failed installation modified its destination")
+	}
+}
+
+func TestHelpNeedsNoCheckout(t *testing.T) {
+	for _, args := range [][]string{{"--help"}, {"generate", "-h"}, {"verify", "--help"}} {
+		var output bytes.Buffer
+		err := run(t.Context(), args, filepath.Join(t.TempDir(), "absent"), &output)
+		if err != nil && !errors.Is(err, flag.ErrHelp) {
+			t.Errorf("%v: %v", args, err)
+		}
+		if !bytes.Contains(output.Bytes(), []byte("verify")) {
+			t.Errorf("%v: missing usage in %q", args, output.String())
+		}
 	}
 }

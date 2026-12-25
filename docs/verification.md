@@ -4,7 +4,24 @@ This record distinguishes source checks from native startup, campaign qualificat
 
 ## Check prerequisites
 
-Before running `scripts/check.sh`, install Go 1.26.0 (including `gofmt`) and **golangci-lint v2.16.0**, with both `go` and `golangci-lint` available on `PATH`. Check availability with `go version` and `golangci-lint version`. Installing Go alone does not install golangci-lint. The script invokes `golangci-lint run ./...` directly; lint is required, not an optional check or a substitute for vet. The native Linux build dependencies are listed in the README's Build from source section. Prepare the module cache before offline checks; the script runs `go mod tidy`.
+Use the [Linux build dependencies](../README.md#build-from-source), Git,
+Bash 4 or later, GNU coreutils, Go 1.26.0 with gofmt, and golangci-lint v2.16.0.
+The startup suite also needs Xvfb and software OpenGL. From the checkout root
+on a connected Debian or Ubuntu build host, prepare the tools and module cache.
+
+```sh
+sudo apt-get install -y git bash coreutils xvfb libgl1-mesa-dri
+go version
+go mod download
+go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
+gobin=$(go env GOBIN)
+export PATH="${gobin:-$(go env GOPATH)/bin}:$PATH"
+golangci-lint version
+```
+
+The check scripts invoke the linter directly. They also run `go mod tidy`,
+which can change module files. See the [command guide](../cmd/README.md) for
+the difference between building, playing and collecting evidence.
 
 ## Manifest commands
 
@@ -16,7 +33,7 @@ go run ./cmd/tbtdcontent verify -mode development-proxy
 go run ./cmd/tbtdcontent verify -mode release
 ```
 
-There are exactly two subcommands. Only `generate` writes `content/manifest.json`, using a uniquely named, exclusively created `content/.manifest-<random>.tmp` staging file and atomic rename in the same directory. It loads and validates current authored inputs, fingerprints actual files and encodes deterministic bytes. Generation is not final-media acceptance. A failed generation preserves the installed manifest and attempts cleanup only of its own staging file if it acquired one; cleanup failures are returned alongside the generation error. A creation collision fails without deleting another generator's file. Concurrent generators use separate staging files and each installs complete bytes atomically; the last successful rename wins. Keep authored inputs stable during generation.
+There are exactly two subcommands. The `generate` command can update changed pictures and their delivery data. It writes `content/manifest.json`, using a uniquely named, exclusively created `content/.manifest-<random>.tmp` staging file and atomic rename in the same directory. It loads and validates current authored inputs, fingerprints actual files and encodes deterministic bytes. Generation is not final-media acceptance. A failed generation preserves the installed manifest and attempts cleanup only of its own staging file if it acquired one; cleanup failures are returned alongside the generation error. A creation collision fails without deleting another generator's file. Concurrent generators use separate staging files and each installs complete bytes atomically; the last successful rename wins. Keep authored inputs stable during generation.
 
 After an interrupted attempt, retry `generate` normally. An abandoned `.manifest-<random>.tmp` or the fixed `.manifest.tmp` does not block the retry and is neither read nor removed. No age or PID heuristic is used to decide whether another file is abandoned. Optional housekeeping must wait until all generators have stopped and ownership of each abandoned file has been confirmed; recovery does not require deleting any staging file. Never remove another active generator's staging file. Verification does not perform staging cleanup either.
 
@@ -50,16 +67,24 @@ save recovery using only the archive's content; it does not execute the archive'
 binary. See [Qualification](qualification.md) for the boundaries of each test.
 None of these checks is a model review of composed frames at target size.
 
-The measured full-suite fast run was killed at the **30m0s** gate limit before the
-source suite returned a verdict or the smoke check started. The fast check therefore
-runs a focused suite before the smoke check. It selects packages afresh from staged,
-unstaged and untracked Go changes and always tests `./cmd/tbtdcontent`,
-`./internal/tbtd/content`, `./docs/the-last-receipt` and `./internal/tbtd/desktop/render`,
-including for art-only changes. Selected packages keep the full check's race-detector
-settings. The complete `sh scripts/full.sh` run is **unexecuted by the fast-check fallback**;
-it is not a pass inferred from the focused suite. An integrated fallback run
-reported success for the focused source suite, keyboard smoke test, native probes
-and ten-level replay, but reached the **30m0s** limit before the script returned.
+The focused suite always includes `./cmd/tbtdcontent`, `./internal/tbtd/content`,
+`./docs/the-last-receipt`, `./internal/tbtd/desktop/render` and
+`./internal/tbtd/qualification`. It also includes current packages affected by
+staged, unstaged or untracked Go files and changes under `scripts/*.sh`.
+For a retry that starts from earlier commits use `sh scripts/fast.sh --base REV`.
+Choose the starting ref of the work. Git must have enough history to resolve
+its common ancestor with HEAD. Without this option only local edits extend
+the fixed set. A changed package does not automatically select its dependents.
+
+`check.sh` resolves package patterns with `go list`. Focused tests get a 22-minute
+Go test timeout per package. A full run uses 45 minutes per package. The levels
+package runs separately without `-race`, including when it is the only selection.
+Both fast and full enable uncached race tests so missing snapshots can be rebuilt.
+
+A historical full-suite attempt inside the fast check reached the **30m0s**
+external limit before the smoke test. A later focused run reached that limit
+after reporting successful probes and replay, before script exit. Neither is
+a completed full check. Test timeouts do not guarantee an end-to-end deadline.
 The smoke script bounds display startup and gives the private display a short
 grace period before forcing it to stop. Post-merge automation runs the complete
 source suite against a regenerated manifest without package selection.

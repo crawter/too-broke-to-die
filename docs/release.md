@@ -28,11 +28,11 @@ go run ./cmd/tbtdcontent verify -mode development-proxy
 go run ./cmd/tbtdcontent verify -mode release
 
 # Default: fail closed on absent, invalid or proxy final media and rights evidence.
-./scripts/package.sh --output /tmp/receipt-release
+sh scripts/package.sh --output /tmp/receipt-release
 # Explicit incomplete-media development distribution:
-./scripts/package.sh --mode development-proxy --output /tmp/receipt-development
+sh scripts/package.sh --mode development-proxy --output /tmp/receipt-development
 # Equivalent default selection, overridden by an explicit --mode:
-PACKAGE_MODE=development-proxy ./scripts/package.sh --output /tmp/receipt-other
+PACKAGE_MODE=development-proxy sh scripts/package.sh --output /tmp/receipt-other
 ```
 
 Output is `the-last-receipt-linux-x86_64.tar.gz`, or

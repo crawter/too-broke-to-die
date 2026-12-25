@@ -15,10 +15,15 @@ import (
 )
 
 const (
-	generateCall = "run ./cmd/tbtdcontent generate\n"
-	sourceCalls  = "mod tidy\nlint run ./...\nrun ./cmd/tbtdcontent verify -mode development-proxy\nvet ./...\nbuild ./...\n"
-	focusedTests = "test -race -timeout 22m -count=1 ./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render"
+	generateCall    = "run ./cmd/tbtdcontent generate\n"
+	sourceCalls     = "mod tidy\nlint run ./...\nrun ./cmd/tbtdcontent verify -mode development-proxy\nvet ./...\nbuild ./...\n"
+	focusedPackages = "./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render ./internal/tbtd/qualification"
 )
+
+func focusedTests(extra string) string {
+	packages := focusedPackages + extra
+	return "list " + packages + "\ntest -race -timeout 22m -count=1 " + strings.ReplaceAll(packages, "./", "too-broke-to-die/")
+}
 
 func TestFastCheck(t *testing.T) {
 	for _, test := range []struct {
@@ -35,15 +40,15 @@ func TestFastCheck(t *testing.T) {
 	}{
 		{
 			name: "art-only change keeps picture checks and fetches fonts before generation", marker: true,
-			wantCalls: "run ./cmd/tbtdaudio fonts\n" + generateCall + sourceCalls + focusedTests + "\nstart\n", wantManifest: "font\n",
+			wantCalls: "run ./cmd/tbtdaudio fonts\n" + generateCall + sourceCalls + focusedTests("") + "\nstart\n", wantManifest: "font\n",
 		},
 		{
 			name:      "no marker leaves fonts absent",
-			wantCalls: generateCall + sourceCalls + focusedTests + "\nstart\n", wantManifest: "proxy\n",
+			wantCalls: generateCall + sourceCalls + focusedTests("") + "\nstart\n", wantManifest: "proxy\n",
 		},
 		{
 			name: "staged unstaged and untracked Go changes qualify without refetching fonts", marker: true, bundle: true, goChanges: true,
-			wantCalls: generateCall + "list -f {{.Dir}} ./...\n" + sourceCalls + focusedTests + " ./reverted ./staged ./unstaged ./untracked\nstart\n", wantManifest: "font\n",
+			wantCalls: generateCall + "list -f {{.Dir}} ./...\n" + sourceCalls + focusedTests(" ./reverted ./staged ./unstaged ./untracked") + "\nstart\n", wantManifest: "font\n",
 		},
 		{
 			name: "failed acquisition stops before generation", marker: true, fontExit: 17, wantExit: 17,
@@ -51,11 +56,11 @@ func TestFastCheck(t *testing.T) {
 		},
 		{
 			name: "focused test failure fails the fast check", raceExit: 29, wantExit: 29,
-			wantCalls: generateCall + sourceCalls + focusedTests + "\n", wantManifest: "proxy\n",
+			wantCalls: generateCall + sourceCalls + focusedTests("") + "\n", wantManifest: "proxy\n",
 		},
 		{
 			name: "smoke failure fails the fast check", smokeExit: 31, wantExit: 31,
-			wantCalls: generateCall + sourceCalls + focusedTests + "\nstart\n", wantManifest: "proxy\n",
+			wantCalls: generateCall + sourceCalls + focusedTests("") + "\nstart\n", wantManifest: "proxy\n",
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -145,13 +150,24 @@ func TestFullCheckRunsAndWaitsForBothTestGroups(t *testing.T) {
 	}
 }
 
+// Do not inherit a calling hook's worktree, object store or staging index.
+func checkEnvironment() []string {
+	var env []string
+	for _, entry := range os.Environ() {
+		if !strings.HasPrefix(entry, "GIT_") {
+			env = append(env, entry)
+		}
+	}
+	return append(env, "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1")
+}
+
 func prepareCheckChanges(t *testing.T, root string, goChanges bool) {
 	t.Helper()
 	git := func(args ...string) {
 		t.Helper()
 		command := exec.CommandContext(t.Context(), "git", args...)
 		command.Dir = root
-		command.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1")
+		command.Env = checkEnvironment()
 		if output, err := command.CombinedOutput(); err != nil {
 			t.Fatalf("git %v: %v\n%s", args, err, output)
 		}
@@ -160,7 +176,7 @@ func prepareCheckChanges(t *testing.T, root string, goChanges bool) {
 	for _, dir := range []string{"reverted", "staged", "unstaged", "unchanged"} {
 		writeReleaseFixture(t, filepath.Join(root, dir, "source.go"), []byte("package fixture\n"), 0600)
 	}
-	git("add", "--", "reverted", "staged", "unstaged", "unchanged")
+	git("add", "--", "scripts", "reverted", "staged", "unstaged", "unchanged")
 	git("-c", "user.name=Check Fixture", "-c", "user.email=fixture@example.test", "commit", "-qm", "Initial packages")
 	writeReleaseFixture(t, filepath.Join(root, "content", "art", "sprite.png"), []byte("art fixture\n"), 0600)
 	if goChanges {
@@ -173,12 +189,76 @@ func prepareCheckChanges(t *testing.T, root string, goChanges bool) {
 	}
 }
 
+func TestFastCheckIncludesCommittedAndLocalChanges(t *testing.T) {
+	t.Setenv("GIT_INDEX_FILE", filepath.Join(t.TempDir(), "parent-index"))
+	root, tools := checkFixture(t)
+	prepareCheckChanges(t, root, false)
+	writeReleaseFixture(t, filepath.Join(root, "unchanged", "source.go"), []byte("package fixture\nconst Previous = 1\n"), 0600)
+	commit := exec.CommandContext(t.Context(), "git", "-c", "user.name=Check Fixture", "-c", "user.email=fixture@example.test",
+		"commit", "-qm", "Previous attempt", "--", "unchanged/source.go")
+	commit.Dir = root
+	commit.Env = checkEnvironment()
+	if output, err := commit.CombinedOutput(); err != nil {
+		t.Fatalf("commit: %v\n%s", err, output)
+	}
+	writeReleaseFixture(t, filepath.Join(root, "unstaged", "source.go"), []byte("package fixture\nconst Next = 2\n"), 0600)
+	command := checkCommand(t, root, tools, "fast.sh", 0, 0)
+	writeReleaseFixture(t, filepath.Join(root, "scripts", "play.sh"), []byte("#!/bin/sh\n"), 0700)
+	command.Args = append(command.Args, "--base", "HEAD^")
+	command.Env = append(command.Env, "SMOKE_EXIT=0")
+	output, err := command.CombinedOutput()
+	requireCheckExit(t, output, err, 0)
+	if _, err := os.Stat(os.Getenv("GIT_INDEX_FILE")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("fixture touched the parent Git index: %v", err)
+	}
+	calls := string(readReleaseFixture(t, filepath.Join(root, "calls")))
+	if !strings.HasSuffix(calls, focusedTests(" ./scripts ./unchanged ./unstaged")+"\nstart\n") {
+		t.Errorf("missing committed or local package, or wrong order:\n%s", calls)
+	}
+}
+
+func TestFastCheckRejectsUnknownBaseBeforeWriting(t *testing.T) {
+	root, tools := checkFixture(t)
+	prepareCheckChanges(t, root, false)
+	command := checkCommand(t, root, tools, "fast.sh", 0, 0)
+	command.Args = append(command.Args, "--base", "missing-revision")
+	if output, err := command.CombinedOutput(); err == nil {
+		t.Fatalf("unknown revision accepted: %s", output)
+	}
+	if _, err := os.Stat(filepath.Join(root, "calls")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("tools ran before checking the revision: %v", err)
+	}
+}
+
+func TestFocusedLevelsOnly(t *testing.T) {
+	for _, status := range []int{0, 23} {
+		root, tools := checkFixture(t)
+		writeReleaseFixture(t, filepath.Join(root, "content", "manifest.json"), []byte("existing\n"), 0600)
+		command := checkCommand(t, root, tools, "check.sh", status, 0)
+		command.Args = append(command.Args, "./internal/tbtd/levels")
+		output, err := command.CombinedOutput()
+		requireCheckExit(t, output, err, status)
+		if got := string(readReleaseFixture(t, filepath.Join(root, "calls"))); got != sourceCalls+"list ./internal/tbtd/levels\ntest -timeout 22m ./internal/tbtd/levels\n" {
+			t.Errorf("unexpected levels-only commands:\n%s", got)
+		}
+	}
+}
+
+func TestCheckRejectsUnknownLevelsPath(t *testing.T) {
+	root, tools := checkFixture(t)
+	writeReleaseFixture(t, filepath.Join(root, "content", "manifest.json"), []byte("existing\n"), 0600)
+	command := checkCommand(t, root, tools, "check.sh", 0, 0)
+	command.Args = append(command.Args, "./missing/internal/tbtd/levels")
+	output, err := command.CombinedOutput()
+	requireCheckExit(t, output, err, 42)
+}
+
 func checkCommand(t *testing.T, root, tools, script string, levelsExit, raceExit int) *exec.Cmd {
 	t.Helper()
 	command := exec.CommandContext(t.Context(), "timeout", "10", "sh", filepath.Join("scripts", script))
 	command.Dir = root
 	// The scripts must enable snapshot writes themselves, even when the parent check enables them.
-	command.Env = append(os.Environ(), "PATH="+tools+string(os.PathListSeparator)+os.Getenv("PATH"),
+	command.Env = append(checkEnvironment(), "CGO_ENABLED=0", "PATH="+tools+string(os.PathListSeparator)+os.Getenv("PATH"),
 		"RECEIPT_WRITE_LAYOUT_SNAPSHOTS=", "LEVELS_EXIT="+strconv.Itoa(levelsExit), "RACE_EXIT="+strconv.Itoa(raceExit))
 	return command
 }
@@ -235,7 +315,7 @@ case "$*" in
         printf 'levels finished\n'
         exit "$LEVELS_EXIT"
         ;;
-    'test -race -timeout 45m -count=1 example.test/cmd/game example.test/internal/tbtd/render')
+    'test -race -timeout 45m -count=1 too-broke-to-die/cmd/game too-broke-to-die/internal/tbtd/render')
         read -r ready < test-groups
         [ "$ready" = ready ]
         [ "$RECEIPT_WRITE_LAYOUT_SNAPSHOTS" = 1 ]
@@ -245,17 +325,25 @@ case "$*" in
 esac
 printf '%s\n' "$*" >> calls
 case "$*" in
+    'test -timeout 22m ./internal/tbtd/levels') exit "$LEVELS_EXIT" ;;
     'test -race -timeout 22m -count=1 '*)
         [ "$RECEIPT_WRITE_LAYOUT_SNAPSHOTS" = 1 ]
         exit "$RACE_EXIT"
         ;;
     'mod tidy'|'vet ./...'|'build ./...') ;;
     'list ./...')
-        printf '%s\n' example.test/cmd/game example.test/internal/tbtd/levels example.test/internal/tbtd/render
+        printf '%s\n' too-broke-to-die/cmd/game too-broke-to-die/internal/tbtd/levels too-broke-to-die/internal/tbtd/render
         ;;
     'list -f {{.Dir}} ./...')
         root=$(pwd -P)
-        printf '%s\n' "$root/reverted" "$root/staged" "$root/unchanged" "$root/unstaged" "$root/untracked"
+        printf '%s\n' "$root/reverted" "$root/scripts" "$root/staged" "$root/unchanged" "$root/unstaged" "$root/untracked"
+        ;;
+    'list ./missing/internal/tbtd/levels') exit 42 ;;
+    'list ./'*)
+        shift
+        for package do
+            printf 'too-broke-to-die/%s\n' "${package#./}"
+        done
         ;;
     'run ./cmd/tbtdaudio fonts')
         [ "$FONT_EXIT" -eq 0 ] || exit "$FONT_EXIT"

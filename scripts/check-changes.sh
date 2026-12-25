@@ -1,19 +1,33 @@
 #!/bin/bash
-# Select testable Go packages from the current index and worktree.
+# Select testable Go packages from the optional commit range, index and worktree.
 set -eu
 
 cd "$(dirname "$0")/.."
 root=$(pwd -P)
+if [[ $# -eq 1 && ( $1 == --help || $1 == -h ) ]]; then
+    printf '%s\n' 'Usage: bash scripts/check-changes.sh [BASE_COMMIT]' \
+        'Check local and optional BASE_COMMIT..HEAD Go and script changes against the existing manifest.'
+    exit 0
+fi
+if [[ $# -gt 1 || ${1-} == -* ]]; then
+    printf '%s\n' 'Usage: bash scripts/check-changes.sh [BASE_COMMIT]' >&2
+    exit 2
+fi
+export CGO_ENABLED=1
 paths=$(mktemp)
 trap 'rm -f -- "$paths"' EXIT
 
 # Read index and worktree diffs separately: an unstaged change can undo a staged
 # change. Treat renames as deletions and additions so both packages qualify.
-git diff --cached --no-renames --name-only -z -- '*.go' > "$paths"
-git diff --no-renames --name-only -z -- '*.go' >> "$paths"
-git ls-files --others --exclude-standard -z -- '*.go' >> "$paths"
+if [[ $# -eq 1 ]]; then
+    git diff --no-renames --name-only -z "$1" HEAD -- '*.go' 'scripts/*.sh' > "$paths"
+fi
+git diff --cached --no-renames --name-only -z -- '*.go' 'scripts/*.sh' >> "$paths"
+git diff --no-renames --name-only -z -- '*.go' 'scripts/*.sh' >> "$paths"
+git ls-files --others --exclude-standard -z -- '*.go' 'scripts/*.sh' >> "$paths"
 
-packages=(./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render)
+# Exercise the verification contract even on content-only changes.
+packages=(./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render ./internal/tbtd/qualification)
 declare -A changed=()
 while IFS= read -r -d '' path; do
     dir=.

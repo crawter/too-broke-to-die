@@ -54,8 +54,8 @@ explicit development-proxy mode adds separate records rather than relabeling
 release outcomes:
 
 ```sh
-./scripts/qualify.sh --output /tmp
-./scripts/qualify.sh --mode development-proxy --output /tmp
+sh scripts/qualify.sh --output /tmp
+sh scripts/qualify.sh --mode development-proxy --output /tmp
 ```
 
 For the explicit generation, manifest comparison, source checks and qualification
