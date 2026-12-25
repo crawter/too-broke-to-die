@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -73,6 +74,36 @@ func (store *Store) inspectCampaign(ctx context.Context, id session.CampaignID) 
 		}
 	}
 	return result, selectErr
+}
+
+// noCampaignData requires absence, not just a lack of readable candidates.
+// Check directory entries so that dangling selector links are not missing saves.
+func (store *Store) noCampaignData(ctx context.Context, slots [2]selectorSlot) (_ bool, err error) {
+	defer mon.Task()(&ctx)(&err)
+	for _, name := range []string{slots[0].name, slots[1].name, selectorGuardName, selectorIntentName, selectorFenceName} {
+		_, err = store.listing.Lstat(name)
+		if !errors.Is(err, os.ErrNotExist) {
+			return false, err
+		}
+	}
+	info, err := store.listing.Lstat("campaigns")
+	if errors.Is(err, os.ErrNotExist) {
+		return true, nil
+	}
+	if err != nil || !info.IsDir() {
+		return false, err
+	}
+	dir, err := store.listing.Open("campaigns")
+	if err != nil {
+		return false, err
+	}
+	defer func() { err = errors.Join(err, dir.Close()) }()
+
+	_, err = dir.Readdirnames(1)
+	if errors.Is(err, io.EOF) {
+		return true, nil
+	}
+	return false, err
 }
 
 // discover only enumerates campaign identities under the confined root; it

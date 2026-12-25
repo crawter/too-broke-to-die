@@ -322,7 +322,7 @@ func (store *Store) execute(item work) {
 		store.mu.Lock()
 		store.progress[input.ID] = session.NewProgressResult(ctx, result)
 		published = true
-		if store.stopping && result.Status != session.StorageSucceeded && result.Status != session.StorageNotInstalled {
+		if store.stopping && result.Status != session.StorageSucceeded && result.Status != session.StorageNotInstalled && result.Status != session.StorageEmpty {
 			store.closeErr = errors.Join(store.closeErr, fmt.Errorf("draining request %s (%s): %s", input.ID, input.Operation.Event, result.Status))
 		}
 		store.mu.Unlock()

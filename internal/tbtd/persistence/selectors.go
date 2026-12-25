@@ -16,7 +16,10 @@ import (
 	"too-broke-to-die/internal/tbtd/session"
 )
 
-var errSelectorUnresolved = errors.New("selector installation unresolved")
+var (
+	errSelectorUnresolved = errors.New("selector installation unresolved")
+	errEmptyProfile       = errors.New("profile has no campaign save")
+)
 
 const (
 	selectorIntentName = "selector.intent.json"

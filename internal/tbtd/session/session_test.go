@@ -126,6 +126,39 @@ func TestNewGameLooksUpSavedProgressBeforeConfirmation(t *testing.T) {
 	if len(store.requests) != 1 || service.pending != nil {
 		t.Fatal("cancel initiated another operation")
 	}
+	choose(t, service, "new_game", "")
+
+	view = choose(t, service, "confirm", "")
+
+	creation := store.last()
+	if view.State != StateSaving || view.Progress.Campaign != testID || creation.Kind != CreateCampaign || creation.Campaign == testID {
+		t.Fatalf("confirmed New game did not request a separate campaign: %+v", view)
+	}
+}
+
+func TestNewGameLookupPreservesNonemptyProfileFailures(t *testing.T) {
+	for _, test := range []struct {
+		status StorageStatus
+		code   ErrorCode
+		choice RecoveryChoice
+	}{
+		{status: StorageCorrupt, code: SaveCorrupt, choice: NewCampaign},
+		{status: StorageTooNew, code: SaveTooNew, choice: ExitGame},
+		{status: StorageIncompatible, code: ContentIncompatible, choice: ExitGame},
+		{status: StorageAmbiguous, code: StorageConflict, choice: ExitGame},
+	} {
+		t.Run(string(test.status), func(t *testing.T) {
+			service, store := sessionFixture(t)
+			choose(t, service, "new_game", "")
+			store.reply(ProgressResultData{ID: store.last().ID, Status: test.status, Code: test.code})
+
+			view := frame(t, service, FrameInput{})
+
+			if view.State != StateError || view.Error != test.code || view.Confirmation != "" || len(store.requests) != 1 || len(view.Choices) == 0 || view.Choices[0] != test.choice {
+				t.Fatalf("failed lookup did not retain explicit recovery: %+v", view)
+			}
+		})
+	}
 }
 
 func TestNewGameLookupRejectsUnacceptedOrMismatchedResults(t *testing.T) {

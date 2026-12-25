@@ -227,7 +227,7 @@ func resultForError(err error) CommitResult {
 		return CommitResult{Status: session.StorageTooNew, Code: session.SaveTooNew}
 	case errors.Is(err, session.ContentIncompatible):
 		return CommitResult{Status: session.StorageIncompatible, Code: session.ContentIncompatible}
-	case errors.Is(err, session.SaveCorrupt), errors.Is(err, os.ErrNotExist):
+	case errors.Is(err, session.SaveCorrupt), errors.Is(err, os.ErrNotExist), errors.Is(err, errEmptyProfile):
 		return CommitResult{Status: session.StorageCorrupt, Code: session.SaveCorrupt}
 	case errors.Is(err, session.StorageConflict):
 		return CommitResult{Status: session.StorageConflicting, Code: session.StorageConflict}

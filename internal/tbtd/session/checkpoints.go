@@ -118,6 +118,14 @@ func (service *Service) selectAction(ctx context.Context, selection MenuSelectio
 	}
 }
 
+func (service *Service) createCampaign(ctx context.Context) (err error) {
+	defer mon.Task()(&ctx)(&err)
+	if err = service.policy.Transition(ctx, NewGame, ""); err != nil {
+		return err
+	}
+	return service.startLoad(ctx, CreateCampaign, createPlaceholder, 0)
+}
+
 func (service *Service) confirmAction(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	action, target := service.confirmation, service.confirmationTarget
@@ -134,10 +142,7 @@ func (service *Service) confirmAction(ctx context.Context) (err error) {
 		} else if (service.policy.State() != StateTitle && service.policy.State() != StateEnd) || service.pending != nil || service.id == "" {
 			return fmt.Errorf("%w: campaign metadata unavailable", InvalidAction)
 		}
-		if err = service.policy.Transition(ctx, NewGame, ""); err != nil {
-			return err
-		}
-		return service.startLoad(ctx, CreateCampaign, createPlaceholder, 0)
+		return service.createCampaign(ctx)
 	case "reset_request":
 		return service.requestService(ctx, campaign.AttemptReset, content.DeedID(target))
 	case "abandon_request":

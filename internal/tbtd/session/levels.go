@@ -77,7 +77,7 @@ func (service *Service) newWorld(ctx context.Context, snapshot campaign.Snapshot
 	return simulation.NewLevelWorld(ctx, service.campaign, service.manifest, snapshot)
 }
 
-func (service *Service) restoreLevel(ctx context.Context) (err error) {
+func (service *Service) restoreLevel(ctx context.Context, event StateEvent) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	world, err := service.newWorld(ctx, service.committed)
@@ -97,7 +97,7 @@ func (service *Service) restoreLevel(ctx context.Context) (err error) {
 		return err
 	}
 	service.restorationReady = true
-	return service.policy.Transition(ctx, RestoreActive, "")
+	return service.policy.Transition(ctx, event, "")
 }
 
 func (service *Service) resetLevelPlayback(ctx context.Context) {

@@ -62,7 +62,9 @@ func (service *Service) loadResult(ctx context.Context, data ProgressResultData)
 	input := pending.request.Data()
 	if input.Kind == InspectActive {
 		service.clearTitleLookup()
-		if data.Status == StorageSucceeded && campaignIDPattern.MatchString(string(data.Campaign)) && data.RevisionKnown && validPayloadDigest(data.PayloadDigest) && data.Operation == (OperationID{}) && (data.Snapshot.Data(ctx).CampaignID == "" || data.Snapshot.Data(ctx).CampaignID == string(data.Campaign)) {
+		if data.Status == StorageEmpty {
+			service.titleUnavailable = false
+		} else if data.Status == StorageSucceeded && campaignIDPattern.MatchString(string(data.Campaign)) && data.RevisionKnown && validPayloadDigest(data.PayloadDigest) && data.Operation == (OperationID{}) && (data.Snapshot.Data(ctx).CampaignID == "" || data.Snapshot.Data(ctx).CampaignID == string(data.Campaign)) {
 			if validateErr := service.campaign.Validate(ctx, data.Snapshot); validateErr == nil {
 				if _, planErr := service.campaign.RestorePlan(ctx, data.Snapshot); planErr == nil {
 					service.committed, service.id, service.revision, service.digest = data.Snapshot, data.Campaign, data.Revision, data.PayloadDigest
@@ -70,6 +72,18 @@ func (service *Service) loadResult(ctx context.Context, data ProgressResultData)
 				}
 			}
 		}
+		return nil
+	}
+	if input.Kind == LoadActive && data.Status == StorageEmpty {
+		service.clearTitleLookup()
+		service.titleInspected, service.titleUnavailable = true, false
+		if pending.label != "new_game_lookup" {
+			return service.policy.Transition(ctx, RestoreEmpty, "")
+		}
+		if err = service.createCampaign(ctx); err != nil {
+			return err
+		}
+		service.pending.destination = StateActive
 		return nil
 	}
 	if data.Status != StorageSucceeded {
@@ -133,7 +147,11 @@ func (service *Service) loadResult(ctx context.Context, data ProgressResultData)
 			return err
 		}
 	}
-	return service.finishRestore(ctx)
+	event := RestoreActive
+	if input.Kind == CreateCampaign && pending.destination == StateActive {
+		event = EnterNewCampaign
+	}
+	return service.restoreLevel(ctx, event)
 }
 
 func (service *Service) restore(ctx context.Context, event StateEvent) (err error) {
@@ -141,12 +159,7 @@ func (service *Service) restore(ctx context.Context, event StateEvent) (err erro
 	if err = service.policy.Transition(ctx, event, ""); err != nil {
 		return err
 	}
-	return service.finishRestore(ctx)
-}
-
-func (service *Service) finishRestore(ctx context.Context) (err error) {
-	defer mon.Task()(&ctx)(&err)
-	return service.restoreLevel(ctx)
+	return service.restoreLevel(ctx, RestoreActive)
 }
 
 func (service *Service) recoverCommit(ctx context.Context, choice RecoveryChoice) (err error) {
