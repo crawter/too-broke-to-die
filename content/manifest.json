@@ -2954,8 +2954,8 @@
         }
       },
       "visual_handoff": {
-        "logical_width": 90,
-        "logical_height": 135,
+        "logical_width": 130,
+        "logical_height": 90,
         "pivot": "renderer-defined",
         "sockets": null
       },

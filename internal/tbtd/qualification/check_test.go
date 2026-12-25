@@ -152,15 +152,16 @@ func TestFullCheckRunsAndWaitsForBothTestGroups(t *testing.T) {
 
 func TestFastCheckFontRegenerationEvidence(t *testing.T) {
 	for _, test := range []struct {
-		name    string
-		outcome string
-		want    string
-		failed  bool
+		name         string
+		outcome      string
+		want         string
+		failed       bool
+		wantAllBytes bool
 	}{
 		{name: "verified bytes", want: "Matches committed bytes: content/fonts/provenance.json"},
 		{name: "acquisition failed", outcome: "acquisition", want: "Font acquisition did not complete", failed: true},
 		{name: "acquisition omitted a file", outcome: "missing", want: "Missing acquired font artifact: content/fonts/provenance.json", failed: true},
-		{name: "later fast failure", outcome: "fast", want: "Fast script failed after creating the font bundle", failed: true},
+		{name: "later fast failure", outcome: "fast", want: "Fast script failed after creating the font bundle", failed: true, wantAllBytes: true},
 		{name: "pin verification failed", outcome: "pins", want: "failed pin verification", failed: true},
 		{name: "verified artifact differs", outcome: "bytes", want: "Acquired font bytes differ from HEAD: content/fonts/OFL.txt", failed: true},
 	} {
@@ -199,6 +200,9 @@ printf 'verifier invoked\n'
 			output, err := command.CombinedOutput()
 			checkRegenerationOutcome(t, output, err, test.want, test.failed)
 
+			if test.wantAllBytes && !strings.Contains(string(output), "Matches committed bytes: content/fonts/provenance.json") {
+				t.Errorf("later failure hid successful font verification:\n%s", output)
+			}
 			if !strings.Contains(string(output), "fast observed an empty bundle") {
 				t.Errorf("fast script did not see the prepared bundle:\n%s", output)
 			}
@@ -288,6 +292,44 @@ exit 1
 	}
 }
 
+func TestFullCheckDirectSnapshotEvidence(t *testing.T) {
+	for _, test := range []struct {
+		name, outcome, message string
+		exit                   int
+	}{
+		{name: "regenerated", message: "direct renderer observed a missing snapshot"},
+		{name: "wrong bytes", outcome: "stale", message: "did not restore committed snapshot bytes", exit: 1},
+		{name: "renderer failed", outcome: "failure", message: "direct renderer observed a missing snapshot", exit: 37},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root, tools := checkFixture(t)
+			const snapshot = "internal/tbtd/desktop/render/testdata/layout/levels/brass-stairs.txt"
+			fixture := filepath.Join(root, snapshot)
+			writeReleaseFixture(t, fixture, []byte("committed\n"), 0600)
+			writeReleaseFixture(t, filepath.Join(tools, "go"), []byte(`#!/bin/sh
+set -eu
+[ "$*" = 'test -race -count=1 -timeout 22m ./internal/tbtd/desktop/render' ]
+snapshot=internal/tbtd/desktop/render/testdata/layout/levels/brass-stairs.txt
+[ ! -e "$snapshot" ]
+printf 'direct renderer observed a missing snapshot\n'
+case "$OUTCOME" in
+    stale) printf 'wrong\n' > "$snapshot" ;;
+    failure) exit 37 ;;
+    *) printf 'committed\n' > "$snapshot" ;;
+esac
+`), 0700)
+			command := regenerationEvidenceCommand(t, root, tools, "direct-snapshot", test.outcome)
+
+			output, err := command.CombinedOutput()
+			requireCheckExit(t, output, err, test.exit)
+
+			if !strings.Contains(string(output), test.message) || string(readReleaseFixture(t, fixture)) != "committed\n" {
+				t.Errorf("incorrect evidence or failed restoration:\n%s", output)
+			}
+		})
+	}
+}
+
 func regenerationEvidenceCommand(t *testing.T, root, tools, mode, outcome string) *exec.Cmd {
 	t.Helper()
 	const script = "regeneration-evidence.sh"
@@ -319,6 +361,126 @@ func checkRegenerationOutcome(t *testing.T, output []byte, err error, want strin
 	requireCheckExit(t, output, err, wantExit)
 	if !strings.Contains(string(output), want) {
 		t.Errorf("missing %q in log:\n%s", want, output)
+	}
+}
+
+func TestLinuxEvidenceChecksRemainIndependent(t *testing.T) {
+	workflow := string(readReleaseFixture(t, filepath.Join("..", "..", "..", ".github", "workflows", "linux-checks.yml")))
+	checks := []struct {
+		command      string
+		prerequisite string
+	}{
+		{command: `sh scripts/regeneration-evidence.sh fonts "${BASE_SHA:-HEAD}"`, prerequisite: "linter"},
+		{command: "sh scripts/regeneration-evidence.sh replace-snapshot", prerequisite: "linter"},
+		{command: "sh scripts/regeneration-evidence.sh reject-snapshot", prerequisite: "linter"},
+		{command: "sh scripts/regeneration-evidence.sh direct-snapshot", prerequisite: "native"},
+		{command: "sh scripts/full.sh", prerequisite: "linter"},
+		{command: "sh scripts/start.sh", prerequisite: "native"},
+	}
+
+	steps := strings.Split(workflow, "\n      - name:")
+
+	if !strings.Contains(workflow, "\non:\n  pull_request:\n  workflow_dispatch:\n") || !strings.Contains(workflow, "\n  verify:\n") {
+		t.Error("verify is not configured for every pull request")
+	}
+	for _, check := range checks {
+		run := "\n        run: sh scripts/candidate-check.sh " + check.command + "\n"
+		guard := "\n        if: ${{ !cancelled() && steps." + check.prerequisite + ".outcome == 'success' }}\n"
+		count := 0
+		for _, step := range steps {
+			if strings.Contains(step+"\n", run) {
+				count++
+				if !strings.Contains(step, guard) || strings.Contains(step, "continue-on-error:") {
+					t.Errorf("%s must report failure independently of other evidence", check.command)
+				}
+			}
+		}
+		if count != 1 {
+			t.Errorf("expected one isolated step for %s, got %d", check.command, count)
+		}
+	}
+}
+
+func TestCandidateCheckHelpHasNoSideEffects(t *testing.T) {
+	checkEvidenceHelp(t, "candidate-check.sh", "COMMAND [ARG ...]", "disposable worktree")
+}
+
+func TestRegenerationEvidenceHelpHasNoSideEffects(t *testing.T) {
+	checkEvidenceHelp(t, "regeneration-evidence.sh", "fonts [BASE]", "replace-snapshot", "reject-snapshot", "direct-snapshot")
+}
+
+func checkEvidenceHelp(t *testing.T, script string, details ...string) {
+	t.Helper()
+	for _, flag := range []string{"--help", "-h"} {
+		t.Run(flag, func(t *testing.T) {
+			root, tools := checkFixture(t)
+			path := filepath.Join("scripts", script)
+			writeReleaseFixture(t, filepath.Join(root, path), readReleaseFixture(t, filepath.Join("..", "..", "..", path)), 0700)
+			prepareCheckChanges(t, root, false)
+			if err := os.Remove(filepath.Join(root, "content", "art", "sprite.png")); err != nil {
+				t.Fatal(err)
+			}
+			scratch := t.TempDir()
+			// Detect even a transient attempt to locate the checkout or allocate a worktree.
+			for _, name := range []string{"dirname", "git", "mktemp"} {
+				writeReleaseFixture(t, filepath.Join(tools, name), []byte("#!/bin/sh\nprintf '%s\\n' \"$0\" >> \"$TMPDIR/unexpected-call\"\nexit 97\n"), 0700)
+			}
+			command := checkCommand(t, root, tools, script, 0, 0)
+			command.Env = append(command.Env, "TMPDIR="+scratch)
+			command.Args = append(command.Args, flag)
+
+			output, err := command.Output()
+			requireCheckExit(t, output, err, 0)
+
+			for _, want := range append([]string{"Usage: sh scripts/" + script}, details...) {
+				if !strings.Contains(string(output), want) {
+					t.Errorf("help does not describe %q:\n%s", want, output)
+				}
+			}
+			entries, err := os.ReadDir(scratch)
+			if err != nil || len(entries) != 0 {
+				t.Errorf("help touched temporary storage or invoked a checkout tool: %v, %v", entries, err)
+			}
+			git := exec.CommandContext(t.Context(), "git", "status", "--porcelain")
+			git.Dir, git.Env = root, checkEnvironment()
+			status, statusErr := git.CombinedOutput()
+			if statusErr != nil || len(status) != 0 {
+				t.Errorf("help changed the fixture checkout: %v\n%s", statusErr, status)
+			}
+		})
+	}
+}
+
+func TestCandidateCheckPreservesFailureAndIsolatesTheNextCheck(t *testing.T) {
+	root, tools := checkFixture(t)
+	const script = "candidate-check.sh"
+	path := filepath.Join("scripts", script)
+	writeReleaseFixture(t, filepath.Join(root, path), readReleaseFixture(t, filepath.Join("..", "..", "..", path)), 0700)
+	prepareCheckChanges(t, root, false)
+	scratch := t.TempDir()
+	run := func(body string, wantExit int) string {
+		t.Helper()
+		command := checkCommand(t, root, tools, script, 0, 0)
+		command.Env = append(command.Env, "TMPDIR="+scratch)
+		command.Args = append(command.Args, "sh", "-eu", "-c", body)
+		output, err := command.CombinedOutput()
+		requireCheckExit(t, output, err, wantExit)
+		return string(output)
+	}
+
+	failure := run(`rm unchanged/source.go; printf 'new\n' > leftover; exit 37`, 37)
+	dirty := run(`printf 'new\n' > leftover`, 1)
+	startup := run(`test -f unchanged/source.go; test ! -e leftover; test ! -e content/art/sprite.png; printf 'clean candidate\n'`, 0)
+
+	if !strings.Contains(failure, "leftover") || !strings.Contains(dirty, "leftover") || !strings.Contains(startup, "clean candidate") {
+		t.Errorf("missing independent check diagnostics:\n%s\n%s\n%s", failure, dirty, startup)
+	}
+	if got := string(readReleaseFixture(t, filepath.Join(root, "unchanged", "source.go"))); got != "package fixture\n" {
+		t.Errorf("original checkout changed: %q", got)
+	}
+	entries, err := os.ReadDir(scratch)
+	if err != nil || len(entries) != 0 {
+		t.Errorf("check left temporary worktrees: %v, %v", entries, err)
 	}
 }
 
