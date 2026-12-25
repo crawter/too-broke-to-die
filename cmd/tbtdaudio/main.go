@@ -31,16 +31,22 @@ var mon = monkit.Package()
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	err := run(ctx, os.Args[1:])
-	stop()
 	if errors.Is(err, flag.ErrHelp) {
-		fmt.Fprintln(os.Stdout, usage)
-		fmt.Fprintln(os.Stdout, "generate writes audio with FFmpeg. fonts downloads pinned Noto Sans. verify-fonts checks the local bundle without downloading it.")
-		return
+		err = writeHelp(ctx, os.Stdout)
 	}
+	stop()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+func writeHelp(ctx context.Context, output io.Writer) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	const description = "generate writes audio with FFmpeg. fonts downloads pinned Noto Sans. verify-fonts checks the local bundle without downloading it."
+	_, err = io.WriteString(output, usage+"\n"+description+"\n")
+	return err
 }
 
 func run(ctx context.Context, args []string) (err error) {

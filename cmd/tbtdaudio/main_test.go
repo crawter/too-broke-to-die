@@ -184,6 +184,22 @@ func TestFontsHonorsCanceledCommand(t *testing.T) {
 	}
 }
 
+func TestHelpWriteReportsOutputFailure(t *testing.T) {
+	output, err := os.Create(filepath.Join(t.TempDir(), "help.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := output.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	err = writeHelp(t.Context(), output)
+
+	if !errors.Is(err, os.ErrClosed) {
+		t.Errorf("write help returned %v; want the output error", err)
+	}
+}
+
 func TestHelpStopsBeforeAcquisitionOrEncoding(t *testing.T) {
 	for _, args := range [][]string{{"--help"}, {"generate", "-h"}, {"fonts", "--help"}, {"verify-fonts", "-h"}} {
 		if err := run(t.Context(), args); !errors.Is(err, flag.ErrHelp) {

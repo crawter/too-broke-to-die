@@ -20,12 +20,25 @@ const (
 	focusedPackages = "./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render ./internal/tbtd/qualification"
 )
 
-func focusedTests(extra string) string {
+func focusedTests(module, extra string) string {
 	packages := focusedPackages + extra
-	return "list " + packages + "\ntest -race -timeout 22m -count=1 " + strings.ReplaceAll(packages, "./", "too-broke-to-die/")
+	return "list " + packages + "\ntest -race -timeout 22m -count=1 " + strings.ReplaceAll(packages, "./", module+"/")
+}
+
+func checkoutModule(t *testing.T) string {
+	t.Helper()
+	manifest := readReleaseFixture(t, filepath.Join("..", "..", "..", "go.mod"))
+	for _, line := range strings.Split(string(manifest), "\n") {
+		if fields := strings.Fields(line); len(fields) == 2 && fields[0] == "module" {
+			return fields[1]
+		}
+	}
+	t.Fatal("go.mod is missing its module directive")
+	return ""
 }
 
 func TestFastCheck(t *testing.T) {
+	module := checkoutModule(t)
 	for _, test := range []struct {
 		name         string
 		marker       bool
@@ -40,15 +53,15 @@ func TestFastCheck(t *testing.T) {
 	}{
 		{
 			name: "art-only change keeps picture checks and fetches fonts before generation", marker: true,
-			wantCalls: "run ./cmd/tbtdaudio fonts\n" + generateCall + sourceCalls + focusedTests("") + "\nstart\n", wantManifest: "font\n",
+			wantCalls: "run ./cmd/tbtdaudio fonts\n" + generateCall + sourceCalls + focusedTests(module, "") + "\nstart\n", wantManifest: "font\n",
 		},
 		{
 			name:      "no marker leaves fonts absent",
-			wantCalls: generateCall + sourceCalls + focusedTests("") + "\nstart\n", wantManifest: "proxy\n",
+			wantCalls: generateCall + sourceCalls + focusedTests(module, "") + "\nstart\n", wantManifest: "proxy\n",
 		},
 		{
 			name: "staged unstaged and untracked Go changes qualify without refetching fonts", marker: true, bundle: true, goChanges: true,
-			wantCalls: generateCall + "list -f {{.Dir}} ./...\n" + sourceCalls + focusedTests(" ./reverted ./staged ./unstaged ./untracked") + "\nstart\n", wantManifest: "font\n",
+			wantCalls: generateCall + "list -f {{.Dir}} ./...\n" + sourceCalls + focusedTests(module, " ./reverted ./staged ./unstaged ./untracked") + "\nstart\n", wantManifest: "font\n",
 		},
 		{
 			name: "failed acquisition stops before generation", marker: true, fontExit: 17, wantExit: 17,
@@ -56,11 +69,11 @@ func TestFastCheck(t *testing.T) {
 		},
 		{
 			name: "focused test failure fails the fast check", raceExit: 29, wantExit: 29,
-			wantCalls: generateCall + sourceCalls + focusedTests("") + "\n", wantManifest: "proxy\n",
+			wantCalls: generateCall + sourceCalls + focusedTests(module, "") + "\n", wantManifest: "proxy\n",
 		},
 		{
 			name: "smoke failure fails the fast check", smokeExit: 31, wantExit: 31,
-			wantCalls: generateCall + sourceCalls + focusedTests("") + "\nstart\n", wantManifest: "proxy\n",
+			wantCalls: generateCall + sourceCalls + focusedTests(module, "") + "\nstart\n", wantManifest: "proxy\n",
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -212,7 +225,7 @@ func TestFastCheckIncludesCommittedAndLocalChanges(t *testing.T) {
 		t.Fatalf("fixture touched the parent Git index: %v", err)
 	}
 	calls := string(readReleaseFixture(t, filepath.Join(root, "calls")))
-	if !strings.HasSuffix(calls, focusedTests(" ./scripts ./unchanged ./unstaged")+"\nstart\n") {
+	if !strings.HasSuffix(calls, focusedTests(checkoutModule(t), " ./scripts ./unchanged ./unstaged")+"\nstart\n") {
 		t.Errorf("missing committed or local package, or wrong order:\n%s", calls)
 	}
 }
@@ -259,7 +272,7 @@ func checkCommand(t *testing.T, root, tools, script string, levelsExit, raceExit
 	command.Dir = root
 	// The scripts must enable snapshot writes themselves, even when the parent check enables them.
 	command.Env = append(checkEnvironment(), "CGO_ENABLED=0", "PATH="+tools+string(os.PathListSeparator)+os.Getenv("PATH"),
-		"RECEIPT_WRITE_LAYOUT_SNAPSHOTS=", "LEVELS_EXIT="+strconv.Itoa(levelsExit), "RACE_EXIT="+strconv.Itoa(raceExit))
+		"CHECK_MODULE="+checkoutModule(t), "RECEIPT_WRITE_LAYOUT_SNAPSHOTS=", "LEVELS_EXIT="+strconv.Itoa(levelsExit), "RACE_EXIT="+strconv.Itoa(raceExit))
 	return command
 }
 
@@ -315,7 +328,7 @@ case "$*" in
         printf 'levels finished\n'
         exit "$LEVELS_EXIT"
         ;;
-    'test -race -timeout 45m -count=1 too-broke-to-die/cmd/game too-broke-to-die/internal/tbtd/render')
+    "test -race -timeout 45m -count=1 $CHECK_MODULE/cmd/game $CHECK_MODULE/internal/tbtd/render")
         read -r ready < test-groups
         [ "$ready" = ready ]
         [ "$RECEIPT_WRITE_LAYOUT_SNAPSHOTS" = 1 ]
@@ -332,7 +345,7 @@ case "$*" in
         ;;
     'mod tidy'|'vet ./...'|'build ./...') ;;
     'list ./...')
-        printf '%s\n' too-broke-to-die/cmd/game too-broke-to-die/internal/tbtd/levels too-broke-to-die/internal/tbtd/render
+        printf '%s\n' "$CHECK_MODULE/cmd/game" "$CHECK_MODULE/internal/tbtd/levels" "$CHECK_MODULE/internal/tbtd/render"
         ;;
     'list -f {{.Dir}} ./...')
         root=$(pwd -P)
@@ -342,7 +355,7 @@ case "$*" in
     'list ./'*)
         shift
         for package do
-            printf 'too-broke-to-die/%s\n' "${package#./}"
+            printf '%s/%s\n' "$CHECK_MODULE" "${package#./}"
         done
         ;;
     'run ./cmd/tbtdaudio fonts')

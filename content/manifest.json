@@ -1006,8 +1006,8 @@
       "export_path": "content/art/char-annex-nurse.png",
       "file": {
         "path": "content/art/char-annex-nurse.png",
-        "size": 996412,
-        "sha256": "34553d15befa4d3a26ba3c79a040e6c3ab91ed1364a391ef8c8c6aad7d825892"
+        "size": 959008,
+        "sha256": "faa117f1cc4fd1084eacee31f84cf71203274622a64c8e7c396845106dc822c4"
       },
       "status": "accepted",
       "final": true,
@@ -1047,8 +1047,8 @@
         "sockets": null
       },
       "measurements": {
-        "width": 1066,
-        "height": 1271
+        "width": 631,
+        "height": 1166
       }
     },
     {
@@ -1548,8 +1548,8 @@
       "export_path": "content/art/char-hale-sheet.png",
       "file": {
         "path": "content/art/char-hale-sheet.png",
-        "size": 673423,
-        "sha256": "69a1aace5afb9beb74472378a614a3a1c6e828c53bd801fc629b5e6b6a1eef89"
+        "size": 673248,
+        "sha256": "5be264f7c45aba886964b84c88f0dcc676a30bd0d17c0285a006f0f86c295144"
       },
       "status": "accepted",
       "final": true,
@@ -1592,7 +1592,7 @@
         "sockets": null
       },
       "measurements": {
-        "width": 383,
+        "width": 382,
         "height": 1447
       }
     },
@@ -2103,8 +2103,8 @@
       "export_path": "content/art/char-sol-core.png",
       "file": {
         "path": "content/art/char-sol-core.png",
-        "size": 1000492,
-        "sha256": "e4110f1d1ddd1f63ee5a846b4dd344f5835a44b2487c51cb04497953d1d29436"
+        "size": 1000148,
+        "sha256": "b5662889cc5c36998c4802a06325e0aec1f8f99ea7cff1727e32d9574e4e3c46"
       },
       "status": "accepted",
       "final": true,
@@ -2144,7 +2144,7 @@
         "sockets": null
       },
       "measurements": {
-        "width": 541,
+        "width": 540,
         "height": 1335
       }
     },
@@ -2254,8 +2254,8 @@
       "export_path": "content/art/char-thessaly-sheet.png",
       "file": {
         "path": "content/art/char-thessaly-sheet.png",
-        "size": 817703,
-        "sha256": "e1c82a6f514b0e425621037619c850e1df0e6273f9e2be5468292b1b462bd50f"
+        "size": 817676,
+        "sha256": "186720293ccd96baa13ba03c6ffe3794b004ae548b0d8458c4fb65316bd7f863"
       },
       "status": "accepted",
       "final": true,
@@ -2298,7 +2298,7 @@
       },
       "measurements": {
         "width": 418,
-        "height": 1433
+        "height": 1432
       }
     },
     {
@@ -2726,8 +2726,8 @@
       "export_path": "content/art/item-gate-service-pier.png",
       "file": {
         "path": "content/art/item-gate-service-pier.png",
-        "size": 1302023,
-        "sha256": "695083ed6145c262d45585c41d93983010a29a1226f1348be6c07e0fc72c433c"
+        "size": 1286151,
+        "sha256": "2ad4844bdb6c9f9488aaf77d2404c3a3cfc9e087598ed4887fa2c24f540fbd61"
       },
       "status": "accepted",
       "final": true,
@@ -2787,8 +2787,8 @@
         "sockets": null
       },
       "measurements": {
-        "width": 678,
-        "height": 1983
+        "width": 637,
+        "height": 1968
       }
     },
     {
@@ -3036,8 +3036,8 @@
       "export_path": "content/art/item-rail-cart.png",
       "file": {
         "path": "content/art/item-rail-cart.png",
-        "size": 1081350,
-        "sha256": "c980cd901fb400e0cd78c4c7194a93ad2016d4f786649e794c35af37430b45de"
+        "size": 1068057,
+        "sha256": "c06a87a19dea4deb1e14071232811d216a6a405448c4f6eb9d42327c4bf8f6af"
       },
       "status": "accepted",
       "final": true,
@@ -3078,8 +3078,8 @@
         "sockets": null
       },
       "measurements": {
-        "width": 2048,
-        "height": 674
+        "width": 1855,
+        "height": 584
       }
     },
     {
@@ -3218,8 +3218,8 @@
       "export_path": "content/art/item-switch.png",
       "file": {
         "path": "content/art/item-switch.png",
-        "size": 865492,
-        "sha256": "d6f4fa3b358ef55d456dfd825a2db4919bd5f422a727846e4890b65e2a7336e0"
+        "size": 819023,
+        "sha256": "84fba54f3f8f4031bfba540a21f63757f9a8c0b8ea3ab8464ef5cd8495f5a378"
       },
       "status": "accepted",
       "final": true,
@@ -3271,8 +3271,8 @@
         "sockets": null
       },
       "measurements": {
-        "width": 1092,
-        "height": 1367
+        "width": 597,
+        "height": 951
       }
     },
     {
@@ -4896,8 +4896,8 @@
       "export_path": "content/art/terrain-hall.png",
       "file": {
         "path": "content/art/terrain-hall.png",
-        "size": 1221936,
-        "sha256": "c46ea71a85e094b17df4d02e9bedf98bee9bb026c050c716835ccf928a4fea6a"
+        "size": 1194542,
+        "sha256": "b2371b6f900c766bb413dc4310e44a459b196d83f3fdf88e3330c46b9282973f"
       },
       "status": "accepted",
       "final": true,
@@ -4941,8 +4941,8 @@
         "sockets": null
       },
       "measurements": {
-        "width": 2048,
-        "height": 680
+        "width": 2007,
+        "height": 391
       }
     },
     {
@@ -5071,8 +5071,8 @@
       "export_path": "content/art/terrain-quay.png",
       "file": {
         "path": "content/art/terrain-quay.png",
-        "size": 1093967,
-        "sha256": "90eb6a699fefd9b1a8b272a4ecdf1a02d71c6faa7eb5722b3e2784167558529d"
+        "size": 1072353,
+        "sha256": "94b3ccbb28a8a449f6eada292724c785e8ecfdd6a2d79bf0a3811cda626111c8"
       },
       "status": "accepted",
       "final": true,
@@ -5112,8 +5112,8 @@
         "sockets": null
       },
       "measurements": {
-        "width": 1853,
-        "height": 803
+        "width": 1818,
+        "height": 347
       }
     },
     {
