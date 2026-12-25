@@ -42,12 +42,13 @@ else
 fi
 # Resolve patterns and relative paths before separating the long-running routes.
 # Preserve go list's exit status and never replace a mistyped path with a real one.
+levels_package=$(go list -find ./internal/tbtd/levels)
 packages=$(go list "$@")
 set -f
 set --
 for package in $packages; do
     case "$package" in
-        too-broke-to-die/internal/tbtd/levels) levels=true ;;
+        "$levels_package") levels=true ;;
         *) set -- "$@" "$package" ;;
     esac
 done

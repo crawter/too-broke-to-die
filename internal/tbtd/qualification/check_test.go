@@ -16,13 +16,13 @@ import (
 
 const (
 	generateCall    = "run ./cmd/tbtdcontent generate\n"
-	sourceCalls     = "mod tidy\nlint run ./...\nrun ./cmd/tbtdcontent verify -mode development-proxy\nvet ./...\nbuild ./...\n"
+	sourceCalls     = "mod tidy\nlint run ./...\nrun ./cmd/tbtdcontent verify -mode development-proxy\nvet ./...\nbuild ./...\nlist -find ./internal/tbtd/levels\n"
 	focusedPackages = "./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render ./internal/tbtd/qualification"
 )
 
 func focusedTests(extra string) string {
 	packages := focusedPackages + extra
-	return "list " + packages + "\ntest -race -timeout 22m -count=1 " + strings.ReplaceAll(packages, "./", "too-broke-to-die/")
+	return "list " + packages + "\ntest -race -timeout 22m -count=1 " + strings.ReplaceAll(packages, "./", "example.test/")
 }
 
 func TestFastCheck(t *testing.T) {
@@ -315,7 +315,7 @@ case "$*" in
         printf 'levels finished\n'
         exit "$LEVELS_EXIT"
         ;;
-    'test -race -timeout 45m -count=1 too-broke-to-die/cmd/game too-broke-to-die/internal/tbtd/render')
+    'test -race -timeout 45m -count=1 example.test/cmd/game example.test/internal/tbtd/render')
         read -r ready < test-groups
         [ "$ready" = ready ]
         [ "$RECEIPT_WRITE_LAYOUT_SNAPSHOTS" = 1 ]
@@ -331,8 +331,9 @@ case "$*" in
         exit "$RACE_EXIT"
         ;;
     'mod tidy'|'vet ./...'|'build ./...') ;;
+    'list -find ./internal/tbtd/levels') printf '%s\n' example.test/internal/tbtd/levels ;;
     'list ./...')
-        printf '%s\n' too-broke-to-die/cmd/game too-broke-to-die/internal/tbtd/levels too-broke-to-die/internal/tbtd/render
+        printf '%s\n' example.test/cmd/game example.test/internal/tbtd/levels example.test/internal/tbtd/render
         ;;
     'list -f {{.Dir}} ./...')
         root=$(pwd -P)
@@ -342,7 +343,7 @@ case "$*" in
     'list ./'*)
         shift
         for package do
-            printf 'too-broke-to-die/%s\n' "${package#./}"
+            printf 'example.test/%s\n' "${package#./}"
         done
         ;;
     'run ./cmd/tbtdaudio fonts')

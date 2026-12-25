@@ -140,8 +140,9 @@ identify all skipped procedures. Independent commands continue
 after a failure, and any failed or
 unavailable command makes the overall exit nonzero. Qualification's own full
 source check can still stop early; the independent original-check records show
-what actually ran outside it. No production image, font or audio command is
-invoked. The script does not edit release records or grant approvals.
+what actually ran outside it. The generation step can update changed picture
+deliveries in the checkout. It does not create new artwork, download fonts
+or generate audio. The script does not edit release records or grant approvals.
 
 For each command, `.argv` contains NUL-delimited exact arguments, `.log` contains
 combined output, and `.status` records `PASS`, `FAIL`, `UNEXECUTED` or `RUNNING`.
