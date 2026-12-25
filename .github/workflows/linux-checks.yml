@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
@@ -51,14 +52,18 @@ jobs:
           go test -count=1 -run 'Test(FastCheck|FullCheck|FocusedLevels|CheckRejects|PlayBuilds|StartupSmoke|Help)' \
             ./internal/tbtd/qualification ./scripts ./cmd/tbtdcontent ./cmd/tbtdaudio
           test -z "$(git status --porcelain)"
-      - name: Start a fresh game, save, stop and replay on Xvfb
-        run: |
-          sh scripts/start.sh
-          test -z "$(git status --porcelain)"
-      - name: Run the full source suite
+      - name: Install the pinned linter
         run: |
           go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
           golangci-lint version
+      - name: Check PR changes, start a fresh game, save, stop and replay on Xvfb
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          sh scripts/fast.sh --base "${BASE_SHA:-HEAD}"
+          test -z "$(git status --porcelain)"
+      - name: Run the full source suite
+        run: |
           sh scripts/full.sh
           test -z "$(git status --porcelain)"
       - name: Check that a missing layout snapshot is restored byte for byte

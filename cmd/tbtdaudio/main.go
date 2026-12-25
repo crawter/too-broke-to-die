@@ -33,9 +33,7 @@ func main() {
 	err := run(ctx, os.Args[1:])
 	stop()
 	if errors.Is(err, flag.ErrHelp) {
-		fmt.Fprintln(os.Stdout, usage)
-		fmt.Fprintln(os.Stdout, "generate writes audio with FFmpeg. fonts downloads pinned Noto Sans. verify-fonts checks the local bundle without downloading it.")
-		return
+		_, err = fmt.Fprintln(os.Stdout, usage+"\ngenerate writes audio with FFmpeg. fonts downloads pinned Noto Sans. verify-fonts checks the local bundle without downloading it.")
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
