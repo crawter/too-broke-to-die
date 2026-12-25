@@ -40,12 +40,13 @@ func actorPictureRig(actor actorKind) pictureRig {
 	case actorSol:
 		arm := rigPicture{"ART-OBJECT-SOL-ARM", 24, 54}
 		leg := rigPicture{"ART-OBJECT-SOL-LEG", 25, 58}
+		const corePixelsWide = 541
 		return pictureRig{core: rigPicture{content.AssetSolCore, 68, 92}, facing: 1, near: 1, height: playerHeight * worldZoom,
 			limbs: [4]paintedLimb{
-				{picture: arm, collar: picturePoint{.12, .40}, pin: picturePoint{.45, .11}, tip: picturePoint{.67, .85}},
-				{picture: arm, collar: picturePoint{.35, .45}, pin: picturePoint{.45, .11}, tip: picturePoint{.67, .85}},
-				{picture: leg, collar: picturePoint{.91, .88}, pin: picturePoint{.40, .12}, tip: picturePoint{.50, 1}},
-				{picture: leg, collar: picturePoint{.32, .915}, pin: picturePoint{.40, .12}, tip: picturePoint{.50, 1}},
+				{picture: arm, collar: picturePoint{66.0 / corePixelsWide, .40}, pin: picturePoint{.45, .11}, tip: picturePoint{.67, .85}},
+				{picture: arm, collar: picturePoint{190.0 / corePixelsWide, .45}, pin: picturePoint{.45, .11}, tip: picturePoint{.67, .85}},
+				{picture: leg, collar: picturePoint{492.0 / corePixelsWide, .88}, pin: picturePoint{.40, .12}, tip: picturePoint{.50, 1}},
+				{picture: leg, collar: picturePoint{174.0 / corePixelsWide, .915}, pin: picturePoint{.40, .12}, tip: picturePoint{.50, 1}},
 			}}
 	case actorRook:
 		arm := rigPicture{"ART-OBJECT-ROOK-ARM", 28, 66}

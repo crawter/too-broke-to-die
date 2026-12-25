@@ -36,6 +36,13 @@ const (
 	greenScreenMargin   = 64
 )
 
+type faintReach uint8
+
+const (
+	unlimitedFaintReach faintReach = 0
+	screenHazeReach     faintReach = 8
+)
+
 type pictureKeyMode uint8
 
 const (
@@ -53,6 +60,15 @@ type pictureSidecar struct {
 	Outline          *pictureOutline `json:"outline,omitempty"`
 	CleanGreenFringe bool            `json:"clean_green_fringe,omitempty"`
 	CleanRedFringe   bool            `json:"clean_red_fringe,omitempty"`
+}
+
+func cutoutFaintReach(name string) faintReach {
+	switch name {
+	case "char-annex-nurse.png", "item-gate-service-pier.png", "item-rail-cart.png", "item-switch.png", "terrain-hall.png", "terrain-quay.png":
+		return screenHazeReach
+	default:
+		return unlimitedFaintReach
+	}
 }
 
 func (sidecar pictureSidecar) key() (color.NRGBA, error) {
@@ -150,7 +166,7 @@ func processPicture(ctx context.Context, art *os.Root, name string) (err error) 
 	if err != nil || decoded == nil {
 		return err
 	}
-	pixels, err := preparePicture(ctx, decoded, sidecar, key)
+	pixels, err := preparePicture(ctx, decoded, sidecar, key, cutoutFaintReach(name))
 	if err != nil {
 		return err
 	}
@@ -210,7 +226,7 @@ func decodePicture(ctx context.Context, art *os.Root, name, preparedDigest strin
 	return decoded, nil
 }
 
-func preparePicture(ctx context.Context, decoded image.Image, sidecar pictureSidecar, key color.NRGBA) (_ *image.NRGBA, err error) {
+func preparePicture(ctx context.Context, decoded image.Image, sidecar pictureSidecar, key color.NRGBA, reach faintReach) (_ *image.NRGBA, err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	bounds := decoded.Bounds()
@@ -220,7 +236,7 @@ func preparePicture(ctx context.Context, decoded image.Image, sidecar pictureSid
 		return reducePicture(ctx, decoded, bounds, maxImageDimension), nil
 	}
 	if sidecar.Outline == nil && !isOpaque {
-		bounds = subjectBounds(ctx, decoded, sidecar.Cutout)
+		bounds = subjectBounds(ctx, decoded, sidecar.Cutout, reach)
 		if bounds.Empty() {
 			return nil, ErrInvalid.New("picture has no visible subject")
 		}
@@ -231,7 +247,7 @@ func preparePicture(ctx context.Context, decoded image.Image, sidecar pictureSid
 			if indexed.SubImage(bounds).(*image.Paletted).Opaque() {
 				bounds = retainAlphaEdge(bounds, indexed.Bounds())
 			}
-			return reduceCutout(ctx, indexed, bounds), nil
+			return reduceCutout(ctx, indexed, bounds, reach), nil
 		}
 		// Keep the original neighbourhood used to classify and correct the rim.
 		if sidecar.CleanRedFringe {
@@ -265,7 +281,7 @@ func preparePicture(ctx context.Context, decoded image.Image, sidecar pictureSid
 			correctGreenFringe(ctx, pixels)
 		}
 	}
-	bounds = subjectBounds(ctx, pixels, sidecar.Cutout)
+	bounds = subjectBounds(ctx, pixels, sidecar.Cutout, reach)
 	if bounds.Empty() {
 		return nil, ErrInvalid.New("picture has no visible subject")
 	}
@@ -280,24 +296,24 @@ func preparePicture(ctx context.Context, decoded image.Image, sidecar pictureSid
 		return reducePicture(ctx, cropped, bounds, maxImageDimension), nil
 	}
 	if max(bounds.Dx(), bounds.Dy()) > maxImageDimension {
-		return reduceCutout(ctx, cropped, bounds), nil
+		return reduceCutout(ctx, cropped, bounds, reach), nil
 	}
-	if max(decoded.Bounds().Dx(), decoded.Bounds().Dy()) == maxImageDimension {
-		return ensureTransparentPixel(ctx, cropped, bounds, cropped), nil
-	}
-	return cropped, nil
+	return ensureTransparentPixel(ctx, cropped, bounds, cropped, reach), nil
 }
 
-func reduceCutout(ctx context.Context, source image.Image, bounds image.Rectangle) *image.NRGBA {
+func reduceCutout(ctx context.Context, source image.Image, bounds image.Rectangle, reach faintReach) *image.NRGBA {
 	defer mon.Task()(&ctx)(nil)
 
-	prepared := reducePicture(ctx, source, bounds, maxImageDimension)
-	// Reduction can turn an edge into faint residue. Use the same bounds
-	// on the first export and on a subsequent run with a cleared hash.
-	if retained := subjectBounds(ctx, prepared, true); !retained.Empty() {
-		prepared = prepared.SubImage(retained).(*image.NRGBA)
-	}
-	return ensureTransparentPixel(ctx, source, bounds, prepared)
+	prepared := croppedReduction(ctx, source, bounds, maxImageDimension, reach)
+	return ensureTransparentPixel(ctx, source, bounds, prepared, reach)
+}
+
+func croppedReduction(ctx context.Context, source image.Image, bounds image.Rectangle, limit int, reach faintReach) *image.NRGBA {
+	defer mon.Task()(&ctx)(nil)
+
+	prepared := reducePicture(ctx, source, bounds, limit)
+	// Classify the averaged coverage just as on a subsequent run without a hash.
+	return prepared.SubImage(subjectBounds(ctx, prepared, true, reach)).(*image.NRGBA)
 }
 
 func straightPixels(ctx context.Context, decoded image.Image, bounds image.Rectangle) *image.NRGBA {
@@ -332,7 +348,8 @@ func compactPicture(ctx context.Context, pixels []byte, stride int, source, boun
 		start := (y-source.Min.Y)*stride + (bounds.Min.X-source.Min.X)*8
 		row := pixels[start : start+bounds.Dx()*8]
 		for x := 0; x < len(row); x += 8 {
-			pixels[next], pixels[next+1], pixels[next+2], pixels[next+3] = row[x], row[x+2], row[x+4], row[x+6]
+			alpha := pngAlpha(uint32(row[x+6])<<8 | uint32(row[x+7]))
+			pixels[next], pixels[next+1], pixels[next+2], pixels[next+3] = row[x], row[x+2], row[x+4], alpha
 			next += 4
 		}
 	}
@@ -405,35 +422,164 @@ func borderHasBackground(ctx context.Context, pixels *image.NRGBA, key color.NRG
 	return false
 }
 
-func subjectBounds(ctx context.Context, pixels image.Image, cutout bool) image.Rectangle {
+func subjectBounds(ctx context.Context, pixels image.Image, cutout bool, reach faintReach) image.Rectangle {
 	defer mon.Task()(&ctx)(nil)
 
-	var threshold uint32
-	if cutout {
-		threshold = marginAlpha * 0x101
-	}
 	bounds := pixels.Bounds()
-	alphaAt := func(x, y int) uint32 {
+	alphaAt := func(x, y int) uint8 {
 		_, _, _, alpha := pixels.At(x, y).RGBA()
-		return alpha
+		return pngAlpha(alpha)
 	}
-	if rgba, ok := pixels.(image.RGBA64Image); ok {
-		alphaAt = func(x, y int) uint32 { return uint32(rgba.RGBA64At(x, y).A) }
+	switch source := pixels.(type) {
+	case *image.NRGBA:
+		alphaAt = func(x, y int) uint8 { return source.Pix[source.PixOffset(x, y)+3] }
+	case *image.Paletted:
+		var alpha [256]uint8
+		for i, entry := range source.Palette {
+			_, _, _, a := entry.RGBA()
+			alpha[i] = pngAlpha(a)
+		}
+		alphaAt = func(x, y int) uint8 { return alpha[source.ColorIndexAt(x, y)] }
+	case image.RGBA64Image:
+		alphaAt = func(x, y int) uint8 { return pngAlpha(uint32(source.RGBA64At(x, y).A)) }
 	}
-	minX, minY := bounds.Max.X, bounds.Max.Y
-	maxX, maxY := bounds.Min.X, bounds.Min.Y
+	var visible, strong image.Rectangle
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
-			if alphaAt(x, y) > threshold {
-				minX, minY = min(minX, x), min(minY, y)
-				maxX, maxY = max(maxX, x+1), y+1
+			alpha := alphaAt(x, y)
+			if alpha == 0 {
+				continue
+			}
+			pixel := image.Rect(x, y, x+1, y+1)
+			visible = visible.Union(pixel)
+			if cutout && alpha > marginAlpha {
+				strong = strong.Union(pixel)
 			}
 		}
 	}
-	if minX >= maxX {
-		return image.Rectangle{}
+	if strong.Empty() || strong == visible {
+		return visible
 	}
-	return image.Rect(minX, minY, maxX, maxY)
+	connected := connectedBounds(ctx, alphaAt, visible, strong)
+	if reach == unlimitedFaintReach || connected.In(strong.Inset(-int(reach))) {
+		return connected
+	}
+	return boundedFringe(ctx, alphaAt, connected, strong, reach)
+}
+
+func pngAlpha(alpha uint32) uint8 {
+	if alpha == 0 {
+		return 0
+	}
+	return uint8(max(1, alpha>>8))
+}
+
+// Opposite steps have indices that add up to len(faintSteps)-1.
+var faintSteps = [...]image.Point{{X: -1, Y: -1}, {Y: -1}, {X: 1, Y: -1}, {X: -1}, {X: 1}, {X: -1, Y: 1}, {Y: 1}, {X: 1, Y: 1}}
+
+// faintMarks records a traversal direction or wave distance in four bits per pixel.
+type faintMarks struct {
+	bounds image.Rectangle
+	bits   []byte
+}
+
+func newFaintMarks(bounds image.Rectangle) faintMarks {
+	return faintMarks{bounds: bounds, bits: make([]byte, (bounds.Dx()*bounds.Dy()+1)/2)}
+}
+
+func (marks faintMarks) slot(point image.Point) (int, uint) {
+	offset := (point.Y-marks.bounds.Min.Y)*marks.bounds.Dx() + point.X - marks.bounds.Min.X
+	return offset / 2, uint(offset%2) * 4
+}
+
+func (marks faintMarks) at(point image.Point) byte {
+	cell, shift := marks.slot(point)
+	return (marks.bits[cell] >> shift) & 15
+}
+
+func (marks faintMarks) set(point image.Point, value byte) {
+	cell, shift := marks.slot(point)
+	marks.bits[cell] |= value << shift
+}
+
+func connectedBounds(ctx context.Context, alphaAt func(int, int) uint8, visible, strong image.Rectangle) image.Rectangle {
+	defer mon.Task()(&ctx)(nil)
+
+	// Walk only faint components that can grow the bounds. Four bits per
+	// pixel encode the direction back to the parent, bounding scratch space
+	// even if a connected fringe snakes across the entire image.
+	parents := newFaintMarks(visible)
+	const rootDirection = byte(len(faintSteps) + 1)
+	retained := strong
+	for y := visible.Min.Y; y < visible.Max.Y; y++ {
+		for x := visible.Min.X; x < visible.Max.X; x++ {
+			point := image.Pt(x, y)
+			if point.In(retained) || alphaAt(x, y) == 0 || parents.at(point) != 0 {
+				continue
+			}
+			component, joined := image.Rectangle{}, false
+			parents.set(point, rootDirection)
+		walk:
+			for {
+				component = component.Union(image.Rect(point.X, point.Y, point.X+1, point.Y+1))
+				for i, step := range faintSteps {
+					neighbor := point.Add(step)
+					if !neighbor.In(visible) {
+						continue
+					}
+					alpha := alphaAt(neighbor.X, neighbor.Y)
+					if alpha > marginAlpha {
+						joined = true
+					} else if alpha != 0 && parents.at(neighbor) == 0 {
+						parents.set(neighbor, byte(len(faintSteps)-i))
+						point = neighbor
+						continue walk
+					}
+				}
+				direction := parents.at(point)
+				if direction == rootDirection {
+					break
+				}
+				point = point.Add(faintSteps[direction-1])
+			}
+			if joined {
+				retained = retained.Union(component)
+			}
+		}
+	}
+	return retained
+}
+
+func boundedFringe(ctx context.Context, alphaAt func(int, int) uint8, connected, strong image.Rectangle, reach faintReach) image.Rectangle {
+	defer mon.Task()(&ctx)(nil)
+
+	area := connected.Intersect(strong.Inset(-int(reach)))
+	layers := newFaintMarks(area)
+	retained := strong
+	for distance := faintReach(1); distance <= reach; distance++ {
+		wave := area.Intersect(strong.Inset(-int(distance)))
+		for y := wave.Min.Y; y < wave.Max.Y; y++ {
+			for x := wave.Min.X; x < wave.Max.X; x++ {
+				point := image.Pt(x, y)
+				alpha := alphaAt(x, y)
+				if alpha == 0 || alpha > marginAlpha || layers.at(point) != 0 {
+					continue
+				}
+				for _, step := range faintSteps {
+					neighbor := point.Add(step)
+					if !neighbor.In(area) {
+						continue
+					}
+					if (distance == 1 && alphaAt(neighbor.X, neighbor.Y) > marginAlpha) || (distance > 1 && layers.at(neighbor) == byte(distance-1)) {
+						layers.set(point, byte(distance))
+						retained = retained.Union(image.Rect(x, y, x+1, y+1))
+						break
+					}
+				}
+			}
+		}
+	}
+	return retained
 }
 
 func retainAlphaEdge(subject, source image.Rectangle) image.Rectangle {
@@ -450,21 +596,20 @@ func retainAlphaEdge(subject, source image.Rectangle) image.Rectangle {
 	return subject
 }
 
-func ensureTransparentPixel(ctx context.Context, source image.Image, bounds image.Rectangle, prepared *image.NRGBA) *image.NRGBA {
+func ensureTransparentPixel(ctx context.Context, source image.Image, bounds image.Rectangle, prepared *image.NRGBA, reach faintReach) *image.NRGBA {
 	defer mon.Task()(&ctx)(nil)
 
-	for y := prepared.Rect.Min.Y; y < prepared.Rect.Max.Y; y++ {
-		for x := prepared.Rect.Min.X; x < prepared.Rect.Max.X; x++ {
-			if prepared.NRGBAAt(x, y).A == 0 {
-				return prepared
-			}
-		}
+	if hasTransparentPixel(ctx, prepared) {
+		return prepared
 	}
 
-	// Averaging can absorb the last fully transparent pixels into a visible edge.
-	// Restore an empty edge without clearing visible paint or exceeding the cap.
+	// Keep a transparent edge even if averaging absorbed the original one.
+	// A square at the cap needs one less pixel of paint to make room.
 	if prepared.Rect.Dx() == maxImageDimension && prepared.Rect.Dy() == maxImageDimension {
-		prepared = reducePicture(ctx, source, bounds, maxImageDimension-1)
+		prepared = croppedReduction(ctx, source, bounds, maxImageDimension-1, reach)
+		if hasTransparentPixel(ctx, prepared) {
+			return prepared
+		}
 	}
 	width, height := prepared.Rect.Dx(), prepared.Rect.Dy()
 	if height < maxImageDimension {
@@ -475,6 +620,19 @@ func ensureTransparentPixel(ctx context.Context, source image.Image, bounds imag
 	result := image.NewNRGBA(image.Rect(0, 0, width, height))
 	draw.Draw(result, result.Bounds(), prepared, prepared.Rect.Min, draw.Src)
 	return result
+}
+
+func hasTransparentPixel(ctx context.Context, pixels *image.NRGBA) bool {
+	defer mon.Task()(&ctx)(nil)
+
+	for y := pixels.Rect.Min.Y; y < pixels.Rect.Max.Y; y++ {
+		for x := pixels.Rect.Min.X; x < pixels.Rect.Max.X; x++ {
+			if pixels.NRGBAAt(x, y).A == 0 {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func reducePicture(ctx context.Context, pixels image.Image, bounds image.Rectangle, limit int) *image.NRGBA {

@@ -82,7 +82,7 @@ func checkHUDPictures(t *testing.T, ui *Interface, bindings AssetResolver, resou
 	}
 	if torsos := draws[core]; len(torsos) == 1 {
 		torso := torsos[0]
-		if !nearPicturePixel(shoulder.X, torso.X+.88*torso.Width) || !nearPicturePixel(shoulder.Y, torso.Y+.40*torso.Height) {
+		if !nearPicturePixel(shoulder.X, torso.X+(1-66.0/541)*torso.Width) || !nearPicturePixel(shoulder.Y, torso.Y+.40*torso.Height) {
 			t.Errorf("HUD arm misses the far shoulder at the live facing: shoulder %v, torso %+v", shoulder, torso)
 		}
 	}

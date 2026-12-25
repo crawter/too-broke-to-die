@@ -20,6 +20,77 @@ import (
 	"testing/fstest"
 )
 
+func TestSubjectBoundsFollowsFaintCoverage(t *testing.T) {
+	for _, test := range []struct {
+		name          string
+		strong, faint []image.Point
+		want          image.Rectangle
+	}{
+		{name: "connected edges of separate subjects", strong: []image.Point{{X: 1, Y: 12}, {X: 5, Y: 12}}, faint: []image.Point{{X: 0, Y: 12}, {X: -1, Y: 13}, {X: 6, Y: 11}, {X: 8, Y: 10}, {X: 9, Y: 11}}, want: image.Rect(-1, 11, 7, 14)},
+		{name: "faint path inside the combined bounds", strong: []image.Point{{X: 1, Y: 11}, {X: 6, Y: 14}}, faint: []image.Point{{X: 1, Y: 12}, {X: 2, Y: 13}, {X: 2, Y: 14}, {X: 2, Y: 15}}, want: image.Rect(1, 11, 7, 16)},
+		{name: "disconnected entirely faint paint", faint: []image.Point{{X: -2, Y: 11}, {X: 5, Y: 16}}, want: image.Rect(-2, 11, 6, 17)},
+		{name: "empty"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			pixels := image.NewNRGBA(image.Rect(-3, 10, 10, 20))
+			for _, point := range test.strong {
+				pixels.SetNRGBA(point.X, point.Y, color.NRGBA{A: 9})
+			}
+			for _, point := range test.faint {
+				pixels.SetNRGBA(point.X, point.Y, color.NRGBA{A: 8})
+			}
+
+			got := subjectBounds(t.Context(), pixels, true, unlimitedFaintReach)
+
+			if got != test.want {
+				t.Errorf("crop = %v; want %v", got, test.want)
+			}
+		})
+	}
+}
+
+func TestSubjectBoundsLimitsJoinedScreenHaze(t *testing.T) {
+	pixels := image.NewNRGBA(image.Rect(0, 0, 20, 15))
+	pixels.SetNRGBA(3, 2, color.NRGBA{A: 255})
+	for i := range 11 {
+		pixels.SetNRGBA(4+i, 3+i, color.NRGBA{A: 8})
+	}
+	pixels.SetNRGBA(1, 2, color.NRGBA{A: 8})
+
+	limited := subjectBounds(t.Context(), pixels, true, screenHazeReach)
+	ordinary := subjectBounds(t.Context(), pixels, true, unlimitedFaintReach)
+
+	if limited != image.Rect(3, 2, 12, 11) {
+		t.Errorf("screen haze crop = %v; want (3,2)-(12,11)", limited)
+	}
+	if ordinary != image.Rect(3, 2, 15, 14) {
+		t.Errorf("ordinary crop = %v; want (3,2)-(15,14)", ordinary)
+	}
+}
+
+func TestPrepareCutoutRetainsNonzero16BitAlpha(t *testing.T) {
+	source := image.NewNRGBA64(image.Rect(0, 0, 8, 6))
+	source.SetNRGBA64(3, 2, color.NRGBA64{R: 0x7500, A: 0xffff})
+	source.SetNRGBA64(2, 3, color.NRGBA64{R: 0x7500, A: 1})
+	sidecar := pictureSidecar{Cutout: true, Background: "#FFFFFF", LogicalWidth: 70, LogicalHeight: 30}
+	key, err := sidecar.key()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	prepared, err := preparePicture(t.Context(), source, sidecar, key, unlimitedFaintReach)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := prepared.Bounds(); got != image.Rect(2, 2, 4, 4) {
+		t.Errorf("bounds = %v; want (2,2)-(4,4)", got)
+	}
+	if got := prepared.NRGBAAt(2, 3); got != (color.NRGBA{R: 0x75, A: 1}) {
+		t.Errorf("faint pixel = %v; want red 117 at alpha 1", got)
+	}
+}
+
 func TestPrepareLargeIndexedCutoutWithoutExpandingCanvas(t *testing.T) {
 	const width, height = 4096, 128
 	paint := color.RGBA{R: 110, G: 81, B: 49, A: 255}
@@ -37,13 +108,13 @@ func TestPrepareLargeIndexedCutoutWithoutExpandingCanvas(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	prepared, err := preparePicture(t.Context(), source, sidecar, key)
+	prepared, err := preparePicture(t.Context(), source, sidecar, key, unlimitedFaintReach)
 	if err != nil {
 		t.Fatal(err)
 	}
 	allocations := testing.Benchmark(func(b *testing.B) {
 		for b.Loop() {
-			if _, err := preparePicture(b.Context(), source, sidecar, key); err != nil {
+			if _, err := preparePicture(b.Context(), source, sidecar, key, unlimitedFaintReach); err != nil {
 				b.Fatal(err)
 			}
 		}
@@ -302,7 +373,7 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 	// Landmarks use the same painted features before and after a crop. Their
 	// recorded origin may differ from the first nonzero alpha in the export.
 	expected := map[string]cutoutBounds{
-		"char-annex-nurse.png":       {painted: image.Rect(1, 1, 630, 1165), canvas: image.Rect(0, 0, 631, 1166), landmarkOrigin: image.Pt(1, 1)},
+		"char-annex-nurse.png":       {painted: image.Rect(1, 1, 630, 1165), canvas: image.Rect(0, 0, 641, 1182), landmarkOrigin: image.Pt(1, 1)},
 		"char-ansel-core.png":        {painted: image.Rect(1, 9, 580, 1371), canvas: image.Rect(0, 0, 580, 1371), landmarkOrigin: image.Pt(0, 0)},
 		"char-ansel-down.png":        {painted: image.Rect(0, 0, 1644, 528), canvas: image.Rect(0, 0, 1644, 528), landmarkOrigin: image.Pt(0, 0)},
 		"char-ansel-leg.png":         {painted: image.Rect(0, 0, 391, 1214), canvas: image.Rect(0, 0, 391, 1214), landmarkOrigin: image.Pt(0, 0)},
@@ -311,7 +382,7 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 		"char-bailiff-core.png":      {painted: image.Rect(1, 0, 595, 1462), canvas: image.Rect(0, 0, 595, 1462), landmarkOrigin: image.Pt(0, 0)},
 		"char-bailiff-leg.png":       {painted: image.Rect(0, 0, 413, 1344), canvas: image.Rect(0, 0, 413, 1344), landmarkOrigin: image.Pt(0, 0)},
 		"char-bailiff-set.png":       {painted: image.Rect(0, 0, 454, 1425), canvas: image.Rect(0, 0, 454, 1425), landmarkOrigin: image.Pt(0, 0)},
-		"char-hale-sheet.png":        {painted: image.Rect(0, 1, 382, 1447), canvas: image.Rect(0, 0, 382, 1447), landmarkOrigin: image.Pt(-1, 0)},
+		"char-hale-sheet.png":        {painted: image.Rect(0, 1, 382, 1447), canvas: image.Rect(0, 0, 383, 1447), landmarkOrigin: image.Pt(-1, 0)},
 		"char-hall-clerk.png":        {painted: image.Rect(1, 1, 342, 1308), canvas: image.Rect(0, 0, 342, 1308), landmarkOrigin: image.Pt(0, 0)},
 		"char-quay-worker.png":       {painted: image.Rect(0, 0, 490, 1354), canvas: image.Rect(0, 0, 490, 1354), landmarkOrigin: image.Pt(0, 0)},
 		"char-rook-arm.png":          {painted: image.Rect(0, 0, 351, 1321), canvas: image.Rect(0, 0, 351, 1322), landmarkOrigin: image.Pt(0, 0)},
@@ -320,25 +391,25 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 		"char-rook-leg-pale.png":     {painted: image.Rect(0, 0, 423, 1314), canvas: image.Rect(0, 0, 423, 1314), landmarkOrigin: image.Pt(0, 0)},
 		"char-rook-sheet.png":        {painted: image.Rect(0, 0, 569, 1386), canvas: image.Rect(0, 0, 569, 1386), landmarkOrigin: image.Pt(0, 0)},
 		"char-sol-arm-tarnished.png": {painted: image.Rect(0, 0, 299, 1348), canvas: image.Rect(0, 0, 299, 1348), landmarkOrigin: image.Pt(0, 0)},
-		"char-sol-core.png":          {painted: image.Rect(1, 0, 540, 1335), canvas: image.Rect(0, 0, 540, 1335), landmarkOrigin: image.Pt(0, 0)},
+		"char-sol-core.png":          {painted: image.Rect(1, 0, 540, 1335), canvas: image.Rect(0, 0, 541, 1335), landmarkOrigin: image.Pt(0, 0)},
 		"char-sol-leg-tarnished.png": {painted: image.Rect(0, 0, 401, 1312), canvas: image.Rect(0, 0, 401, 1312), landmarkOrigin: image.Pt(0, 0)},
 		"char-sol-sheet.png":         {painted: image.Rect(0, 0, 458, 1290), canvas: image.Rect(0, 0, 458, 1290), landmarkOrigin: image.Pt(0, -1)},
-		"char-thessaly-sheet.png":    {painted: image.Rect(0, 0, 417, 1432), canvas: image.Rect(0, 0, 418, 1432), landmarkOrigin: image.Pt(0, 0)},
+		"char-thessaly-sheet.png":    {painted: image.Rect(0, 0, 417, 1432), canvas: image.Rect(0, 0, 418, 1433), landmarkOrigin: image.Pt(0, 0)},
 		"char-wren-sheet.png":        {painted: image.Rect(0, 0, 402, 1296), canvas: image.Rect(0, 0, 403, 1296), landmarkOrigin: image.Pt(0, 0)},
 		"clue-lock-plate-insert.png": {painted: image.Rect(0, 0, 1676, 684), canvas: image.Rect(0, 0, 1676, 684), landmarkOrigin: image.Pt(0, 0)},
 		"item-archive-reader.png":    {painted: image.Rect(0, 0, 785, 947), canvas: image.Rect(0, 0, 785, 947), landmarkOrigin: image.Pt(0, 0)},
 		"item-console-registry.png":  {painted: image.Rect(0, 0, 596, 1179), canvas: image.Rect(0, 0, 596, 1179), landmarkOrigin: image.Pt(0, 0)},
 		"item-crate-sealed.png":      {painted: image.Rect(0, 0, 861, 607), canvas: image.Rect(0, 0, 861, 607), landmarkOrigin: image.Pt(0, 0)},
 		"item-gate-pier.png":         {painted: image.Rect(0, 0, 829, 1596), canvas: image.Rect(0, 0, 829, 1596), landmarkOrigin: image.Pt(0, 0)},
-		"item-gate-service-pier.png": {painted: image.Rect(1, 1, 636, 1965), canvas: image.Rect(0, 0, 637, 1968), landmarkOrigin: image.Pt(-2, -7)},
+		"item-gate-service-pier.png": {painted: image.Rect(1, 1, 636, 1965), canvas: image.Rect(0, 0, 647, 1979), landmarkOrigin: image.Pt(-2, -7)},
 		"item-gate-toll.png":         {painted: image.Rect(0, 0, 759, 1490), canvas: image.Rect(0, 0, 759, 1490), landmarkOrigin: image.Pt(0, 0)},
 		"item-interlock-arm.png":     {painted: image.Rect(0, 0, 2048, 433), canvas: image.Rect(0, 0, 2048, 433), landmarkOrigin: image.Pt(0, 0)},
 		"item-offering-niche.png":    {painted: image.Rect(0, 0, 946, 659), canvas: image.Rect(0, 0, 946, 659), landmarkOrigin: image.Pt(0, 0)},
 		"item-pickup-medical.png":    {painted: image.Rect(0, 0, 981, 822), canvas: image.Rect(0, 0, 981, 822), landmarkOrigin: image.Pt(0, 0)},
-		"item-rail-cart.png":         {painted: image.Rect(1, 1, 1854, 583), canvas: image.Rect(0, 0, 1855, 584), landmarkOrigin: image.Pt(-97, -60)},
+		"item-rail-cart.png":         {painted: image.Rect(1, 1, 1966, 619), canvas: image.Rect(0, 0, 1980, 624), landmarkOrigin: image.Pt(-97, -60)},
 		"item-relay.png":             {painted: image.Rect(0, 0, 704, 950), canvas: image.Rect(0, 0, 704, 950), landmarkOrigin: image.Pt(0, 0)},
 		"item-seal-panel.png":        {painted: image.Rect(0, 0, 1121, 870), canvas: image.Rect(0, 0, 1121, 870), landmarkOrigin: image.Pt(0, 0)},
-		"item-switch.png":            {painted: image.Rect(2, 1, 596, 950), canvas: image.Rect(0, 0, 597, 951), landmarkOrigin: image.Pt(-284, -227)},
+		"item-switch.png":            {painted: image.Rect(2, 1, 596, 950), canvas: image.Rect(0, 0, 604, 962), landmarkOrigin: image.Pt(-284, -227)},
 		"item-tally-chest.png":       {painted: image.Rect(0, 0, 795, 694), canvas: image.Rect(0, 0, 795, 694), landmarkOrigin: image.Pt(0, 0)},
 		"item-tally-projectile.png":  {painted: image.Rect(0, 0, 680, 754), canvas: image.Rect(0, 0, 680, 754), landmarkOrigin: image.Pt(0, 0)},
 		"item-target-marked.png":     {painted: image.Rect(0, 0, 525, 955), canvas: image.Rect(0, 0, 525, 955), landmarkOrigin: image.Pt(0, 0)},
@@ -349,23 +420,121 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 		"prop-emergency-release.png": {painted: image.Rect(0, 0, 751, 1004), canvas: image.Rect(0, 0, 751, 1004), landmarkOrigin: image.Pt(0, 0)},
 		"prop-rook-hook.png":         {painted: image.Rect(0, 0, 668, 867), canvas: image.Rect(0, 0, 668, 867), landmarkOrigin: image.Pt(0, 0)},
 		"terrain-dropthrough.png":    {painted: image.Rect(0, 0, 2016, 155), canvas: image.Rect(0, 0, 2016, 155), landmarkOrigin: image.Pt(0, 0)},
-		"terrain-hall.png":           {painted: image.Rect(3, 1, 2004, 390), canvas: image.Rect(0, 0, 2007, 391), landmarkOrigin: image.Pt(-37, -144)},
+		"terrain-hall.png":           {painted: image.Rect(3, 1, 2033, 396), canvas: image.Rect(0, 0, 2048, 404), landmarkOrigin: image.Pt(-37, -144)},
 		// The rectangular loft tile retains one transparent row below its paint.
 		"terrain-loft.png":   {painted: image.Rect(0, 0, 2048, 362), canvas: image.Rect(0, 0, 2048, 363), landmarkOrigin: image.Pt(0, 0)},
 		"terrain-pier.png":   {painted: image.Rect(0, 0, 1799, 476), canvas: image.Rect(0, 0, 1799, 476), landmarkOrigin: image.Pt(0, 0)},
-		"terrain-quay.png":   {painted: image.Rect(1, 3, 1817, 346), canvas: image.Rect(0, 0, 1818, 347), landmarkOrigin: image.Pt(-32, -244)},
+		"terrain-quay.png":   {painted: image.Rect(1, 3, 1817, 346), canvas: image.Rect(0, 0, 1823, 356), landmarkOrigin: image.Pt(-32, -244)},
 		"terrain-stairs.png": {painted: image.Rect(0, 0, 2048, 312), canvas: image.Rect(0, 0, 2048, 312), landmarkOrigin: image.Pt(0, 0)},
 	}
 	canvas := pixels.Bounds()
 	want, ok := expected[name]
 	if !ok || painted.Empty() || painted != want.painted || canvas != want.canvas {
-		t.Errorf("%s: painted bounds %v, canvas bounds %v, landmark origin %v (measured %v), proposed crop %v; want painted bounds %v and canvas bounds %v",
-			name, painted, canvas, want.landmarkOrigin, measuredOrigin, subjectBounds(t.Context(), pixels, true), want.painted, want.canvas)
+		rebasedOrigin := want.landmarkOrigin.Add(painted.Min.Sub(want.painted.Min))
+		t.Errorf("%s: painted bounds %v, canvas bounds %v, landmark origin %v (measured %v, rebased to paint %v); want painted bounds %v and canvas bounds %v",
+			name, painted, canvas, want.landmarkOrigin, measuredOrigin, rebasedOrigin, want.painted, want.canvas)
 	}
 	if !ok {
 		return measuredOrigin
 	}
+
+	switch name {
+	case "char-annex-nurse.png", "item-gate-service-pier.png", "item-rail-cart.png", "item-switch.png", "terrain-hall.png", "terrain-quay.png":
+		checkRestoredCutout(t, pixels, 8)
+	case "char-hale-sheet.png", "char-sol-core.png", "char-sol-sheet.png", "char-thessaly-sheet.png":
+		checkRestoredCutout(t, pixels, 0)
+	}
 	return want.landmarkOrigin
+}
+
+func checkRestoredCutout(t *testing.T, pixels image.Image, reach int) {
+	t.Helper()
+	crop := measureConnectedCrop(pixels, reach)
+	canvas := pixels.Bounds()
+	if crop != canvas {
+		// A rectangular subject without an alpha-zero pixel may keep one
+		// transparent row or column; no other margin belongs in the export.
+		strip := (crop.Dx() == canvas.Dx() && crop.Dy()+1 == canvas.Dy()) ||
+			(crop.Dy() == canvas.Dy() && crop.Dx()+1 == canvas.Dx())
+		if !strip || !crop.In(canvas) || !rectangularPaint(pixels, crop) {
+			t.Errorf("canvas %v is not tight to connected subject bounds %v", canvas, crop)
+		}
+	}
+}
+
+func rectangularPaint(pixels image.Image, area image.Rectangle) bool {
+	for y := area.Min.Y; y < area.Max.Y; y++ {
+		for x := area.Min.X; x < area.Max.X; x++ {
+			_, _, _, alpha := pixels.At(x, y).RGBA()
+			if alpha == 0 {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func measureConnectedCrop(pixels image.Image, reach int) image.Rectangle {
+	// Use a breadth-first wave from stronger paint as an independent check
+	// on the delivered crop. Layers also provide the shortest faint path.
+	canvas := pixels.Bounds()
+	steps := [...]image.Point{{X: -1, Y: -1}, {X: -1}, {X: -1, Y: 1}, {Y: -1}, {Y: 1}, {X: 1, Y: -1}, {X: 1}, {X: 1, Y: 1}}
+	alpha := func(point image.Point) uint32 {
+		if !point.In(canvas) {
+			return 0
+		}
+		_, _, _, a := pixels.At(point.X, point.Y).RGBA()
+		return a / 257
+	}
+	var visible, strong image.Rectangle
+	var queue []image.Point
+	distance := make(map[image.Point]int)
+	for y := canvas.Min.Y; y < canvas.Max.Y; y++ {
+		for x := canvas.Min.X; x < canvas.Max.X; x++ {
+			point := image.Pt(x, y)
+			a := alpha(point)
+			if a == 0 {
+				continue
+			}
+			pixel := image.Rect(x, y, x+1, y+1)
+			visible = visible.Union(pixel)
+			if a > 8 {
+				strong = strong.Union(pixel)
+				continue
+			}
+			for _, step := range steps {
+				if alpha(point.Add(step)) > 8 {
+					distance[point] = 1
+					queue = append(queue, point)
+					break
+				}
+			}
+		}
+	}
+	if strong.Empty() {
+		return visible
+	}
+	full, local := strong, strong
+	for i := 0; i < len(queue); i++ {
+		point := queue[i]
+		pixel := image.Rect(point.X, point.Y, point.X+1, point.Y+1)
+		full = full.Union(pixel)
+		if distance[point] <= reach {
+			local = local.Union(pixel)
+		}
+		for _, step := range steps {
+			neighbor := point.Add(step)
+			if a := alpha(neighbor); a == 0 || a > 8 || distance[neighbor] != 0 {
+				continue
+			}
+			distance[neighbor] = distance[point] + 1
+			queue = append(queue, neighbor)
+		}
+	}
+	if reach != 0 && !full.In(strong.Inset(-reach)) {
+		return local
+	}
+	return full
 }
 
 func checkNurseFringe(t *testing.T, pixels image.Image) image.Point {

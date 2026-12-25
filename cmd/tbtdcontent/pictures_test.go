@@ -125,6 +125,115 @@ func TestGenerateCropsLargeSource(t *testing.T) {
 	}
 }
 
+func TestGeneratePreservesFaintCutoutCoverage(t *testing.T) {
+	const id = "faint-cutout"
+	const sidecar = `{"cutout":true,"background":"#FFFFFF","logical_width":70,"logical_height":30}`
+	paint := color.NRGBA{R: 120, G: 90, B: 50, A: 255}
+	faint := color.NRGBA{R: 120, G: 90, B: 50, A: 8}
+	averaged := color.NRGBA{R: 120, G: 90, B: 50, A: 4}
+	for _, test := range []struct {
+		name         string
+		canvas       image.Point
+		strong, edge []image.Rectangle
+		wantSize     image.Point
+		wantPixels   map[image.Point]color.NRGBA
+	}{
+		{
+			name: "ordinary source with separate connected edges and detached residue", canvas: image.Pt(16, 12),
+			strong:   []image.Rectangle{image.Rect(4, 4, 5, 5), image.Rect(8, 3, 9, 4)},
+			edge:     []image.Rectangle{image.Rect(3, 4, 4, 5), image.Rect(2, 5, 3, 6), image.Rect(9, 2, 10, 3), image.Rect(11, 0, 13, 1)},
+			wantSize: image.Pt(8, 4), wantPixels: map[image.Point]color.NRGBA{
+				image.Pt(0, 3): faint, image.Pt(1, 2): faint, image.Pt(2, 2): paint, image.Pt(6, 1): paint, image.Pt(7, 0): faint, image.Pt(3, 1): {},
+			},
+		},
+		{
+			name: "oversized source with a faint edge after reduction", canvas: image.Pt(4100, 12),
+			strong:   []image.Rectangle{image.Rect(4, 3, 4098, 7)},
+			edge:     []image.Rectangle{image.Rect(2, 3, 4, 4), image.Rect(0, 0, 1, 1)},
+			wantSize: image.Pt(2048, 2), wantPixels: map[image.Point]color.NRGBA{
+				image.Pt(0, 0): averaged, image.Pt(0, 1): {}, image.Pt(1, 0): paint, image.Pt(2047, 1): paint,
+			},
+		},
+		{
+			name: "entirely faint subject", canvas: image.Pt(16, 12),
+			edge:     []image.Rectangle{image.Rect(3, 4, 4, 5), image.Rect(7, 6, 8, 7)},
+			wantSize: image.Pt(5, 3), wantPixels: map[image.Point]color.NRGBA{image.Pt(0, 0): faint, image.Pt(4, 2): faint, image.Pt(2, 1): {}},
+		},
+		{
+			name: "faint rectangle retains transparent padding", canvas: image.Pt(16, 12),
+			edge:     []image.Rectangle{image.Rect(3, 4, 7, 6)},
+			wantSize: image.Pt(4, 3), wantPixels: map[image.Point]color.NRGBA{image.Pt(0, 0): faint, image.Pt(3, 1): faint, image.Pt(3, 2): {}},
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			directory := commandInputs(t)
+			pixels := image.NewNRGBA(image.Rectangle{Max: test.canvas})
+			for _, area := range test.strong {
+				draw.Draw(pixels, area, image.NewUniform(paint), image.Point{}, draw.Src)
+			}
+			for _, area := range test.edge {
+				draw.Draw(pixels, area, image.NewUniform(faint), image.Point{}, draw.Src)
+			}
+			writePictureFixture(t, directory, id, pixels, sidecar)
+
+			if err := run(t.Context(), []string{"generate"}, directory, io.Discard); err != nil {
+				t.Fatal(err)
+			}
+
+			data := readPictureFixture(t, directory, id+".png")
+			result := assertProcessedPicture(t, directory, id, data, test.wantSize)
+			for point, want := range test.wantPixels {
+				if got := result.NRGBAAt(point.X, point.Y); got != want {
+					t.Errorf("pixel at %v = %v; want %v", point, got, want)
+				}
+			}
+			metadata := readPictureFixture(t, directory, id+".json")
+			for _, repeat := range []struct {
+				name      string
+				clearHash bool
+			}{
+				{name: "matching hash"},
+				{name: "cleared hash", clearHash: true},
+			} {
+				t.Run(repeat.name, func(t *testing.T) {
+					if repeat.clearHash {
+						if err := os.WriteFile(filepath.Join(directory, "content", "art", id+".json"), []byte(sidecar), 0600); err != nil {
+							t.Fatal(err)
+						}
+					}
+
+					if err := run(t.Context(), []string{"generate"}, directory, io.Discard); err != nil {
+						t.Fatal(err)
+					}
+
+					got := readPictureFixture(t, directory, id+".png")
+					assertProcessedPicture(t, directory, id, got, test.wantSize)
+					if !bytes.Equal(got, data) || !bytes.Equal(readPictureFixture(t, directory, id+".json"), metadata) {
+						t.Error("regeneration changed the faint cut-out or its metadata")
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestGenerateRejectsEmptyCutoutWithoutMutation(t *testing.T) {
+	directory := commandInputs(t)
+	const id = "empty-cutout"
+	const sidecar = `{"cutout":true,"background":"#FFFFFF","logical_width":70,"logical_height":30}`
+	writePictureFixture(t, directory, id, image.NewNRGBA(image.Rect(0, 0, 8, 8)), sidecar)
+	before := readPictureFixture(t, directory, id+".png")
+
+	err := run(t.Context(), []string{"generate"}, directory, io.Discard)
+	if err == nil || !strings.Contains(err.Error(), "picture has no visible subject") {
+		t.Fatalf("generate = %v; want empty subject rejection", err)
+	}
+
+	if !bytes.Equal(before, readPictureFixture(t, directory, id+".png")) || string(readPictureFixture(t, directory, id+".json")) != sidecar {
+		t.Error("rejected cut-out or its metadata was changed")
+	}
+}
+
 func TestGenerateRejectsPicturesBeyondSourceLimits(t *testing.T) {
 	for _, test := range []struct {
 		name          string
@@ -199,17 +308,17 @@ func TestGenerateCutoutsAndRecoverLostHashes(t *testing.T) {
 		{name: "enclosed background", fill: nearKey, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: key, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2)},
 		{name: "subject touches original corner", fill: key, paint: image.Rect(0, 0, 6, 6), insertAt: image.Pt(3, 3), insert: key, wantSize: image.Pt(6, 6), wantPoint: image.Pt(3, 3)},
 		{name: "existing alpha keeps key colored subject detail", paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: key, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: key},
-		{name: "partial alpha is preserved", paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: partial, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2), wantPixel: partial},
-		{name: "faint residue does not displace translucent edge paint", paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(7, 3), insert: partial, residue: color.NRGBA{R: 198, G: 42, A: 8}, wantSize: image.Pt(6, 6), wantPoint: image.Pt(5, 0), wantPixel: partial},
+		{name: "partial alpha is preserved", paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: partial, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: partial},
+		{name: "faint residue does not displace translucent edge paint", paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(7, 3), insert: partial, residue: color.NRGBA{R: 198, G: 42, A: 8}, wantSize: image.Pt(6, 7), wantPoint: image.Pt(5, 0), wantPixel: partial},
 		{name: "opaque rectangle retains an alpha edge", fill: key, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: subject, wantSize: image.Pt(6, 7), wantPoint: image.Pt(5, 6)},
 		{name: "off-white field and enclosed gap", sidecar: whiteSidecar, fill: color.NRGBA{R: 242, G: 244, B: 243, A: 255}, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 248, G: 247, B: 240, A: 255}, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2)},
 		{name: "white screen preserves pale enamel", sidecar: whiteSidecar, fill: color.NRGBA{R: 250, G: 250, B: 250, A: 255}, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 252, G: 241, B: 214, A: 255}, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{R: 252, G: 241, B: 214, A: 255}},
 		{name: "off-key green field and enclosed gap", sidecar: greenSidecar, fill: color.NRGBA{R: 25, G: 215, B: 75, A: 255}, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 54, G: 122, B: 58, A: 255}, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2)},
 		{name: "green screen preserves dull green", sidecar: greenSidecar, fill: color.NRGBA{G: 255, A: 255}, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 45, G: 110, B: 47, A: 255}, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{R: 45, G: 110, B: 47, A: 255}},
-		{name: "green fringe correction retains alpha", sidecar: fringeSidecar, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{G: 85, A: 3}, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{A: 3}},
-		{name: "green fringe cleanup preserves dull translucent paint", sidecar: fringeSidecar, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 45, G: 110, B: 47, A: 94}, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{R: 45, G: 110, B: 47, A: 94}},
+		{name: "green fringe correction retains alpha", sidecar: fringeSidecar, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{G: 85, A: 3}, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{A: 3}},
+		{name: "green fringe cleanup preserves dull translucent paint", sidecar: fringeSidecar, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 45, G: 110, B: 47, A: 94}, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{R: 45, G: 110, B: 47, A: 94}},
 		{name: "green fringe cleanup preserves opaque paint in input with alpha", sidecar: fringeSidecar, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{G: 255, A: 255}, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{G: 255, A: 255}},
-		{name: "green pixels in input with alpha are unchanged without opt-in", sidecar: greenSidecar, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{G: 85, A: 3}, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{G: 85, A: 3}},
+		{name: "green pixels in input with alpha are unchanged without opt-in", sidecar: greenSidecar, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{G: 85, A: 3}, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{G: 85, A: 3}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			sidecar := test.sidecar
@@ -327,7 +436,7 @@ func TestGenerateDoesNotUseCorrectedFringeAsSourcePaint(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	result := assertProcessedPicture(t, directory, id, readPictureFixture(t, directory, id+".png"), image.Pt(12, 14))
+	result := assertProcessedPicture(t, directory, id, readPictureFixture(t, directory, id+".png"), image.Pt(12, 15))
 	if got := result.NRGBAAt(0, 8); got != paint {
 		t.Errorf("fringe with a clean neighbour = %v; want %v", got, paint)
 	}

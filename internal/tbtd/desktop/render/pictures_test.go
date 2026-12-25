@@ -510,23 +510,26 @@ func TestScheduledPropStatesAndLoosePictures(t *testing.T) {
 }
 
 func TestBoardedGateKeepsItsPaintedJambs(t *testing.T) {
-	ui := englishInterface(t)
-	bindings, _ := scheduledPictures(t, ui.levels)
+	files := openLayoutRoot(t, "../../../..").FS()
+	delivered := newLayoutResources(t, files, checkoutPictures(t), nil)
 	gate := directedItem{prop: propHistoricalGate, key: "TXT-PIER-NINE-BOARDED", state: content.StateSaved, bounds: session.WorldRect{X: 290, Width: 20, Height: 400}, art: resolvedArt{proxy: true}}
-	texture := rl.Texture2D{ID: 1, Width: 829, Height: 1596}
+	texture := delivered.pictures["item-gate-pier"]
+	if texture.Width <= 0 || texture.Height <= 0 {
+		t.Fatal("missing delivered gate texture")
+	}
 	view := Camera{X: 300, Y: 160}.Viewport(1280, 720)
 	var source, dest rl.Rectangle
 	graphics := graphicsAPI{texture: func(_ rl.Texture2D, src, dst rl.Rectangle, _ rl.Vector2, _ float32, _ rl.Color) {
 		source, dest = src, dst
 	}}
 
-	parts := appendPropPictures(nil, bindings, "level-pier-nine", gate)
+	parts := appendPropPictures(nil, delivered, "level-pier-nine", gate)
 	if len(parts) != 1 || parts[0].art.id != "item-gate-pier" {
 		t.Fatalf("missing historical gate: %+v", parts)
 	}
 	drawWorldPicture(graphics, view, texture, parts[0])
 
-	if source != (rl.Rectangle{Width: 829, Height: 1596}) || !nearPicturePixel(dest.X+dest.Width/2, 640) || !nearPicturePixel(dest.Y+dest.Height, 720) {
+	if source != (rl.Rectangle{Width: float32(texture.Width), Height: float32(texture.Height)}) || !nearPicturePixel(dest.X+dest.Width/2, 640) || !nearPicturePixel(dest.Y+dest.Height, 720) {
 		t.Errorf("gate lost its surround or ground contact: source %+v, destination %+v", source, dest)
 	}
 }
@@ -633,9 +636,9 @@ func TestFittedSolJointsAndCarriedGraftStayAttached(t *testing.T) {
 				t.Errorf("resting graft did not lie on the ground after fitting and rotation: %+v", resting)
 			}
 			arm, carried := arms[0], arms[1]
-			collarX, gripX := float32(.35), float32(.67)
+			collarX, gripX := float32(190.0/541), float32(.67)
 			if facing < 0 {
-				collarX, gripX = .65, .33
+				collarX, gripX = 1-collarX, .33
 			}
 			if !nearPicturePixel(arm.X, torso.X+collarX*torso.Width) || !nearPicturePixel(arm.Y, torso.Y+.45*torso.Height) {
 				t.Errorf("arm socket misses the painted collar: arm %+v torso %+v", arm, torso)
@@ -831,7 +834,7 @@ func TestAcceptedRigsRespectAllSocketMasksAndFacing(t *testing.T) {
 		collars [4][2]float32
 		order   [4]int
 	}{
-		{actor: actorSol, group: "level-lantern-quay", core: "char-sol-core", native: 1, ids: [4]string{"char-sol-arm-tarnished", "char-sol-arm-tarnished", "char-sol-leg-tarnished", "char-sol-leg-tarnished"}, collars: [4][2]float32{{.12, .40}, {.35, .45}, {.91, .88}, {.32, .915}}, order: [4]int{2, 0, 3, 1}},
+		{actor: actorSol, group: "level-lantern-quay", core: "char-sol-core", native: 1, ids: [4]string{"char-sol-arm-tarnished", "char-sol-arm-tarnished", "char-sol-leg-tarnished", "char-sol-leg-tarnished"}, collars: [4][2]float32{{66.0 / 541, .40}, {190.0 / 541, .45}, {492.0 / 541, .88}, {174.0 / 541, .915}}, order: [4]int{2, 0, 3, 1}},
 		{actor: actorRook, group: "level-lantern-quay", core: "char-rook-core", native: -1, ids: [4]string{"char-rook-arm", "char-rook-arm", "char-rook-leg-pale", "char-rook-leg-dark"}, collars: [4][2]float32{{.71, .38}, {.82, .32}, {.60, .93}, {.82, .89}}, order: [4]int{3, 1, 2, 0}},
 		{actor: actorGuard, group: "level-lantern-quay", core: "char-bailiff-core", native: -1, ids: [4]string{"char-bailiff-arm", "char-bailiff-arm", "char-bailiff-leg", "char-bailiff-leg"}, collars: [4][2]float32{{.64, .40}, {.92, .39}, {.55, .91}, {.81, .88}}, order: [4]int{3, 1, 2, 0}},
 		{actor: actorAnsel, group: "level-tally-loft", core: "char-ansel-core", native: -1, ids: [4]string{2: "char-ansel-leg", 3: "char-ansel-leg"}, collars: [4][2]float32{2: {.40, .99}, 3: {.72, .94}}, order: [4]int{3, 1, 2, 0}},
