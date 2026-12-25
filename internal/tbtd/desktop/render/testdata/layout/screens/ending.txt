@@ -1,7 +1,7 @@
 viewport 0,0 1280×720
 p1 bg-closing-seal-back 1670×941
 p2 terrain-hall 2007×391
-p3 prop-counter 1899×541
+p3 prop-counter 1330×662
 p4 item-terminal-seal 544×1145
 p5 char-hall-clerk 342×1308
 p6 char-hale-sheet 382×1447
@@ -95,7 +95,7 @@ clip 1 0,0 1280×720
   soft-oval 743.5,535.5 63×9 #13101644
   soft-oval 991,535.5 63×9 #13101644
   soft-oval 608.5,535.5 63×9 #13101644
-  p3 -157.5,493.279 164×46.721
+  p3 -157.5,458.37 164×81.63
   p4 -214.83,446 44.66×94
   p5 14.197,400 36.606×140
   p6 215.332,391 39.335×149

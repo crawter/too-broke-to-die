@@ -1,7 +1,7 @@
 viewport 0,0 1280×720
 p1 bg-counting-house-gate-back 1670×942
 p2 terrain-hall 2007×391
-p3 prop-counter 1899×541
+p3 prop-counter 1330×662
 p4 item-tally-chest 795×694
 p5 item-pickup-medical 981×822
 p6 char-hall-clerk 342×1308
@@ -24,7 +24,7 @@ clip 1 0,0 1280×720
   soft-oval 1472.5,535.5 54×9 #13101644
   soft-oval 923.5,535.5 63×9 #13101644
   soft-oval 608.5,535.5 63×9 #13101644
-  p3 771.75,493.279 164×46.721
+  p3 771.75,458.37 164×81.63
   p4 1234,477.147 72×62.853
   p5 1472.648,495 53.704×45
   p6 936.697,400 36.606×140

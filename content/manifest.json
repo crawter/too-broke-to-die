@@ -613,8 +613,8 @@
       "export_path": "content/art/bg-hall-back.png",
       "file": {
         "path": "content/art/bg-hall-back.png",
-        "size": 2299305,
-        "sha256": "5a8ea54dd3d5a9fd64582ea07ca72acc857194752de2b2bfe5fd091446fd1885"
+        "size": 2189706,
+        "sha256": "4ff968b32062c237722413c6263dec202be7a4c22b2776bdf25e2f0f5a02ecb7"
       },
       "status": "accepted",
       "final": true,
@@ -654,7 +654,7 @@
       },
       "measurements": {
         "width": 1670,
-        "height": 941
+        "height": 942
       }
     },
     {
@@ -837,8 +837,8 @@
       "export_path": "content/art/bg-quay-back.png",
       "file": {
         "path": "content/art/bg-quay-back.png",
-        "size": 1953211,
-        "sha256": "c72db4bdb0b37737790f31534f7dec7184a539260cc1807fcd0b81ad3a972395"
+        "size": 1906540,
+        "sha256": "37be94c9f14969acf13c2ad54ec4dd598588d374c71efd2f7d0b7e1d6509b2b5"
       },
       "status": "accepted",
       "final": true,
@@ -950,8 +950,8 @@
       "export_path": "content/art/bg-vault-back.png",
       "file": {
         "path": "content/art/bg-vault-back.png",
-        "size": 2403216,
-        "sha256": "e9d9ff0e2c1e47ab2e0125a04e75b4c69586f79c21f95eb69c82d11030d0c221"
+        "size": 2312796,
+        "sha256": "e9214b5aa6e4d74febfa02839445f08d70e7872ed1afbd8612135248cca1ad52"
       },
       "status": "accepted",
       "final": true,
@@ -2662,8 +2662,8 @@
       "export_path": "content/art/item-gate-pier.png",
       "file": {
         "path": "content/art/item-gate-pier.png",
-        "size": 2131561,
-        "sha256": "b6e85a06ae3796e3d3e50244e041626fa062294dd0c99440aa9beadbfea8bc01"
+        "size": 2154967,
+        "sha256": "a4ba812ebdb25bd6669f728e8d184e90be63dc8813161f6b87b935d683546fdb"
       },
       "status": "accepted",
       "final": true,
@@ -2704,7 +2704,7 @@
       },
       "measurements": {
         "width": 829,
-        "height": 1594
+        "height": 1596
       }
     },
     {
@@ -3737,8 +3737,8 @@
       "export_path": "content/art/prop-counter.png",
       "file": {
         "path": "content/art/prop-counter.png",
-        "size": 1538786,
-        "sha256": "a5256afcb320b9e1927a629347694e536193ee6c167470f7fe7171002f27186f"
+        "size": 1244046,
+        "sha256": "5b624af74c19bba75751f8926603ae96a9e5108614d057a98f3f2bca48e35206"
       },
       "status": "accepted",
       "final": true,
@@ -3789,8 +3789,8 @@
         "sockets": null
       },
       "measurements": {
-        "width": 1899,
-        "height": 541
+        "width": 1330,
+        "height": 662
       }
     },
     {

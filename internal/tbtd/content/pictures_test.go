@@ -287,6 +287,9 @@ func checkDeliveredPicture(t *testing.T, art fs.FS, name string, want pictureSid
 	}
 	checkPaintedSilhouette(t, name, silhouette.Size())
 	checkOutlinedDetails(t, name, pixels, landmarkOrigin)
+	if name == "terrain-loft.png" && silhouette != painted {
+		t.Errorf("loft tile silhouette %v extends beyond its paint %v", silhouette, painted)
+	}
 }
 
 func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixels image.Image, measuredOrigin image.Point) image.Point {
@@ -326,7 +329,7 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 		"item-archive-reader.png":    {painted: image.Rect(0, 0, 785, 947), canvas: image.Rect(0, 0, 785, 947), landmarkOrigin: image.Pt(0, 0)},
 		"item-console-registry.png":  {painted: image.Rect(0, 0, 596, 1179), canvas: image.Rect(0, 0, 596, 1179), landmarkOrigin: image.Pt(0, 0)},
 		"item-crate-sealed.png":      {painted: image.Rect(0, 0, 861, 607), canvas: image.Rect(0, 0, 861, 607), landmarkOrigin: image.Pt(0, 0)},
-		"item-gate-pier.png":         {painted: image.Rect(0, 0, 829, 1594), canvas: image.Rect(0, 0, 829, 1594), landmarkOrigin: image.Pt(0, 0)},
+		"item-gate-pier.png":         {painted: image.Rect(0, 0, 829, 1596), canvas: image.Rect(0, 0, 829, 1596), landmarkOrigin: image.Pt(0, 0)},
 		"item-gate-service-pier.png": {painted: image.Rect(1, 1, 636, 1965), canvas: image.Rect(0, 0, 637, 1968), landmarkOrigin: image.Pt(-2, -7)},
 		"item-gate-toll.png":         {painted: image.Rect(0, 0, 759, 1490), canvas: image.Rect(0, 0, 759, 1490), landmarkOrigin: image.Pt(0, 0)},
 		"item-interlock-arm.png":     {painted: image.Rect(0, 0, 2048, 433), canvas: image.Rect(0, 0, 2048, 433), landmarkOrigin: image.Pt(0, 0)},
@@ -342,15 +345,16 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 		"item-terminal-seal.png":     {painted: image.Rect(0, 0, 544, 1145), canvas: image.Rect(0, 0, 544, 1145), landmarkOrigin: image.Pt(0, 0)},
 		"item-weight-block.png":      {painted: image.Rect(0, 0, 767, 725), canvas: image.Rect(0, 0, 767, 725), landmarkOrigin: image.Pt(0, 0)},
 		"item-weight-plate.png":      {painted: image.Rect(0, 0, 1928, 242), canvas: image.Rect(0, 0, 1928, 242), landmarkOrigin: image.Pt(0, 0)},
-		"prop-counter.png":           {painted: image.Rect(0, 0, 1899, 541), canvas: image.Rect(0, 0, 1899, 541), landmarkOrigin: image.Pt(0, 0)},
+		"prop-counter.png":           {painted: image.Rect(0, 0, 1330, 662), canvas: image.Rect(0, 0, 1330, 662), landmarkOrigin: image.Pt(0, 0)},
 		"prop-emergency-release.png": {painted: image.Rect(0, 0, 751, 1004), canvas: image.Rect(0, 0, 751, 1004), landmarkOrigin: image.Pt(0, 0)},
 		"prop-rook-hook.png":         {painted: image.Rect(0, 0, 668, 867), canvas: image.Rect(0, 0, 668, 867), landmarkOrigin: image.Pt(0, 0)},
 		"terrain-dropthrough.png":    {painted: image.Rect(0, 0, 2016, 155), canvas: image.Rect(0, 0, 2016, 155), landmarkOrigin: image.Pt(0, 0)},
 		"terrain-hall.png":           {painted: image.Rect(3, 1, 2004, 390), canvas: image.Rect(0, 0, 2007, 391), landmarkOrigin: image.Pt(-37, -144)},
-		"terrain-loft.png":           {painted: image.Rect(0, 0, 2048, 362), canvas: image.Rect(0, 0, 2048, 363), landmarkOrigin: image.Pt(0, 0)}, // not yet cropped
-		"terrain-pier.png":           {painted: image.Rect(0, 0, 1799, 476), canvas: image.Rect(0, 0, 1799, 476), landmarkOrigin: image.Pt(0, 0)},
-		"terrain-quay.png":           {painted: image.Rect(1, 3, 1817, 346), canvas: image.Rect(0, 0, 1818, 347), landmarkOrigin: image.Pt(-32, -244)},
-		"terrain-stairs.png":         {painted: image.Rect(0, 0, 2048, 312), canvas: image.Rect(0, 0, 2048, 312), landmarkOrigin: image.Pt(0, 0)},
+		// The rectangular loft tile retains one transparent row below its paint.
+		"terrain-loft.png":   {painted: image.Rect(0, 0, 2048, 362), canvas: image.Rect(0, 0, 2048, 363), landmarkOrigin: image.Pt(0, 0)},
+		"terrain-pier.png":   {painted: image.Rect(0, 0, 1799, 476), canvas: image.Rect(0, 0, 1799, 476), landmarkOrigin: image.Pt(0, 0)},
+		"terrain-quay.png":   {painted: image.Rect(1, 3, 1817, 346), canvas: image.Rect(0, 0, 1818, 347), landmarkOrigin: image.Pt(-32, -244)},
+		"terrain-stairs.png": {painted: image.Rect(0, 0, 2048, 312), canvas: image.Rect(0, 0, 2048, 312), landmarkOrigin: image.Pt(0, 0)},
 	}
 	canvas := pixels.Bounds()
 	want, ok := expected[name]
@@ -433,6 +437,16 @@ func checkOutlinedDetails(t *testing.T, name string, pixels image.Image, origin 
 		"item-console-registry.png": {
 			paint: []image.Point{image.Pt(165, 172), image.Pt(547, 281), image.Pt(180, 1125)},
 			gaps:  []image.Point{image.Pt(460, 300), image.Pt(175, 45)},
+		},
+		"item-gate-pier.png": {
+			// Capstone, arch, the boarding across the center, and both jamb feet.
+			paint: []image.Point{image.Pt(410, 30), image.Pt(410, 250), image.Pt(155, 685), image.Pt(410, 685), image.Pt(675, 685), image.Pt(410, 1000), image.Pt(55, 1530), image.Pt(770, 1530)},
+			gaps:  []image.Point{image.Pt(90, 80), image.Pt(740, 80)},
+		},
+		"prop-counter.png": {
+			// Pale worktop, both front panels, brass straps and plinth.
+			paint: []image.Point{image.Pt(670, 19), image.Pt(75, 200), image.Pt(380, 315), image.Pt(635, 200), image.Pt(945, 315), image.Pt(1255, 200), image.Pt(670, 605)},
+			gaps:  []image.Point{image.Pt(15, 285), image.Pt(1310, 285)},
 		},
 		"item-gate-service-pier.png": {
 			paint: []image.Point{image.Pt(35, 400), image.Pt(318, 1150)},
@@ -520,7 +534,9 @@ func paintedSilhouetteEnvelope(name string, size image.Point) (expected image.Po
 		"char-rook-leg-pale.png":    image.Pt(424, 1314),
 		"prop-rook-hook.png":        image.Pt(668, 867),
 		"char-bailiff-arm.png":      image.Pt(466, 1337),
+		"item-gate-pier.png":        image.Pt(829, 1596),
 		"item-gate-toll.png":        image.Pt(758, 1488),
+		"prop-counter.png":          image.Pt(1330, 662),
 		"item-pickup-medical.png":   image.Pt(980, 820),
 		"item-archive-reader.png":   image.Pt(784, 946),
 	}
