@@ -31,19 +31,38 @@ const (
 	maxPaintedPixels    = 64 << 20
 	maxPaintedBytes     = 256 << 20
 	backgroundTolerance = 8
+	whiteScreenMinimum  = 239
+	greenScreenMargin   = 64
+)
+
+type pictureKeyMode uint8
+
+const (
+	keyUniform pictureKeyMode = iota
+	keyWhiteScreen
+	keyGreenScreen
 )
 
 type pictureSidecar struct {
-	Cutout        bool   `json:"cutout"`
-	Background    string `json:"background,omitempty"`
-	LogicalWidth  int    `json:"logical_width"`
-	LogicalHeight int    `json:"logical_height"`
-	SHA256        string `json:"sha256,omitempty"`
+	Cutout           bool            `json:"cutout"`
+	Background       string          `json:"background,omitempty"`
+	LogicalWidth     int             `json:"logical_width"`
+	LogicalHeight    int             `json:"logical_height"`
+	SHA256           string          `json:"sha256,omitempty"`
+	Outline          *pictureOutline `json:"outline,omitempty"`
+	CleanGreenFringe bool            `json:"clean_green_fringe,omitempty"`
+	CleanRedFringe   bool            `json:"clean_red_fringe,omitempty"`
 }
 
 func (sidecar pictureSidecar) key() (color.NRGBA, error) {
 	if sidecar.LogicalWidth <= 0 || sidecar.LogicalHeight <= 0 {
 		return color.NRGBA{}, ErrInvalid.New("logical dimensions must be positive")
+	}
+	if sidecar.Outline != nil && !sidecar.Cutout {
+		return color.NRGBA{}, ErrInvalid.New("only cut-outs declare an outline")
+	}
+	if (sidecar.CleanGreenFringe || sidecar.CleanRedFringe) && (!sidecar.Cutout || sidecar.Outline != nil || !strings.EqualFold(sidecar.Background, "#00FF00")) {
+		return color.NRGBA{}, ErrInvalid.New("fringe colour correction requires a green-screen cut-out without an outline")
 	}
 	if !sidecar.Cutout && sidecar.Background == "" {
 		return color.NRGBA{}, nil
@@ -156,16 +175,28 @@ func processPicture(ctx context.Context, art *os.Root, name string) (err error) 
 		pixels = image.NewNRGBA(decoded.Bounds())
 		draw.Draw(pixels, pixels.Bounds(), decoded, decoded.Bounds().Min, draw.Src)
 	}
-	if sidecar.Cutout && pixels.Opaque() {
-		if !borderHasBackground(ctx, pixels, key) {
+	if sidecar.Outline != nil {
+		if err = sidecar.Outline.apply(ctx, pixels, key); err != nil {
+			return err
+		}
+	} else if sidecar.Cutout && pixels.Opaque() {
+		mode := screenKeyMode(key)
+		if !borderHasBackground(ctx, pixels, key, mode) {
 			return ErrInvalid.New("opaque cut-out border does not contain the declared background")
 		}
 		for y := pixels.Rect.Min.Y; y < pixels.Rect.Max.Y; y++ {
 			for x := pixels.Rect.Min.X; x < pixels.Rect.Max.X; x++ {
-				if matchesBackground(pixels.NRGBAAt(x, y), key) {
+				if matchesScreenKey(pixels.NRGBAAt(x, y), key, mode) {
 					pixels.SetNRGBA(x, y, color.NRGBA{})
 				}
 			}
+		}
+	} else {
+		if sidecar.CleanRedFringe {
+			correctRedFringe(ctx, pixels)
+		}
+		if sidecar.CleanGreenFringe {
+			correctGreenFringe(ctx, pixels)
 		}
 	}
 	bounds := subjectBounds(ctx, pixels)
@@ -179,8 +210,12 @@ func processPicture(ctx context.Context, art *os.Root, name string) (err error) 
 		bounds = retainAlphaEdge(bounds, pixels.Rect)
 		cropped = pixels.SubImage(bounds).(*image.NRGBA)
 	}
+	prepared := reducePicture(ctx, cropped, maxImageDimension)
+	if sidecar.Cutout && prepared != cropped {
+		prepared = ensureTransparentPixel(ctx, cropped, prepared)
+	}
 	var output bytes.Buffer
-	if err = png.Encode(&output, rgbaPicture{reducePicture(ctx, cropped)}); err != nil {
+	if err = png.Encode(&output, rgbaPicture{prepared}); err != nil {
 		return Error.Wrap(err)
 	}
 	sidecar.SHA256 = fmt.Sprintf("%x", sha256.Sum256(output.Bytes()))
@@ -202,17 +237,58 @@ func channelNear(a, b uint8) bool {
 	return int(max(a, b))-int(min(a, b)) <= backgroundTolerance
 }
 
-func borderHasBackground(ctx context.Context, pixels *image.NRGBA, key color.NRGBA) bool {
+func screenKeyMode(key color.NRGBA) pictureKeyMode {
+	switch key {
+	case color.NRGBA{R: 255, G: 255, B: 255, A: 255}:
+		return keyWhiteScreen
+	case color.NRGBA{G: 255, A: 255}:
+		return keyGreenScreen
+	default:
+		return keyUniform
+	}
+}
+
+func matchesScreenKey(pixel, key color.NRGBA, mode pictureKeyMode) bool {
+	switch mode {
+	case keyWhiteScreen:
+		return min(pixel.R, pixel.G, pixel.B) >= whiteScreenMinimum
+	case keyGreenScreen:
+		return matchesBackground(pixel, key) || hasGreenScreenResidue(pixel)
+	default:
+		return matchesBackground(pixel, key)
+	}
+}
+
+func hasGreenScreenResidue(pixel color.NRGBA) bool {
+	return pixel.A > 0 && int(pixel.G)-int(max(pixel.R, pixel.B)) >= greenScreenMargin
+}
+
+func correctGreenFringe(ctx context.Context, pixels *image.NRGBA) {
+	defer mon.Task()(&ctx)(nil)
+
+	for y := pixels.Rect.Min.Y; y < pixels.Rect.Max.Y; y++ {
+		for x := pixels.Rect.Min.X; x < pixels.Rect.Max.X; x++ {
+			pixel := pixels.NRGBAAt(x, y)
+			if pixel.A < 255 && hasGreenScreenResidue(pixel) {
+				// Remove the screen colour, not the existing edge coverage.
+				pixel.G = max(pixel.R, pixel.B)
+				pixels.SetNRGBA(x, y, pixel)
+			}
+		}
+	}
+}
+
+func borderHasBackground(ctx context.Context, pixels *image.NRGBA, key color.NRGBA, mode pictureKeyMode) bool {
 	defer mon.Task()(&ctx)(nil)
 
 	bounds := pixels.Bounds()
 	for x := bounds.Min.X; x < bounds.Max.X; x++ {
-		if matchesBackground(pixels.NRGBAAt(x, bounds.Min.Y), key) || matchesBackground(pixels.NRGBAAt(x, bounds.Max.Y-1), key) {
+		if matchesScreenKey(pixels.NRGBAAt(x, bounds.Min.Y), key, mode) || matchesScreenKey(pixels.NRGBAAt(x, bounds.Max.Y-1), key, mode) {
 			return true
 		}
 	}
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-		if matchesBackground(pixels.NRGBAAt(bounds.Min.X, y), key) || matchesBackground(pixels.NRGBAAt(bounds.Max.X-1, y), key) {
+		if matchesScreenKey(pixels.NRGBAAt(bounds.Min.X, y), key, mode) || matchesScreenKey(pixels.NRGBAAt(bounds.Max.X-1, y), key, mode) {
 			return true
 		}
 	}
@@ -247,16 +323,43 @@ func retainAlphaEdge(subject, source image.Rectangle) image.Rectangle {
 	return subject
 }
 
-func reducePicture(ctx context.Context, pixels *image.NRGBA) *image.NRGBA {
+func ensureTransparentPixel(ctx context.Context, source, prepared *image.NRGBA) *image.NRGBA {
+	defer mon.Task()(&ctx)(nil)
+
+	for y := prepared.Rect.Min.Y; y < prepared.Rect.Max.Y; y++ {
+		for x := prepared.Rect.Min.X; x < prepared.Rect.Max.X; x++ {
+			if prepared.NRGBAAt(x, y).A == 0 {
+				return prepared
+			}
+		}
+	}
+
+	// Averaging can absorb the last fully transparent pixels into a visible edge.
+	// Restore an empty edge without clearing visible paint or exceeding the cap.
+	if prepared.Rect.Dx() == maxImageDimension && prepared.Rect.Dy() == maxImageDimension {
+		prepared = reducePicture(ctx, source, maxImageDimension-1)
+	}
+	width, height := prepared.Rect.Dx(), prepared.Rect.Dy()
+	if height < maxImageDimension {
+		height++
+	} else {
+		width++
+	}
+	result := image.NewNRGBA(image.Rect(0, 0, width, height))
+	draw.Draw(result, result.Bounds(), prepared, prepared.Rect.Min, draw.Src)
+	return result
+}
+
+func reducePicture(ctx context.Context, pixels *image.NRGBA, limit int) *image.NRGBA {
 	defer mon.Task()(&ctx)(nil)
 
 	width, height := pixels.Rect.Dx(), pixels.Rect.Dy()
 	longer := max(width, height)
-	if longer <= maxImageDimension {
+	if longer <= limit {
 		return pixels
 	}
-	outWidth := max(1, int(int64(width)*maxImageDimension/int64(longer)))
-	outHeight := max(1, int(int64(height)*maxImageDimension/int64(longer)))
+	outWidth := max(1, int(int64(width)*int64(limit)/int64(longer)))
+	outHeight := max(1, int(int64(height)*int64(limit)/int64(longer)))
 	result := image.NewNRGBA(image.Rect(0, 0, outWidth, outHeight))
 	for y := range outHeight {
 		top := pixels.Rect.Min.Y + int(int64(y)*int64(height)/int64(outHeight))

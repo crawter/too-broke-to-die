@@ -134,7 +134,7 @@ The maintenance grille stands apart from the historical gate in place and silhou
 
 **What needs a picture.** Ten level backdrops; the terrain pieces; the character figures and rig parts above, with Ansel's lying figure; the props above; one card-paper texture for documents. The level sections under Directed sequence close with their picture needs.
 
-**Cut-outs.** Characters, limbs, props and terrain pieces are each one whole object on one flat uniform `#00FF00` background, named in its schedule row, with no cast shadow. No pure green appears in the subject; painted greens stay dull and clearly apart from the key. The background is never magenta. In the game each cut-out has transparent surroundings, including enclosed gaps such as those between grille bars.
+**Cut-outs.** Characters, limbs, props and terrain pieces are each one whole object on a flat screen, with no cast shadow or glow. Request uniform `#00FF00`; a uniform white screen is suitable when green is unavailable and the subject is distinct from white. No pure green appears in the subject; painted greens stay dull and clearly apart from the key. The background is never magenta. Record the actual source key in the schedule and sidecar. If colour keying cannot separate the matte cleanly from the subject, use a traced silhouette or repaint. Keep enclosed openings clear and preserve dark paint inside the silhouette, including collar recesses. In the game each cut-out has transparent surroundings, including enclosed gaps such as those between grille bars.
 
 **Opaque pictures.** Backdrops and the card paper are opaque full frames. The ten backdrops are wide enough that parallax never shows an edge, and are empty of actors, usable props, lettering and weather.
 

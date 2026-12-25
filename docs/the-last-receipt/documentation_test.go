@@ -4,8 +4,11 @@
 package receipt
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"image/png"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -258,6 +261,155 @@ func TestImageInventory(t *testing.T) {
 	}
 }
 
+func TestScheduledStyleAnchorPreservesSourcePixels(t *testing.T) {
+	lines := strings.Split(readDocument(t, "asset-schedule.md"), "\n")
+	header := slices.Index(lines, inventoryHeader)
+	if header < 0 || header+2 >= len(lines) {
+		t.Fatal("missing first picture inventory row")
+	}
+	fields := strings.Split(lines[header+2], "|")
+	if len(fields) < 3 || strings.TrimSpace(fields[1]) != styleAnchor {
+		t.Fatal("first picture inventory row must describe the style anchor")
+	}
+	name := strings.TrimSpace(fields[2])
+	root, err := os.OpenRoot(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+
+	source, err := os.ReadFile(filepath.Join("testdata", "quay-style-anchor-source.png"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	original, err := png.Decode(bytes.NewReader(source))
+	if err != nil {
+		t.Fatalf("decode original style anchor: %v", err)
+	}
+
+	data, err := root.ReadFile(filepath.FromSlash(name))
+	if err != nil {
+		t.Fatalf("read scheduled picture %q: %v", name, err)
+	}
+	processed, err := png.Decode(bytes.NewReader(data))
+	if err != nil {
+		t.Fatalf("decode scheduled picture %q as PNG: %v", name, err)
+	}
+
+	// This opaque source is below the export cap; re-encoding may change the
+	// PNG bytes but must not move, resize, or alter any pixel of the frame.
+	bounds := original.Bounds()
+	if processed.Bounds() != bounds {
+		t.Fatalf("processed style anchor bounds = %v; want %v", processed.Bounds(), bounds)
+	}
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			sr, sg, sb, sa := original.At(x, y).RGBA()
+			pr, pg, pb, pa := processed.At(x, y).RGBA()
+			if pr != sr || pg != sg || pb != sb || pa != sa {
+				t.Fatalf("processed style anchor differs from the original at (%d, %d)", x, y)
+			}
+		}
+	}
+}
+
+func TestScheduledPictureDelivery(t *testing.T) {
+	text := readDocument(t, "asset-schedule.md")
+	if _, err := validateInventory(text, catalogueImageClasses(t)); err != nil {
+		t.Fatal(err)
+	}
+	root, err := os.OpenRoot(filepath.Join("..", "..", "content", "art"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+
+	entries, err := fs.ReadDir(root.FS(), ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	files := make(map[string]fs.DirEntry, len(entries))
+	for _, entry := range entries {
+		files[entry.Name()] = entry
+	}
+	lines := strings.Split(text, "\n")
+	start := slices.Index(lines, inventoryHeader)
+	count := 0
+	for _, line := range lines[start+2:] {
+		if !strings.HasPrefix(line, "|") {
+			break
+		}
+		count++
+		fields := strings.Split(line, "|")
+		pictureName := filepath.Base(filepath.FromSlash(strings.TrimSpace(fields[2])))
+		sidecarName := strings.TrimSuffix(pictureName, ".png") + ".json"
+		pngEntry, sidecarEntry := files[pictureName], files[sidecarName]
+		delete(files, pictureName)
+		delete(files, sidecarName)
+		if pngEntry == nil || !pngEntry.Type().IsRegular() {
+			t.Errorf("expected regular file content/art/%s", pictureName)
+		}
+		if sidecarEntry == nil || !sidecarEntry.Type().IsRegular() {
+			t.Errorf("expected regular file content/art/%s", sidecarName)
+			continue
+		}
+		width, height, _ := strings.Cut(strings.TrimSpace(fields[3]), "×")
+		logicalWidth, _ := strconv.Atoi(width)
+		logicalHeight, _ := strconv.Atoi(height)
+		background, cutout := strings.CutPrefix(strings.TrimSpace(fields[7]), "cut-out ")
+		if !cutout {
+			background = ""
+		}
+		checkScheduledSidecar(t, root, sidecarName, logicalWidth, logicalHeight, cutout, background)
+	}
+	const scheduledPictureCount = 64
+	if count != scheduledPictureCount {
+		t.Errorf("schedule lists %d pictures; want %d", count, scheduledPictureCount)
+	}
+	for _, entry := range entries {
+		if _, stray := files[entry.Name()]; stray {
+			t.Errorf("unexpected entry content/art/%s", entry.Name())
+		}
+	}
+}
+
+func checkScheduledSidecar(t *testing.T, root *os.Root, name string, width, height int, cutout bool, background string) {
+	t.Helper()
+	var metadata struct {
+		Cutout        *bool  `json:"cutout"`
+		Background    string `json:"background"`
+		LogicalWidth  int    `json:"logical_width"`
+		LogicalHeight int    `json:"logical_height"`
+	}
+
+	data, err := root.ReadFile(name)
+	if err != nil {
+		t.Errorf("read sidecar %s: %v", name, err)
+		return
+	}
+	if err := json.Unmarshal(data, &metadata); err != nil {
+		t.Errorf("decode sidecar %s: %v", name, err)
+		return
+	}
+
+	if metadata.Cutout == nil || *metadata.Cutout != cutout {
+		t.Errorf("%s: expected explicit cutout=%t", name, cutout)
+	}
+	if metadata.Background != background || metadata.LogicalWidth != width || metadata.LogicalHeight != height {
+		t.Errorf("%s: got background %q and %dx%d; want %q and %dx%d", name,
+			metadata.Background, metadata.LogicalWidth, metadata.LogicalHeight, background, width, height)
+	}
+}
+
 func TestAuthoredObjectsHaveScheduledPresentation(t *testing.T) {
 	text := readDocument(t, "asset-schedule.md")
 	classes := catalogueImageClasses(t)
@@ -450,7 +602,8 @@ func validateInventory(text string, classes map[string]imageClass) (map[pictureB
 			}
 		}
 		opaque := id == styleAnchor || id == "ui-card-paper" || slices.Contains(row.keys, "ART-WORLD-BACKDROP")
-		if (opaque && fields[7] != "opaque") || (!opaque && fields[7] != "cut-out #00FF00") {
+		cutout := slices.Contains([]string{"cut-out #00FF00", "cut-out #FFFFFF", "cut-out #000000"}, fields[7])
+		if (opaque && fields[7] != "opaque") || (!opaque && !cutout) {
 			return nil, fmt.Errorf("%s has invalid background %q", id, fields[7])
 		}
 		if fields[10] == "" {
