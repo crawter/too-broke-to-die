@@ -20,23 +20,59 @@ type rigPicture struct {
 	width, height float64
 }
 
-type pictureRig struct {
-	core, arm, leftLeg, rightLeg        rigPicture
-	hip, shoulder, legSpread, armSpread float64
+type paintedLimb struct {
+	picture          rigPicture
+	collar, pin, tip picturePoint
 }
 
-// Joint positions use the same bottom-centre pivot for both facings. The
-// silhouette turns, but the pale leg and regrown sockets stay on their sides.
+type pictureRig struct {
+	core   rigPicture
+	limbs  [4]paintedLimb // logical left arm, right arm, left leg, right leg
+	facing int            // native facing of the cut-outs
+	near   int            // logical side of the full collars in the painting
+	height float64        // standing height in logical pixels
+}
+
+// Collar and pin coordinates are measured on the cropped exports. The far
+// joints sit on the rear collar slivers (under the coat for Ansel).
 func actorPictureRig(actor actorKind) pictureRig {
 	switch actor {
 	case actorSol:
-		return pictureRig{core: rigPicture{content.AssetSolCore, 68, 92}, arm: rigPicture{"ART-OBJECT-SOL-ARM", 24, 54}, leftLeg: rigPicture{"ART-OBJECT-SOL-LEG", 25, 58}, rightLeg: rigPicture{"ART-OBJECT-SOL-LEG", 25, 58}, hip: 23, shoulder: 48, legSpread: 7, armSpread: 12}
+		arm := rigPicture{"ART-OBJECT-SOL-ARM", 24, 54}
+		leg := rigPicture{"ART-OBJECT-SOL-LEG", 25, 58}
+		return pictureRig{core: rigPicture{content.AssetSolCore, 68, 92}, facing: 1, near: 1, height: playerHeight * worldZoom,
+			limbs: [4]paintedLimb{
+				{picture: arm, collar: picturePoint{.12, .40}, pin: picturePoint{.45, .11}, tip: picturePoint{.67, .85}},
+				{picture: arm, collar: picturePoint{.35, .45}, pin: picturePoint{.45, .11}, tip: picturePoint{.67, .85}},
+				{picture: leg, collar: picturePoint{.91, .88}, pin: picturePoint{.40, .12}, tip: picturePoint{.50, 1}},
+				{picture: leg, collar: picturePoint{.32, .915}, pin: picturePoint{.40, .12}, tip: picturePoint{.50, 1}},
+			}}
 	case actorRook:
-		return pictureRig{core: rigPicture{"ART-OBJECT-ROOK-CORE", 78, 99}, arm: rigPicture{"ART-OBJECT-ROOK-ARM", 28, 61}, leftLeg: rigPicture{"ART-OBJECT-ROOK-LEG-LEFT", 28, 65}, rightLeg: rigPicture{"ART-OBJECT-ROOK-LEG-RIGHT", 28, 65}, hip: 26, shoulder: 53, legSpread: 7, armSpread: 15}
+		arm := rigPicture{"ART-OBJECT-ROOK-ARM", 28, 66}
+		return pictureRig{core: rigPicture{"ART-OBJECT-ROOK-CORE", 78, 99}, facing: -1, height: 70 * worldZoom,
+			limbs: [4]paintedLimb{
+				{picture: arm, collar: picturePoint{.71, .38}, pin: picturePoint{.51, .13}, tip: picturePoint{.31, .89}},
+				{picture: arm, collar: picturePoint{.82, .32}, pin: picturePoint{.51, .13}, tip: picturePoint{.31, .89}},
+				{picture: rigPicture{"ART-OBJECT-ROOK-LEG-LEFT", 28, 65}, collar: picturePoint{.60, .93}, pin: picturePoint{.52, .09}, tip: picturePoint{.50, 1}},
+				{picture: rigPicture{"ART-OBJECT-ROOK-LEG-RIGHT", 28, 65}, collar: picturePoint{.82, .89}, pin: picturePoint{.62, .10}, tip: picturePoint{.45, 1}},
+			}}
 	case actorGuard:
-		return pictureRig{core: rigPicture{"ART-OBJECT-BAILIFF-CORE", 67, 96}, arm: rigPicture{"ART-OBJECT-BAILIFF-ARM", 25, 55}, leftLeg: rigPicture{"ART-OBJECT-BAILIFF-LEG", 27, 58}, rightLeg: rigPicture{"ART-OBJECT-BAILIFF-LEG", 27, 58}, hip: 24, shoulder: 49, legSpread: 7, armSpread: 12}
+		arm := rigPicture{"ART-OBJECT-BAILIFF-ARM", 25, 58}
+		leg := rigPicture{"ART-OBJECT-BAILIFF-LEG", 27, 58}
+		return pictureRig{core: rigPicture{"ART-OBJECT-BAILIFF-CORE", 67, 96}, facing: -1, height: 66 * worldZoom,
+			limbs: [4]paintedLimb{
+				{picture: arm, collar: picturePoint{.64, .40}, pin: picturePoint{.64, .14}, tip: picturePoint{.25, .87}},
+				{picture: arm, collar: picturePoint{.92, .39}, pin: picturePoint{.64, .14}, tip: picturePoint{.25, .87}},
+				{picture: leg, collar: picturePoint{.55, .91}, pin: picturePoint{.58, .12}, tip: picturePoint{.45, 1}},
+				{picture: leg, collar: picturePoint{.81, .88}, pin: picturePoint{.58, .12}, tip: picturePoint{.45, 1}},
+			}}
 	case actorAnsel:
-		return pictureRig{core: rigPicture{"ART-OBJECT-ANSEL-CORE", 61, 80}, leftLeg: rigPicture{"ART-OBJECT-ANSEL-LEG", 24, 52}, rightLeg: rigPicture{"ART-OBJECT-ANSEL-LEG", 24, 52}, hip: 20, legSpread: 6}
+		leg := rigPicture{"ART-OBJECT-ANSEL-LEG", 24, 52}
+		return pictureRig{core: rigPicture{"ART-OBJECT-ANSEL-CORE", 61, 88}, facing: -1, height: 56 * worldZoom,
+			limbs: [4]paintedLimb{
+				2: {picture: leg, collar: picturePoint{.40, .99}, pin: picturePoint{.68, .02}, tip: picturePoint{.50, 1}},
+				3: {picture: leg, collar: picturePoint{.72, .94}, pin: picturePoint{.68, .10}, tip: picturePoint{.50, 1}},
+			}}
 	default:
 		return pictureRig{}
 	}
@@ -68,88 +104,92 @@ func appendRigPictures(items []directedItem, resolver AssetResolver, group strin
 		coreKey = "ART-OBJECT-ROOK-WINDED"
 	}
 	core := pictureArt(resolver, group, actor.art, coreKey, rig.core.key)
-	pose := poseFor(actor, tick, still)
-	start := len(items)
-	anyArt := false
-	add := func(picture rigPicture, art resolvedArt, center, top float64, fit pictureFit, angle float32, tint rl.Color) {
-		bounds := pictureEnvelope(x+center, y+top-picture.height/worldZoom, picture.width, picture.height)
-		anyArt = anyArt || !art.proxy
-		items = append(items, directedItem{layer: actor.layer, key: picture.key, art: art, bounds: bounds, mirror: actor.facing < 0, angle: angle, fit: fit, piece: true, tint: tint})
+	if core.proxy {
+		return append(items, actor)
 	}
+	pose := poseFor(actor, tick, still)
 	facing := float32(1)
 	if actor.facing < 0 {
 		facing = -1
 	}
 	if seated {
-		pose.lower, pose.legs = 21, [2]float32{72 * facing, 82 * facing}
+		pose.legs = [2]float32{72 * facing, 82 * facing}
 	}
-	for i, picture := range [2]rigPicture{rig.leftLeg, rig.rightLeg} {
-		if actor.actor != actorAnsel && !actor.mask[i+2] {
-			continue
-		}
-		art, tint := limbPictureArt(resolver, group, picture, actor.actor == actorSol && actor.bright[i+2])
-		spread := float64(2*i-1) * rig.legSpread
-		add(picture, art, spread+pose.lean, picture.height/worldZoom-pose.lower, pictureSocket, pose.legs[i], tint)
+	if actor.actor == actorAnsel {
+		actor.mask = [4]bool{false, false, true, true}
 	}
-	coreIndex := len(items)
-	add(rig.core, core, pose.lean, rig.hip+rig.core.height/worldZoom-pose.lower, pictureContain, 0, rl.White)
-	joints := &pictureJoints{firstLeg: start, armEnd: coreIndex + 1, hook: -1, weight: -1, floor: y, rig: rig, pose: pose, actor: actor.actor}
-	items[coreIndex].joints = joints
-	for i := range 2 {
-		if rig.arm.key == "" || !actor.mask[i] {
-			continue
-		}
-		art, tint := limbPictureArt(resolver, group, rig.arm, actor.actor == actorSol && actor.bright[i])
-		add(rig.arm, art, float64(2*i-1)*rig.armSpread+pose.lean, rig.shoulder-pose.lower, pictureSocket, pose.arms[i], tint)
-	}
-	joints.armEnd = len(items)
-	if actor.actor == actorRook && actor.mask[1] && !seated {
-		hook := rigPicture{"ART-OBJECT-ROOK-HOOK", 29, 66}
-		angle := float32(0)
+	items, joints := rig.appendBody(items, actor, pose, core, func(i int, picture rigPicture) (resolvedArt, rl.Color) {
+		return limbPictureArt(resolver, group, picture, actor.actor == actorSol && actor.bright[i])
+	})
+	if joints.parts[1] >= 0 && actor.actor == actorRook && !seated {
+		hook := rigPicture{"ART-OBJECT-ROOK-HOOK", 45, 66}
+		// Counter the painted diagonal so the relaxed hook hangs downward.
+		const hookHang = 33
+		angle := hookHang * facing
 		if actor.attackKey == "TXT-COUNTING-HOUSE-GATE-HOOK-WARNING" {
 			switch actor.attackPose {
 			case content.StateTelegraph:
-				angle = 34 * facing
+				angle += 34 * facing
 			case content.StateActive:
-				angle = -60 * facing
+				angle -= 60 * facing
 			}
 		}
+		mirror := facing > 0
 		joints.hook = len(items)
-		add(hook, resolveArt(resolver, group, hook.key), rig.armSpread+6+pose.lean, 31, pictureSocket, angle, rl.White)
+		items = append(items, directedItem{layer: actor.layer, key: hook.key, art: resolveArt(resolver, group, hook.key),
+			bounds: pictureEnvelope(x, y, hook.width, hook.height), fit: picturePinned, mirror: mirror, angle: angle,
+			pin: (picturePoint{.73, .24}).faced(mirror), piece: true, tint: rl.White})
 	}
-	if actor.actor == actorRook && actor.mask[0] && actor.attackPose == content.StateTelegraph && actor.attackKey == "TXT-COUNTING-HOUSE-GATE-WEIGHT-WARNING" {
-		weight := rigPicture{"ART-OBJECT-TALLY-PROJECTILE", 18, 18}
+	if joints.parts[0] >= 0 && actor.actor == actorRook && actor.attackPose == content.StateTelegraph && actor.attackKey == "TXT-COUNTING-HOUSE-GATE-WEIGHT-WARNING" {
+		const weight content.PresentationID = "ART-OBJECT-TALLY-PROJECTILE"
 		joints.weight = len(items)
-		add(weight, resolveArt(resolver, group, weight.key), -rig.armSpread+pose.lean, rig.shoulder-pose.lower, pictureCentered, 0, rl.White)
+		items = append(items, directedItem{layer: actor.layer, key: weight, art: resolveArt(resolver, group, weight), bounds: pictureEnvelope(x, y, 18, 18), fit: pictureCentered, piece: true, tint: rl.White})
 	}
 	if actor.actor == actorRook && actor.state == content.StateDefeated && actor.key != windedRook {
-		hook := rigPicture{"ART-OBJECT-ROOK-HOOK-RESTING", 29, 66}
-		add(hook, pictureArt(resolver, group, resolvedArt{proxy: true}, hook.key, "ART-OBJECT-ROOK-HOOK"), -66, (hook.width+hook.height)/(2*worldZoom), pictureContain, -90, rl.White)
-	}
-	if !anyArt {
-		return append(items[:start], actor)
+		hook := directedItem{layer: actor.layer, prop: propRestingHook, key: "ART-OBJECT-ROOK-HOOK-RESTING", bounds: pictureEnvelope(x-66, y, 29, 66), fit: pictureCentered, angle: restingHookAngle, piece: true, tint: rl.White}
+		hook.art = pictureArt(resolver, group, resolvedArt{proxy: true}, hook.key, "ART-OBJECT-ROOK-HOOK")
+		items = append(items, hook)
 	}
 	if seated {
-		writX := x - 6
-		switch {
-		case actor.mask[0]:
-			writX -= rig.armSpread
-		case actor.mask[1]:
-			writX += rig.armSpread
-		}
-		items = append(items, directedItem{layer: actor.layer, writ: true, bounds: session.WorldRect{X: writX, Y: y + 6, Width: 12, Height: 8}})
+		joints.writ = len(items)
+		items = append(items, directedItem{layer: actor.layer, writ: true, bounds: session.WorldRect{X: x - 6, Y: y + 6, Width: 12, Height: 8}})
 	}
 	return items
+}
+
+// appendBody emits one contiguous rig in depth order, independent of which
+// logical sockets are occupied. Its callers measure the enclosing draw pass.
+func (rig pictureRig) appendBody(items []directedItem, actor directedItem, pose rigPose, core resolvedArt, artFor func(int, rigPicture) (resolvedArt, rl.Color)) ([]directedItem, *pictureJoints) {
+	x := actor.bounds.X + actor.bounds.Width/2 + pose.lean
+	y := actor.bounds.Y
+	mirror := actor.facing != 0 && actor.facing != rig.facing
+	joints := &pictureJoints{parts: [4]int{-1, -1, -1, -1}, hook: -1, weight: -1, writ: -1, floor: y, rig: rig, actor: actor.actor}
+	angles := [4]float32{pose.arms[0], pose.arms[1], pose.legs[0], pose.legs[1]}
+	for _, i := range [...]int{3 - rig.near, 1 - rig.near, -1, 2 + rig.near, rig.near} {
+		if i < 0 {
+			items = append(items, directedItem{layer: actor.layer, key: rig.core.key, art: core, bounds: pictureEnvelope(x, y, rig.core.width, rig.core.height), mirror: mirror, joints: joints, piece: true, tint: rl.White})
+			continue
+		}
+		limb := rig.limbs[i]
+		if limb.picture.key == "" || !actor.mask[i] {
+			continue
+		}
+		art, tint := artFor(i, limb.picture)
+		joints.parts[i] = len(items)
+		items = append(items, directedItem{layer: actor.layer, key: limb.picture.key, art: art, bounds: pictureEnvelope(x, y, limb.picture.width, limb.picture.height),
+			mirror: mirror, angle: angles[i], fit: picturePinned, pin: limb.pin.faced(mirror), piece: true, tint: tint})
+	}
+	return items, joints
 }
 
 // pictureJoints links contiguous pieces after their textures have been loaded.
 // Socket offsets are relative to the fitted torso, not its outer envelope.
 type pictureJoints struct {
-	firstLeg, armEnd, hook, weight int
-	floor                          float64
-	rig                            pictureRig
-	pose                           rigPose
-	actor                          actorKind
+	parts              [4]int
+	hook, weight, writ int
+	floor              float64
+	rig                pictureRig
+	actor              actorKind
 }
 
 func fitPictureRigs(ctx context.Context, items []directedItem, textures map[string]rl.Texture2D) {
@@ -159,6 +199,14 @@ func fitPictureRigs(ctx context.Context, items []directedItem, textures map[stri
 	var hasGrip bool
 	for i := range items {
 		item := &items[i]
+		if i > 0 && items[i-1].key == interlockArmPicture && items[i-1].fit == picturePinned {
+			fitInterlockArm(&items[i-1], *item, textures)
+		}
+		if item.prop == propRestingHook && !item.art.proxy {
+			w, h := fittedPartSize(*item, textures[item.art.id])
+			sin, cos := math.Sincos(float64(item.angle) * math.Pi / 180)
+			item.bounds.Y += (math.Abs(w*sin) + math.Abs(h*cos) - item.bounds.Height) / 2
+		}
 		if item.joints != nil {
 			hand, ok := item.joints.fit(items, i, textures)
 			if item.joints.actor == actorSol {
@@ -190,59 +238,67 @@ func (joints *pictureJoints) fit(parts []directedItem, coreIndex int, textures m
 	rig := joints.rig
 	center := core.bounds.X + core.bounds.Width/2
 	width, height := fittedPartSize(*core, textures[core.art.id])
-	legs := parts[joints.firstLeg:coreIndex]
-	fullLeg := max(rig.leftLeg.height, rig.rightLeg.height) / worldZoom
-	legHeight := fullLeg
-	for _, leg := range legs {
-		_, fitted := fittedPartSize(leg, textures[leg.art.id])
-		legHeight = min(legHeight, fitted)
-	}
-	// Scale the overlap and crouch by the fitted leg length. Both legs use
-	// the same length so even differently cropped boots meet the floor.
-	hip := joints.floor
-	if len(legs) != 0 {
-		hip += max(0, rig.hip-joints.pose.lower) * legHeight / fullLeg
-	}
-	core.bounds = session.WorldRect{X: center - width/2, Y: hip, Width: width, Height: height}
-	spread := width / (rig.core.width / worldZoom)
-	for i := range legs {
-		leg := &legs[i]
-		w, h := fittedPartSize(*leg, textures[leg.art.id])
-		x := center + (leg.bounds.X+leg.bounds.Width/2-center)*spread
-		w *= legHeight / h
-		y := joints.floor
-		if leg.angle != 0 {
-			// A posed leg turns around the hip instead of sliding its socket.
-			y = hip + (fullLeg-rig.hip)*legHeight/fullLeg - legHeight
+	var sizes [4]session.Point
+	var rise float64
+	for i, index := range joints.parts {
+		if index < 0 {
+			continue
 		}
-		leg.bounds = session.WorldRect{X: x - w/2, Y: y, Width: w, Height: legHeight}
+		part := parts[index]
+		limb := rig.limbs[i]
+		w, h := fittedPartSize(part, textures[part.art.id])
+		if i >= 2 {
+			// Both soles reach the same line in the neutral pose, even
+			// though their cropped lengths and collar heights differ.
+			length := (rig.height-rig.core.height)/worldZoom + (1-limb.collar.y)*height
+			factor := length / ((limb.tip.y - limb.pin.y) * h)
+			w, h = w*factor, h*factor
+			foot := limb.tip.faced(part.mirror).rotated(part.pin, w, h, part.angle)
+			rise = max(rise, -foot.Y-(1-limb.collar.y)*height)
+		}
+		sizes[i] = session.Point{X: w, Y: h}
 	}
+	core.bounds = session.WorldRect{X: center - width/2, Y: joints.floor + rise, Width: width, Height: height}
 
-	shoulder := hip + height*(rig.shoulder-rig.hip)/(rig.core.height/worldZoom)
-	var hand session.Point
-	arms := parts[coreIndex+1 : joints.armEnd]
-	for i := range arms {
-		arm := &arms[i]
-		w, h := fittedPartSize(*arm, textures[arm.art.id])
-		x := center + (arm.bounds.X+arm.bounds.Width/2-center)*spread
-		arm.bounds = session.WorldRect{X: x - w/2, Y: shoulder - h, Width: w, Height: h}
-		const gripFraction = 0.85
-		radians := float64(arm.angle) * math.Pi / 180
-		hand = session.Point{X: x - math.Sin(radians)*h*gripFraction, Y: shoulder - math.Cos(radians)*h*gripFraction}
-		// The held weight exists only when the left arm is present, so that
-		// arm is first even if the right arm and hook are also present.
-		if i == 0 && joints.weight >= 0 {
-			weight := &parts[joints.weight]
-			weight.bounds.X = hand.X - weight.bounds.Width/2
-			weight.bounds.Y = hand.Y - weight.bounds.Height/2
+	var hands [2]session.Point
+	for i, index := range joints.parts {
+		if index < 0 {
+			continue
+		}
+		part, limb, size := &parts[index], rig.limbs[i], sizes[i]
+		anchor := limb.collar.faced(core.mirror).world(core.bounds)
+		part.bounds = pinnedBounds(anchor, part.pin, size.X, size.Y)
+		if i < 2 {
+			reach := limb.tip.faced(part.mirror).rotated(part.pin, size.X, size.Y, part.angle)
+			hands[i] = session.Point{X: anchor.X + reach.X, Y: anchor.Y + reach.Y}
 		}
 	}
-	if joints.hook >= 0 && len(arms) != 0 {
-		hook := &parts[joints.hook]
-		hook.bounds.X = hand.X - hook.bounds.Width/2
-		hook.bounds.Y = hand.Y - hook.bounds.Height
+	if joints.weight >= 0 {
+		weight := &parts[joints.weight]
+		weight.bounds = pinnedBounds(hands[0], picturePoint{.5, .5}, weight.bounds.Width, weight.bounds.Height)
 	}
-	return hand, len(arms) != 0
+	if joints.hook >= 0 {
+		hook := &parts[joints.hook]
+		w, h := fittedPartSize(*hook, textures[hook.art.id])
+		hook.angle += parts[joints.parts[1]].angle
+		hook.bounds = pinnedBounds(hands[1], hook.pin, w, h)
+	}
+	grip := 0
+	if joints.parts[1] >= 0 {
+		grip = 1
+	}
+	if joints.parts[grip] < 0 {
+		return session.Point{}, false
+	}
+	if joints.writ >= 0 {
+		writHand := hands[grip]
+		if joints.parts[0] >= 0 {
+			writHand = hands[0]
+		}
+		writ := &parts[joints.writ]
+		writ.bounds = pinnedBounds(writHand, picturePoint{.5, .5}, writ.bounds.Width, writ.bounds.Height)
+	}
+	return hands[grip], true
 }
 
 func fittedPartSize(item directedItem, texture rl.Texture2D) (float64, float64) {
@@ -258,7 +314,7 @@ func limbPictureArt(resolver AssetResolver, group string, picture rigPicture, br
 	base := resolveArt(resolver, group, picture.key)
 	if !bright {
 		if picture.key == "ART-OBJECT-SOL-ARM" || picture.key == "ART-OBJECT-SOL-LEG" {
-			return base, rl.Color{R: 216, G: 211, B: 200, A: 255}
+			return base, solLimbTint(false)
 		}
 		return base, rl.White
 	}
@@ -266,7 +322,14 @@ func limbPictureArt(resolver AssetResolver, group string, picture rigPicture, br
 	if picture.key == "ART-OBJECT-SOL-ARM" {
 		key = "ART-OBJECT-SOL-ARM-REGROWN"
 	}
-	return pictureArt(resolver, group, base, key), rl.Color{R: 255, G: 243, B: 198, A: 255}
+	return pictureArt(resolver, group, base, key), solLimbTint(true)
+}
+
+func solLimbTint(regrown bool) rl.Color {
+	if regrown {
+		return rl.Color{R: 255, G: 243, B: 198, A: 255}
+	}
+	return rl.Color{R: 216, G: 211, B: 200, A: 255}
 }
 
 func fixedActorPicture(item directedItem) rigPicture {

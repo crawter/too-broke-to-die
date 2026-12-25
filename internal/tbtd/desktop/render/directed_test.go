@@ -950,12 +950,13 @@ func TestCloseCameraAcrossAuthoredLevels(t *testing.T) {
 			graphics := surface.api()
 			var coreDraw rl.Rectangle
 			var feet, hudSize float32
-			graphics.texture = func(texture rl.Texture2D, _, dest rl.Rectangle, _ rl.Vector2, _ float32, _ rl.Color) {
+			graphics.texture = func(texture rl.Texture2D, _, dest rl.Rectangle, origin rl.Vector2, angle float32, _ rl.Color) {
 				switch texture.ID {
 				case core.ID:
 					coreDraw = dest
 				case leg.ID:
-					feet = max(feet, dest.Y+dest.Height)
+					bounds := layoutRotatedBounds(dest, origin, angle)
+					feet = max(feet, bounds.Y+bounds.Height)
 				}
 			}
 			graphics.text = func(_ rl.Font, _ string, _ rl.Vector2, size, _ float32, _ rl.Color) {

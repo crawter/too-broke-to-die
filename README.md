@@ -17,10 +17,10 @@ sh scripts/play.sh
 ```
 
 This builds the game beside `content/` and opens it with your normal profile.
-The minimum window is 1280×720. The checkout has painted scenes and Noto Sans
-Regular and Bold. Missing sound cues play as silence. Captions and visual
-timing cues remain available. No account, Steam client, audio generation or
-proxy flag is required to play.
+The minimum window is 1280×720. The checkout ships painted scenes and the
+pinned Noto Sans Regular and Bold bundle. Missing sound cues play as silence.
+Captions and visual timing cues remain available. No account, Steam client,
+audio generation or proxy flag is required to play.
 
 ## Build from source
 
@@ -95,6 +95,7 @@ are not migrated.
 | Startup fails | Check the adjacent `content/` directory, profile permissions and the profile’s `logs/`. Use `-diagnostics` for additional local logs. |
 | Very short taps are missed | Native input may have fallen back to per-frame polling. Check the local diagnostics. |
 | Missing Go modules in an offline command | Populate the module cache with `go mod download` on the same build host first. |
+| Missing Noto Sans bundle | On a connected build host, `sh scripts/fast.sh` restores the pins when `content/fonts/FETCH` exists and provenance is absent. For acquisition alone, see the [font guide](content/fonts/README.md). |
 
 ## Development and verification
 
@@ -111,10 +112,12 @@ For the virtual display install `xvfb` and `libgl1-mesa-dri`.
 | Regenerate content and run the complete source suite | `sh scripts/full.sh` |
 | Check final media and notices before packaging | `go run ./cmd/tbtdcontent verify -mode release` |
 
-Use a clean checkout for verification. Check `git status --short` before and
-after each run. The fast and full scripts can write tracked files. A clean
-exit with changed files requires review of those changes. The scripts do
-not establish human playability, visual approval or first-clear duration.
+Ordinary render tests create missing [textual layout snapshots](docs/verification.md#render-layout-snapshots),
+but report a mismatch without changing the existing fixture. Fast and full
+checks can therefore write tracked files. The final readiness workflow runs
+`sh scripts/full.sh` first and `sh scripts/start.sh` separately on the same
+integrated candidate. A fast result is not either of those final results.
+The scripts do not establish human playability, visual approval or first-clear duration.
 Strict release verification and packaging require complete cue exports,
 which the source checkout currently lacks.
 

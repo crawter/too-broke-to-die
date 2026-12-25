@@ -12,7 +12,6 @@ fi
 
 cd "$(dirname "$0")/.."
 export CGO_ENABLED=1
-export RECEIPT_WRITE_LAYOUT_SNAPSHOTS=1
 
 go run ./cmd/tbtdcontent generate
 exec sh scripts/check.sh

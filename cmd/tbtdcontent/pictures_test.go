@@ -6,8 +6,10 @@ package main
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
+	"hash/crc32"
 	"image"
 	"image/color"
 	"image/draw"
@@ -15,6 +17,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -80,6 +83,96 @@ func TestGenerateCropsPicturesBeforeManifest(t *testing.T) {
 	}
 }
 
+func TestGenerateCropsLargeSource(t *testing.T) {
+	directory := commandInputs(t)
+	const (
+		id      = "large-cutout"
+		sidecar = `{"cutout":true,"background":"#FFFFFF","logical_width":70,"logical_height":30}`
+	)
+	paint := color.NRGBA{R: 120, G: 90, B: 50, A: 255}
+	// Indexed input keeps the >64 Mi-pixel fixture small under the race detector.
+	pixels := image.NewPaletted(image.Rect(0, 0, 8192, 8193), color.Palette{color.NRGBA{}, paint, color.NRGBA{A: 2}})
+	for y := 15; y < 75; y++ {
+		for x := 12; x < 3084; x++ {
+			pixels.SetColorIndex(x, y, 1)
+		}
+	}
+	for y := 30; y < 60; y++ {
+		clear(pixels.Pix[pixels.PixOffset(1012, y):pixels.PixOffset(2012, y)])
+	}
+	pixels.SetColorIndex(0, 0, 2)
+	writePictureFixture(t, directory, id, pixels, sidecar)
+
+	if err := run(t.Context(), []string{"generate"}, directory, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+
+	data := readPictureFixture(t, directory, id+".png")
+	result := assertProcessedPicture(t, directory, id, data, image.Pt(2048, 40))
+	if result.NRGBAAt(0, 0) != paint || result.NRGBAAt(1000, 20).A != 0 {
+		t.Error("reduction lost the paint or filled its transparent opening")
+	}
+	metadata := readPictureFixture(t, directory, id+".json")
+
+	if err := run(t.Context(), []string{"generate"}, directory, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+
+	after := readPictureFixture(t, directory, id+".png")
+	assertProcessedPicture(t, directory, id, after, image.Pt(2048, 40))
+	if !bytes.Equal(data, after) || !bytes.Equal(metadata, readPictureFixture(t, directory, id+".json")) {
+		t.Error("repeat generation changed the large picture delivery")
+	}
+}
+
+func TestGenerateRejectsPicturesBeyondSourceLimits(t *testing.T) {
+	for _, test := range []struct {
+		name          string
+		width, height uint32
+		length        int64
+		want          string
+	}{
+		{name: "pixel limit before decoding", width: 16384, height: 16385, length: 33, want: "exceeds pixel limit"},
+		{name: "encoded limit", width: 1, height: 1, length: 1<<30 + 1, want: "exceeds size limit"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			directory := commandInputs(t)
+			const id = "too-large"
+			const sidecar = `{"cutout":false,"logical_width":70,"logical_height":30}`
+			writePictureFixture(t, directory, id, image.NewNRGBA(image.Rect(0, 0, 1, 1)), sidecar)
+			path := filepath.Join(directory, "content", "art", id+".png")
+			// A valid IHDR without pixel data distinguishes rejection by the
+			// header from a full decode. Truncate supplies a sparse byte-limit fixture.
+			header := []byte("\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR\x00\x00\x00\x00\x00\x00\x00\x00\x08\x06\x00\x00\x00\x00\x00\x00\x00")
+			binary.BigEndian.PutUint32(header[16:20], test.width)
+			binary.BigEndian.PutUint32(header[20:24], test.height)
+			binary.BigEndian.PutUint32(header[29:33], crc32.ChecksumIEEE(header[12:29]))
+			if err := os.WriteFile(path, header, 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Truncate(path, test.length); err != nil {
+				t.Fatal(err)
+			}
+
+			err := run(t.Context(), []string{"generate"}, directory, io.Discard)
+			if err == nil {
+				t.Fatal("oversized picture accepted")
+			}
+
+			if !strings.Contains(err.Error(), test.want) {
+				t.Errorf("generate error = %v; want %q", err, test.want)
+			}
+			info, err := os.Stat(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if info.Size() != test.length || string(readPictureFixture(t, directory, id+".json")) != sidecar {
+				t.Error("rejected picture delivery was changed")
+			}
+		})
+	}
+}
+
 func TestGenerateCutoutsAndRecoverLostHashes(t *testing.T) {
 	const (
 		defaultSidecar = `{"cutout":true,"background":"#183e69","logical_width":70,"logical_height":30}`
@@ -98,6 +191,7 @@ func TestGenerateCutoutsAndRecoverLostHashes(t *testing.T) {
 		paint     image.Rectangle
 		insertAt  image.Point
 		insert    color.NRGBA
+		residue   color.NRGBA
 		wantSize  image.Point
 		wantPoint image.Point
 		wantPixel color.NRGBA
@@ -106,6 +200,7 @@ func TestGenerateCutoutsAndRecoverLostHashes(t *testing.T) {
 		{name: "subject touches original corner", fill: key, paint: image.Rect(0, 0, 6, 6), insertAt: image.Pt(3, 3), insert: key, wantSize: image.Pt(6, 6), wantPoint: image.Pt(3, 3)},
 		{name: "existing alpha keeps key colored subject detail", paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: key, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: key},
 		{name: "partial alpha is preserved", paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: partial, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2), wantPixel: partial},
+		{name: "faint residue does not displace translucent edge paint", paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(7, 3), insert: partial, residue: color.NRGBA{R: 198, G: 42, A: 8}, wantSize: image.Pt(6, 6), wantPoint: image.Pt(5, 0), wantPixel: partial},
 		{name: "opaque rectangle retains an alpha edge", fill: key, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: subject, wantSize: image.Pt(6, 7), wantPoint: image.Pt(5, 6)},
 		{name: "off-white field and enclosed gap", sidecar: whiteSidecar, fill: color.NRGBA{R: 242, G: 244, B: 243, A: 255}, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 248, G: 247, B: 240, A: 255}, wantSize: image.Pt(6, 6), wantPoint: image.Pt(2, 2)},
 		{name: "white screen preserves pale enamel", sidecar: whiteSidecar, fill: color.NRGBA{R: 250, G: 250, B: 250, A: 255}, paint: image.Rect(2, 3, 8, 9), insertAt: image.Pt(4, 5), insert: color.NRGBA{R: 252, G: 241, B: 214, A: 255}, wantSize: image.Pt(6, 7), wantPoint: image.Pt(2, 2), wantPixel: color.NRGBA{R: 252, G: 241, B: 214, A: 255}},
@@ -126,6 +221,9 @@ func TestGenerateCutoutsAndRecoverLostHashes(t *testing.T) {
 			draw.Draw(pixels, pixels.Bounds(), image.NewUniform(test.fill), image.Point{}, draw.Src)
 			draw.Draw(pixels, test.paint, image.NewUniform(subject), image.Point{}, draw.Src)
 			pixels.SetNRGBA(test.insertAt.X, test.insertAt.Y, test.insert)
+			if test.residue.A != 0 {
+				pixels.SetNRGBA(9, 0, test.residue)
+			}
 			const id = "cutout"
 			writePictureFixture(t, directory, id, pixels, sidecar)
 
@@ -212,6 +310,33 @@ func TestGenerateCorrectsRedFringeWithoutChangingCutoutCoverage(t *testing.T) {
 	}
 }
 
+func TestGenerateDoesNotUseCorrectedFringeAsSourcePaint(t *testing.T) {
+	directory := commandInputs(t)
+	const id = "fringe"
+	const sidecar = `{"cutout":true,"background":"#00FF00","logical_width":70,"logical_height":30,"clean_red_fringe":true}`
+	pixels := image.NewNRGBA(image.Rect(0, 0, 20, 20))
+	paint := color.NRGBA{R: 201, G: 157, B: 108, A: 255}
+	red := color.NRGBA{R: 240, G: 32, B: 30, A: 255}
+	draw.Draw(pixels, image.Rect(4, 2, 16, 16), image.NewUniform(color.NRGBA{R: 201, G: 157, B: 108, A: 94}), image.Point{}, draw.Src)
+	pixels.SetNRGBA(4, 2, paint)
+	pixels.SetNRGBA(4, 10, red)
+	pixels.SetNRGBA(4, 11, red)
+	writePictureFixture(t, directory, id, pixels, sidecar)
+
+	if err := run(t.Context(), []string{"generate"}, directory, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+
+	result := assertProcessedPicture(t, directory, id, readPictureFixture(t, directory, id+".png"), image.Pt(12, 14))
+	if got := result.NRGBAAt(0, 8); got != paint {
+		t.Errorf("fringe with a clean neighbour = %v; want %v", got, paint)
+	}
+	fallback := color.NRGBA{R: 32, G: 32, B: 30, A: 255}
+	if got := result.NRGBAAt(0, 9); got != fallback {
+		t.Errorf("fringe without a clean neighbour = %v; want %v", got, fallback)
+	}
+}
+
 func TestGenerateKeepsTransparentPixelsOnReducedCutout(t *testing.T) {
 	directory := commandInputs(t)
 	const id = "wide-timber"
@@ -234,6 +359,19 @@ func TestGenerateKeepsTransparentPixelsOnReducedCutout(t *testing.T) {
 	paint.A = 128
 	if got := result.NRGBAAt(1000, 4); got != paint {
 		t.Errorf("averaged edge = %v; want %v", got, paint)
+	}
+	if err := os.WriteFile(filepath.Join(directory, "content", "art", id+".json"), []byte(sidecar), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := run(t.Context(), []string{"generate"}, directory, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+
+	recovered := readPictureFixture(t, directory, id+".png")
+	assertProcessedPicture(t, directory, id, recovered, image.Pt(2048, 6))
+	if !bytes.Equal(data, recovered) {
+		t.Error("a cleared hash changed the reduced cut-out")
 	}
 }
 
@@ -273,6 +411,19 @@ func TestGenerateExtractsOutlinedCutout(t *testing.T) {
 		if got := result.NRGBAAt(test.point.X, test.point.Y); got != test.want {
 			t.Errorf("cut-out pixel at %v = %v; want %v", test.point, got, test.want)
 		}
+	}
+	if err := os.WriteFile(filepath.Join(directory, "content", "art", id+".json"), []byte(sidecar), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := run(t.Context(), []string{"generate"}, directory, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+
+	recovered := readPictureFixture(t, directory, id+".png")
+	assertProcessedPicture(t, directory, id, recovered, image.Pt(6, 6))
+	if !bytes.Equal(data, recovered) {
+		t.Error("a cleared hash caused re-extraction using the original outline")
 	}
 }
 

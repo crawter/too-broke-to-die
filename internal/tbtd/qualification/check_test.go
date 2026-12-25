@@ -17,7 +17,7 @@ import (
 const (
 	generateCall    = "run ./cmd/tbtdcontent generate\n"
 	sourceCalls     = "mod tidy\nlint run ./...\nrun ./cmd/tbtdcontent verify -mode development-proxy\nvet ./...\nbuild ./...\nlist -find ./internal/tbtd/levels\n"
-	focusedPackages = "./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render ./internal/tbtd/qualification"
+	focusedPackages = "./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render ./internal/tbtd/qualification ./internal/tbtd/audiogen"
 )
 
 func focusedTests(extra string) string {
@@ -257,9 +257,8 @@ func checkCommand(t *testing.T, root, tools, script string, levelsExit, raceExit
 	t.Helper()
 	command := exec.CommandContext(t.Context(), "timeout", "10", "sh", filepath.Join("scripts", script))
 	command.Dir = root
-	// The scripts must enable snapshot writes themselves, even when the parent check enables them.
 	command.Env = append(checkEnvironment(), "CGO_ENABLED=0", "PATH="+tools+string(os.PathListSeparator)+os.Getenv("PATH"),
-		"RECEIPT_WRITE_LAYOUT_SNAPSHOTS=", "LEVELS_EXIT="+strconv.Itoa(levelsExit), "RACE_EXIT="+strconv.Itoa(raceExit))
+		"LEVELS_EXIT="+strconv.Itoa(levelsExit), "RACE_EXIT="+strconv.Itoa(raceExit))
 	return command
 }
 
@@ -318,7 +317,6 @@ case "$*" in
     'test -race -timeout 45m -count=1 example.test/cmd/game example.test/internal/tbtd/render')
         read -r ready < test-groups
         [ "$ready" = ready ]
-        [ "$RECEIPT_WRITE_LAYOUT_SNAPSHOTS" = 1 ]
         printf 'race finished\n'
         exit "$RACE_EXIT"
         ;;
@@ -327,7 +325,6 @@ printf '%s\n' "$*" >> calls
 case "$*" in
     'test -timeout 22m ./internal/tbtd/levels') exit "$LEVELS_EXIT" ;;
     'test -race -timeout 22m -count=1 '*)
-        [ "$RECEIPT_WRITE_LAYOUT_SNAPSHOTS" = 1 ]
         exit "$RACE_EXIT"
         ;;
     'mod tidy'|'vet ./...'|'build ./...') ;;

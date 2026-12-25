@@ -69,6 +69,7 @@ type directedItem struct {
 	attackKey  content.PresentationID
 	angle      float32
 	mirror     bool
+	pin        picturePoint
 	looseState session.LooseLimbState
 	joints     *pictureJoints
 	piece      bool
@@ -157,7 +158,11 @@ func directedPlan(ctx context.Context, data session.FrameViewData, levels *conte
 		if key == content.AssetTerrain && resolveArt(resolver, group, key).id == "" && terrainKey != "" {
 			key = terrainKey
 		}
-		add(directedItem{layer: layerTerrain, key: key, bounds: terrain, fit: pictureTilesAcross})
+		fit := pictureTilesAcross
+		if key != grateTerrain && content.Rect(terrain) == frame.geometry.Floor {
+			fit = pictureFloor
+		}
+		add(directedItem{layer: layerTerrain, key: key, bounds: terrain, fit: fit})
 	}
 	var filingFloor float64
 	if data.World.Encounter == closingCounter {

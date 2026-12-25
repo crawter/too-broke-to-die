@@ -383,9 +383,13 @@ func newWithFilesystemContent(ctx context.Context, config Config, files filesyst
 }
 
 // Run supervises the persistence worker while frames run on the owning thread.
+// Requested cancellation is a clean shutdown unless other failures occur.
 func (program *Program) Run(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	if err = ctx.Err(); err != nil {
+		if errors.Is(err, context.Canceled) {
+			return nil
+		}
 		return err
 	}
 	if program.ownerThread != 0 && nativeThreadID() != program.ownerThread {
@@ -624,6 +628,12 @@ func (program *Program) beginShutdown(ctx context.Context) {
 
 func (program *Program) finishRun(ctx context.Context, loopErr error, stop context.CancelFunc, done <-chan struct{}) (err error) {
 	defer mon.Task()(&ctx)(&err)
+
+	// Check before notifying the watchdog: it also cancels the run context
+	// when the loop fails on its own. Writer failures are handled separately.
+	if errors.Is(ctx.Err(), context.Canceled) && cancellationOnly(ctx, loopErr) {
+		loopErr = nil
+	}
 	program.beginShutdown(ctx)
 	stop()
 	<-done
@@ -814,4 +824,28 @@ func (program *Program) close(ctx context.Context) (err error) {
 	program.mu.Lock()
 	defer program.mu.Unlock()
 	return program.closeErr
+}
+
+// cancellationOnly must not classify a joined cancellation and operational
+// failure as a clean shutdown just because errors.Is can find cancellation.
+func cancellationOnly(ctx context.Context, cause error) bool {
+	defer mon.Task()(&ctx)(nil)
+
+	for cause != nil {
+		if group, ok := cause.(interface{ Unwrap() []error }); ok {
+			children := group.Unwrap()
+			for _, child := range children {
+				if !cancellationOnly(ctx, child) {
+					return false
+				}
+			}
+			return len(children) > 0
+		}
+		child := errors.Unwrap(cause)
+		if child == nil {
+			return errors.Is(cause, context.Canceled)
+		}
+		cause = child
+	}
+	return false
 }

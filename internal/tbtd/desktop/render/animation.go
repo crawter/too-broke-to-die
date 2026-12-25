@@ -9,8 +9,8 @@ import (
 )
 
 type rigPose struct {
-	arms, legs  [2]float32
-	lower, lean float64
+	arms, legs [2]float32
+	lean       float64
 }
 
 // poseFor articulates the same socket pictures rather than selecting a strip
@@ -36,7 +36,6 @@ func poseFor(actor directedItem, tick uint64, still bool) rigPose {
 		pose.arms = [2]float32{-42 * direction, -25 * direction}
 		pose.legs = [2]float32{18 * direction, -28 * direction}
 	case "AN-PLAYER-CRAWL", "AN-PLAYER-EVADE", "AN-PLAYER-DEAD":
-		pose.lower = 15
 		pose.arms = [2]float32{-52 * direction, 40 * direction}
 		pose.legs = [2]float32{60 * direction, 68 * direction}
 	case "AN-PLAYER-HURT":
@@ -49,7 +48,8 @@ func poseFor(actor directedItem, tick uint64, still bool) rigPose {
 		}
 		pose.arms[arm] = -65 * direction
 	case "AN-PLAYER-MELEE-HEADBUTT", "AN-PLAYER-TEETH":
-		pose.lean, pose.lower = 4*float64(direction), 4
+		pose.lean = 4 * float64(direction)
+		pose.legs = [2]float32{30 * direction, -30 * direction}
 	}
 	if actor.actor == actorRook && actor.attackPose == content.StateTelegraph && actor.attackKey == "TXT-COUNTING-HOUSE-GATE-WEIGHT-WARNING" {
 		pose.arms[0] = 100 * direction

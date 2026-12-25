@@ -12,9 +12,11 @@ import (
 )
 
 const (
-	counterPicture content.PresentationID = "ART-OBJECT-COUNTER"
-	medicalPicture content.PresentationID = "ART-OBJECT-MEDICAL"
-	closingCounter content.EncounterID    = "seal-counter"
+	counterPicture      content.PresentationID = "ART-OBJECT-COUNTER"
+	medicalPicture      content.PresentationID = "ART-OBJECT-MEDICAL"
+	interlockArmPicture content.PresentationID = "ART-OBJECT-INTERLOCK-ARM"
+	closingCounter      content.EncounterID    = "seal-counter"
+	restingHookAngle                           = 57 // places the diagonal painting on its side
 )
 
 func sectionFloor(sections []content.LevelSection, id content.EncounterID) float64 {
@@ -57,7 +59,7 @@ func appendPropPictures(items []directedItem, resolver AssetResolver, group stri
 	if item.prop == propInterlock {
 		arm := item
 		arm.actor, arm.prop, arm.role = "", "", ""
-		arm.key = "ART-OBJECT-INTERLOCK-ARM"
+		arm.key = interlockArmPicture
 		var stopped content.PresentationID
 		if item.state == content.StatePending || item.state == content.StateDefeated {
 			stopped = "ART-OBJECT-INTERLOCK-ARM-STOPPED"
@@ -69,20 +71,20 @@ func appendPropPictures(items []directedItem, resolver AssetResolver, group stri
 		if item.art.proxy {
 			item.prop = ""
 		}
-		// The arm picture is horizontal, with its hinge at the housing end.
+		center := item.bounds.X + item.bounds.Width/2
 		const armWidth, armHeight = 180, 40
-		hingeX := item.bounds.X + item.bounds.Width/2
-		arm.bounds = pictureEnvelope(hingeX-armWidth/(2*worldZoom), item.bounds.Y+item.bounds.Height*.56, armWidth, armHeight)
-		arm.fit = pictureHinge
+		arm.bounds = pictureEnvelope(center, item.bounds.Y, armWidth, armHeight)
+		arm.fit = picturePinned
+		arm.pin = picturePoint{.902, .50}
 		arm.angle = -5
-		if item.attackPose == content.StateActive && item.attackKey == "TXT-CLOSING-SEAL-SWEEP" {
+		switch {
+		case item.state == content.StateDefeated:
+			arm.angle = -70
+		case item.state != content.StatePending && item.attackPose == content.StateActive && item.attackKey == "TXT-CLOSING-SEAL-SWEEP":
 			arm.angle = -32
 		}
-		if item.state == content.StateDefeated {
-			arm.angle = -70
-		}
-		if !item.art.proxy && picture.width > 0 {
-			item.bounds = pictureEnvelope(hingeX, item.bounds.Y, picture.width, picture.height)
+		if picture.width > 0 {
+			item.bounds = pictureEnvelope(center, item.bounds.Y, picture.width, picture.height)
 		}
 		return append(items, arm, item)
 	}
@@ -94,10 +96,6 @@ func appendPropPictures(items []directedItem, resolver AssetResolver, group stri
 		item.bounds = pictureEnvelope(bounds.X+bounds.Width/2, bounds.Y, picture.width, picture.height)
 	}
 	switch picture.key {
-	case "ART-OBJECT-HISTORICAL-GATE-CLOSED":
-		// The boarded mass never opens. Extend it upward without narrowing it to the collider.
-		item.bounds.Height = max(item.bounds.Height, bounds.Height)
-		item.fit = pictureCover
 	case "ART-OBJECT-TOLL-CLOSED", "ART-OBJECT-SERVICE-GATE-CLOSED":
 		item.fit = pictureTilesUp
 		item.bounds.Height = bounds.Height
@@ -110,8 +108,7 @@ func appendPropPictures(items []directedItem, resolver AssetResolver, group stri
 			item.bounds.Y -= 3
 		}
 	case "ART-OBJECT-ROOK-HOOK-RESTING":
-		item.bounds.Y += (item.bounds.Width - item.bounds.Height) / 2
-		item.angle = -90
+		item.fit, item.angle = pictureCentered, restingHookAngle
 	case "ART-OBJECT-RELAY":
 		if variant != "" {
 			item.tint = rl.Gray
@@ -124,6 +121,18 @@ func appendPropPictures(items []directedItem, resolver AssetResolver, group stri
 		item.bounds.Y += bounds.Height - item.bounds.Height
 	}
 	return append(items, item)
+}
+
+// fitInterlockArm is measured by fitPictureRigs alongside the other fitted
+// parts. The housing draws over the arm so its outer rim remains visible.
+func fitInterlockArm(arm *directedItem, housing directedItem, textures map[string]rl.Texture2D) {
+	w, h := fittedPartSize(housing, textures[housing.art.id])
+	bounds := housing.bounds
+	bounds.X += (bounds.Width - w) / 2
+	bounds.Width, bounds.Height = w, h
+	axle := (picturePoint{.136, .216}).world(bounds)
+	w, h = fittedPartSize(*arm, textures[arm.art.id])
+	arm.bounds = pinnedBounds(axle, arm.pin, w, h)
 }
 
 func gateLifted(state content.StateKey) bool {
@@ -180,6 +189,7 @@ func propPicture(item directedItem) (picture rigPicture, variant content.Present
 	default:
 		switch {
 		case item.prop == propHistoricalGate:
+			// Keep the whole grounded silhouette, including both jambs.
 			picture = rigPicture{"ART-OBJECT-HISTORICAL-GATE-CLOSED", 230, 500}
 		case item.prop == propEmptyRelease:
 			picture = rigPicture{"ART-OBJECT-EMERGENCY-HOUSING-EMPTY", 63, 108}

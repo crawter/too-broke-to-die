@@ -21,26 +21,29 @@ import (
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
-const writeLayoutSnapshots = "RECEIPT_WRITE_LAYOUT_SNAPSHOTS"
+const layoutFixtureDir = "testdata/layout"
 
 var errLayoutSnapshotChanged = errors.New("layout snapshot changed")
 
 func TestLayoutSnapshotFiles(t *testing.T) {
 	root := openLayoutRoot(t, t.TempDir())
-	const path = "scene.txt"
+	path := filepath.Join("screens", "scene.txt")
 	before := []byte("text (24, 28; 96 × 32) Continue\n")
 	after := []byte("text (24, 32; 96 × 32) Continue\n")
 
-	if err := compareLayoutSnapshot(root, path, before, true); err != nil {
+	if err := compareLayoutSnapshot(root, path, before); err != nil {
 		t.Fatal(err)
-	}
-	if err := compareLayoutSnapshot(root, path, before, false); err != nil {
-		t.Fatal(err)
-	}
-	if err := compareLayoutSnapshot(root, path, after, true); !errors.Is(err, errLayoutSnapshotChanged) {
-		t.Fatalf("stale fixture: expected mismatch, got %v", err)
 	}
 
+	if got, err := root.ReadFile(path); err != nil || !bytes.Equal(got, before) {
+		t.Fatalf("initial fixture: got %q, %v", got, err)
+	}
+	if err := compareLayoutSnapshot(root, path, before); err != nil {
+		t.Fatal(err)
+	}
+	if err := compareLayoutSnapshot(root, path, after); !errors.Is(err, errLayoutSnapshotChanged) {
+		t.Fatalf("stale fixture: expected mismatch, got %v", err)
+	}
 	if got, err := root.ReadFile(path); err != nil || !bytes.Equal(got, before) {
 		t.Fatalf("mismatching fixture was not preserved: %q, %v", got, err)
 	}
@@ -48,10 +51,7 @@ func TestLayoutSnapshotFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := compareLayoutSnapshot(root, path, after, false); !errors.Is(err, fs.ErrNotExist) {
-		t.Fatalf("read-only comparison of deleted fixture: %v", err)
-	}
-	if err := compareLayoutSnapshot(root, path, after, true); err != nil {
+	if err := compareLayoutSnapshot(root, path, after); err != nil {
 		t.Fatal(err)
 	}
 
@@ -60,24 +60,29 @@ func TestLayoutSnapshotFiles(t *testing.T) {
 	}
 }
 
-func compareLayoutSnapshot(root *os.Root, path string, actual []byte, createMissing bool) error {
+func compareLayoutSnapshot(root *os.Root, path string, actual []byte) error {
 	expected, err := root.ReadFile(path)
-	if err == nil {
-		if bytes.Equal(expected, actual) {
-			return nil
+	if errors.Is(err, fs.ErrNotExist) {
+		err = createLayoutSnapshot(root, path, actual)
+		if !errors.Is(err, fs.ErrExist) {
+			return err
 		}
-		return layoutDifference(path, string(expected), string(actual))
+		expected, err = root.ReadFile(path)
 	}
-	if !errors.Is(err, fs.ErrNotExist) || !createMissing {
+	if err != nil {
 		return err
 	}
-	if err = root.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if bytes.Equal(expected, actual) {
+		return nil
+	}
+	return layoutDifference(path, string(expected), string(actual))
+}
+
+func createLayoutSnapshot(root *os.Root, path string, actual []byte) error {
+	if err := root.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		return err
 	}
 	file, err := root.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
-	if errors.Is(err, fs.ErrExist) {
-		return compareLayoutSnapshot(root, path, actual, false)
-	}
 	if err != nil {
 		return err
 	}
@@ -112,13 +117,80 @@ func openLayoutRoot(t *testing.T, dir string) *os.Root {
 	return root
 }
 
-func TestDrawnLayoutSnapshots(t *testing.T) {
-	root := openLayoutRoot(t, ".")
+func TestDrawnSnapshotReplacement(t *testing.T) {
+	const name = "title"
+	path := layoutFixturePath("screens", name)
+	original, err := os.ReadFile(filepath.Join(layoutFixtureDir, path))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		t.Fatal(err)
+	}
 	files := openLayoutRoot(t, "../../../..").FS()
 	ui := englishInterface(t)
 	font := loadLayoutFont(t, files)
 	resources := newLayoutResources(t, files, checkoutPictures(t), font)
-	createMissing := os.Getenv(writeLayoutSnapshots) == "1"
+	scenes := layoutScreens(t, ui)
+	index := slices.IndexFunc(scenes, func(scene layoutScreenCase) bool { return scene.name == name })
+	if index < 0 {
+		t.Fatalf("missing layout scene %q", name)
+	}
+	scene := scenes[index]
+	if errors.Is(err, fs.ErrNotExist) {
+		// The title fixture may itself be the one intentionally removed.
+		// Seed the isolated exercise from a fresh draw without writing here.
+		original = []byte(drawScreenSnapshot(t, ui, resources, font, scene).String())
+		if t.Failed() {
+			t.FailNow()
+		}
+	}
+	record := func(t *testing.T, root *os.Root) error {
+		t.Helper()
+		snapshot := drawScreenSnapshot(t, ui, resources, font, scene)
+		if t.Failed() {
+			t.FailNow()
+		}
+		return compareLayoutSnapshot(root, path, []byte(snapshot.String()))
+	}
+
+	t.Run("deleted copy is redrawn", func(t *testing.T) {
+		root := openLayoutRoot(t, t.TempDir())
+		if err := createLayoutSnapshot(root, path, original); err != nil {
+			t.Fatal(err)
+		}
+		if err := root.Remove(path); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := record(t, root); err != nil {
+			t.Fatal(err)
+		}
+
+		if got, err := root.ReadFile(path); err != nil || !bytes.Equal(got, original) {
+			t.Errorf("replacement differs from the committed title layout: %v", err)
+		}
+	})
+	t.Run("mismatching copy stays intact", func(t *testing.T) {
+		root := openLayoutRoot(t, t.TempDir())
+		stale := append(bytes.Clone(original), "obsolete drawing\n"...)
+		if err := createLayoutSnapshot(root, path, stale); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := record(t, root); !errors.Is(err, errLayoutSnapshotChanged) {
+			t.Fatalf("expected a layout mismatch, got %v", err)
+		}
+
+		if got, err := root.ReadFile(path); err != nil || !bytes.Equal(got, stale) {
+			t.Errorf("mismatching title layout was not preserved: %v", err)
+		}
+	})
+}
+
+func TestDrawnLayoutSnapshots(t *testing.T) {
+	root := openLayoutRoot(t, layoutFixtureDir)
+	files := openLayoutRoot(t, "../../../..").FS()
+	ui := englishInterface(t)
+	font := loadLayoutFont(t, files)
+	resources := newLayoutResources(t, files, checkoutPictures(t), font)
 	world, menus, _ := scheduledPictureFixtures(t, ui.levels)
 	recorded := make(map[string]bool)
 	retain := func(t *testing.T, category, name string, snapshot *layoutSnapshot) {
@@ -129,8 +201,7 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 		for name := range snapshot.visiblePictures {
 			recorded[name] = true
 		}
-		path := filepath.Join("testdata", "layout", category, name+".txt")
-		if err := compareLayoutSnapshot(root, path, []byte(snapshot.String()), createMissing); err != nil {
+		if err := compareLayoutSnapshot(root, layoutFixturePath(category, name), []byte(snapshot.String())); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -138,13 +209,9 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 	t.Run("screens", func(t *testing.T) {
 		for _, scene := range layoutScreens(t, ui) {
 			t.Run(scene.name, func(t *testing.T) {
-				var snapshot layoutSnapshot
-				for _, size := range []int{100, 125, 150} {
-					menu := layoutInterface(t, ui, size)
-					captureLayoutScreen(t, menu, resources, font, scene, size, &snapshot)
-				}
+				snapshot := drawScreenSnapshot(t, ui, resources, font, scene)
 
-				retain(t, "screens", scene.name, &snapshot)
+				retain(t, "screens", scene.name, snapshot)
 			})
 		}
 	})
@@ -465,6 +532,20 @@ func layoutScreens(t *testing.T, ui *Interface) []layoutScreenCase {
 		{name: "audio-recovery", view: title, recovery: NativeRecovery{Kind: RecoveryAudio, Code: session.AudioUnavailable}, want: "Audio is unavailable"},
 		{name: "ending", view: frameView(t, ending), want: "Campaign complete"},
 	}
+}
+
+func layoutFixturePath(category, name string) string {
+	return filepath.Join(category, name+".txt")
+}
+
+func drawScreenSnapshot(t *testing.T, ui *Interface, resources *layoutResources, font layoutFont, scene layoutScreenCase) *layoutSnapshot {
+	t.Helper()
+	var snapshot layoutSnapshot
+	for _, size := range []int{100, 125, 150} {
+		menu := layoutInterface(t, ui, size)
+		captureLayoutScreen(t, menu, resources, font, scene, size, &snapshot)
+	}
+	return &snapshot
 }
 
 func captureLayoutScreen(t *testing.T, ui *Interface, resources *layoutResources, font layoutFont, scene layoutScreenCase, size int, snapshot *layoutSnapshot) {

@@ -403,6 +403,23 @@ func checkScheduledMenuPictures(t *testing.T, bindings AssetResolver, resources 
 						t.Errorf("text size %d: %s was not drawn", size, id)
 					}
 				}
+				if slices.Contains(test.pictures, "terrain-quay") {
+					// The title is letterboxed to 1600×900. Its walking line
+					// is three quarters down the logical scene, not the window.
+					const deckTop, deckBottom = 725, 950
+					for _, tile := range draws[resources.pictures["terrain-quay"].ID] {
+						if !nearPicturePixel(tile.Y, deckTop) || !nearPicturePixel(tile.Y+tile.Height, deckBottom) {
+							t.Errorf("title deck leaves the walking line or bottom exposed: %+v", tile)
+						}
+					}
+					for _, id := range []string{"char-sol-leg-tarnished", "item-crate-sealed", "item-console-registry"} {
+						for _, part := range draws[resources.pictures[id].ID] {
+							if !nearPicturePixel(part.Y+part.Height, deckTop) {
+								t.Errorf("title %s is not seated on the deck: %+v", id, part)
+							}
+						}
+					}
+				}
 				if test.recovery && surface.colorAt(335, 170) != lamp {
 					t.Errorf("text size %d: recovery panel is missing its cross", size)
 				}
@@ -423,8 +440,10 @@ func checkScheduledMenuPictures(t *testing.T, bindings AssetResolver, resources 
 
 func TestEndingMenuReusesClosingWorldPictures(t *testing.T) {
 	ui := englishInterface(t)
-	_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
-	renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
+	files := openLayoutRoot(t, "../../../..").FS()
+	delivered := newLayoutResources(t, files, checkoutPictures(t), nil)
+	resources := delivered.scheduledResources
+	renderer, surface, draws := interfaceDrawingFixture(t, ui, delivered, resources)
 	index := slices.IndexFunc(ui.levels.Levels, func(doc content.LevelDocument) bool { return doc.Level.ID == content.LevelClosingSeal })
 	if index < 0 {
 		t.Fatal("missing closing level")
@@ -436,6 +455,13 @@ func TestEndingMenuReusesClosingWorldPictures(t *testing.T) {
 	}
 	data := sectionPictureView(doc, doc.Level.Sections[index])
 	data.State = session.StateEnd
+	data.Entities[0].X = 630
+	facing := make(map[uint32]bool)
+	draw := renderer.graphics.texture
+	renderer.graphics.texture = func(texture rl.Texture2D, src, dest rl.Rectangle, origin rl.Vector2, angle float32, color rl.Color) {
+		facing[texture.ID] = src.Width < 0
+		draw(texture, src, dest, origin, angle, color)
+	}
 
 	_, err := renderer.Draw(t.Context(), frameView(t, data), 1280, 720, 0, ui.values.Accessibility)
 	if err != nil {
@@ -445,6 +471,15 @@ func TestEndingMenuReusesClosingWorldPictures(t *testing.T) {
 	for _, id := range []string{"bg-closing-seal-back", "terrain-hall", "prop-counter", "item-terminal-seal", "char-sol-core"} {
 		if len(draws[resources.pictures[id].ID]) == 0 {
 			t.Errorf("ending did not draw %s", id)
+		}
+	}
+	for id, mirrored := range map[string]bool{
+		"char-sol-core": false, "char-sol-arm-tarnished": false, "char-sol-leg-tarnished": false,
+		"char-rook-core": true, "char-rook-leg-pale": true, "char-rook-leg-dark": true, "prop-rook-hook": true,
+		"char-ansel-core": false, "char-ansel-leg": false,
+	} {
+		if got, ok := facing[resources.pictures[id].ID]; !ok || got != mirrored {
+			t.Errorf("ending lost %s or its facing: drawn=%v mirrored=%v", id, ok, got)
 		}
 	}
 	if len(draws[resources.pictures["bg-quay-back"].ID]) != 0 || !slices.Contains(surface.texts, "Campaign complete") || !slices.Contains(surface.texts, "Replay ending") {
@@ -627,12 +662,12 @@ func interfaceDrawingFixture(t *testing.T, ui *Interface, bindings AssetResolver
 	surface := &worldSurface{}
 	graphics := surface.api()
 	draws := make(map[uint32][]rl.Rectangle)
-	graphics.texture = func(texture rl.Texture2D, source, dest rl.Rectangle, _ rl.Vector2, _ float32, _ rl.Color) {
+	graphics.texture = func(texture rl.Texture2D, source, dest rl.Rectangle, origin rl.Vector2, angle float32, _ rl.Color) {
 		width := math.Abs(float64(source.Width))
 		if width == 0 || min(source.Height, dest.Width, dest.Height) <= 0 || math.Abs(width/float64(source.Height)-float64(dest.Width/dest.Height)) > .0001 {
 			t.Errorf("texture %d distorted: source %+v, destination %+v", texture.ID, source, dest)
 		}
-		draws[texture.ID] = append(draws[texture.ID], dest)
+		draws[texture.ID] = append(draws[texture.ID], layoutRotatedBounds(dest, origin, angle))
 	}
 	renderer, err := newRenderer(t.Context(), resources, graphics, func() uint64 { return 1 }, ui, WithAssetResolver(bindings))
 	if err != nil {

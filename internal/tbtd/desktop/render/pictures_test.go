@@ -126,14 +126,14 @@ func TestScheduledPicturesDrawInEveryLevel(t *testing.T) {
 	delivered := newLayoutResources(t, files, checkoutPictures(t), nil)
 
 	t.Run("synthetic proportions", func(t *testing.T) {
-		checkCampaignPicturePlacement(t, ui, bindings, bindings, resources)
+		checkCampaignPicturePlacement(t, ui, bindings, bindings, resources, false)
 	})
 	t.Run("delivered pictures", func(t *testing.T) {
-		checkCampaignPicturePlacement(t, ui, delivered, bindings, delivered.scheduledResources)
+		checkCampaignPicturePlacement(t, ui, delivered, bindings, delivered.scheduledResources, true)
 	})
 }
 
-func checkCampaignPicturePlacement(t *testing.T, ui *Interface, resolver AssetResolver, bindings bindingFixture, resources *scheduledResources) {
+func checkCampaignPicturePlacement(t *testing.T, ui *Interface, resolver AssetResolver, bindings bindingFixture, resources *scheduledResources, fullSize bool) {
 	t.Helper()
 	expected := map[content.LocationID]string{
 		content.LevelLanternQuay:       "bg-quay-back terrain-quay terrain-dropthrough char-quay-worker item-crate-sealed char-bailiff-core char-hall-clerk item-console-registry item-terminal-seal item-gate-toll prop-counter char-rook-core prop-rook-hook",
@@ -180,8 +180,12 @@ func checkCampaignPicturePlacement(t *testing.T, ui *Interface, resolver AssetRe
 			for _, section := range doc.Level.Sections {
 				data := sectionPictureView(doc, section)
 				data.Entities = append(data.Entities, session.EntityView{ID: "flight", Kind: "projectile", X: 200, Y: 75})
-				for _, x := range []float64{80, 630, 1180} {
+				for i, x := range []float64{80, 630, 1180} {
 					data.Entities[0].X = x
+					data.Player.Facing = 1 - 2*(i%2)
+					if section.ID == closingCounter {
+						data.Player.Facing = 1
+					}
 					renderer.camera = Camera{}
 					clear(drawn)
 					viewport, drawErr := renderer.Draw(t.Context(), frameView(t, data), 1600, 1000, 0, ui.values.Accessibility)
@@ -189,6 +193,14 @@ func checkCampaignPicturePlacement(t *testing.T, ui *Interface, resolver AssetRe
 						t.Fatalf("%s: %v", section.ID, drawErr)
 					}
 					checkScheduledObjectPlacements(t, doc, section, bindings, resources, drawn, viewport)
+					if fullSize {
+						feet := screenPoint(viewport, session.Point{X: x, Y: data.Entities[0].Y})
+						if !slices.ContainsFunc(drawn[resources.pictures["char-sol-core"].ID], func(core rl.Rectangle) bool {
+							return nearPicturePixel(core.X+core.Width/2, feet.X) && nearPicturePixel(feet.Y-core.Y, 180)
+						}) {
+							t.Errorf("%s: no 144-logical-pixel standing Sol at X=%g", section.ID, x)
+						}
+					}
 					if section.ID == "seal-counter" {
 						checkClosingFloor(t, resources, drawn, viewport, x)
 					}
@@ -279,13 +291,27 @@ func checkScheduledObjectPlacements(t *testing.T, doc content.LevelDocument, sec
 		picture := bindings[bindingLookup{group: group, key: key}]
 		top := screenPoint(viewport, session.Point{X: surface.X, Y: surface.Y + surface.Height})
 		right := screenPoint(viewport, session.Point{X: surface.X + surface.Width}).X
-		if top.X >= float32(viewport.X+viewport.Width) || right <= float32(viewport.X) || top.Y >= float32(viewport.Y+viewport.Height) || top.Y < float32(viewport.Y) {
+		left := max(top.X, float32(viewport.X))
+		right = min(right, float32(viewport.X+viewport.Width))
+		bottom := screenPoint(viewport, session.Point{Y: surface.Y}).Y
+		if surface == floor {
+			left, right = float32(viewport.X), float32(viewport.X+viewport.Width)
+			bottom = max(bottom, float32(viewport.Y+viewport.Height))
+		}
+		if left >= right || top.Y >= float32(viewport.Y+viewport.Height) || top.Y < float32(viewport.Y) {
 			continue
 		}
-		if !slices.ContainsFunc(drawn[resources.pictures[picture.id].ID], func(dest rl.Rectangle) bool {
-			return nearPicturePixel(dest.Y, top.Y) && dest.X < right && dest.X+dest.Width > top.X
-		}) {
-			t.Errorf("%s: no %s texture along the collision top at Y=%g", section.ID, key, surface.Y+surface.Height)
+		tiles := slices.Clone(drawn[resources.pictures[picture.id].ID])
+		slices.SortFunc(tiles, func(a, b rl.Rectangle) int { return cmp.Compare(a.X, b.X) })
+		covered := left
+		for _, tile := range tiles {
+			if !nearPicturePixel(tile.Y, top.Y) || !nearPicturePixel(tile.Y+tile.Height, bottom) || tile.X > covered+.01 {
+				continue
+			}
+			covered = max(covered, tile.X+tile.Width)
+		}
+		if covered < right-.01 {
+			t.Errorf("%s: %s covers [%g, %g], want [%g, %g] from Y=%g to %g", section.ID, key, left, covered, left, right, top.Y, bottom)
 		}
 	}
 }
@@ -394,10 +420,11 @@ func TestPictureGeometryAnchorsAndCropsWithoutStretching(t *testing.T) {
 		sourceWidth float32
 		count       int
 		mirror      bool
+		pin         picturePoint
 	}{
 		{name: "body turns at the same anchor", fit: pictureContain, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: viewport, last: rl.Rectangle{X: 30, Y: 596, Width: 48, Height: 24}, sourceWidth: -120, count: 1, mirror: true},
 		{name: "bottom anchored", fit: pictureContain, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: viewport, last: rl.Rectangle{X: 30, Y: 596, Width: 48, Height: 24}, sourceWidth: 120, count: 1},
-		{name: "letterboxed joint", fit: pictureSocket, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: letterbox, last: rl.Rectangle{X: 37.5, Y: 737.5, Width: 60, Height: 30}, sourceWidth: 120, count: 1},
+		{name: "letterboxed joint", fit: picturePinned, bounds: session.WorldRect{X: 30, Y: 146, Width: 48, Height: 24}, view: letterbox, last: rl.Rectangle{X: 52.5, Y: 745, Width: 60, Height: 30}, sourceWidth: 120, count: 1, pin: picturePoint{.25, .25}},
 		{name: "terrain edge and cropped last tile", fit: pictureTilesAcross, bounds: session.WorldRect{X: 30, Y: 100, Width: 105, Height: 20}, view: viewport, last: rl.Rectangle{X: 110, Y: 600, Width: 25, Height: 20}, sourceWidth: 75, count: 3},
 		{name: "subpixel tiles cover the thin strip", fit: pictureTilesAcross, bounds: session.WorldRect{X: 30, Y: 100, Width: 120, Height: .25}, view: viewport, last: rl.Rectangle{X: 30, Y: 619.75, Width: 120, Height: .25}, sourceWidth: 120, count: 1},
 		{name: "tall barrier and cropped last tile", fit: pictureTilesUp, bounds: session.WorldRect{X: 30, Y: 100, Width: 40, Height: 45}, view: viewport, last: rl.Rectangle{X: 30, Y: 615, Width: 40, Height: 5}, sourceWidth: 120, count: 3},
@@ -410,7 +437,7 @@ func TestPictureGeometryAnchorsAndCropsWithoutStretching(t *testing.T) {
 				dest, source = dst, src
 			}}
 
-			drawWorldPicture(graphics, test.view, texture, directedItem{layer: layerInteractive, fit: test.fit, bounds: test.bounds, mirror: test.mirror})
+			drawWorldPicture(graphics, test.view, texture, directedItem{layer: layerInteractive, fit: test.fit, bounds: test.bounds, mirror: test.mirror, pin: test.pin})
 
 			if count != test.count || dest != test.last || source.Width != test.sourceWidth || math.Abs(math.Abs(float64(source.Width/source.Height))-float64(dest.Width/dest.Height)) > .0001 {
 				t.Fatalf("draws=%d source=%+v destination=%+v", count, source, dest)
@@ -482,6 +509,28 @@ func TestScheduledPropStatesAndLoosePictures(t *testing.T) {
 	}
 }
 
+func TestBoardedGateKeepsItsPaintedJambs(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, _ := scheduledPictures(t, ui.levels)
+	gate := directedItem{prop: propHistoricalGate, key: "TXT-PIER-NINE-BOARDED", state: content.StateSaved, bounds: session.WorldRect{X: 290, Width: 20, Height: 400}, art: resolvedArt{proxy: true}}
+	texture := rl.Texture2D{ID: 1, Width: 829, Height: 1596}
+	view := Camera{X: 300, Y: 160}.Viewport(1280, 720)
+	var source, dest rl.Rectangle
+	graphics := graphicsAPI{texture: func(_ rl.Texture2D, src, dst rl.Rectangle, _ rl.Vector2, _ float32, _ rl.Color) {
+		source, dest = src, dst
+	}}
+
+	parts := appendPropPictures(nil, bindings, "level-pier-nine", gate)
+	if len(parts) != 1 || parts[0].art.id != "item-gate-pier" {
+		t.Fatalf("missing historical gate: %+v", parts)
+	}
+	drawWorldPicture(graphics, view, texture, parts[0])
+
+	if source != (rl.Rectangle{Width: 829, Height: 1596}) || !nearPicturePixel(dest.X+dest.Width/2, 640) || !nearPicturePixel(dest.Y+dest.Height, 720) {
+		t.Errorf("gate lost its surround or ground contact: source %+v, destination %+v", source, dest)
+	}
+}
+
 func TestLoftBlockPictureUsesScheduledSizeAtLivePosition(t *testing.T) {
 	ui := englishInterface(t)
 	bindings, resources := scheduledPictures(t, ui.levels)
@@ -528,16 +577,22 @@ func TestFittedSolJointsAndCarriedGraftStayAttached(t *testing.T) {
 		t.Run(map[int]string{-1: "left", 1: "right"}[facing], func(t *testing.T) {
 			var arms, legs []rl.Rectangle
 			var torso, resting rl.Rectangle
+			var armOrigin rl.Vector2
 			graphics := (&worldSurface{}).api()
-			graphics.texture = func(texture rl.Texture2D, _, dest rl.Rectangle, _ rl.Vector2, angle float32, _ rl.Color) {
+			graphics.texture = func(texture rl.Texture2D, _, dest rl.Rectangle, origin rl.Vector2, angle float32, _ rl.Color) {
 				switch texture.ID {
 				case resources.pictures["char-sol-arm-tarnished"].ID:
 					if angle == 90 {
 						resting = dest
 						return
 					}
+					if len(arms) == 0 {
+						armOrigin = origin
+					}
 					arms = append(arms, dest)
 				case resources.pictures["char-sol-leg-tarnished"].ID:
+					dest.X -= origin.X
+					dest.Y -= origin.Y
 					legs = append(legs, dest)
 				case resources.pictures["char-sol-core"].ID:
 					torso = dest
@@ -578,11 +633,14 @@ func TestFittedSolJointsAndCarriedGraftStayAttached(t *testing.T) {
 				t.Errorf("resting graft did not lie on the ground after fitting and rotation: %+v", resting)
 			}
 			arm, carried := arms[0], arms[1]
-			shoulderX := arm.X + arm.Width/2
-			if arm.Y <= torso.Y || arm.Y >= torso.Y+torso.Height || shoulderX <= torso.X || shoulderX >= torso.X+torso.Width {
-				t.Errorf("arm socket misses the fitted torso: arm %+v torso %+v", arm, torso)
+			collarX, gripX := float32(.35), float32(.67)
+			if facing < 0 {
+				collarX, gripX = .65, .33
 			}
-			if shoulderX <= feet.X || !nearPicturePixel(carried.X+carried.Width/2, shoulderX) || !nearPicturePixel(carried.Y+carried.Height/2, arm.Y+.85*arm.Height) {
+			if !nearPicturePixel(arm.X, torso.X+collarX*torso.Width) || !nearPicturePixel(arm.Y, torso.Y+.45*torso.Height) {
+				t.Errorf("arm socket misses the painted collar: arm %+v torso %+v", arm, torso)
+			}
+			if !nearPicturePixel(carried.X+carried.Width/2, arm.X-armOrigin.X+gripX*arm.Width) || !nearPicturePixel(carried.Y+carried.Height/2, arm.Y-armOrigin.Y+.85*arm.Height) {
 				t.Errorf("graft did not follow the remaining hand: facing %d, arm %+v graft %+v", facing, arm, carried)
 			}
 		})
@@ -602,15 +660,34 @@ func TestInterlockKeepsHousingAndArmAtTheSameHinge(t *testing.T) {
 		{state: content.StateDefeated, wantAngle: -70},
 	} {
 		t.Run(string(test.state), func(t *testing.T) {
-			item := directedItem{prop: propInterlock, key: "TXT-CLOSING-SEAL-HOUSING", art: resolvedArt{proxy: true}, state: test.state, attackPose: test.attack, attackKey: "TXT-CLOSING-SEAL-SWEEP", bounds: session.WorldRect{X: 860, Width: 40, Height: 80}}
+			item := directedItem{layer: layerInteractive, prop: propInterlock, key: "TXT-CLOSING-SEAL-HOUSING", art: resolvedArt{proxy: true}, state: test.state, attackPose: test.attack, attackKey: "TXT-CLOSING-SEAL-SWEEP", bounds: session.WorldRect{X: 860, Width: 40, Height: 80}}
 
 			parts := appendPropPictures(nil, bindings, "level-closing-seal", item)
 
 			if len(parts) != 2 || parts[0].actor != "" || parts[1].actor != "" || parts[0].art.proxy || parts[1].art.proxy || parts[0].art.id != "item-interlock-arm" || parts[1].art.id != "item-seal-panel" {
 				t.Fatalf("wrong interlock composition: %+v", parts)
 			}
-			if parts[0].angle != test.wantAngle || parts[0].bounds.X+parts[0].bounds.Width != 880 || parts[1].bounds.X+parts[1].bounds.Width/2 != 880 {
-				t.Fatalf("unstable hinge: %+v", parts)
+			textures := map[string]rl.Texture2D{
+				"item-seal-panel":    {Width: 1121, Height: 870},
+				"item-interlock-arm": {Width: 2048, Height: 433},
+			}
+			fitPictureRigs(t.Context(), parts, textures)
+			view := Camera{X: 880, Y: 160}.Viewport(1280, 720)
+			var axle, origin rl.Vector2
+			var armWidth, armHeight float32
+			graphics := graphicsAPI{texture: func(_ rl.Texture2D, _ rl.Rectangle, dest rl.Rectangle, pivot rl.Vector2, angle float32, _ rl.Color) {
+				axle, origin = rl.Vector2{X: dest.X, Y: dest.Y}, pivot
+				armWidth, armHeight = dest.Width, dest.Height
+				if angle != test.wantAngle {
+					t.Errorf("interlock angle = %g, want %g", angle, test.wantAngle)
+				}
+			}}
+
+			drawWorldPicture(graphics, view, textures["item-interlock-arm"], parts[0])
+
+			base := screenPoint(view, session.Point{X: 880})
+			if !nearPicturePixel(axle.X, base.X-40.04) || !nearPicturePixel(axle.Y, base.Y-110*870.0/1121*.784) || !nearPicturePixel(origin.X, armWidth*.902) || !nearPicturePixel(origin.Y, armHeight/2) {
+				t.Fatalf("arm axle %v and origin %v miss the painted joint above %v", axle, origin, base)
 			}
 		})
 	}
@@ -618,20 +695,22 @@ func TestInterlockKeepsHousingAndArmAtTheSameHinge(t *testing.T) {
 
 func TestScheduledPoseChangesKeepTheSameRig(t *testing.T) {
 	ui := englishInterface(t)
-	bindings, _ := scheduledPictures(t, ui.levels)
+	bindings, resources := scheduledPictures(t, ui.levels)
 	player := directedItem{actor: actorSol, facing: 1, mask: [4]bool{true, false, true, true}, art: resolvedArt{proxy: true}}
 	standing := appendRigPictures(nil, bindings, "level-lantern-quay", player, 0, false)
 	player.pose = "AN-PLAYER-THROW"
 	ansel := directedItem{actor: actorAnsel, state: content.StateFailed, art: resolvedArt{proxy: true}, bounds: session.WorldRect{X: 100, Y: 7, Width: 20, Height: 60}}
 
 	throwing := appendRigPictures(nil, bindings, "level-lantern-quay", player, 0, false)
+	fitPictureRigs(t.Context(), standing, resources.pictures)
+	fitPictureRigs(t.Context(), throwing, resources.pictures)
 	down := appendRigPictures(nil, bindings, "level-pier-nine", ansel, 0, false)
 	wren := appendRigPictures(nil, bindings, "level-tally-loft", directedItem{actor: actorWren, facing: 1, art: resolvedArt{proxy: true}}, 0, false)
 
 	if len(wren) != 1 || wren[0].art.proxy || wren[0].art.id != "char-wren-sheet" || wren[0].mirror {
 		t.Fatal("Wren must retain her single fixed pose and never mirror her pinned sleeve")
 	}
-	if len(standing) != 4 || len(throwing) != 4 || standing[3].art.id != throwing[3].art.id || standing[3].angle != 0 || throwing[3].angle != -65 || standing[3].bounds != throwing[3].bounds {
+	if len(standing) != 4 || len(throwing) != 4 || standing[1].art.id != throwing[1].art.id || standing[1].angle != 0 || throwing[1].angle != -65 || standing[1].bounds != throwing[1].bounds {
 		t.Fatal("throw must rotate the fitted arm around the same socket without adding a second arm")
 	}
 	if len(down) != 1 || down[0].art.proxy || down[0].art.id != "char-ansel-down" || down[0].bounds.Y != 7 || down[0].bounds.Width <= down[0].bounds.Height {
@@ -658,12 +737,13 @@ func TestRookWeightTelegraphKeepsTheWeightInHerFreeHand(t *testing.T) {
 				attackPose: content.StateTelegraph, attackKey: "TXT-COUNTING-HOUSE-GATE-WEIGHT-WARNING",
 			}
 			var arm, weight rl.Rectangle
+			var origin rl.Vector2
 			var weightCount int
-			graphics := graphicsAPI{texture: func(texture rl.Texture2D, _, dest rl.Rectangle, _ rl.Vector2, angle float32, _ rl.Color) {
+			graphics := graphicsAPI{texture: func(texture rl.Texture2D, _, dest rl.Rectangle, pivot rl.Vector2, angle float32, _ rl.Color) {
 				switch texture.ID {
 				case resources.pictures["char-rook-arm"].ID:
 					if angle == test.angle {
-						arm = dest
+						arm, origin = dest, pivot
 					}
 				case resources.pictures["item-tally-projectile"].ID:
 					weight, weightCount = dest, weightCount+1
@@ -678,14 +758,61 @@ func TestRookWeightTelegraphKeepsTheWeightInHerFreeHand(t *testing.T) {
 				}
 			}
 
-			if arm.Height <= 0 || arm.X >= screenPoint(view, session.Point{X: 100}).X || weightCount != 1 {
+			center := screenPoint(view, session.Point{X: 100}).X
+			if arm.Height <= 0 || (arm.X < center) != (test.facing > 0) || weightCount != 1 {
 				t.Fatalf("expected a raised left arm holding one weight, got arm %+v and %d weights", arm, weightCount)
 			}
 			angle := float64(test.angle) * math.Pi / 180
-			handX := arm.X - float32(math.Sin(angle))*arm.Height*.85
-			handY := arm.Y + float32(math.Cos(angle))*arm.Height*.85
+			tipX := float32(.31)
+			if test.facing > 0 {
+				tipX = .69
+			}
+			dx, dy := arm.Width*tipX-origin.X, arm.Height*.89-origin.Y
+			handX := arm.X + float32(math.Cos(angle))*dx - float32(math.Sin(angle))*dy
+			handY := arm.Y + float32(math.Sin(angle))*dx + float32(math.Cos(angle))*dy
 			if !nearPicturePixel(weight.X+weight.Width/2, handX) || !nearPicturePixel(weight.Y+weight.Height/2, handY) {
 				t.Errorf("weight %+v is not centered on the rotated hand at (%g, %g)", weight, handX, handY)
+			}
+		})
+	}
+}
+
+func TestRookHookPivotsInHerRightHand(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, resources := scheduledPictures(t, ui.levels)
+	view := Camera{X: 100, Y: 160}.Viewport(1280, 720)
+	for _, test := range []struct {
+		name   string
+		facing int
+		pose   content.StateKey
+		angle  float32
+		gripX  float32
+	}{
+		{name: "hanging left", facing: -1, angle: -33, gripX: .31},
+		{name: "warning right", facing: 1, pose: content.StateTelegraph, angle: 67, gripX: .69},
+		{name: "sweep left", facing: -1, pose: content.StateActive, angle: 27, gripX: .31},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			rook := directedItem{layer: layerActor, actor: actorRook, facing: test.facing, mask: [4]bool{false, true, true, true}, art: resolvedArt{proxy: true}, bounds: session.WorldRect{X: 86, Width: 28}, attackKey: "TXT-COUNTING-HOUSE-GATE-HOOK-WARNING", attackPose: test.pose}
+			var hand, axle rl.Vector2
+			var hookAngle float32
+			graphics := graphicsAPI{texture: func(texture rl.Texture2D, _ rl.Rectangle, dest rl.Rectangle, origin rl.Vector2, angle float32, _ rl.Color) {
+				switch texture.ID {
+				case resources.pictures["char-rook-arm"].ID:
+					hand = rl.Vector2{X: dest.X - origin.X + test.gripX*dest.Width, Y: dest.Y - origin.Y + .89*dest.Height}
+				case resources.pictures["prop-rook-hook"].ID:
+					axle, hookAngle = rl.Vector2{X: dest.X, Y: dest.Y}, angle
+				}
+			}}
+
+			parts := appendRigPictures(nil, bindings, "level-counting-house-gate", rook, 0, false)
+			fitPictureRigs(t.Context(), parts, resources.pictures)
+			for _, part := range parts {
+				drawWorldPicture(graphics, view, resources.pictures[part.art.id], part)
+			}
+
+			if hand == (rl.Vector2{}) || !nearPicturePixel(hand.X, axle.X) || !nearPicturePixel(hand.Y, axle.Y) || hookAngle != test.angle {
+				t.Errorf("hook at %v (%g°) missed Rook's right hand at %v", axle, hookAngle, hand)
 			}
 		})
 	}
@@ -694,45 +821,106 @@ func TestRookWeightTelegraphKeepsTheWeightInHerFreeHand(t *testing.T) {
 func TestAcceptedRigsRespectAllSocketMasksAndFacing(t *testing.T) {
 	ui := englishInterface(t)
 	bindings, resources := scheduledPictures(t, ui.levels)
+	view := Camera{X: 100, Y: 160}.Viewport(1280, 720)
 	for _, test := range []struct {
-		actor actorKind
-		ids   [4]string
+		actor   actorKind
+		group   string
+		core    string
+		native  int
+		ids     [4]string
+		collars [4][2]float32
+		order   [4]int
 	}{
-		{actor: actorSol, ids: [4]string{"char-sol-arm-tarnished", "char-sol-arm-tarnished", "char-sol-leg-tarnished", "char-sol-leg-tarnished"}},
-		{actor: actorRook, ids: [4]string{"char-rook-arm", "char-rook-arm", "char-rook-leg-pale", "char-rook-leg-dark"}},
-		{actor: actorGuard, ids: [4]string{"char-bailiff-arm", "char-bailiff-arm", "char-bailiff-leg", "char-bailiff-leg"}},
+		{actor: actorSol, group: "level-lantern-quay", core: "char-sol-core", native: 1, ids: [4]string{"char-sol-arm-tarnished", "char-sol-arm-tarnished", "char-sol-leg-tarnished", "char-sol-leg-tarnished"}, collars: [4][2]float32{{.12, .40}, {.35, .45}, {.91, .88}, {.32, .915}}, order: [4]int{2, 0, 3, 1}},
+		{actor: actorRook, group: "level-lantern-quay", core: "char-rook-core", native: -1, ids: [4]string{"char-rook-arm", "char-rook-arm", "char-rook-leg-pale", "char-rook-leg-dark"}, collars: [4][2]float32{{.71, .38}, {.82, .32}, {.60, .93}, {.82, .89}}, order: [4]int{3, 1, 2, 0}},
+		{actor: actorGuard, group: "level-lantern-quay", core: "char-bailiff-core", native: -1, ids: [4]string{"char-bailiff-arm", "char-bailiff-arm", "char-bailiff-leg", "char-bailiff-leg"}, collars: [4][2]float32{{.64, .40}, {.92, .39}, {.55, .91}, {.81, .88}}, order: [4]int{3, 1, 2, 0}},
+		{actor: actorAnsel, group: "level-tally-loft", core: "char-ansel-core", native: -1, ids: [4]string{2: "char-ansel-leg", 3: "char-ansel-leg"}, collars: [4][2]float32{2: {.40, .99}, 3: {.72, .94}}, order: [4]int{3, 1, 2, 0}},
 	} {
-		for mask := range 16 {
-			item := directedItem{actor: test.actor, art: resolvedArt{proxy: true}, bounds: session.WorldRect{X: 86, Width: 28}, bright: [4]bool{true, false, false, false}}
-			for i := range item.mask {
-				item.mask[i] = mask&(1<<i) != 0
-			}
+		t.Run(string(test.actor), func(t *testing.T) {
+			for mask := range 16 {
+				if test.actor == actorAnsel && mask != 12 {
+					continue // His arms are part of the torso, not detachable pieces.
+				}
+				for _, facing := range []int{-1, 1} {
+					item := directedItem{layer: layerActor, actor: test.actor, facing: facing, art: resolvedArt{proxy: true}, bounds: session.WorldRect{X: 86, Width: 28}, bright: [4]bool{true}, pose: "AN-PLAYER-RUN"}
+					for i := range item.mask {
+						item.mask[i] = mask&(1<<i) != 0
+					}
+					var torso rl.Rectangle
+					var drawOrder []int
+					var fitted [4]bool
+					type limbDraw struct {
+						id     uint32
+						anchor rl.Vector2
+						tint   rl.Color
+					}
+					var limbs []limbDraw
+					coreOrder, hooks := -1, 0
+					graphics := graphicsAPI{texture: func(texture rl.Texture2D, src, dest rl.Rectangle, _ rl.Vector2, _ float32, tint rl.Color) {
+						if texture.ID == resources.pictures["prop-rook-hook"].ID {
+							hooks++
+							return
+						}
+						if (src.Width < 0) != (facing != test.native) {
+							t.Errorf("mask %04b facing %d: wrong source orientation", mask, facing)
+						}
+						if texture.ID == resources.pictures[test.core].ID {
+							torso, coreOrder = dest, len(limbs)
+							return
+						}
+						limbs = append(limbs, limbDraw{id: texture.ID, anchor: rl.Vector2{X: dest.X, Y: dest.Y}, tint: tint})
+					}}
 
-			for _, facing := range []int{-1, 1} {
-				item.facing = facing
-				parts := appendRigPictures(nil, bindings, "level-lantern-quay", item, 0, false)
-				fitPictureRigs(t.Context(), parts, resources.pictures)
-
-				for i, id := range test.ids {
-					count := 0
+					parts := appendRigPictures(nil, bindings, test.group, item, 0, false)
+					fitPictureRigs(t.Context(), parts, resources.pictures)
 					for _, part := range parts {
-						center := part.bounds.X + part.bounds.Width/2
-						if part.art.id != id || (center > 100) != (i%2 == 1) {
-							continue
-						}
-						count++
-						if part.art.proxy || part.mirror != (facing < 0) {
-							t.Errorf("%s: picture lost or facing not applied", id)
-						}
-						if test.actor == actorSol && (part.tint.R == 255) != (i == 0) {
-							t.Errorf("%s: tint did not follow the regrown socket", id)
+						if !part.art.proxy {
+							drawWorldPicture(graphics, view, resources.pictures[part.art.id], part)
 						}
 					}
-					if count > 1 || (count == 1) != item.mask[i] {
-						t.Errorf("%s: socket %d mask %04b drew %d times", test.actor, i, mask, count)
+
+					if torso.Height <= 0 {
+						t.Fatalf("mask %04b lost its torso and open collars", mask)
+					}
+					if hooks > 1 || (hooks == 1) != (test.actor == actorRook && item.mask[1]) {
+						t.Errorf("mask %04b: right-hand hook drew %d times", mask, hooks)
+					}
+					for _, limb := range limbs {
+						matched := false
+						for i, collar := range test.collars {
+							if facing != test.native {
+								collar[0] = 1 - collar[0]
+							}
+							if limb.id != resources.pictures[test.ids[i]].ID || !nearPicturePixel(limb.anchor.X, torso.X+torso.Width*collar[0]) || !nearPicturePixel(limb.anchor.Y, torso.Y+torso.Height*collar[1]) {
+								continue
+							}
+							if fitted[i] || (test.actor == actorSol && (limb.tint.R == 255) != (i == 0)) {
+								t.Errorf("mask %04b: socket %d duplicated or lost its tint", mask, i)
+							}
+							drawOrder = append(drawOrder, i)
+							fitted[i], matched = true, true
+							break
+						}
+						if !matched {
+							t.Errorf("mask %04b: limb misses its painted collar at %v", mask, limb.anchor)
+						}
+					}
+					var wantOrder []int
+					wantCore := 0
+					for depth, i := range test.order {
+						if !item.mask[i] {
+							continue
+						}
+						wantOrder = append(wantOrder, i)
+						if depth < 2 {
+							wantCore++
+						}
+					}
+					if fitted != item.mask || !slices.Equal(drawOrder, wantOrder) || coreOrder != wantCore {
+						t.Errorf("mask %04b facing %d: fitted %v, draw order %v with core at %d; want %v with core at %d", mask, facing, fitted, drawOrder, coreOrder, wantOrder, wantCore)
 					}
 				}
 			}
-		}
+		})
 	}
 }

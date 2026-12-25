@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -186,6 +187,53 @@ func TestInternalShutdownBeforeWriterJoin(t *testing.T) {
 	release.Do(func() { close(done) })
 	if err := <-finished; !errors.Is(err, cause) {
 		t.Fatalf("loop failure lost: %v", err)
+	}
+}
+
+func TestRequestedShutdownAcceptsOnlyFrameCancellation(t *testing.T) {
+	canceledFrame := fmt.Errorf("frame: %w", context.Canceled)
+	writerFailure := errors.New("save drain failed")
+	frameFailure := errors.New("frame presentation failed")
+	for _, test := range []struct {
+		name      string
+		requested bool
+		frame     error
+		writer    error
+		want      error
+	}{
+		{name: "wrapped cancellation", requested: true, frame: canceledFrame},
+		{name: "joined cancellations", requested: true, frame: errors.Join(context.Canceled, canceledFrame)},
+		{name: "unexpected cancellation", frame: canceledFrame, want: context.Canceled},
+		{name: "cancellation joined with frame failure", requested: true, frame: fmt.Errorf("frame: %w", errors.Join(context.Canceled, frameFailure)), want: frameFailure},
+		{name: "deadline failure", requested: true, frame: context.DeadlineExceeded, want: context.DeadlineExceeded},
+		{name: "save drain failure", requested: true, frame: canceledFrame, writer: writerFailure, want: writerFailure},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			if test.requested {
+				cancel()
+			}
+			program := &Program{writerErr: test.writer}
+			done := make(chan struct{})
+			close(done)
+
+			err := program.finishRun(ctx, test.frame, func() {}, done)
+
+			if !errors.Is(err, test.want) {
+				t.Errorf("shutdown error = %v, want %v", err, test.want)
+			}
+		})
+	}
+}
+
+func TestRunWithCancellationAlreadyRequested(t *testing.T) {
+	program := &Program{}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	if err := program.Run(ctx); err != nil {
+		t.Fatalf("canceled run returned a failure: %v", err)
 	}
 }
 
