@@ -426,13 +426,17 @@ func paintMarker(graphics graphicsAPI, view input.Viewport, font rl.Font, item d
 	return markerLabel{}
 }
 
-// drawSavingMarkerLabels places world callouts before the retained HUD rows,
-// leaving both the callouts and the saving notice unobscured.
-func drawSavingMarkerLabels(ctx context.Context, graphics graphicsAPI, view input.Viewport, font rl.Font, rows []interfaceRow, labels []markerLabel, scale float32) {
+// drawWorldMarkerLabels places callouts around the HUD and any saving notice.
+func drawWorldMarkerLabels(ctx context.Context, graphics graphicsAPI, view input.Viewport, font rl.Font, panels []rl.Rectangle, rows []interfaceRow, labels []markerLabel, scale float32) {
 	defer mon.Task()(&ctx)(nil)
 
 	canvas := rl.Rectangle{X: float32(view.X), Y: float32(view.Y), Width: float32(view.Width), Height: float32(view.Height)}
-	occupied := make([]rl.Rectangle, 0, len(rows)+len(labels))
+	occupied := make([]rl.Rectangle, 0, len(panels)+len(rows)+len(labels))
+	for _, panel := range panels {
+		if panel.Width > 0 && panel.Height > 0 {
+			occupied = append(occupied, panel)
+		}
+	}
 	for _, row := range rows {
 		box := row.backgroundBounds(scale)
 		if row.style == rowSaving {
@@ -460,10 +464,16 @@ func nearestLabelBox(canvas, anchor rl.Rectangle, occupied []rl.Rectangle, gap f
 	if maxX < minX || maxY < minY {
 		return rl.Rectangle{}, false
 	}
-	// The nearest free position lies at the anchor, a canvas edge, or along
+	clamped := anchor
+	clamped.X = min(max(anchor.X, minX), maxX)
+	clamped.Y = min(max(anchor.Y, minY), maxY)
+	if !markerBoxBlocked(clamped, occupied) {
+		return clamped, true
+	}
+	// Otherwise the nearest free position lies on a canvas edge or along
 	// an occupied box's clearance boundary on each axis.
-	xs := []float32{min(max(anchor.X, minX), maxX), minX, maxX}
-	ys := []float32{min(max(anchor.Y, minY), maxY), minY, maxY}
+	xs := []float32{clamped.X, minX, maxX}
+	ys := []float32{clamped.Y, minY, maxY}
 	for _, box := range occupied {
 		xs = append(xs, box.X-anchor.Width-gap, box.X+box.Width+gap)
 		ys = append(ys, box.Y-anchor.Height-gap, box.Y+box.Height+gap)
@@ -480,20 +490,22 @@ func nearestLabelBox(canvas, anchor rl.Rectangle, occupied []rl.Rectangle, gap f
 			if y < minY || y > maxY || distance >= best {
 				continue
 			}
-			blocked := false
-			for _, box := range occupied {
-				if x < box.X+box.Width && x+anchor.Width > box.X && y < box.Y+box.Height && y+anchor.Height > box.Y {
-					blocked = true
-					break
-				}
-			}
-			if !blocked {
-				result = rl.Rectangle{X: x, Y: y, Width: anchor.Width, Height: anchor.Height}
-				best = distance
+			candidate := rl.Rectangle{X: x, Y: y, Width: anchor.Width, Height: anchor.Height}
+			if !markerBoxBlocked(candidate, occupied) {
+				result, best = candidate, distance
 			}
 		}
 	}
 	return result, !math.IsInf(float64(best), 1)
+}
+
+func markerBoxBlocked(candidate rl.Rectangle, occupied []rl.Rectangle) bool {
+	for _, box := range occupied {
+		if candidate.X < box.X+box.Width && candidate.X+candidate.Width > box.X && candidate.Y < box.Y+box.Height && candidate.Y+candidate.Height > box.Y {
+			return true
+		}
+	}
+	return false
 }
 
 // drawEdgeCue replaces completely off-screen geometry with a directional cue

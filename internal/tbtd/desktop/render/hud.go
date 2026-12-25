@@ -147,13 +147,14 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 	return left, right, nil
 }
 
-func (renderer *Renderer) drawHUDPictures(ctx context.Context, view input.Viewport, player session.PlayerView, barY, size float32) (err error) {
+func (renderer *Renderer) drawHUDPictures(ctx context.Context, view input.Viewport, player session.PlayerView, barY, size float32) (_ rl.Rectangle, err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	graphics := renderer.graphics
 	scale := float32(view.Width / LogicalWidth)
 	step := size * 1.25
-	graphics.rectangle(interfaceRect(view, rl.Rectangle{X: hudLeft - 4, Y: barY, Width: 278, Height: step + hudPictureBand}), ink)
+	panel := interfaceRect(view, rl.Rectangle{X: hudLeft - 4, Y: barY, Width: 278, Height: step + hudPictureBand})
+	graphics.rectangle(panel, ink)
 	for i := range healthSegments {
 		segment := interfaceRect(view, rl.Rectangle{X: hudLeft + float32(i)*23, Y: barY + 8, Width: 20, Height: 12})
 		if player.Health > i*10 {
@@ -169,13 +170,13 @@ func (renderer *Renderer) drawHUDPictures(ctx context.Context, view input.Viewpo
 
 	bodyY := barY + step + 6
 	if err = renderer.drawInterfaceSol(ctx, view, hudLeft+4, bodyY, 1, player, true); err != nil {
-		return err
+		return rl.Rectangle{}, err
 	}
 	var tally rl.Texture2D
 	if player.Feces > 0 {
 		tally, err = renderer.interfacePicture(ctx, uiTallyPip)
 		if err != nil {
-			return err
+			return rl.Rectangle{}, err
 		}
 	}
 	for i := range tallyPips {
@@ -191,7 +192,7 @@ func (renderer *Renderer) drawHUDPictures(ctx context.Context, view input.Viewpo
 	if player.SelectedPayload == "feces" {
 		graphics.rectangle(interfaceRect(view, rl.Rectangle{X: hudLeft + 56, Y: bodyY + 47, Width: 122, Height: 2}), lamp)
 	}
-	return nil
+	return panel, nil
 }
 
 // drawInterfaceSol uses the same cut-outs and anatomical mask as the world.
@@ -296,17 +297,19 @@ func (renderer *Renderer) drawHUDSocket(view input.Viewport, center rl.Vector2, 
 	}
 }
 
-// drawBossMeter draws the bar in the slot reserved by the active HUD layout.
-func drawBossMeter(ctx context.Context, graphics graphicsAPI, view input.Viewport, boss session.BossView, y float32) {
+// drawBossMeter draws the bar in the slot reserved by the active HUD layout
+// and returns its occupied area.
+func drawBossMeter(ctx context.Context, graphics graphicsAPI, view input.Viewport, boss session.BossView, y float32) rl.Rectangle {
 	defer mon.Task()(&ctx)(nil)
 
 	if boss.MaximumHealth <= 0 {
-		return
+		return rl.Rectangle{}
 	}
 	const x, width, segmentHeight = 360, 560, 12
 	const step = width / bossBarSegments
 	scale := float32(view.Width / LogicalWidth)
-	graphics.rectangle(interfaceRect(view, rl.Rectangle{X: x - 4, Y: y, Width: width + 8, Height: 24}), ink)
+	panel := interfaceRect(view, rl.Rectangle{X: x - 4, Y: y, Width: width + 8, Height: 24})
+	graphics.rectangle(panel, ink)
 	for i := range bossBarSegments {
 		segment := interfaceRect(view, rl.Rectangle{X: x + float32(i*step), Y: y + 6, Width: step - 2, Height: segmentHeight})
 		if float64(boss.Health)/float64(boss.MaximumHealth) > float64(i)/bossBarSegments {
@@ -319,6 +322,7 @@ func drawBossMeter(ctx context.Context, graphics graphicsAPI, view input.Viewpor
 		offset := width * float32(threshold) / float32(boss.MaximumHealth)
 		graphics.rectangle(interfaceRect(view, rl.Rectangle{X: x + offset - 1, Y: y + 3, Width: 2, Height: 18}), paper)
 	}
+	return panel
 }
 
 // hudExtras resolves boss and sound-caption identities without relying on color.

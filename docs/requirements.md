@@ -1,4 +1,7 @@
-# Requirements baseline
+# Requirements baseline — historical
+
+> This baseline describes the retired predecessor game. For the current campaign
+> and how to play it, see [The Last Receipt](../README.md).
 
 The attached `too-broke-to-die-pdd-linux.md` (PDD) is the authority subject to the revised Linux-only scope; section and scenario references below refer to it. This index covers the complete game, not just a slice. PDD §13 contains the individual requirements and acceptance wording as applicable to that scope. The task authorizes implementation from `main` despite the PDD's document-only status; it does not authorize release or other out-of-scope external actions.
 

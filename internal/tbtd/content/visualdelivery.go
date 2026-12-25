@@ -93,15 +93,15 @@ func registerScheduledPicture(ctx context.Context, filesystem fs.FS, record *Man
 	return nil
 }
 
-func validateExport(ctx context.Context, filesystem fs.FS, kind string, file *FileMetadata, canonical *Manifest) (err error) {
+func validateExport(ctx context.Context, filesystem fs.FS, kind string, file *FileMetadata, decodedPictures map[FileMetadata]struct{}) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	if kind != "visual" {
 		return validateMediaHeader(ctx, filesystem, file.Path, kind, false)
 	}
-	// A freshly generated canonical record has already decoded these pixels.
-	// The caller has checked both record equality and the current fingerprint.
-	if canonical != nil {
+	// The caller has already checked the current fingerprint. Only an exact
+	// match to bytes decoded in this process can reuse that verification.
+	if _, decoded := decodedPictures[*file]; decoded {
 		return nil
 	}
 	return verifyPNGExport(ctx, filesystem, file)

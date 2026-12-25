@@ -512,8 +512,9 @@ type FrameViewData struct {
 
 	Save SaveIndicator
 
-	// TitleLoading and TitleUnavailable describe the read-only profile lookup.
+	// TitleLoading, TitleEmpty and TitleUnavailable describe the read-only profile lookup.
 	TitleLoading     bool
+	TitleEmpty       bool
 	TitleUnavailable bool
 
 	Progress ProgressView

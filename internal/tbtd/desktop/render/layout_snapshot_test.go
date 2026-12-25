@@ -182,7 +182,16 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 				retain(t, "levels", string(doc.Level.ID), &snapshot)
 			})
 		}
+		t.Run("live hazard and hold", func(t *testing.T) {
+			var snapshot layoutSnapshot
+			for _, size := range []int{100, 125, 150} {
+				capture := captureLiveMarkers(t, layoutInterface(t, ui, size), resources, font)
+				snapshot.addFrame(fmt.Sprintf("hazard telegraph and interaction · %d%%", size), capture)
+			}
+			retain(t, "levels", "hazard-and-hold", &snapshot)
+		})
 	})
+	checkRecordedPictureSchedule(t, files, recorded)
 	for _, inventory := range []bindingFixture{world, menus} {
 		for lookup, art := range inventory {
 			// The two aftermath text keys identify separate authored placements
@@ -198,6 +207,37 @@ func TestDrawnLayoutSnapshots(t *testing.T) {
 				t.Errorf("scheduled %s not visible in any recorded frame", art.id)
 			}
 		}
+	}
+}
+
+func checkRecordedPictureSchedule(t *testing.T, files fs.FS, recorded map[string]bool) {
+	t.Helper()
+	schedule, err := fs.ReadFile(files, "docs/the-last-receipt/asset-schedule.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var runtimeRows int
+	for _, line := range strings.Split(string(schedule), "\n") {
+		fields := strings.Split(line, "|")
+		if len(fields) != 12 {
+			continue
+		}
+		id, role := strings.TrimSpace(fields[1]), strings.TrimSpace(fields[6])
+		switch role {
+		case "runtime":
+			runtimeRows++
+			if !recorded[id] {
+				t.Errorf("schedule requires %s but no frame visibly draws it", id)
+			}
+		case "reference-only":
+			if recorded[id] {
+				t.Errorf("reference picture %s appeared in a runtime frame", id)
+			}
+		}
+	}
+	if runtimeRows == 0 {
+		t.Fatal("no runtime rows read from the picture schedule")
 	}
 }
 
@@ -222,6 +262,49 @@ func recordLevelPictureStates(t *testing.T, ui *Interface, resources *layoutReso
 		drawLayoutFrame(t, renderer, capture, frameView(t, data))
 		snapshot.addFrame(fmt.Sprintf("%s · incapacitated Ansel", section.ID), capture)
 	}
+}
+
+func captureLiveMarkers(t *testing.T, ui *Interface, resources *layoutResources, font layoutFont) *layoutCapture {
+	t.Helper()
+	renderer, capture := newLayoutCapture(t, ui, resources, font)
+	data := quayFirstFrame(t, ui)
+	viewport, err := renderer.Draw(t.Context(), frameView(t, data), 1280, 720, 0, ui.values.Accessibility)
+	if err != nil {
+		t.Fatal(err)
+	}
+	labels := []string{}
+	for _, marker := range []struct {
+		id, kind string
+		key      content.StateKey
+		point    input.Point
+	}{
+		{id: "guard-sweep", kind: "hazard", key: content.StateTelegraph, point: input.Point{X: 27, Y: 110}},
+		{id: "work-terminal", kind: "interact", key: content.StateActive, point: input.Point{X: 27, Y: 110}},
+	} {
+		anchor, ok := viewport.WorldPoint(t.Context(), marker.point)
+		if !ok {
+			t.Fatal("marker is outside the viewport")
+		}
+		entry, ok := ui.texts.Entry(string(marker.key))
+		if !ok {
+			t.Fatalf("missing marker text %s", marker.key)
+		}
+		labels = append(labels, entry.Text)
+		data.World.Markers = append(data.World.Markers, session.WorldMarker{
+			ID: marker.id, Kind: marker.kind, Key: marker.key, Label: entry.Text,
+			Bounds: session.WorldRect{X: anchor.X, Y: anchor.Y - 20, Width: 30, Height: 20},
+		})
+	}
+	data.Player.ChannelProgress = .5
+
+	drawLayoutFrame(t, renderer, capture, frameView(t, data))
+
+	for _, label := range labels {
+		if !slices.ContainsFunc(capture.texts, func(text capturedText) bool { return !text.clipped && text.value == label }) {
+			t.Errorf("live frame lost marker label %q", label)
+		}
+	}
+	return capture
 }
 
 func TestPendingLevelSaveKeepsMarkerAndHUDReadable(t *testing.T) {
@@ -344,7 +427,7 @@ func layoutScreens(t *testing.T, ui *Interface) []layoutScreenCase {
 	return []layoutScreenCase{
 		{name: "content-notice", view: title, want: "18+"},
 		{name: "settings-content-notice", view: title, adult: true, section: "content", want: "18+"},
-		{name: "title", view: title, adult: true, want: "The Last Receipt"},
+		{name: "title", view: frameView(t, session.FrameViewData{State: session.StateTitle, TitleEmpty: true}), adult: true, want: "No saved campaign"},
 		{name: "title-checking-save", adult: true, view: frameView(t, session.FrameViewData{State: session.StateTitle, TitleLoading: true}), want: "Checking save"},
 		{name: "title-saved-summary", adult: true, view: withSave(session.FrameViewData{State: session.StateTitle}), want: "Saved tickets"},
 		{name: "title-save-unavailable", adult: true, view: frameView(t, session.FrameViewData{State: session.StateTitle, TitleUnavailable: true}), want: "Save information is unavailable"},
@@ -400,8 +483,9 @@ func captureLayoutScreen(t *testing.T, ui *Interface, resources *layoutResources
 		t.Fatal(err)
 	}
 	var initial []string
-	for index := range max(1, len(screen.Items)) {
-		if index > 0 && !ui.SetFocus(screen, index) {
+	for offset := range max(1, len(screen.Items)) {
+		index := (screen.Focus + offset) % max(1, len(screen.Items))
+		if offset > 0 && !ui.SetFocus(screen, index) {
 			t.Fatalf("%d%%: cannot select item %d", size, index)
 		}
 		if scene.retainPrior {
@@ -415,10 +499,10 @@ func captureLayoutScreen(t *testing.T, ui *Interface, resources *layoutResources
 		}
 		drawLayoutFrame(t, renderer, capture, scene.view)
 		checkDrawnFocus(t, capture, screen.Items, index)
-		if index == 0 {
+		if offset == 0 {
 			initial = drawnWords(capture.texts)
 		}
-		if index == 0 || index == len(screen.Items)-1 {
+		if offset == 0 || index == len(screen.Items)-1 {
 			snapshot.addFrame(fmt.Sprintf("%d%% · focus %d", size, index), capture)
 		}
 	}

@@ -23,22 +23,21 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
+	rl.SetTraceLogLevel(rl.LogWarning)
+	defer rl.SetTraceLogLevel(rl.LogInfo)
 	rl.InitWindow(1280, 720, "The Last Receipt")
 	if !rl.IsWindowReady() {
 		t.Fatal("native window unavailable")
 	}
 	defer rl.CloseWindow()
 	filesystem := os.DirFS("../../../..")
-	manifest, err := content.GenerateManifest(t.Context(), filesystem)
-	if err != nil {
-		t.Fatal(err)
-	}
+	manifest := checkoutPictures(t)
 	bindings, err := content.NewAssetBindings(t.Context(), manifest)
 	if err != nil {
 		t.Fatal(err)
 	}
 	thread := func() uint64 { return uint64(syscall.Gettid()) }
-	cache, err := assets.NewWithMode(t.Context(), filesystem, manifest, thread, nil, content.VerifyDevelopmentProxy)
+	cache, err := assets.New(t.Context(), filesystem, manifest, thread, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -62,7 +61,13 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 		}
 	}()
 
-	t.Run("active level without legacy background", func(t *testing.T) {
+	// Raylib owns a context on this locked thread. Named cases cannot use
+	// t.Run, which calls their functions on other goroutines.
+	run := func(name string, draw func(*testing.T)) {
+		t.Log(name)
+		draw(t)
+	}
+	run("active level without legacy background", func(t *testing.T) {
 		data := quayFirstFrame(t, ui)
 		view := frameView(t, data)
 
@@ -87,7 +92,7 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 		{name: "mouse", aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, Visible: true, X: 800, Y: 400}}, x: 800, y: 400},
 		{name: "controller", aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 551, y: 475},
 	} {
-		t.Run(test.name+" reticle", func(t *testing.T) {
+		run(test.name+" reticle", func(t *testing.T) {
 			data := quayFirstFrame(t, ui)
 			plain := frameView(t, data)
 			data.Aim = test.aim
@@ -107,7 +112,7 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 			}
 		})
 	}
-	t.Run("soft weather falloff", func(t *testing.T) {
+	run("soft weather falloff", func(t *testing.T) {
 		graphics := nativeGraphics()
 		center := rl.Vector2{X: 400, Y: 320}
 		radii := rl.Vector2{X: 120, Y: 24}
@@ -126,7 +131,7 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 			t.Fatalf("gradient falloff or transform restoration: %v %v %v %v", bright, faded, outside, marker)
 		}
 	})
-	t.Run("hollow immunity", func(t *testing.T) {
+	run("hollow immunity", func(t *testing.T) {
 		view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 360}, Offset: input.Point{X: 640, Y: 360}, Zoom: 1}
 		marker := session.WorldMarker{Kind: "immune", Key: content.StateProtected, Bounds: session.WorldRect{X: 100, Y: 100, Width: 120, Height: 100}}
 
@@ -142,7 +147,7 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 			t.Fatal("immunity hexagon outline was not drawn")
 		}
 	})
-	t.Run("danger hatching and relay ring", func(t *testing.T) {
+	run("danger hatching and relay ring", func(t *testing.T) {
 		view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 360}, Offset: input.Point{X: 640, Y: 360}, Zoom: 1}
 		bounds := session.WorldRect{X: 100, Y: 100, Width: 120, Height: 100}
 		warning := captureWorldPixels(t, func() error {
@@ -164,6 +169,44 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 		}
 		if rl.GetImageColor(*relay, 160, 570) != rl.Black || !worldPixelNear(relay, 100, 570, paper) || !worldPixelNear(relay, 160, 537, paper) {
 			t.Fatal("required relay is not a hollow square with an inner ring")
+		}
+	})
+	run("painted campaign level entries", func(t *testing.T) {
+		ctx := t.Context()
+		if len(ui.levels.Levels) != 10 {
+			t.Fatal("expected ten authored levels")
+		}
+		for _, doc := range ui.levels.Levels {
+			run(string(doc.Level.ID), func(t *testing.T) {
+				if err := cache.LoadLevel(ctx, doc.Level.ID); err != nil {
+					t.Fatal(err)
+				}
+				id, proxy, ok := bindings.ResolveAsset(string(doc.Level.LoadGroup), content.AssetBackdrop)
+				if !ok || proxy {
+					t.Fatal("level has no accepted backdrop")
+				}
+				textures, err := cache.Texture(ctx, id)
+				if err != nil || len(textures) != 1 || textures[0].ID == 0 {
+					t.Fatalf("backdrop %s not uploaded: %v", id, err)
+				}
+				view := frameView(t, sectionPictureView(doc, doc.Level.Sections[0]))
+				paint := renderer.graphics.texture
+				defer func() { renderer.graphics.texture = paint }()
+				drawn := false
+				renderer.graphics.texture = func(texture rl.Texture2D, source, dest rl.Rectangle, origin rl.Vector2, rotation float32, tint rl.Color) {
+					drawn = drawn || (texture.ID == textures[0].ID && dest.Width >= 1280 && dest.Height >= 720)
+					paint(texture, source, dest, origin, rotation, tint)
+				}
+
+				captureWorldPixels(t, func() error {
+					_, err := renderer.Draw(ctx, view, 1280, 720, 0, ui.values.Accessibility)
+					return err
+				})
+
+				if !drawn {
+					t.Errorf("native frame did not use delivered backdrop %s", id)
+				}
+			})
 		}
 	})
 }

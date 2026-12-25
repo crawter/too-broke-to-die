@@ -6,6 +6,7 @@ package render
 import (
 	"context"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -52,16 +53,15 @@ func TestNativeQuayFirstFrame(t *testing.T) {
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
+	rl.SetTraceLogLevel(rl.LogWarning)
+	defer rl.SetTraceLogLevel(rl.LogInfo)
 	rl.InitWindow(1280, 720, "The Last Receipt")
 	if !rl.IsWindowReady() {
 		t.Fatal("native window unavailable")
 	}
 	defer rl.CloseWindow()
 	filesystem := os.DirFS("../../../..")
-	manifest, err := content.GenerateManifest(t.Context(), filesystem)
-	if err != nil {
-		t.Fatal(err)
-	}
+	manifest := checkoutPictures(t)
 	thread := func() uint64 { return uint64(syscall.Gettid()) }
 	cache, err := assets.NewWithMode(t.Context(), filesystem, manifest, thread, nil, content.VerifyDevelopmentProxy)
 	if err != nil {
@@ -101,26 +101,23 @@ func TestNativeQuayFirstFrame(t *testing.T) {
 	}()
 	data := quayFirstFrame(t, ui)
 	view := frameView(t, data)
+	access := ui.values.Accessibility
+	access.ReducedMotion = true
 
-	rl.BeginDrawing()
-	rl.ClearBackground(rl.Black)
-	_, drawErr := renderer.Draw(t.Context(), view, 1280, 720, time.Second/60, ui.values.Accessibility)
-	if drawErr != nil {
-		rl.EndDrawing()
-		t.Fatal(drawErr)
-	}
-	image := rl.LoadImageFromScreen()
-	rl.EndDrawing()
+	image := captureWorldPixels(t, func() error {
+		_, drawErr := renderer.Draw(t.Context(), view, 1280, 720, time.Second/60, access)
+		return drawErr
+	})
 
-	if image == nil || image.Width != 1280 || image.Height != 720 {
-		t.Fatal("first frame capture unavailable")
-	}
-	defer rl.UnloadImage(image)
 	if !rl.ExportImage(*image, filepath.Join(t.TempDir(), "lantern-quay.png")) {
 		t.Fatal("could not retain test-owned first frame")
 	}
-	if actual := rl.GetImageColor(*image, 1270, 10); actual != background {
-		t.Fatalf("synthetic backdrop was not drawn to the native framebuffer: %v", actual)
+	// This sky pixel sees the backdrop through the Quay's full-screen grade.
+	// Allow one channel step for the framebuffer's blend rounding.
+	want := rl.Color{R: 38, G: 73, B: 91, A: 255}
+	actual := rl.GetImageColor(*image, 1270, 10)
+	if math.Abs(float64(actual.R)-float64(want.R)) > 1 || math.Abs(float64(actual.G)-float64(want.G)) > 1 || math.Abs(float64(actual.B)-float64(want.B)) > 1 {
+		t.Fatalf("graded synthetic backdrop: got %v, want RGB within one step of %v", actual, want)
 	}
 
 	maps.Copy(bindings, uiBindings)

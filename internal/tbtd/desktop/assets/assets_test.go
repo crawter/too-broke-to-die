@@ -275,6 +275,34 @@ func TestSharedExportReuseAndMetadataIsolation(t *testing.T) {
 	}
 }
 
+func TestRetainedSharedTextureStillChecksCurrentBytes(t *testing.T) {
+	cache, files, _, _ := newFixture(t)
+	ctx := t.Context()
+	const path = "content/art/UI-TEST.png"
+	original := files[path]
+	shared, err := cache.Texture(ctx, "UI-TEST")
+	if err != nil || len(shared) != 1 {
+		t.Fatalf("shared texture setup: %v, %d textures", err, len(shared))
+	}
+	changed := bytes.Clone(original.Data)
+	changed[len(changed)-1] ^= 1
+	files[path] = &fstest.MapFile{Data: changed}
+
+	err = cache.LoadLevel(ctx, "lantern-quay")
+	if err == nil || !strings.Contains(err.Error(), "UI-TEST") {
+		t.Fatalf("retained texture accepted changed bytes: %v", err)
+	}
+
+	files[path] = original
+	if err := cache.LoadLevel(ctx, "lantern-quay"); err != nil {
+		t.Fatal(err)
+	}
+	retained, err := cache.Texture(ctx, "UI-TEST")
+	if err != nil || len(retained) != 1 || retained[0].ID != shared[0].ID {
+		t.Fatalf("restoring the original bytes did not preserve the shared texture: %v", err)
+	}
+}
+
 func TestGroupFailuresRetainOldResources(t *testing.T) {
 	for _, change := range []string{"missing", "size", "digest", "format", "corrupt", "native"} {
 		t.Run(change, func(t *testing.T) {

@@ -1,4 +1,7 @@
-# Implementation phases
+# Implementation phases — historical
+
+> These phases track the retired predecessor game, not the current campaign or its
+> release status. See [The Last Receipt](../README.md) and [Verification](verification.md).
 
 PDD §11 defines deliverables, dependencies, exit criteria and review, subject to the revised Linux-only scope; §12 defines the applicable evidence. Implementation is authorized, but no game code, media delivery or scenario execution is established by this documentation baseline. The existing repository baseline is the title-only README. No phase is closed. Role IDs below are responsibilities in the PDD, not named assignments; people and reviewers remain unassigned.
 

@@ -58,6 +58,11 @@ func newCampaignRoute(t *testing.T) *Harness {
 
 func playCampaign(t *testing.T, route *Harness) {
 	t.Helper()
+	playCampaignObserved(t, route, nil)
+}
+
+func playCampaignObserved(t *testing.T, route *Harness, entered func(content.LocationID)) {
+	t.Helper()
 	for _, stage := range []struct {
 		level content.LocationID
 		play  func(*testing.T, *Harness)
@@ -77,6 +82,9 @@ func playCampaign(t *testing.T, route *Harness) {
 		// levels: no synthetic prerequisite receipts or teleporting fixtures.
 		checkRoute(t, route.view.World.Location == stage.level, "session did not install the next authored level")
 		t.Logf("scripted route: %s", stage.level)
+		if entered != nil {
+			entered(route.view.World.Location)
+		}
 		stage.play(t, route)
 	}
 }
@@ -87,6 +95,12 @@ func campaignSave(t *testing.T, route *Harness) {
 	t.Helper()
 	ctx := t.Context()
 	checkRoute(t, route.view.Save == session.SavePending, "route expected a pending snapshot")
+	if route.observe != nil {
+		// The executable uses the actual writer; storage fault injection remains
+		// in the independently exercised session route.
+		route.Reply(ctx, SaveExactly)
+		return
+	}
 	request := route.store.Last()
 	before := route.store.Snapshot().Data(ctx)
 	published := route.view.Progress

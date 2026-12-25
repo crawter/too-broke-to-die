@@ -75,6 +75,26 @@ func TestCycleGameplayBindingPreservesDeviceAndRecovery(t *testing.T) {
 	}
 }
 
+func TestCycleGameplayBindingMovesBetweenKeyboardAndMouse(t *testing.T) {
+	ctx := t.Context()
+	values := Defaults(ctx)
+	index := slices.Index(values.Bindings, Binding{Context: Gameplay, Action: Melee, Device: Mouse, Control: "Left"})
+	if index < 0 || !values.CycleGameplayBinding(ctx, index) {
+		t.Fatal("expected the melee slot to reach the spare mouse button")
+	}
+	before := values.Clone(ctx)
+
+	changed := values.CycleGameplayBinding(ctx, index)
+	if err := values.Validate(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	before.Bindings[index] = Binding{Context: Gameplay, Action: Melee, Device: Keyboard, Control: "B"}
+	if !changed || !slices.Equal(values.Bindings, before.Bindings) {
+		t.Fatalf("expected only melee to move to the first free key, got %+v", values.Bindings[index])
+	}
+}
+
 func TestSettingsValidationBoundaries(t *testing.T) {
 	ctx := context.Background()
 	cases := []struct {

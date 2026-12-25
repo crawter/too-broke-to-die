@@ -437,34 +437,62 @@ func extraControls(device Device) []string {
 }
 
 // CycleGameplayBinding replaces one slot with the next compatible, unused
-// control on its device. Recovery and menu controls are not editable here.
+// control. Keyboard and mouse form one input family; controller slots stay on
+// the controller so a remap cannot disable an action on either family.
 func (values *Values) CycleGameplayBinding(ctx context.Context, index int) bool {
 	defer mon.Task()(&ctx)(nil)
 
-	if values == nil || index < 0 || index >= len(values.Bindings) || values.Bindings[index].Context != Gameplay {
+	if values == nil {
 		return false
+	}
+	next, ok := values.NextGameplayBinding(ctx, index)
+	if ok {
+		values.Bindings = slices.Clone(values.Bindings)
+		values.Bindings[index] = next
+	}
+	return ok
+}
+
+// NextGameplayBinding previews the next usable control without editing settings.
+func (values Values) NextGameplayBinding(ctx context.Context, index int) (Binding, bool) {
+	defer mon.Task()(&ctx)(nil)
+
+	if index < 0 || index >= len(values.Bindings) || values.Bindings[index].Context != Gameplay {
+		return Binding{}, false
 	}
 	binding := values.Bindings[index]
-	controls := extraControls(binding.Device)
-	if binding.Device == Keyboard {
-		controls = slices.Concat(strings.Split(alphanumericControls, ""), controls)
+	if binding.Action == Aim && binding.Device == Mouse {
+		return Binding{}, false
 	}
-	start := slices.Index(controls, binding.Control)
+	devices := []Device{Keyboard, Mouse}
+	if binding.Device == Controller {
+		devices = []Device{Controller}
+	}
+	var choices []Binding
+	for _, device := range devices {
+		controls := extraControls(device)
+		if device == Keyboard {
+			controls = slices.Concat(strings.Split(alphanumericControls, ""), controls)
+		}
+		for _, control := range controls {
+			if device == Mouse && control == "Wheel" && binding.Action != SelectPayload {
+				continue
+			}
+			choices = append(choices, Binding{Context: Gameplay, Action: binding.Action, Device: device, Control: control})
+		}
+	}
+	start := slices.Index(choices, binding)
 	if start < 0 {
-		return false
+		return Binding{}, false
 	}
 
 	candidate := values.Clone(ctx)
-	for offset := 1; offset < len(controls); offset++ {
-		control := controls[(start+offset)%len(controls)]
-		if binding.Device == Mouse && control == "Wheel" && binding.Action != SelectPayload {
-			continue
-		}
-		candidate.Bindings[index].Control = control
+	for offset := 1; offset < len(choices); offset++ {
+		next := choices[(start+offset)%len(choices)]
+		candidate.Bindings[index] = next
 		if candidate.Validate(ctx) == nil {
-			values.Bindings = candidate.Bindings
-			return true
+			return next, true
 		}
 	}
-	return false
+	return Binding{}, false
 }

@@ -77,6 +77,7 @@ type Program struct {
 	store            *persistence.Store
 	recorder         *diagnostics.Recorder
 	session          *session.Service
+	replay           campaignReplay
 	windowed         bool
 	reset            bool
 	values           settings.Values
@@ -374,7 +375,7 @@ func newWithFilesystemContent(ctx context.Context, config Config, files filesyst
 	if err != nil {
 		return nil, fmt.Errorf("open diagnostics: %w", err)
 	}
-	program.session, err = session.NewWithLevels(ctx, owner, definitions, program.store, texts)
+	program.session, err = session.NewWithLevels(ctx, owner, definitions, program.replay.progressStore(program.store), texts)
 	if err != nil {
 		return nil, err
 	}
@@ -446,7 +447,7 @@ func (program *Program) runFrames(ctx context.Context) (err error) {
 	if err != nil {
 		return err
 	}
-	return program.runFramesWith(ctx, &raylibFrames{program: program, font: font, fontStatus: status})
+	return program.replay.run(ctx, &raylibFrames{program: program, font: font, fontStatus: status})
 }
 
 func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (err error) {
@@ -515,6 +516,10 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 				return err
 			}
 		}
+		command, err = program.replay.command(ctx, program, view, command)
+		if err != nil {
+			return err
+		}
 		view, err = program.handleFrame(ctx, command)
 		if err != nil {
 			return err
@@ -567,7 +572,7 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 		}
 		viewport, err = native.Draw(ctx, view, width, height, elapsed, program.values.Accessibility)
 		if err != nil {
-			if !program.reportLayoutError(ctx, data.State, "drawing", err) {
+			if program.replay.active() || !program.reportLayoutError(ctx, data.State, "drawing", err) {
 				return err
 			}
 		} else if !drewFrame {

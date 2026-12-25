@@ -213,6 +213,9 @@ type Manifest struct {
 	Records        []ManifestRecord      `json:"records"`
 
 	installed bool
+	// decodedPictures is an immutable, in-memory proof keyed by the exact
+	// file metadata. It is never included in an encoded manifest.
+	decodedPictures map[FileMetadata]struct{}
 }
 
 type mediaRegister struct {
@@ -224,6 +227,12 @@ type mediaRegister struct {
 // authoring and locale documents are validated by their owning loaders, not
 // fingerprinted as asset inputs. filesystem must confine symlinks to its root.
 func GenerateManifest(ctx context.Context, filesystem fs.FS) (_ *Manifest, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	return generateManifest(ctx, filesystem, nil)
+}
+
+func generateManifest(ctx context.Context, filesystem fs.FS, decodedPictures map[FileMetadata]struct{}) (_ *Manifest, err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	if filesystem == nil {
@@ -284,8 +293,23 @@ func GenerateManifest(ctx context.Context, filesystem fs.FS) (_ *Manifest, err e
 		return nil, err
 	}
 	sort.Slice(manifest.Records, func(i, j int) bool { return manifest.Records[i].ID < manifest.Records[j].ID })
+	manifest.decodedPictures = decodedPictures
 	if err = validateManifest(ctx, filesystem, manifest, false, nil); err != nil {
 		return nil, err
+	}
+	manifest.decodedPictures = make(map[FileMetadata]struct{})
+	for _, record := range manifest.Records {
+		if record.Kind != "visual" || !record.Status.Runtime() {
+			continue
+		}
+		if record.File != nil {
+			manifest.decodedPictures[*record.File] = struct{}{}
+		}
+		for _, file := range record.AdditionalFiles {
+			if file != nil {
+				manifest.decodedPictures[*file] = struct{}{}
+			}
+		}
 	}
 
 	return manifest, nil
@@ -1029,7 +1053,7 @@ func ValidateManifest(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 	if manifest.installed {
 		return validateManifest(ctx, filesystem, manifest, mode == VerifyRelease, nil)
 	}
-	canonical, err := GenerateManifest(ctx, filesystem)
+	canonical, err := generateManifest(ctx, filesystem, manifest.decodedPictures)
 	if err != nil {
 		return err
 	}
@@ -1063,8 +1087,10 @@ func validateDelivery(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 	if strict && runtimeRecords == 0 {
 		return fmt.Errorf("empty runtime inventory: %w", ErrFinalMediaMissing)
 	}
+	decodedPictures := manifest.decodedPictures
 	var required map[string]ManifestRecord
 	if canonical != nil {
+		decodedPictures = canonical.decodedPictures
 		if manifest.SchemaVersion != canonical.SchemaVersion || manifest.ContentVersion != canonical.ContentVersion || manifest.MusicPolicy != canonical.MusicPolicy || !reflect.DeepEqual(manifest.Mix, canonical.Mix) || !reflect.DeepEqual(manifest.Campaign, canonical.Campaign) || !reflect.DeepEqual(manifest.Components, canonical.Components) || len(manifest.Records) != len(canonical.Records) {
 			return ErrInvalid.New("manifest header or inventory differs from authored registers")
 		}
@@ -1257,7 +1283,7 @@ func validateDelivery(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			}
 		}
 		if record.File != nil && !absentAudio[record.ID] {
-			if err = validateExport(ctx, filesystem, record.Kind, record.File, canonical); err != nil {
+			if err = validateExport(ctx, filesystem, record.Kind, record.File, decodedPictures); err != nil {
 				return fmt.Errorf("%s export: %w", record.ID, err)
 			}
 		}
@@ -1266,7 +1292,7 @@ func validateDelivery(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 				continue // Notice and provenance are verified by the pinned bundle verifier.
 			}
 			if record.AdditionalFiles[i] != nil {
-				if err = validateExport(ctx, filesystem, record.Kind, record.AdditionalFiles[i], canonical); err != nil {
+				if err = validateExport(ctx, filesystem, record.Kind, record.AdditionalFiles[i], decodedPictures); err != nil {
 					return fmt.Errorf("%s export: %w", record.ID, err)
 				}
 			}

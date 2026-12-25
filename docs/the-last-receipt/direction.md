@@ -4,7 +4,7 @@
 
 `screenplay.md` is the only story authority for events, order, evidence, receipts, gameplay and disclosure. This direction stages it, preserving its binding English dialogue and receipts verbatim. Lines are referred to here by speaker and moment; their wording lives in the screenplay.
 
-The visual style below is new and replaces the earlier direction in full. The picture schedule, `asset-schedule.md`, is derived later from this text. This document delivers no generated or inspected images. Rendering, playtest and visual acceptance are unexecuted.
+This direction governs staging and visual treatment. The companion `asset-schedule.md` inventories the painted pictures and their world and interface bindings.
 
 ## Visual style
 
@@ -193,7 +193,7 @@ Dialogue, documents and the knock get quiet. Ambience never masks feedback or im
 
 Every essential cue works with audio muted and never relies on colour alone: bells have visible phase counterparts, and attack, tide, immunity, refusal, pending and failure have shapes or text. Reduced flash, shake and motion options keep all timing information.
 
-Audio production remains outstanding, with no assigned executor.
+Playback is silent for any cue with no delivered file. The game does not start music or ambience beds when entering a level.
 
 ## Disclosure and evidence order
 
@@ -257,7 +257,7 @@ One panel, x 160–1120, y 40–680, over the title scene or the dimmed live lev
 | Controls | Move left; Move right; Down; Jump; Aim; Melee; Throw; Evade; Interact; Select payload; Left arm; Right arm; Left leg; Right leg; Remove limb; Regenerate; Ledger; Pause; then Restore default bindings |
 
 - Display and Controls choices are live rows, never dimmed as a group. A choice takes effect at once, shows its new value on the row and is kept after restart. The window visibly changes; a new binding appears in the row and in every prompt. An unavailable display mode leaves the previous one and shows "Display mode unavailable. Choose another mode."
-- Rebinding: the chosen row shows a dashed outline and "Press a key or button…" until input or cancel. A clash keeps the old binding and shows "That binding is already used in this mode. Choose another."
+- Rebinding: activate a control row to cycle through unused compatible inputs. Keyboard and mouse slots can cycle between those devices; controller slots stay on the controller. Menu recovery controls stay reserved, and a slot with no alternative is marked unavailable.
 - Audio, Interface and Accessibility rows change the shown draft, and Apply puts it into effect and keeps it. Apply reads "No changes" when there is nothing to apply.
 - Footer: Apply (on those three tabs), Content notice, back.
 - A failed settings save shows "Settings could not be saved. Campaign progress is unchanged. Retry saving settings." with a cross and a retry action. A settings reset notice says "Settings reset. Campaign progress is unchanged."
@@ -701,4 +701,4 @@ The committed ending, `ending-dispute-registered`, rejects further mutation. The
 
 ## Production boundary
 
-This direction delivers no generated or inspected images and no produced audio. Rendering, integration, playtest and visual acceptance are unexecuted. The picture schedule, `asset-schedule.md`, is derived later from this direction; the picture needs named here are not an inventory or proof that any image exists.
+The [picture schedule](asset-schedule.md) inventories the committed runtime art and reference paintings. The runtime uses the painted assets and draws the lighting, weather, markings and text over them. Asset checks and textual layouts do not establish model review of the composed levels and menus at target display size.

@@ -31,7 +31,7 @@ func TestEmptyTitleHasNoUnavailableSaveInformation(t *testing.T) {
 
 	view := frame(t, service, FrameInput{})
 
-	if view.State != StateTitle || view.TitleLoading || view.TitleUnavailable || view.Progress.Campaign != "" || view.Save != SaveNone || view.Error != "" {
+	if view.State != StateTitle || !view.TitleEmpty || view.TitleLoading || view.TitleUnavailable || view.Progress.Campaign != "" || view.Save != SaveNone || view.Error != "" {
 		t.Fatalf("empty title: %+v", view)
 	}
 }
@@ -43,7 +43,7 @@ func TestContinueOnEmptyProfileReturnsToTitle(t *testing.T) {
 
 	view := frame(t, service, FrameInput{})
 
-	if view.State != StateTitle || view.TitleLoading || view.TitleUnavailable || view.Progress.Campaign != "" || view.Save != SaveNone || view.Error != "" {
+	if view.State != StateTitle || !view.TitleEmpty || view.TitleLoading || view.TitleUnavailable || view.Progress.Campaign != "" || view.Save != SaveNone || view.Error != "" {
 		t.Fatalf("empty continue: %+v", view)
 	}
 }

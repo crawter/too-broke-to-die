@@ -27,6 +27,22 @@ const (
 	weatherCycleSeconds   = 480
 	closingGradeTicks     = weatherTicksPerSecond
 	kneeHeight            = 20
+
+	quayFreight      content.EncounterID = "quay-freight"
+	stairsWork       content.EncounterID = "stairs-work"
+	stairsCrossing   content.EncounterID = "stairs-crossing"
+	loftCellar       content.EncounterID = "loft-cellar"
+	loftExit         content.EncounterID = "loft-exit"
+	pierGrille       content.EncounterID = "pier-grille"
+	gateOffer        content.EncounterID = "gate-offer"
+	gatePassage      content.EncounterID = "gate-passage"
+	pumpsNotice      content.EncounterID = "pumps-notice"
+	pumpsCrossing    content.EncounterID = "pumps-crossing"
+	hallOffice       content.EncounterID = "hall-office"
+	hallInterview    content.EncounterID = "hall-interview"
+	vaultCompare     content.EncounterID = "vault-compare"
+	vaultDeclaration content.EncounterID = "vault-declaration"
+	sealArena        content.EncounterID = "seal-arena"
 )
 
 type weatherProfile struct {
@@ -63,9 +79,9 @@ func weatherFor(ctx context.Context, level content.LocationID, section content.E
 		weather.grade = rl.Color{R: 22, G: 62, B: 69, A: 58}
 		weather.drops = lightDrops
 		switch section {
-		case "quay-freight":
+		case quayFreight:
 			weather.lamps = []lampPool{poolAt(525, 55, 115, 48), poolAt(945, 58, 100, 39)}
-		case "quay-exit":
+		case quayLookout:
 			weather.lamps = []lampPool{poolAt(470, 235, 108, 47)}
 		default:
 			weather.lamps = []lampPool{poolAt(170, 59, 126, 53)}
@@ -75,9 +91,9 @@ func weatherFor(ctx context.Context, level content.LocationID, section content.E
 		weather.drops = steadyDrops
 		weather.fixtures = []rl.Vector2{{X: .354, Y: .432}, {X: .613, Y: .240}, {X: .633, Y: .407}, {X: .875, Y: .139}, {X: .927, Y: .339}}
 		switch section {
-		case "stairs-work":
+		case stairsWork:
 			weather.lamps = []lampPool{poolAt(190, 134, 96, 42), poolAt(800, 135, 100, 42)}
-		case "stairs-crossing":
+		case stairsCrossing:
 			weather.lamps = []lampPool{poolAt(545, 61, 103, 41), poolAt(1000, 59, 94, 40)}
 		default:
 			weather.lamps = []lampPool{poolAt(260, 57, 102, 42), poolAt(600, 61, 99, 42)}
@@ -88,9 +104,9 @@ func weatherFor(ctx context.Context, level content.LocationID, section content.E
 		weather.windows = []rainWindow{{glass: rl.Rectangle{X: .393, Y: .504, Width: .108, Height: .164}, columns: 3, rows: 2}}
 		weather.fixtures = []rl.Vector2{{X: .103, Y: .693}, {X: .680, Y: .325}}
 		switch section {
-		case "loft-cellar":
+		case loftCellar:
 			weather.lamps = []lampPool{poolAt(475, 57, 106, 48)}
-		case "loft-exit":
+		case loftExit:
 			weather.lamps = []lampPool{poolAt(240, 48, 98, 47)}
 		default:
 			weather.lamps = []lampPool{poolAt(96, 28, 112, 54), poolAt(655, 65, 125, 52)}
@@ -99,7 +115,7 @@ func weatherFor(ctx context.Context, level content.LocationID, section content.E
 		weather.grade = rl.Color{R: 44, G: 63, B: 80, A: 53}
 		weather.fog, weather.drops = 45, drizzleDrops
 		weather.fixtures = []rl.Vector2{{X: .424, Y: .396}}
-		if section == "pier-grille" {
+		if section == pierGrille {
 			weather.lamps = []lampPool{poolAt(1040, 58, 94, 27)}
 		} else {
 			weather.lamps = []lampPool{poolAt(870, 64, 95, 27)}
@@ -109,10 +125,10 @@ func weatherFor(ctx context.Context, level content.LocationID, section content.E
 		weather.drops = heavyDrops
 		weather.fixtures = []rl.Vector2{{X: .462, Y: .422}, {X: .911, Y: .422}}
 		switch section {
-		case "gate-offer":
+		case gateOffer:
 			weather.drops = 0
 			weather.lamps = []lampPool{poolAt(175, 50, 100, 45), poolAt(470, 67, 112, 40)}
-		case "gate-passage":
+		case gatePassage:
 			weather.lamps = []lampPool{poolAt(135, 54, 103, 43), poolAt(840, 58, 128, 49)}
 		default:
 			weather.lamps = []lampPool{poolAt(275, 70, 110, 43), poolAt(785, 75, 123, 44)}
@@ -124,9 +140,9 @@ func weatherFor(ctx context.Context, level content.LocationID, section content.E
 		weather.fog = 24
 		weather.fixtures = []rl.Vector2{{X: .208, Y: .194}, {X: .515, Y: .194}, {X: .797, Y: .194}}
 		switch section {
-		case "pumps-notice":
+		case pumpsNotice:
 			weather.lamps = []lampPool{poolAt(180, 59, 125, 51)}
-		case "pumps-crossing":
+		case pumpsCrossing:
 			weather.lamps = []lampPool{poolAt(140, 57, 100, 43), poolAt(640, 59, 107, 44)}
 		default:
 			weather.lamps = []lampPool{poolAt(175, 63, 117, 49), poolAt(385, 62, 103, 45)}
@@ -135,9 +151,9 @@ func weatherFor(ctx context.Context, level content.LocationID, section content.E
 		weather.grade = rl.Color{R: 88, G: 63, B: 70, A: 38}
 		weather.fixtures = []rl.Vector2{{X: .045, Y: .791}, {X: .098, Y: .708}, {X: .268, Y: .786}, {X: .312, Y: .707}, {X: .447, Y: .787}, {X: .534, Y: .723}, {X: .681, Y: .788}}
 		switch section {
-		case "hall-office":
+		case hallOffice:
 			weather.lamps = []lampPool{poolAt(230, 193, 91, 48)}
-		case "hall-interview":
+		case hallInterview:
 			weather.lamps = []lampPool{poolAt(290, 48, 93, 47)}
 		default:
 			weather.lamps = []lampPool{poolAt(290, 49, 93, 47)}
@@ -147,9 +163,9 @@ func weatherFor(ctx context.Context, level content.LocationID, section content.E
 		weather.dust = true
 		x := 650.0
 		switch section {
-		case "vault-compare":
+		case vaultCompare:
 			x = 430
-		case "vault-declaration":
+		case vaultDeclaration:
 			x = 450
 		}
 		weather.lamps = []lampPool{poolAt(x, 54, 113, 54)}
@@ -163,7 +179,7 @@ func weatherFor(ctx context.Context, level content.LocationID, section content.E
 			{glass: rl.Rectangle{X: .562, Y: .122, Width: .077, Height: .223}, columns: 4, rows: 4},
 		}
 		switch section {
-		case "seal-arena":
+		case sealArena:
 			weather.lamps = []lampPool{poolAt(880, 63, 124, 42)}
 		case closingCounter:
 			weather.lamps = []lampPool{poolAt(312, 53, 136, 54), poolAt(665, 50, 126, 36)}
@@ -267,7 +283,7 @@ func (air atmosphere) front(ctx context.Context, graphics graphicsAPI, world ses
 		air.fog(graphics, floor, true)
 	}
 	if air.profile.drops != 0 && !air.still {
-		sheltered := world.Encounter == "gate-passage"
+		sheltered := world.Encounter == gatePassage
 		air.rain(graphics, frame, sheltered)
 		air.splashes(graphics, world.Terrain, sheltered)
 	}

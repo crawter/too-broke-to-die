@@ -455,13 +455,11 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 		}
 		item.marker.pulse = warningPulse(data.World.Tick, item.state, access)
 		switch data.State {
-		case session.StateSaving:
-			// Place labels once the retained HUD and saving notice are laid out.
+		case session.StateActive, session.StateSaving:
+			// Place labels once the HUD and any saving notice are laid out.
 			if label := paintMarker(graphics, worldView, font, item.marker, access.HighContrast); label.text != "" {
 				labels = append(labels, label)
 			}
-		case session.StateActive:
-			drawMarkerOn(graphics, worldView, font, item.marker, access.HighContrast)
 		default:
 			// Keep the marks in modal tableaux without competing with panel text.
 			item.marker.label = ""

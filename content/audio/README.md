@@ -1,9 +1,8 @@
 # The Last Receipt — audio production handoff
 
-This directory intentionally contains no media or production provenance. The generator
-and tests are preparation, not generated assets, listening approval, playback evidence
-or verified device playback. Audio production is a separate outstanding production step;
-no executor has been assigned to it.
+The checkout contains no cue exports. Default playback is silent for absent cues,
+with captions and visual cues still available. It does not start music or ambience
+beds on level entry. Audio generation is not needed to play from source.
 
 From the repository root, on a production machine:
 
@@ -89,9 +88,9 @@ unless their corresponding commands/tests are actually run and results recorded.
 The game resolves events and captions through `content/data/audio/bindings.json`.
 Manifest generation registers a file as accepted only after checking its recorded
 recipe, hash, native decode, dimensions, loops and decoded signal measurements.
-Present but invalid files fail; absent cues remain silent proxies in explicit
-`development-proxy` mode, with captions independent of the device and volume controls.
-Release remains fail-closed on missing, proxy or invalid assets.
+Present but invalid files fail. Absent cues stay silent in default playback
+without disabling captions or other delivered effects. Strict release verification
+and packaging continue to reject missing, proxy or invalid deliveries.
 
 After a production bundle is installed, refresh the generated release artifact explicitly:
 

@@ -7,7 +7,7 @@ p5 char-sol-leg-tarnished 401×1312
 p6 char-sol-arm-tarnished 299×1348
 p7 char-sol-core 541×1335
 
-100% · focus 0
+100% · focus 1
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 p2 0,657 145.379×63
 p2 145.379,657 145.379×63
@@ -84,13 +84,13 @@ rectangle 80,84 480×612 #122226f4
 outline 80,84 480×612 #9d8f66ff stroke=1
 rectangle 104,135.4 432×1 #9d8f66ff
 text 104,100 179.062×30 ink=104,106.562 179.062×22.5 size=30 spacing=1 #efebd7ff "The Last Receipt"
-rectangle 100,149.5 440×28.8 #21393eff
-outline 100,149.5 440×28.8 #cdb170ff stroke=2
-line 87,158.9→95,163.9 #cdb170ff stroke=2
-line 95,163.9→87,168.9 #cdb170ff stroke=2
-text 104,149.5 79.75×24 ink=104.75,154.75 79×14.25 size=24 spacing=1 #efebd7ff focused "Continue"
-rectangle 100,179.5 440×28.8 #101c20ff
-text 104,179.5 93.25×24 ink=105.5,185.5 91.75×17.25 size=24 spacing=1 #efebd7ff "New game"
+rectangle 100,149.5 440×28.8 #101c20ff
+text 104,149.5 284.25×24 ink=104.75,154.75 282.75×18 size=24 spacing=1 #aeb9b6ff "Continue — No saved campaign"
+rectangle 100,179.5 440×28.8 #21393eff
+outline 100,179.5 440×28.8 #cdb170ff stroke=2
+line 87,188.9→95,193.9 #cdb170ff stroke=2
+line 95,193.9→87,198.9 #cdb170ff stroke=2
+text 104,179.5 93.25×24 ink=105.5,185.5 91.75×17.25 size=24 spacing=1 #efebd7ff focused "New game"
 rectangle 100,209.5 440×28.8 #101c20ff
 text 104,209.5 71.5×24 ink=104.75,214.75 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
 rectangle 100,239.5 440×28.8 #101c20ff
@@ -178,7 +178,7 @@ outline 80,84 480×612 #9d8f66ff stroke=1
 rectangle 104,135.4 432×1 #9d8f66ff
 text 104,100 179.062×30 ink=104,106.562 179.062×22.5 size=30 spacing=1 #efebd7ff "The Last Receipt"
 rectangle 100,149.5 440×28.8 #101c20ff
-text 104,149.5 79.75×24 ink=104.75,154.75 79×14.25 size=24 spacing=1 #efebd7ff "Continue"
+text 104,149.5 284.25×24 ink=104.75,154.75 282.75×18 size=24 spacing=1 #aeb9b6ff "Continue — No saved campaign"
 rectangle 100,179.5 440×28.8 #101c20ff
 text 104,179.5 93.25×24 ink=105.5,185.5 91.75×17.25 size=24 spacing=1 #efebd7ff "New game"
 rectangle 100,209.5 440×28.8 #101c20ff
@@ -193,7 +193,7 @@ text 104,269.5 76×24 ink=105.5,274.75 74.5×14.25 size=24 spacing=1 #efebd7ff "
 rectangle 326,269.5 214×28.8 #101c20ff
 text 330,269.5 40.5×24 ink=331.5,275.5 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
-125% · focus 0
+125% · focus 1
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 p2 0,657 145.379×63
 p2 145.379,657 145.379×63
@@ -270,13 +270,13 @@ rectangle 80,84 480×612 #122226f4
 outline 80,84 480×612 #9d8f66ff stroke=1
 rectangle 104,144.25 432×1 #9d8f66ff
 text 104,100 220.078×37.5 ink=104,108.203 220.078×28.125 size=37.5 spacing=1 #efebd7ff "The Last Receipt"
-rectangle 100,158.875 440×36 #21393eff
-outline 100,158.875 440×36 #cdb170ff stroke=2
-line 87,171.875→95,176.875 #cdb170ff stroke=2
-line 95,176.875→87,181.875 #cdb170ff stroke=2
-text 104,158.875 97.938×30 ink=104.938,165.438 97×17.812 size=30 spacing=1 #efebd7ff focused "Continue"
-rectangle 100,196.375 440×36 #101c20ff
-text 104,196.375 114.812×30 ink=105.875,203.875 112.938×21.562 size=30 spacing=1 #efebd7ff "New game"
+rectangle 100,158.875 440×36 #101c20ff
+text 104,158.875 348.562×30 ink=104.938,165.438 346.688×22.5 size=30 spacing=1 #aeb9b6ff "Continue — No saved campaign"
+rectangle 100,196.375 440×36 #21393eff
+outline 100,196.375 440×36 #cdb170ff stroke=2
+line 87,209.375→95,214.375 #cdb170ff stroke=2
+line 95,214.375→87,219.375 #cdb170ff stroke=2
+text 104,196.375 114.812×30 ink=105.875,203.875 112.938×21.562 size=30 spacing=1 #efebd7ff focused "New game"
 rectangle 100,233.875 440×36 #101c20ff
 text 104,233.875 87.625×30 ink=104.938,240.438 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
 rectangle 100,271.375 440×36 #101c20ff
@@ -364,7 +364,7 @@ outline 80,84 480×612 #9d8f66ff stroke=1
 rectangle 104,144.25 432×1 #9d8f66ff
 text 104,100 220.078×37.5 ink=104,108.203 220.078×28.125 size=37.5 spacing=1 #efebd7ff "The Last Receipt"
 rectangle 100,158.875 440×36 #101c20ff
-text 104,158.875 97.938×30 ink=104.938,165.438 97×17.812 size=30 spacing=1 #efebd7ff "Continue"
+text 104,158.875 348.562×30 ink=104.938,165.438 346.688×22.5 size=30 spacing=1 #aeb9b6ff "Continue — No saved campaign"
 rectangle 100,196.375 440×36 #101c20ff
 text 104,196.375 114.812×30 ink=105.875,203.875 112.938×21.562 size=30 spacing=1 #efebd7ff "New game"
 rectangle 100,233.875 440×36 #101c20ff
@@ -379,7 +379,7 @@ text 104,308.875 93.25×30 ink=105.875,315.438 91.375×17.812 size=30 spacing=1 
 rectangle 326,308.875 214×36 #101c20ff
 text 330,308.875 49.875×30 ink=331.875,316.375 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
-150% · focus 0
+150% · focus 1
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 p2 0,657 145.379×63
 p2 145.379,657 145.379×63
@@ -456,13 +456,13 @@ rectangle 80,84 480×612 #122226f4
 outline 80,84 480×612 #9d8f66ff stroke=1
 rectangle 104,153.1 432×1 #9d8f66ff
 text 104,100 261.094×45 ink=104,109.844 261.094×33.75 size=45 spacing=1 #efebd7ff "The Last Receipt"
-rectangle 100,168.25 440×43.2 #21393eff
-outline 100,168.25 440×43.2 #cdb170ff stroke=2
-line 87,184.85→95,189.85 #cdb170ff stroke=2
-line 95,189.85→87,194.85 #cdb170ff stroke=2
-text 104,168.25 116.125×36 ink=105.125,176.125 115×21.375 size=36 spacing=1 #efebd7ff focused "Continue"
-rectangle 100,213.25 440×43.2 #101c20ff
-text 104,213.25 136.375×36 ink=106.25,222.25 134.125×25.875 size=36 spacing=1 #efebd7ff "New game"
+rectangle 100,168.25 440×43.2 #101c20ff
+text 104,168.25 412.875×36 ink=105.125,176.125 410.625×27 size=36 spacing=1 #aeb9b6ff "Continue — No saved campaign"
+rectangle 100,213.25 440×43.2 #21393eff
+outline 100,213.25 440×43.2 #cdb170ff stroke=2
+line 87,229.85→95,234.85 #cdb170ff stroke=2
+line 95,234.85→87,239.85 #cdb170ff stroke=2
+text 104,213.25 136.375×36 ink=106.25,222.25 134.125×25.875 size=36 spacing=1 #efebd7ff focused "New game"
 rectangle 100,258.25 440×43.2 #101c20ff
 text 104,258.25 103.75×36 ink=105.125,266.125 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
 rectangle 100,303.25 440×43.2 #101c20ff
@@ -550,7 +550,7 @@ outline 80,84 480×612 #9d8f66ff stroke=1
 rectangle 104,153.1 432×1 #9d8f66ff
 text 104,100 261.094×45 ink=104,109.844 261.094×33.75 size=45 spacing=1 #efebd7ff "The Last Receipt"
 rectangle 100,168.25 440×43.2 #101c20ff
-text 104,168.25 116.125×36 ink=105.125,176.125 115×21.375 size=36 spacing=1 #efebd7ff "Continue"
+text 104,168.25 412.875×36 ink=105.125,176.125 410.625×27 size=36 spacing=1 #aeb9b6ff "Continue — No saved campaign"
 rectangle 100,213.25 440×43.2 #101c20ff
 text 104,213.25 136.375×36 ink=106.25,222.25 134.125×25.875 size=36 spacing=1 #efebd7ff "New game"
 rectangle 100,258.25 440×43.2 #101c20ff

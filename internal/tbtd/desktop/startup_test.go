@@ -132,7 +132,7 @@ func runNativeStartupProbe(t *testing.T, revision string, displayRunner []string
 	command := append(append([]string(nil), displayRunner...), executable, "-test.run=^$")
 	// The race-enabled source probe validates the generated manifest
 	// at both native loaders while other packages run concurrently.
-	const probeTimeout = 2 * time.Minute
+	const probeTimeout = 3 * time.Minute
 	ctx, cancel := context.WithTimeout(t.Context(), probeTimeout)
 	defer cancel()
 

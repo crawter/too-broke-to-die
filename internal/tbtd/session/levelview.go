@@ -41,6 +41,7 @@ func (service *Service) levelFrameView(ctx context.Context) (_ FrameView, err er
 	if data.State == StateTitle {
 		data.TitleLoading = !service.titleInspected || (service.pending != nil && service.pending.label == string(InspectActive))
 		data.TitleUnavailable = service.titleUnavailable
+		data.TitleEmpty = !data.TitleLoading && !data.TitleUnavailable && service.id == ""
 	}
 	if service.pending != nil {
 		data.Pending = PendingEvent{Operation: service.pending.request.Data().Operation, Label: service.pending.label}

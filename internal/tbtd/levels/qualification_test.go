@@ -39,7 +39,35 @@ func TestPackagedCampaignQualification(t *testing.T) {
 		route := NewHarness(t.Context(), t, installed, NewMemoryStore(t.Context()))
 		route.Start(t.Context())
 
-		playCampaign(t, route)
+		manifestBytes, err := fs.ReadFile(installed, "content/manifest.json")
+		if err != nil {
+			t.Fatal(err)
+		}
+		manifest, err := content.LoadInstalledRuntimeManifest(t.Context(), installed, manifestBytes, content.VerifyRelease)
+		if err != nil {
+			t.Fatal(err)
+		}
+		bindings, err := content.NewAssetBindings(t.Context(), manifest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		backdrops := map[content.LocationID]string{
+			content.LevelLanternQuay: "bg-quay-back", content.LevelBrassStairs: "bg-stairs-back",
+			content.LevelTallyLoft: "bg-loft-back", content.LevelPierNine: "bg-pier-back",
+			content.LevelCountingHouseGate: "bg-counting-house-gate-back", content.LevelSutureAnnex: "bg-annex-ward-back",
+			content.LevelDrownedPumps: "bg-pumps-back", content.LevelCountingHouseHall: "bg-hall-back",
+			content.LevelVault: "bg-vault-back", content.LevelClosingSeal: "bg-closing-seal-back",
+		}
+
+		playCampaignObserved(t, route, func(level content.LocationID) {
+			id, proxy, ok := bindings.ResolveAsset("level-"+string(level), content.AssetBackdrop)
+			if !ok || proxy || id != backdrops[level] {
+				t.Fatalf("%s: archive playback did not select its delivered backdrop: %q", level, id)
+			}
+			if _, err := fs.Stat(installed, "content/art/"+id+".png"); err != nil {
+				t.Fatal(err)
+			}
+		})
 
 		state := route.store.Snapshot().Data(t.Context())
 		checkRoute(t, len(state.Receipts) == 8 && len(state.Defeated) == 2 && len(state.Checkpoints) == 9 && state.Completed && state.SealedEnding == "ending-dispute-registered", "archive campaign did not commit the complete fixed ending")

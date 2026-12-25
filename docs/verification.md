@@ -22,7 +22,7 @@ After an interrupted attempt, retry `generate` normally. An abandoned `.manifest
 
 `verify` defaults to **release** when `-mode` is omitted. It reads the committed artifact, regenerates in memory, compares bytes exactly (including whitespace), and validates the selected delivery mode. It never writes or repairs the artifact. Missing files, stale/malformed bytes, invalid mode values, missing flag values and invalid final exports fail with a nonzero exit. An absent or unknown subcommand prints usage and fails without writing. `generate` accepts no arguments and `verify` accepts no positional arguments.
 
-The content contract is `VerifyMode`, `VerifyDevelopmentProxy`, `VerifyRelease`, `ValidateManifest(ctx, fs, manifest, mode)` and `VerifyManifest(ctx, fs, committedBytes, mode)`. Unknown and empty modes are invalid. Development-proxy initially applies the inherited non-strict checks: unresolved production deliveries/rights may remain, but authored references, declared file metadata and delivered technical formats must be valid. Release applies the inherited strict checks, requiring final media, source handoffs, rights, notices and resolved technical metadata. Neither mode certifies artistic quality, listening review, human glyph/readability approval or legal conclusions. Generation and byte encoding retain their existing interfaces.
+The content contract is `VerifyMode`, `VerifyDevelopmentProxy`, `VerifyRelease`, `ValidateManifest(ctx, fs, manifest, mode)` and `VerifyManifest(ctx, fs, committedBytes, mode)`. Unknown and empty modes are invalid. Development-proxy permits unresolved deliveries while checking authored references and delivered technical formats. Strict release verification requires complete media, applicable handoffs and licence notices. It checks the scheduled runtime pictures without requiring separate picture-rights or human inspection records. Default desktop playback is distinct from strict verification: it uses delivered pictures and fonts and permits absent cue files as silence. Neither verification mode certifies artistic quality, listening review, human glyph/readability approval or legal conclusions.
 
 `scripts/check.sh` calls `verify -mode development-proxy`, never `generate`. `scripts/full.sh` generates the manifest and then runs `scripts/check.sh`. With no package arguments, `scripts/check.sh` runs two test groups concurrently after read-only verification and the other source checks: `internal/tbtd/levels` without the race detector, and every other package with it. It waits for both groups and fails if either fails. These source checks are not release qualification; downstream packaging and qualification scripts default to release.
 
@@ -32,9 +32,23 @@ The configured `sh scripts/fast.sh` formats Go sources, acquires pinned Noto San
 when `content/fonts/FETCH` is present and font provenance is absent, then generates
 the manifest. It retains the font files, licence notice, provenance and manifest in
 the checkout. The fast check needs the source-check prerequisites above, Bash and
-Git for package selection, network access for a fresh font fetch, and Xvfb and
-software OpenGL for `sh scripts/start.sh`. The smoke test uses the game's
-default asset mode and waits for its first successful frame before timing play.
+Git for package selection and network access for a fresh font fetch.
+`sh scripts/start.sh` also needs Xvfb, software OpenGL and X11 development
+headers (`libx11-dev` on Debian-family hosts). The smoke test uses the game's
+default asset mode and waits for its first successful frame. It sends keyboard
+confirmation to the built executable on the private X server and waits for the
+opening Quay save before timing play and requesting a clean shutdown.
+The same display then runs the native startup, settings, Noto and rendered-world
+probes, including native backdrop draws for all ten level entries, and then
+`TestDesktopCampaignReplay`. The replay builds the desktop entrypoint with the
+`campaign_replay` tag, starts with a separate empty profile and runs the authored
+route through all ten levels in default asset mode. It substitutes sampled
+commands, schedules real save acknowledgments, presents native frames and
+checks the sealed campaign on disk. The normal binary has no replay input.
+The separately exercised archive-backed test checks the continuous route and
+save recovery using only the archive's content; it does not execute the archive's
+binary. See [Qualification](qualification.md) for the boundaries of each test.
+None of these checks is a model review of composed frames at target size.
 
 The measured full-suite fast run was killed at the **30m0s** gate limit before the
 source suite returned a verdict or the smoke check started. The fast check therefore
@@ -42,8 +56,13 @@ runs a focused suite before the smoke check. It selects packages afresh from sta
 unstaged and untracked Go changes and always tests `./cmd/tbtdcontent`,
 `./internal/tbtd/content`, `./docs/the-last-receipt` and `./internal/tbtd/desktop/render`,
 including for art-only changes. Selected packages keep the full check's race-detector
-settings. The post-merge `sh scripts/full.sh` runs the complete source suite against a
-regenerated manifest; package selection does not apply to it.
+settings. The complete `sh scripts/full.sh` run is **unexecuted by the fast-check fallback**;
+it is not a pass inferred from the focused suite. An integrated fallback run
+reported success for the focused source suite, keyboard smoke test, native probes
+and ten-level replay, but reached the **30m0s** limit before the script returned.
+The smoke script bounds display startup and gives the private display a short
+grace period before forcing it to stop. Post-merge automation runs the complete
+source suite against a regenerated manifest without package selection.
 
 `go test` does not require a fresh repository manifest and must never refresh it as a side effect. Content tests snapshot inputs independently of `content/manifest.json`; command tests write only in `t.TempDir()`. Complete synthetic final-media fixtures prove release success and failures independently of stale bytes; they do not ship or claim production media. Source startup derives its content digest from generated in-memory bytes. An installation missing an editable visual canvas may use only the canonical, validated `LoadInstalledManifest` result after the omitted-source error; that result retains the source provenance and exact packaged bytes for its digest. This is not a general fallback for malformed or missing runtime inputs.
 
@@ -119,8 +138,7 @@ Do not put these execution artifacts in maintained source.
 maintenance script only in test-owned directories, with fake command boundaries.
 They do not invoke the real full check script, recursively run tests, package a
 candidate or produce media. Their existence is not a candidate execution result.
-This writer has not executed the entrypoint or these tests; the manifest remains
-stale until an actual command-capable run performs explicit generation.
+Check records, not this guide, identify which procedures ran on a candidate.
 
 ## Focused source verification
 

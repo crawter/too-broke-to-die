@@ -2,90 +2,101 @@
 
 An English, offline single-player industrial-noir game for Linux x86-64.
 Play Sol Varga through ten levels in Marrow Bay: practical paid work, removable
-grafts, seven ordinary receipts, two encounters and one fixed ending. Progress
-becomes durable only when its save is acknowledged.
+grafts, seven ordinary receipts, two encounters and one fixed ending. The game
+uses the painted backdrops, figures, props and paper in `content/art/`, with
+lighting, weather and lettering drawn in-game. Missing cue audio plays as
+silence; captions and visual timing cues still work.
 
-Final generated images, their integration, real cue audio and the Noto Sans
-bundle remain outstanding. Development proxies do not complete that work.
-Release packaging fails closed until required exports and rights evidence pass.
-Native and human qualification are not established by scripted session tests.
+## Play from a clean checkout
 
-## Where things are
+Use Go 1.26.0, a Linux x86-64 desktop with OpenGL and a native C toolchain.
+On Debian-family build hosts, the native development dependencies are
+`build-essential`, `pkg-config`, `libgl1-mesa-dev`, `libxi-dev`,
+`libxcursor-dev`, `libxrandr-dev`, `libxinerama-dev`, `libwayland-dev`
+and `libxkbcommon-dev`. The first build may download Go modules; after the
+module cache is populated, playing needs no network, account or Steam client.
 
-- [Architecture overview](docs/architecture.md): packages, the frame and save flow,
-  the ten-level route, the visual asset path and the gaps before generated art can
-  appear, with diagrams.
-- [The Last Receipt PDD, revision 4](docs/the-last-receipt-pdd-r4.md): the
-  requirements authority.
-- [Screenplay](docs/the-last-receipt/screenplay.md),
-  [direction](docs/the-last-receipt/direction.md) and
-  [image production schedule](docs/the-last-receipt/asset-schedule.md).
-- [Engine contracts](docs/engine/README.md), [verification](docs/verification.md),
-  [release](docs/release.md), [qualification](docs/qualification.md) and
-  [Steam templates](docs/steam.md).
-- Content: levels and bosses in `content/data/`, English text in
-  `content/catalogue/en/`, the visual, audio, font and provenance registers in
-  `content/catalogue/`, and the generated `content/manifest.json`.
-
-`docs/requirements.md`, `docs/phases.md` and `docs/production-dependencies.md` still
-describe the retired predecessor game, not The Last Receipt.
-
-## Play an extracted package
-
-Keep the executable beside its content directory. From the extracted directory:
+From the repository root:
 
 ```sh
-./launch.sh
-./launch.sh -windowed
+go build -o ./the-last-receipt ./cmd/tbtd
+./the-last-receipt
 ```
 
-No game account, backend, telemetry requirement, Steam client or network connection
-is required to play. A local writable profile and a working Linux graphics/audio
-stack are needed. The minimum supported window is 1280×720. Development packages
-have a `-proxy` archive suffix. Pictures without accepted bindings use drawn
-fallbacks, missing audio is silent, and missing Noto Sans uses the built-in font.
-Linux x86-64 is the only distribution target. Other operating systems,
-architectures and non-GLFW backends are not qualified release targets. When native
-ordered-event attachment is unavailable, input uses per-frame polling; a tap
-wholly between polls cannot be reconstructed. That fallback is not target approval.
+Keep `content/` beside the executable. The game runs in its default asset mode;
+no proxy flag, manifest regeneration or audio generation is needed to play.
+From a distribution archive, keep its directory layout intact and use `./launch.sh`.
+The minimum window size is 1280×720.
 
-Default keyboard/mouse controls: A/D or arrows move; Space jumps; Down plus jump
-drops through; Shift evades; mouse aims; left click strikes; right click throws;
-Q or wheel selects payload; 1–4 select a socket; hold R removes a graft; hold F
-regenerates; hold E interacts, replaces a nearby graft or refills at a chest.
-Tab opens the ledger; Escape pauses. Read Controls in the menu for controller
-bindings and remapping. Settings include captions, mixer levels and reduced
-flash, shake and motion. Captions are on by default; clues do not require sound.
+Noto Sans Regular and Bold are bundled. The empty `content/fonts/FETCH` marker
+makes `sh scripts/fast.sh` automatically acquire the pinned upstream bundle when
+font provenance is absent. A fresh fetch needs network access. Distributions keep
+the font files, their provenance and the unmodified SIL Open Font License notice
+(`content/fonts/OFL.txt`) together. See [font acquisition and verification](content/fonts/README.md).
 
-Accept work at its terminal, perform the objective, certify, and wait for the
-saved state. Pending or failed saves are not receipts. Reset or abandon a failed
-attempt through its normal controls. Unsaved graft proof on a bound holder
-cannot be regenerated: save it first. Inspect evidence from safety and reread it
-in the ledger. Restarting a level is distinct from restarting the campaign.
+## First game and controls
 
-## Build from source
+Continue past the content notice and choose **New game**. A fresh profile has no
+save to recover. Later launches can **Continue** from the acknowledged save.
+Accept work at its terminal, perform the objective, certify it, and wait for
+**Saved**. Pending or failed saves are not receipts. Unsaved graft proof on a
+bound holder cannot be regenerated; save it first. Inspect evidence from safety
+and reread it in the ledger. Returning to a checkpoint is not a campaign reset.
 
-Use Go 1.26.0 and a native Linux x86-64 C toolchain. On Debian-family build hosts,
-the native development dependencies are build-essential, pkg-config,
-libgl1-mesa-dev, libxi-dev, libxcursor-dev, libxrandr-dev, libxinerama-dev,
-libwayland-dev and libxkbcommon-dev. Populate the module cache before an offline
-build (`go mod download` is an explicitly networked preparation step).
+| Control | Action |
+| --- | --- |
+| A/D or left/right arrows | Move |
+| Space; down + Space | Jump; drop through |
+| Shift | Evade |
+| Mouse; left/right click | Aim; strike/throw |
+| Q or wheel; 1–4 | Select payload; select socket |
+| Hold R / F | Remove a graft / regenerate |
+| Hold E | Interact, replace a nearby graft or refill at a chest |
+| Tab; Escape | Ledger; pause |
 
-```sh
-go run ./cmd/tbtdcontent generate
-go run ./cmd/tbtdcontent verify -mode development-proxy
-./scripts/package.sh --mode development-proxy --output /tmp/receipt-packages
-```
+Use the **Controls** settings tab for controller bindings and remapping. Display
+and gameplay bindings apply immediately and are retained after saving. Menu rows
+scroll. Captions are on by default; settings include text size, mixer levels and
+reduced motion and shake.
 
-`generate` alone writes the manifest; verification and packaging never repair it.
-The default package mode is `release`, not proxy. `PACKAGE_MODE` supplies a default
-that `--mode` overrides. See `docs/release.md` for reproducibility, licences,
-profile recovery, final-media handoffs and checks. See `docs/steam.md` for the
-credential-free Steam templates; no upload is included.
+## Stop, recover and troubleshoot
 
-Design targets, not measurements: **USD 4** and **45–75 minutes** for a first clear,
-including reading and ordinary retries. Human duration and reference-hardware
-performance remain unverified.
+Choose **Quit** from the title, or close the window. SIGINT and SIGTERM also
+request shutdown; let the game finish saving rather than forcing it closed.
+The profile and local logs live under `$XDG_DATA_HOME/hexforge/the-last-receipt`
+(or `~/.local/share/hexforge/the-last-receipt`). The profile must be writable and
+must not already be open in another instance. Back up the directory with the
+game closed before replacing a campaign or restoring a backup. Keep backups
+from a compatible content build; older incompatible saves are not migrated.
+
+For display trouble use `./the-last-receipt -windowed` (or `./launch.sh -windowed`).
+`-reset-settings` resets settings without deleting campaign progress.
+`-diagnostics` enables additional local diagnostics. If required content fails
+to load, check the executable's adjacent `content/` directory and the profile's
+`logs/`; an absent cue alone does not prevent startup. Native input may fall back
+to per-frame polling when ordered events are unavailable; very short taps can be missed.
+
+## Checks and distribution
+
+- `sh scripts/fast.sh` prepares fonts if needed, generates the manifest, runs the
+  focused source checks, and runs `sh scripts/start.sh` to start and save a
+  fresh campaign in default asset mode on Xvfb, then run native display probes
+  and replay the ten-level campaign through a built desktop executable.
+- `sh scripts/full.sh` runs the complete source suite, with race coverage outside
+  the levels package. It is not run by the fast fallback. See [verification](docs/verification.md)
+  for prerequisites and the 30-minute limit.
+- `go run ./cmd/tbtdcontent generate` prepares changed pictures and writes the
+  manifest. `tbtdcontent verify -mode release` and default `scripts/package.sh`
+  are stricter than playback: missing cue exports still fail the distribution
+  gate, as do missing required notices and other invalid deliveries. Neither
+  command repairs source files. See [release](docs/release.md) for the archive contract.
+
+The [screenplay](docs/the-last-receipt/screenplay.md),
+[visual direction](docs/the-last-receipt/direction.md),
+[picture schedule](docs/the-last-receipt/asset-schedule.md),
+[architecture](docs/architecture.md) and [engine contracts](docs/engine/README.md)
+are maintained with the game. Scripted routes and textual layout checks do not
+constitute a review of composed game frames or a timing measurement of a first clear.
 
 ## Source headers
 

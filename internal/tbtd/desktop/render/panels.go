@@ -6,6 +6,7 @@ package render
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -383,7 +384,17 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 		column := comparisonPages(ctx, documents, x, y, width, step, capacity)
 		pages = len(column)
 		page = min(ui.detailPage, pages-1)
-		rows = append(rows, column[page]...)
+		pageRows := column[page]
+		selected := slices.IndexFunc(pageRows, func(row LayoutRow) bool {
+			return row.paperCard != 0 && row.paperCard == ui.readingCard
+		})
+		if selected < 0 {
+			selected = slices.IndexFunc(pageRows, func(row LayoutRow) bool { return row.paperCard != 0 })
+		}
+		if selected >= 0 {
+			pageRows[selected].Focused = true
+		}
+		rows = append(rows, pageRows...)
 	} else {
 		var lines []string
 		for _, document := range documents {
@@ -418,7 +429,6 @@ func comparisonPages(ctx context.Context, documents [][]string, x, top, width, s
 	const cardGap = 30
 	pages := [][]LayoutRow{nil}
 	y := top
-	focusedCard := false
 	for i, document := range documents {
 		style := rowPlain
 		var card int
@@ -433,15 +443,13 @@ func comparisonPages(ctx context.Context, documents [][]string, x, top, width, s
 			if y-top+float64(count)*step > float64(capacity)*step {
 				pages = append(pages, nil)
 				page++
-				y, focusedCard = top, false
+				y = top
 			}
 			for _, line := range document[:count] {
-				focus := card != 0 && !focusedCard
 				pages[page] = append(pages[page], LayoutRow{
 					Text: line, X: x, Y: y, Width: width, ItemIndex: -1,
-					style: style, paperCard: card, Focused: focus,
+					style: style, paperCard: card,
 				})
-				focusedCard = focusedCard || focus
 				y += step
 			}
 			document = document[count:]

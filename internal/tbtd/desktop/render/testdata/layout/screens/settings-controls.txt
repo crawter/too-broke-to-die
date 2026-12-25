@@ -415,7 +415,7 @@ outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×28.8 #101c20ff
 text 184,56 74.5×24 ink=184.75,61.25 73.75×14.25 size=24 spacing=1 #efebd7ff "Controls"
 rectangle 180,86 920×28.8 #101c20ff
-text 184,86 596.5×24 ink=184.75,91.25 595×18 size=24 spacing=1 #efebd7ff "Select a binding to cycle through available controls on that device."
+text 184,86 483.5×24 ink=184.75,91.25 482×18 size=24 spacing=1 #efebd7ff "Select a binding to cycle through compatible controls."
 rectangle 180,116 920×28.8 #21393eff
 outline 180,116 920×28.8 #cdb170ff stroke=2
 line 167,125.4→175,130.4 #cdb170ff stroke=2
@@ -470,7 +470,7 @@ outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×28.8 #101c20ff
 text 184,56 74.5×24 ink=184.75,61.25 73.75×14.25 size=24 spacing=1 #efebd7ff "Controls"
 rectangle 180,86 920×28.8 #101c20ff
-text 184,86 596.5×24 ink=184.75,91.25 595×18 size=24 spacing=1 #efebd7ff "Select a binding to cycle through available controls on that device."
+text 184,86 483.5×24 ink=184.75,91.25 482×18 size=24 spacing=1 #efebd7ff "Select a binding to cycle through compatible controls."
 rectangle 180,116 920×28.8 #101c20ff
 text 184,116 211×24 ink=185.5,121.25 209.5×18 size=24 spacing=1 #efebd7ff "Right arm (Keyboard): 2"
 rectangle 180,146 920×28.8 #101c20ff
@@ -520,7 +520,7 @@ outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×36 #101c20ff
 text 184,56 91.375×30 ink=184.938,62.562 90.438×17.812 size=30 spacing=1 #efebd7ff "Controls"
 rectangle 180,93.5 920×36 #101c20ff
-text 184,93.5 728.875×30 ink=184.938,100.062 727×22.5 size=30 spacing=1 #efebd7ff "Select a binding to cycle through available controls on that device."
+text 184,93.5 591.125×30 ink=184.938,100.062 589.25×22.5 size=30 spacing=1 #efebd7ff "Select a binding to cycle through compatible controls."
 rectangle 180,131 920×36 #21393eff
 outline 180,131 920×36 #cdb170ff stroke=2
 line 167,144→175,149 #cdb170ff stroke=2
@@ -562,7 +562,7 @@ outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×36 #101c20ff
 text 184,56 91.375×30 ink=184.938,62.562 90.438×17.812 size=30 spacing=1 #efebd7ff "Controls"
 rectangle 180,93.5 920×36 #101c20ff
-text 184,93.5 728.875×30 ink=184.938,100.062 727×22.5 size=30 spacing=1 #efebd7ff "Select a binding to cycle through available controls on that device."
+text 184,93.5 591.125×30 ink=184.938,100.062 589.25×22.5 size=30 spacing=1 #efebd7ff "Select a binding to cycle through compatible controls."
 rectangle 180,131 920×36 #101c20ff
 text 184,131 248.875×30 ink=185.875,137.562 247×22.5 size=30 spacing=1 #efebd7ff "Right leg (Keyboard): 4"
 rectangle 180,168.5 920×36 #101c20ff
@@ -604,7 +604,7 @@ outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×43.2 #101c20ff
 text 184,56 108.25×36 ink=185.125,63.875 107.125×21.375 size=36 spacing=1 #efebd7ff "Controls"
 rectangle 180,101 920×43.2 #101c20ff
-text 184,101 861.25×36 ink=185.125,108.875 859×27 size=36 spacing=1 #efebd7ff "Select a binding to cycle through available controls on that device."
+text 184,101 698.75×36 ink=185.125,108.875 696.5×27 size=36 spacing=1 #efebd7ff "Select a binding to cycle through compatible controls."
 rectangle 180,146 920×43.2 #21393eff
 outline 180,146 920×43.2 #cdb170ff stroke=2
 line 167,162.6→175,167.6 #cdb170ff stroke=2
@@ -640,7 +640,7 @@ outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×43.2 #101c20ff
 text 184,56 108.25×36 ink=185.125,63.875 107.125×21.375 size=36 spacing=1 #efebd7ff "Controls"
 rectangle 180,101 920×43.2 #101c20ff
-text 184,101 861.25×36 ink=185.125,108.875 859×27 size=36 spacing=1 #efebd7ff "Select a binding to cycle through available controls on that device."
+text 184,101 698.75×36 ink=185.125,108.875 696.5×27 size=36 spacing=1 #efebd7ff "Select a binding to cycle through compatible controls."
 rectangle 180,146 920×43.2 #101c20ff
 text 184,146 469.25×36 ink=186.25,153.875 468.125×24.75 size=36 spacing=1 #efebd7ff "Remove selected limb (Controller): Y"
 rectangle 180,191 920×43.2 #101c20ff

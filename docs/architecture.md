@@ -1,8 +1,6 @@
 # The Last Receipt — architecture overview
 
-A map of the code and content on `main` after the merge of PRs #57–#100 (merge
-`d1e3e49`, 18 December 2026). It summarizes what the packages, data and
-documents already state; the detailed contracts stay in [`docs/engine/`](engine/README.md),
+A map of the playable game. The detailed contracts stay in [`docs/engine/`](engine/README.md),
 [`docs/verification.md`](verification.md) and [`docs/release.md`](release.md).
 The story, staging and image plan are in [`docs/the-last-receipt/`](the-last-receipt/).
 
@@ -62,7 +60,7 @@ flowchart TD
 | --- | ---: | --- |
 | `simulation` | 8 981 | Fixed-tick level world: movement, limbs and regeneration, the four service families, hazards, authored Rook and interlock encounters. |
 | `content` | 6 437 | Strict loaders and validation for levels, bosses, English catalogue, visual/audio/font registers, asset bindings and the generated manifest. |
-| `desktop/render` | 4 916 | Directed level drawing from the published view, proxy art, markers, HUD, panels, menus. |
+| `desktop/render` | 4 916 | Directed level drawing from the published view with painted pictures, weather, markers, HUD, panels and menus. |
 | `session` | 4 847 | Frame command → state machine; scenes, evidence, exits, boss acknowledgement; proposes snapshots and publishes only acknowledged progress. |
 | `persistence` | 3 244 | Two independently validated revisions, atomic install, acknowledgement and compensation. |
 | `desktop/audio` | 2 329 | Cue director from published state edges, mixer, captions. |
@@ -128,44 +126,20 @@ interlock victory and `o-vault-declaration`.
 
 ```mermaid
 flowchart LR
-    V["content/catalogue/visuals.json<br/>59 records: 54 runtime + 5 reference-only<br/>all status proxy"] --> G
-    PR["content/catalogue/provenance.json<br/>deliveries + sources (empty)"] --> G
-    A["content/catalogue/audio.json, fonts.json"] --> G
+    V["content/catalogue/visuals.json<br/>level and interface bindings"] --> G
+    ART["content/art<br/>painted PNGs and sidecars"] --> G
     G["tbtdcontent generate"] --> M["content/manifest.json<br/>(generated; verify never repairs it)"]
-    M --> B["AssetBindings<br/>key → asset per load group<br/>level-&lt;id&gt; or shared"]
-    B --> RN["render.directedPlan"]
-    RN -->|accepted| TX["texture stretched into the<br/>item's world bounds"]
-    RN -->|proxy or unbound| PX["code-drawn fallback rig/prop"]
+    M --> B["AssetBindings<br/>load group and key → picture ID"]
+    B --> RN["directed world and interface"]
+    RN --> TX["fitted actors and props,<br/>tiled terrain, cropped backdrops"]
 ```
 
-An image becomes accepted only through a delivery in `provenance.json`: an RGBA
-PNG export inside `content/`, at most 2048 px a side, with measured dimensions,
-a passing human inspection, the generating model, prompt or reference IDs, and
-rights evidence (`internal/tbtd/content/visualdelivery.go`). Release verification
-and packaging refuse any runtime proxy.
-
-### Gaps to close before generated art can appear
-
-Found by reading the renderer against the binding table on this merge; none of
-these is covered by a failing test today.
-
-1. **Sol is never drawn from art.** The player resolves `AN-PLAYER-*` keys
-   (`desktop/render/animation.go`), which no visual record binds; Sol's images are
-   bound to `ART-OBJECT-SOL-*`. Loose limbs and projectiles resolve an empty key.
-2. **Levels 2–10 objects stay proxies.** Placed objects resolve their level
-   presentation key (for example `TXT-BRASS-STAIRS-ROOK`); 91 such keys have no
-   visual binding. The binding validation (`content/assets.go`) checks the
-   `ART-OBJECT-*` keys, which the renderer does not ask for. Backdrops and terrain
-   resolve through `ART-WORLD-BACKDROP` / `ART-WORLD-TERRAIN` and would appear.
-3. **Articulated characters are not composed.** Accepted art for an actor is one
-   texture stretched into its box; the core-plus-arm-plus-leg parts the schedule
-   plans for Sol, Rook, the bailiff and Ansel are composed only for proxies.
-4. **Terrain stretches.** One terrain texture is scaled into every platform
-   rectangle (for example 100×10), so it needs tiling, not stretching.
-5. **Alpha.** Exports must be RGBA PNG; an image model that paints cut-out assets on
-   a flat background needs a deterministic cut-out step before delivery.
-6. **Scale.** Characters occupy 28×64 logical pixels and props 20–40 in a
-   1280×720 view; only backdrops are drawn full-screen.
+The [picture schedule](the-last-receipt/asset-schedule.md) is the authored inventory.
+Manifest generation checks PNGs against their sidecars, and runtime bindings reuse
+those accepted pictures across levels and menus. Reference-only art has no runtime
+load group or packaged export. The renderer composes limbs at the joints and
+uses a single picture scale on both axes; the 2.25× world camera does not magnify
+UI text. The game draws fog, light, rain, markers and labels over the pictures.
 
 ## How this merge was assembled
 

@@ -1,6 +1,6 @@
 # The Last Receipt — picture schedule
 
-`direction.md` sets the lamplit gouache style and staging; `screenplay.md` governs story, playable actions, disclosure and the exact words. This is the picture inventory for painting, level and interface composition, and asset binding. The table orders whole pictures; it is not a list of finished exports.
+`direction.md` sets the lamplit gouache style and staging; `screenplay.md` governs story, playable actions, disclosure and the exact words. This is the picture inventory for painting, level and interface composition, and asset binding. The table lists the committed pictures, including production references that are not runtime exports.
 
 ## Painting and integration
 

@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 
+	rl "github.com/gen2brain/raylib-go/raylib"
+
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
@@ -40,6 +42,7 @@ type Interface struct {
 	menuStart         int
 	lastScreen        Screen
 	detailPage        int
+	readingCard       int
 	activePage        int
 	activeElapsed     time.Duration
 	key               string
@@ -297,6 +300,9 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			}
 			if data.TitleLoading {
 				screen.Items[len(screen.Items)-1].DisabledReason = "Checking save"
+			} else if data.TitleEmpty {
+				screen.Items[len(screen.Items)-1].DisabledReason = "No saved campaign"
+				screen.identity = "empty-profile"
 			}
 			if err = add("TXT-MENU-NEW", "new_game", ""); err != nil {
 				return Screen{}, err
@@ -393,6 +399,10 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 	}
 	if key != ui.key {
 		ui.key, ui.focus, ui.detailPage, ui.menuStart = key, 0, 0, 0
+		ui.readingCard = 0
+		if screen.identity == "empty-profile" {
+			ui.focus = 1
+		}
 	}
 	if ui.focus >= len(screen.Items) {
 		ui.focus = max(0, len(screen.Items)-1)
@@ -528,7 +538,7 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 				}
 				device := map[settings.Device]string{settings.Keyboard: "Keyboard", settings.Mouse: "Mouse", settings.Controller: "Controller"}[slot.Device]
 				item := Item{Label: fmt.Sprintf("%s (%s): %s", label, device, slot.Control), Action: "ui_binding", Target: strconv.Itoa(index)}
-				if slot.Action == settings.Aim && slot.Device == settings.Mouse {
+				if _, available := ui.draft.NextGameplayBinding(ctx, index); !available {
 					item.DisabledReason, err = ui.text(ctx, "TXT-SET-UNAVAILABLE", nil)
 					if err != nil {
 						return err
@@ -1016,10 +1026,21 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 				ui.MoveFocus(screen, -1)
 			case settings.MenuDown:
 				ui.MoveFocus(screen, 1)
-			case settings.MenuLeft:
-				ui.ScrollDetails(-1)
-			case settings.MenuRight:
-				ui.ScrollDetails(1)
+			case settings.MenuLeft, settings.MenuRight:
+				delta := 1
+				if edge.Action == settings.MenuLeft {
+					delta = -1
+				}
+				if screen.panel == panelComparison {
+					rows, layoutErr := ui.MenuLayout(ctx, screen, measure)
+					if layoutErr != nil {
+						return command, layoutErr
+					}
+					if ui.moveReadingCard(rows, delta) {
+						continue
+					}
+				}
+				ui.ScrollDetails(delta)
 			case settings.MenuBack:
 				if ui.section == "content" {
 					ui.section, ui.returnSection = ui.returnSection, ""
@@ -1035,6 +1056,10 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 					height := 24 * float64(ui.values.Interface.TextSize) / 100 * 1.25
 					if pointer.X < row.X || pointer.X >= row.X+row.Width || pointer.Y < row.Y || pointer.Y >= row.Y+height {
 						continue
+					}
+					if screen.panel == panelComparison && row.paperCard != 0 {
+						ui.readingCard = row.paperCard
+						break
 					}
 					if row.ItemIndex == -2 {
 						if row.LastPage {
@@ -1081,6 +1106,30 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 		return session.FrameCommand{}, session.InvalidAction
 	}
 	return session.NewFrameCommand(ctx, frame)
+}
+
+// moveReadingCard moves within the visible page; at its edges the caller pages.
+func (ui *Interface) moveReadingCard(rows []LayoutRow, delta int) bool {
+	var previous, current int
+	for _, row := range rows {
+		if row.paperCard == 0 {
+			continue
+		}
+		if row.Focused {
+			current = row.paperCard
+			if delta < 0 && previous != 0 {
+				ui.readingCard = previous
+				return true
+			}
+		}
+		if delta > 0 && current != 0 && row.paperCard != current {
+			ui.readingCard = row.paperCard
+			return true
+		}
+		previous = row.paperCard
+	}
+	ui.readingCard = 0
+	return false
 }
 
 // LayoutRow is one logical-pixel text row. ItemIndex is -1 for information,
@@ -1544,14 +1593,16 @@ func (renderer *Renderer) drawScreenWithLabels(ctx context.Context, viewport inp
 		}
 	}
 	if active {
+		var panels [2]rl.Rectangle
 		if bossBarY > 0 {
-			drawBossMeter(ctx, graphics, viewport, screen.bossStatus, bossBarY)
+			panels[1] = drawBossMeter(ctx, graphics, viewport, screen.bossStatus, bossBarY)
 		}
-		if err = renderer.drawHUDPictures(ctx, viewport, data.Player, healthBarY, size/scale); err != nil {
+		panels[0], err = renderer.drawHUDPictures(ctx, viewport, data.Player, healthBarY, size/scale)
+		if err != nil {
 			return err
 		}
 		if len(labels) > 0 {
-			drawSavingMarkerLabels(ctx, graphics, viewport, font, rows, labels, scale)
+			drawWorldMarkerLabels(ctx, graphics, viewport, font, panels[:], rows, labels, scale)
 		}
 	} else if err = renderer.drawMenuSurfaces(ctx, viewport, screen, rows, data.World.Tick); err != nil {
 		return err

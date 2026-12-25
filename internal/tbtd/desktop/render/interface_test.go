@@ -531,6 +531,41 @@ func TestVaultComparisonDrawsThreeScrollableCards(t *testing.T) {
 	}
 }
 
+func TestComparisonReadingMarkerFollowsNavigation(t *testing.T) {
+	ui, _ := interfaceFixture(t)
+	view := frameView(t, session.FrameViewData{
+		State: session.StateScene,
+		Scene: session.SceneView{ID: "vault-inspect-documents", Kind: content.UnitDocument, Paused: true},
+		Texts: []session.TextView{{ID: "TXT-VAULT-THREE-DOCUMENTS", Kind: content.UnitDocument}},
+	})
+	measure := func(text string, size float64) float64 { return float64(utf8.RuneCountInString(text)) * size / 4 }
+	ctx := t.Context()
+	command, err := session.NewFrameCommand(ctx, session.FrameInput{
+		Edges: []session.ActionEdge{{Action: settings.MenuRight, Kind: session.Pressed}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err = ui.Navigate(ctx, view, command, input.Point{X: -1, Y: -1}, measure); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := ui.MenuLayout(ctx, ui.lastScreen, measure)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, row := range rows {
+		if row.Focused && row.paperCard != 0 {
+			if row.paperCard != 2 {
+				t.Fatalf("reading marker stayed on card %d", row.paperCard)
+			}
+			return
+		}
+	}
+	t.Fatal("selected comparison card has no reading marker")
+}
+
 func TestUnacceptedDocumentPictureKeepsReadablePaper(t *testing.T) {
 	ui := englishInterface(t)
 	_, bindings, resources := scheduledPictureFixtures(t, ui.levels)

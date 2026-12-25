@@ -1,6 +1,6 @@
 # The Last Receipt engine
 
-The engine implements the accepted Revision 4 digest on the retained deterministic game system. It is not a replacement creative plan. The Revision 4 PDD is unavailable in this checkout and was not read; the supplied digest and Lantern Quay screenplay govern. Only Lantern Quay is shipped as an authored playable level here. The canonical registry describes the full ten-level campaign without pretending that absent levels are installed.
+The deterministic game engine runs the ten-level campaign in `content/data/`. The [screenplay](../the-last-receipt/screenplay.md) governs the campaign's story, evidence and ending; the [visual direction](../the-last-receipt/direction.md) governs presentation.
 
 ## Content entry points
 
@@ -26,9 +26,9 @@ go run ./cmd/tbtdcontent verify -mode development-proxy
 
 Only **generate** writes `content/manifest.json`, through its staging/atomic-install contract. **verify** generates canonical bytes in memory, compares the committed bytes exactly and validates the selected mode without repairing anything. Release is the default (`verify` or `verify -mode release`); development-proxy is explicit opt-in. Regenerate after authorized register changes, then verify the installed artifact. A stale, malformed or invalid artifact fails rather than being rewritten by a check. Tests use isolated inputs and never depend on the checkout artifact being current.
 
-Schema 2 retains Final exactly when status is accepted. Proxy records have no runtime export or accepted provenance; release rejects them. Reference-only and rejected records have no runtime export and are not loaded. The four manifest inputs are the visual, audio, font and provenance registers in `content/catalogue/`, plus explicitly referenced deliveries and evidence. They are intentionally empty until production registration. Level, boss and English-text documents are **not** manifest inputs. The runtime digest hashes generated manifest bytes rather than trusting the artifact. [manifest.md](manifest.md) and [verification](../verification.md) give the detailed contracts.
+Schema 2 retains Final exactly when status is accepted. Proxy records have no runtime export or accepted provenance; release rejects them. Reference-only and rejected records have no runtime export and are not loaded. Manifest preparation takes the catalogue registers, processed pictures, cue bindings, pinned font handoff and referenced delivery metadata. The playable desktop uses generated manifest bytes for its save compatibility digest, or validated canonical bytes when authoring inputs are omitted from an installation. [manifest.md](manifest.md) and [verification](../verification.md) give the detailed contracts.
 
-Asset-binding takes the campaign IDs, level model, schema-2 generator/modes and artifact, populates explicit visual bindings and inspection records, and regenerates. Audio-integration regenerates after that; release-packaging regenerates last. Audio/font generation and media directories are independently owned; this engine does not deliver or generate final images, audio or fonts. Development proxies are not accepted final media, and release correctly refuses an empty runtime inventory. Runtime loaders use shared plus the current `level-<level-id>` group. The renderer consumes loaded proxy status without another mode flag and draws fallbacks where accepted pictures are unavailable.
+Runtime loaders use the shared and current `level-<level-id>` groups. The [picture schedule](../the-last-receipt/asset-schedule.md) records the delivered art and bindings; reference images are not loaded. Noto Sans and its licence notice are bundled. Default desktop playback validates the pictures, fonts and any present audio and uses silence for absent cues. Verification and packaging in release mode require complete audio delivery and do not repair content.
 
 ## Regression and evidence boundaries
 

@@ -517,13 +517,29 @@ func (route *desktopRoute) holdTerminal() {
 
 func TestDesktopControlsCompleteAndRestoreQuayFreight(t *testing.T) {
 	config := testConfig(t)
-	created := composedProgram(t, config)
-	drainProgress(t, created, session.ProgressInput{ID: "create", Kind: session.CreateCampaign, Campaign: "00000000-0000-4000-8000-000000000001"})
 
 	synctest.Test(t, func(t *testing.T) {
 		route := newDesktopRoute(t, config)
-		route.start()
-		route.choose("resume", "")
+		route.choose("ui_adult_continue", "")
+		empty := route.acknowledged()
+		screen, err := route.program.ui.Plan(t.Context(), route.view)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !empty.TitleEmpty || len(screen.Items) < 2 || screen.Items[0].DisabledReason != "No saved campaign" || screen.Items[screen.Focus].Action != "new_game" {
+			t.Fatalf("empty profile did not offer New game without recovery: %+v", screen)
+		}
+
+		route.tap(settings.MenuConfirm)
+		for range 3 {
+			if view := route.acknowledged(); view.State == session.StateActive || view.State == session.StateScene {
+				break
+			}
+		}
+
+		if started := route.data(); started.Error != "" || started.Progress.Level != content.LevelLanternQuay || started.Progress.Campaign == "" || started.Save != session.SaveConfirmed {
+			t.Fatalf("fresh campaign was not saved and opened: %+v", started)
+		}
 		route.readScenes()
 		if len(route.data().Menu) != 0 {
 			t.Fatalf("unreached section or terminal offered a choice: %+v", route.data().Menu)
@@ -573,7 +589,7 @@ func TestDesktopControlsCompleteAndRestoreQuayFreight(t *testing.T) {
 			t.Fatalf("receipt not acknowledged: %+v", saved)
 		}
 		route.choose("open_ledger", "")
-		screen, err := route.program.ui.Plan(t.Context(), route.view)
+		screen, err = route.program.ui.Plan(t.Context(), route.view)
 		if err != nil {
 			t.Fatal(err)
 		}

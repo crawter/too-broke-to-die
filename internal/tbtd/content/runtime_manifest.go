@@ -29,7 +29,7 @@ func ValidateRuntimeManifest(ctx context.Context, filesystem fs.FS, manifest *Ma
 
 	var canonical *Manifest
 	if !manifest.installed {
-		canonical, err = GenerateManifest(ctx, filesystem)
+		canonical, err = generateManifest(ctx, filesystem, manifest.decodedPictures)
 		if err != nil {
 			return nil, err
 		}

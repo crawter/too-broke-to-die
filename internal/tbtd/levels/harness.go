@@ -166,6 +166,8 @@ type Harness struct {
 	store      *MemoryStore
 	view       session.FrameViewData
 	transcript []session.TextView
+	observe    func(session.FrameInput, bool, session.FrameViewData)
+	releasing  bool
 }
 
 // NewHarness loads supplied authored content and English keys in Incremental mode.
@@ -244,6 +246,9 @@ func (route *Harness) TryFrame(ctx context.Context, input session.FrameInput) (_
 		return session.FrameViewData{}, err
 	}
 	route.view = view.Data(ctx)
+	if route.observe != nil {
+		route.observe(input, route.releasing, route.view)
+	}
 	return route.view, nil
 }
 
@@ -263,6 +268,8 @@ func (route *Harness) Reply(ctx context.Context, outcome SaveOutcome) session.Fr
 	if err := route.store.Reply(ctx, outcome); err != nil {
 		route.t.Fatal(err)
 	}
+	route.releasing = outcome == SaveExactly
+	defer func() { route.releasing = false }()
 	return route.Frame(ctx, session.FrameInput{})
 }
 
