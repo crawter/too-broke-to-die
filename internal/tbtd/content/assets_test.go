@@ -488,6 +488,53 @@ func TestVisualInventoryRejectsMissingBindings(t *testing.T) {
 	}
 }
 
+func TestVisualInventoryRejectsMissingSceneKeys(t *testing.T) {
+	const registerPath = "content/catalogue/visuals.json"
+	inputs := isolatedManifestInputs(t)
+	for _, test := range []struct {
+		level LocationID
+		image string
+		key   PresentationID
+	}{
+		{level: LevelLanternQuay, image: "char-sol-arm-tarnished", key: "ART-OBJECT-SOL-ARM"},
+		{level: LevelLanternQuay, image: "item-gate-toll", key: "ART-OBJECT-TOLL-OPEN"},
+		{level: LevelBrassStairs, image: "item-offering-niche", key: "ART-OBJECT-RECEIVER"},
+		{level: LevelBrassStairs, image: "item-offering-niche", key: "ART-OBJECT-RECEIVER-HELD"},
+		{level: LevelTallyLoft, image: "item-target-marked", key: "TXT-TALLY-LOFT-TARGET"},
+		{level: LevelPierNine, image: "item-gate-pier", key: "ART-OBJECT-HISTORICAL-GATE-CLOSED"},
+		{level: LevelCountingHouseGate, image: "terrain-hall", key: "ART-WORLD-HALL-TERRAIN"},
+		{level: LevelCountingHouseGate, image: "char-rook-core", key: "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"},
+		{level: LevelSutureAnnex, image: "char-annex-nurse", key: "ART-OBJECT-NURSE"},
+		{level: LevelDrownedPumps, image: "char-quay-worker", key: "TXT-DROWNED-PUMPS-OPERATOR"},
+		{level: LevelCountingHouseHall, image: "char-hale-sheet", key: "TXT-HALL-HALE"},
+		{level: LevelVault, image: "item-archive-reader", key: "ART-OBJECT-ARCHIVE-READER"},
+		{level: LevelClosingSeal, image: "item-interlock-arm", key: "ART-OBJECT-INTERLOCK-ARM-STOPPED"},
+	} {
+		t.Run(string(test.level)+"/"+string(test.key), func(t *testing.T) {
+			var register visualRegister
+			if err := json.Unmarshal(inputs[registerPath].Data, &register); err != nil {
+				t.Fatal(err)
+			}
+			i := slices.IndexFunc(register.Records, func(record VisualRecord) bool { return record.ID == test.image })
+			if i < 0 || !slices.Contains(visualKeys(register.Records[i]), test.key) {
+				t.Fatalf("fixture does not bind %s on %s", test.key, test.image)
+			}
+			record := &register.Records[i]
+			record.Keys = slices.DeleteFunc(record.Keys, func(key PresentationID) bool { return key == test.key })
+			record.ScopedKeys = slices.DeleteFunc(record.ScopedKeys, func(key visualScopedKey) bool { return key.Key == test.key })
+			files := overlayFS{base: inputs, files: fstest.MapFS{}}
+			putJSON(t, files.files, registerPath, register)
+
+			_, err := GenerateManifest(t.Context(), files)
+
+			want := fmt.Sprintf("required visual binding is absent: %s/%s", test.level, test.key)
+			if !ErrInvalid.Has(err) || !strings.Contains(err.Error(), want) {
+				t.Fatalf("expected missing scene binding %q, got %v", want, err)
+			}
+		})
+	}
+}
+
 func TestAssetBindingsRejectAmbiguity(t *testing.T) {
 	for _, test := range []struct {
 		name   string

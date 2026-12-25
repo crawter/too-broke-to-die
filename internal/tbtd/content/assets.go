@@ -537,15 +537,106 @@ func validateVisualInventory(ctx context.Context, records []VisualRecord) (err e
 	if err != nil {
 		return err
 	}
+	return validateSceneBindings(ctx, table)
+}
+
+// Scene requirements are independent of the register under validation: a
+// removed key must not remove its own requirement. Authored object aliases and
+// renderer-selected art and poses are included; text and code-drawn markers
+// such as the tutorial strap, delivery pads and refuge outlines need no art.
+func validateSceneBindings(ctx context.Context, table *AssetBindings) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	const (
+		hallFloor PresentationID = "ART-WORLD-HALL-TERRAIN"
+		grate     PresentationID = "ART-WORLD-DROPTHROUGH"
+		counter   PresentationID = "ART-OBJECT-COUNTER"
+		medical   PresentationID = "ART-OBJECT-MEDICAL"
+		wren      PresentationID = "ART-OBJECT-WREN"
+		clerk     PresentationID = "ART-OBJECT-CLERK"
+		worker    PresentationID = "ART-OBJECT-WORKER"
+		hale      PresentationID = "ART-OBJECT-HALE"
+		thessaly  PresentationID = "ART-OBJECT-THESSALY"
+	)
+	common := []PresentationID{
+		AssetBackdrop, AssetSolCore, "ART-OBJECT-SOL-ARM", "ART-OBJECT-SOL-LEG",
+		"ART-OBJECT-SOL-ARM-REGROWN", "ART-OBJECT-SOL-LEG-REGROWN", "ART-OBJECT-SOL-ARM-LOOSE", "ART-OBJECT-SOL-LEG-LOOSE",
+		"ART-OBJECT-TALLY-PROJECTILE",
+	}
+	rook := []PresentationID{"ART-OBJECT-ROOK-CORE", "ART-OBJECT-ROOK-ARM", "ART-OBJECT-ROOK-LEG-LEFT", "ART-OBJECT-ROOK-LEG-RIGHT", "ART-OBJECT-ROOK-HOOK"}
+	bailiff := []PresentationID{"ART-OBJECT-BAILIFF-CORE", "ART-OBJECT-BAILIFF-ARM", "ART-OBJECT-BAILIFF-LEG"}
+	ansel := []PresentationID{"ART-OBJECT-ANSEL-CORE", "ART-OBJECT-ANSEL-LEG"}
+	console := []PresentationID{"ART-OBJECT-CONSOLE", "ART-OBJECT-CONSOLE-IDLE", "ART-OBJECT-CONSOLE-HOLD", "ART-OBJECT-CERTIFICATION-TERMINAL"}
+	grille := []PresentationID{"ART-OBJECT-SERVICE-GATE-CLOSED", "ART-OBJECT-SERVICE-GATE-OPEN"}
+	switchArt := []PresentationID{"ART-OBJECT-SWITCH", "ART-OBJECT-SWITCH-ON"}
+	block := []PresentationID{"ART-OBJECT-BLOCK", "ART-OBJECT-BLOCK-SETTLED"}
+	plate := []PresentationID{"ART-OBJECT-PLATE", "ART-OBJECT-PLATE-HELD"}
+	chest := []PresentationID{"ART-OBJECT-TALLY-CHEST", "ART-OBJECT-TALLY-CHEST-REFILL"}
+	target := []PresentationID{"ART-OBJECT-TARGET", "ART-OBJECT-TARGET-HIT"}
+	relay := []PresentationID{"ART-OBJECT-RELAY", "ART-OBJECT-RELAY-DISABLED"}
+
+	scenes := map[LocationID][]PresentationID{
+		LevelLanternQuay: slices.Concat(rook, bailiff, console, []PresentationID{
+			AssetTerrain, grate, worker, clerk, counter, "ART-OBJECT-CRATE", "ART-OBJECT-CRATE-DELIVERED", "ART-OBJECT-TOLL-CLOSED", "ART-OBJECT-TOLL-OPEN",
+			"TXT-LANTERN-QUAY-WORKER", "TXT-LANTERN-QUAY-STEADY-CRATE", "TXT-LANTERN-QUAY-GUARD", "TXT-LANTERN-QUAY-CLERK",
+			"TXT-LANTERN-QUAY-CRATE", "TXT-LANTERN-QUAY-TERMINAL", "TXT-LANTERN-QUAY-TOLL", "TXT-LANTERN-QUAY-ROOK",
+		}),
+		LevelBrassStairs: slices.Concat(rook, bailiff, console, grille, switchArt, []PresentationID{
+			AssetTerrain, grate, "ART-WORLD-STAIRS", "ART-OBJECT-RECEIVER", "ART-OBJECT-RECEIVER-HELD", "ART-OBJECT-CART", "ART-OBJECT-CART-RELEASED",
+			"TXT-BRASS-STAIRS-ROOK", "TXT-BRASS-STAIRS-BAILIFF", "TXT-BRASS-STAIRS-RECEIVER", "TXT-BRASS-STAIRS-SWITCH",
+			"TXT-BRASS-STAIRS-TERMINAL", "TXT-BRASS-STAIRS-CART-RELEASE", "TXT-BRASS-STAIRS-CART",
+		}),
+		LevelTallyLoft: slices.Concat(bailiff, ansel, console, grille, switchArt, block, plate, chest, target, []PresentationID{
+			AssetTerrain, wren, "TXT-TALLY-LOFT-REFILL", "TXT-TALLY-LOFT-GUARD", "TXT-TALLY-LOFT-WREN", "TXT-TALLY-LOFT-TERMINAL", "TXT-TALLY-LOFT-RECORDER",
+			"TXT-TALLY-LOFT-TARGET", "TXT-TALLY-LOFT-ANSEL", "TXT-TALLY-LOFT-DOOR-GUARD", "TXT-TALLY-LOFT-BLOCK", "TXT-TALLY-LOFT-PLATE", "TXT-TALLY-LOFT-LATCH", "TXT-TALLY-LOFT-GRILLE",
+		}),
+		LevelPierNine: slices.Concat(ansel, console, grille, switchArt, plate, []PresentationID{
+			AssetTerrain, "ART-OBJECT-HISTORICAL-GATE-CLOSED", "ART-OBJECT-LOG-PLATE", "ART-OBJECT-EMERGENCY-HOUSING-EMPTY", "ART-OBJECT-ANSEL-DOWN",
+			"TXT-PIER-NINE-ANSEL", "TXT-PIER-NINE-BOARDED", "TXT-PIER-NINE-PLATE", "TXT-PIER-NINE-HOUSING", "TXT-PIER-NINE-WEIGHT-PLATE",
+			"TXT-PIER-NINE-MAINTENANCE", "TXT-PIER-NINE-LATCH", "TXT-PIER-NINE-TERMINAL", PresentationID(StateFollowing),
+		}),
+		LevelCountingHouseGate: slices.Concat(rook, ansel, console, grille, switchArt, block, plate, chest, relay, []PresentationID{
+			AssetTerrain, hallFloor, "ART-WORLD-STAIRS", clerk, counter, medical, wren, "ART-OBJECT-ANSEL-DOWN", "ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING",
+			"TXT-COUNTING-HOUSE-GATE-CLERK", "TXT-COUNTING-HOUSE-GATE-REFILL", "TXT-COUNTING-HOUSE-GATE-ROOK", "TXT-COUNTING-HOUSE-GATE-RELAY",
+			"TXT-COUNTING-HOUSE-GATE-ARENA-EXIT", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED", "TXT-COUNTING-HOUSE-GATE-HOOK-RESTING", "TXT-COUNTING-HOUSE-GATE-ANSEL",
+			"TXT-COUNTING-HOUSE-GATE-WREN", "TXT-COUNTING-HOUSE-GATE-BLOCK", "TXT-COUNTING-HOUSE-GATE-PLATE", "TXT-COUNTING-HOUSE-GATE-GRILLE",
+			"TXT-COUNTING-HOUSE-GATE-LATCH", "TXT-COUNTING-HOUSE-GATE-TERMINAL", "TXT-COUNTING-HOUSE-GATE-ACT-EXIT", PresentationID(StateFollowing),
+		}),
+		LevelSutureAnnex: slices.Concat(ansel, grille, switchArt, block, plate, []PresentationID{
+			hallFloor, thessaly, counter, medical, "ART-OBJECT-NURSE", "TXT-SUTURE-ANNEX-ANSEL", "TXT-SUTURE-ANNEX-NURSE", "TXT-SUTURE-ANNEX-THESSALY",
+			"TXT-SUTURE-ANNEX-WEIGHT", "TXT-SUTURE-ANNEX-PLATE", "TXT-SUTURE-ANNEX-LATCH", "TXT-SUTURE-ANNEX-GATE",
+		}),
+		LevelDrownedPumps: slices.Concat(ansel, console, grille, switchArt, block, []PresentationID{
+			AssetTerrain, wren, worker, "TXT-DROWNED-PUMPS-ANSEL", "TXT-DROWNED-PUMPS-WREN", "TXT-DROWNED-PUMPS-OPERATOR",
+			"TXT-DROWNED-PUMPS-WEIGHT", "TXT-DROWNED-PUMPS-TERMINAL", "TXT-DROWNED-PUMPS-GATE",
+		}),
+		LevelCountingHouseHall: slices.Concat(rook, bailiff, []PresentationID{
+			hallFloor, grate, hale, clerk, worker, counter, "TXT-HALL-CLERK", "TXT-HALL-CUSTOMER", "TXT-HALL-COUNTER", "TXT-HALL-PATROL",
+			"TXT-HALL-HALE", "TXT-HALL-SETTLEMENT", "TXT-HALL-ROOK", "TXT-HALL-GUARD", "TXT-HALL-PAPERS",
+		}),
+		LevelVault: slices.Concat(ansel, console, grille, block, plate, chest, target, []PresentationID{
+			hallFloor, clerk, wren, thessaly, counter, "ART-OBJECT-ARCHIVE-READER", "TXT-VAULT-CLERK", "TXT-VAULT-BLOCK", "TXT-VAULT-PLATE", "TXT-VAULT-GRILLE",
+			"TXT-VAULT-TERMINAL", "TXT-VAULT-RECORDER", "TXT-VAULT-TARGET", "TXT-VAULT-REFILL", "TXT-VAULT-COPY-DOOR", "TXT-VAULT-WREN", "TXT-VAULT-ANSEL",
+			"TXT-VAULT-THESSALY", "TXT-VAULT-TRAY", "TXT-VAULT-ATTACH", "TXT-VAULT-CHECKPOINT-DESK", "TXT-VAULT-FINAL-DOOR",
+		}),
+		LevelClosingSeal: slices.Concat(rook, ansel, grille, chest, relay, []PresentationID{
+			hallFloor, wren, hale, clerk, counter, medical, "ART-OBJECT-INTERLOCK-HOUSING", "ART-OBJECT-INTERLOCK-ARM", "ART-OBJECT-INTERLOCK-ARM-STOPPED",
+			"ART-OBJECT-CERTIFICATION-TERMINAL", "TXT-CLOSING-SEAL-WREN", "TXT-CLOSING-SEAL-ANSEL", "TXT-CLOSING-SEAL-ROOK", "TXT-CLOSING-SEAL-SAFE-DOOR",
+			"TXT-CLOSING-SEAL-REFILL", "TXT-CLOSING-SEAL-HOUSING", "TXT-CLOSING-SEAL-RELAY", "TXT-CLOSING-SEAL-LOCK", "TXT-CLOSING-SEAL-CLERK",
+			"TXT-CLOSING-SEAL-HALE", "TXT-CLOSING-SEAL-TERMINAL",
+		}),
+	}
+
 	for _, level := range CanonicalRegistry(ctx).Levels {
-		floor := AssetTerrain
-		switch level.ID {
-		case LevelSutureAnnex, LevelCountingHouseHall, LevelVault, LevelClosingSeal:
-			floor = "ART-WORLD-HALL-TERRAIN"
+		keys, ok := scenes[level.ID]
+		if !ok {
+			return ErrInvalid.New("missing scene visual requirements for %s", level.ID)
 		}
-		for _, key := range []PresentationID{AssetBackdrop, floor, AssetSolCore, "ART-OBJECT-SOL-ARM", "ART-OBJECT-SOL-LEG"} {
-			if _, _, ok := table.ResolveAsset(string(level.LoadGroup), key); !ok {
-				return ErrInvalid.New("required visual binding is absent: %s/%s", level.ID, key)
+		for _, set := range [][]PresentationID{common, keys} {
+			for _, key := range set {
+				if _, _, ok := table.ResolveAsset(string(level.LoadGroup), key); !ok {
+					return ErrInvalid.New("required visual binding is absent: %s/%s", level.ID, key)
+				}
 			}
 		}
 	}

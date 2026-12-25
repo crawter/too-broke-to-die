@@ -197,6 +197,32 @@ func validateImageDelivery(ctx context.Context, filesystem fs.FS, record Manifes
 		return ErrInvalid.New("%s: image measurements differ from decoded export", record.ID)
 	}
 
+	return nil
+}
+
+func validateDeclaredPictureRecords(ctx context.Context, filesystem fs.FS, record ManifestRecord) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if inspection := record.Inspection; inspection != nil &&
+		(inspection.Result != InspectionPass || !allText(inspection.InspectedBy, inspection.Notes)) {
+		return ErrInvalid.New("%s: declared image inspection must record a pass, inspector and notes", record.ID)
+	}
+
+	// Rights metadata alone does not declare how the picture was generated.
+	if provenance := record.Provenance; provenance != nil &&
+		(provenance.Model != "" || provenance.Prompt != "" || len(provenance.ReferenceIDs) != 0) {
+		if !allText(provenance.Model) || (!allText(provenance.Prompt) && len(provenance.ReferenceIDs) == 0) {
+			return ErrInvalid.New("%s: declared image generation requires a model and a prompt or references", record.ID)
+		}
+		seen := make(map[string]bool, len(provenance.ReferenceIDs))
+		for _, id := range provenance.ReferenceIDs {
+			if !ValidCampaignID(id) || seen[id] {
+				return ErrInvalid.New("%s: invalid or duplicate image reference identity %q", record.ID, id)
+			}
+			seen[id] = true
+		}
+	}
+
 	// Pictures need no evidence, but explicitly declared files must exist.
 	if record.Provenance != nil {
 		for _, name := range record.Provenance.Evidence {

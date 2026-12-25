@@ -1174,9 +1174,16 @@ func validateDelivery(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 				return ErrInvalid.New("%s: inconsistent source metadata", record.ID)
 			}
 		}
+		if picture && (record.Status == AssetAccepted || record.Status == AssetReferenceOnly) {
+			if err = validateDeclaredPictureRecords(ctx, filesystem, record); err != nil {
+				return err
+			}
+		}
 		if !record.Status.Runtime() {
-			if err = validateProvenance(ctx, filesystem, record.Provenance, false); err != nil {
-				return fmt.Errorf("%s: %w", record.ID, err)
+			if !picture || record.Status != AssetReferenceOnly || record.Provenance != nil {
+				if err = validateProvenance(ctx, filesystem, record.Provenance, false); err != nil {
+					return fmt.Errorf("%s: %w", record.ID, err)
+				}
 			}
 			continue
 		}

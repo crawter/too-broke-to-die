@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"testing/fstest"
@@ -553,6 +554,128 @@ func TestStrictInventoryWithIsolatedFixtures(t *testing.T) {
 	}
 	if err := ValidateManifest(t.Context(), files, missing, VerifyRelease); err == nil {
 		t.Fatal("missing licence notice accepted")
+	}
+}
+
+func TestDeclaredPictureRecordsAtGenerationAndInstallation(t *testing.T) {
+	passing := VisualInspection{Result: InspectionPass, InspectedBy: "fixture", Notes: "Synthetic inspection."}
+	for _, test := range []struct {
+		name       string
+		generation Provenance
+		inspection VisualInspection
+		want       string
+	}{
+		{name: "prompt only", generation: Provenance{Model: "fixture-model", Prompt: "Draw a fixture."}, inspection: passing},
+		{name: "references only", generation: Provenance{Model: "fixture-model", ReferenceIDs: []string{"char-sol-sheet"}}, inspection: passing},
+		{name: "missing model", generation: Provenance{Prompt: "Draw a fixture."}, inspection: passing, want: "declared image generation requires a model and a prompt or references"},
+		{name: "missing inputs", generation: Provenance{Model: "fixture-model", Prompt: " "}, inspection: passing, want: "declared image generation requires a model and a prompt or references"},
+		{name: "invalid reference", generation: Provenance{Model: "fixture-model", ReferenceIDs: []string{"../anchor"}}, inspection: passing, want: "invalid or duplicate image reference identity"},
+		{name: "duplicate reference", generation: Provenance{Model: "fixture-model", ReferenceIDs: []string{"char-sol-sheet", "char-sol-sheet"}}, inspection: passing, want: "invalid or duplicate image reference identity"},
+		{name: "missing declared evidence", generation: Provenance{Evidence: []string{"content/fixture/absent"}}, inspection: passing, want: "missing declared image evidence content/fixture/absent"},
+		{name: "failed inspection", inspection: VisualInspection{Result: InspectionFail, InspectedBy: "fixture", Notes: "Synthetic refusal."}, want: "declared image inspection"},
+		{name: "missing inspector", inspection: VisualInspection{Result: InspectionPass, InspectedBy: " ", Notes: "Synthetic inspection."}, want: "declared image inspection"},
+		{name: "missing inspection notes", inspection: VisualInspection{Result: InspectionPass, InspectedBy: "fixture"}, want: "declared image inspection"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			files, manifest, rights := finalManifestFixture(t)
+			declaration := test.generation
+			for i := range rights.Sources {
+				if rights.Sources[i].AssetID == "ART-FIXTURE" {
+					rights.Sources[i] = provenanceEntry{
+						AssetID: "ART-FIXTURE", Status: AssetAccepted, Final: true, Model: declaration.Model,
+						Prompt: declaration.Prompt, ReferenceIDs: declaration.ReferenceIDs, Evidence: append([]string{}, declaration.Evidence...),
+					}
+				}
+			}
+			for i := range rights.Deliveries {
+				if rights.Deliveries[i].AssetID == "ART-FIXTURE" {
+					rights.Deliveries[i].Inspection = []VisualInspection{test.inspection}
+				}
+			}
+			putJSON(t, files.files, "content/catalogue/provenance.json", rights)
+			record := visualManifestRecord(t, manifest)
+			record.Provenance, record.Inspection = &declaration, &test.inspection
+			committed := manifestBytesForTest(t, manifest)
+
+			_, generationErr := GenerateManifest(t.Context(), files)
+			_, installedErr := LoadInstalledManifest(t.Context(), files, committed, VerifyRelease)
+
+			for _, result := range []struct {
+				boundary string
+				err      error
+			}{{boundary: "generation", err: generationErr}, {boundary: "installed loading", err: installedErr}} {
+				if test.want == "" {
+					if result.err != nil {
+						t.Errorf("%s rejected valid picture records: %v", result.boundary, result.err)
+					}
+				} else if !ErrInvalid.Has(result.err) || !strings.Contains(result.err.Error(), "ART-FIXTURE: "+test.want) {
+					t.Errorf("%s did not reject the declared picture record for %q: %v", result.boundary, test.want, result.err)
+				}
+			}
+		})
+	}
+}
+
+func TestReferencePictureDeclarationsAtGenerationAndInstallation(t *testing.T) {
+	const referenceID = "ART-REFERENCE"
+	for _, test := range []struct {
+		name          string
+		provenance    *Provenance
+		inspection    *VisualInspection
+		want          string
+		wantInstalled string
+	}{
+		{name: "no optional records"},
+		{name: "valid generation and evidence", provenance: &Provenance{Model: "fixture-model", ReferenceIDs: []string{"char-sol-sheet"}, Evidence: []string{"content/fixture/evidence"}}},
+		{name: "missing model", provenance: &Provenance{Prompt: "Draw a fixture."}, want: "declared image generation requires a model"},
+		{name: "missing inputs", provenance: &Provenance{Model: "fixture-model"}, want: "declared image generation requires a model"},
+		{name: "invalid reference", provenance: &Provenance{Model: "fixture-model", ReferenceIDs: []string{"../anchor"}}, want: "invalid or duplicate image reference identity"},
+		{name: "duplicate reference", provenance: &Provenance{Model: "fixture-model", ReferenceIDs: []string{"char-sol-sheet", "char-sol-sheet"}}, want: "invalid or duplicate image reference identity"},
+		{name: "missing evidence", provenance: &Provenance{Evidence: []string{"content/fixture/absent"}}, want: "missing declared image evidence"},
+		{name: "failed installed inspection", inspection: &VisualInspection{Result: InspectionFail, InspectedBy: "fixture", Notes: "Synthetic refusal."}, wantInstalled: "declared image inspection"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			files, _, rights := finalManifestFixture(t)
+			reference := visualRequirement()
+			reference.ID, reference.Kind, reference.Status = referenceID, "reference", AssetReferenceOnly
+			putJSON(t, files.files, "content/catalogue/visuals.json", visualRegister{SchemaVersion: 1, Records: []VisualRecord{visualRequirement(), reference}})
+			manifest := generated(t, files)
+			for i := range manifest.Records {
+				if manifest.Records[i].ID == referenceID {
+					manifest.Records[i].Provenance = test.provenance
+					manifest.Records[i].Inspection = test.inspection
+				}
+			}
+			committed := manifestBytesForTest(t, manifest)
+			if p := test.provenance; p != nil {
+				rights.Sources = append(rights.Sources, provenanceEntry{
+					AssetID: referenceID, Status: AssetReferenceOnly, Model: p.Model, Prompt: p.Prompt,
+					ReferenceIDs: p.ReferenceIDs, Evidence: append([]string{}, p.Evidence...),
+				})
+				putJSON(t, files.files, "content/catalogue/provenance.json", rights)
+			}
+
+			_, generationErr := GenerateManifest(t.Context(), files)
+			_, installedErr := LoadInstalledManifest(t.Context(), files, committed, VerifyRelease)
+
+			installedWant := test.want
+			if test.wantInstalled != "" {
+				installedWant = test.wantInstalled
+			}
+			for _, result := range []struct {
+				boundary string
+				err      error
+				want     string
+			}{{boundary: "generation", err: generationErr, want: test.want}, {boundary: "installed loading", err: installedErr, want: installedWant}} {
+				if result.want == "" {
+					if result.err != nil {
+						t.Errorf("%s rejected reference picture: %v", result.boundary, result.err)
+					}
+				} else if !ErrInvalid.Has(result.err) || !strings.Contains(result.err.Error(), referenceID+": "+result.want) {
+					t.Errorf("%s did not reject reference picture for %q: %v", result.boundary, result.want, result.err)
+				}
+			}
+		})
 	}
 }
 
