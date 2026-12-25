@@ -267,16 +267,23 @@ func checkScheduledObjectPlacements(t *testing.T, doc content.LevelDocument, sec
 			checkScheduledPlatePlacement(t, section.ID, object, destinations, viewport)
 			continue
 		}
+		nearFace := propIdentity(object.Presentation, picture.id) == propHistoricalGate
 		x := object.Bounds.X + object.Bounds.Width/2
-		if object.Role == content.RoleActor {
+		switch {
+		case nearFace:
+			x = object.Bounds.X
+		case object.Role == content.RoleActor:
 			x = object.Position.X
 		}
-		center := screenPoint(viewport, session.Point{X: x, Y: object.Bounds.Y})
-		if center.X < float32(viewport.X) || center.X >= float32(viewport.X+viewport.Width) || center.Y < float32(viewport.Y) || center.Y >= float32(viewport.Y+viewport.Height) {
+		anchor := screenPoint(viewport, session.Point{X: x, Y: object.Bounds.Y})
+		if anchor.X < float32(viewport.X) || anchor.X >= float32(viewport.X+viewport.Width) || anchor.Y < float32(viewport.Y) || anchor.Y >= float32(viewport.Y+viewport.Height) {
 			continue
 		}
 		if !slices.ContainsFunc(destinations, func(dest rl.Rectangle) bool {
-			return nearPicturePixel(dest.X+dest.Width/2, center.X)
+			if nearFace {
+				return nearPicturePixel(dest.X, anchor.X)
+			}
+			return nearPicturePixel(dest.X+dest.Width/2, anchor.X)
 		}) {
 			t.Errorf("%s: no %s texture at the authored %s anchor X=%g (a fallback does not count)", section.ID, picture.id, object.ID, x)
 		}
@@ -427,6 +434,7 @@ func TestPictureGeometryAnchorsAndCropsWithoutStretching(t *testing.T) {
 	}{
 		{name: "body turns at the same anchor", fit: pictureContain, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: viewport, last: rl.Rectangle{X: 30, Y: 596, Width: 48, Height: 24}, sourceWidth: -120, count: 1, mirror: true},
 		{name: "bottom anchored", fit: pictureContain, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: viewport, last: rl.Rectangle{X: 30, Y: 596, Width: 48, Height: 24}, sourceWidth: 120, count: 1},
+		{name: "left edge stays anchored when the envelope is wider than the fit", fit: pictureContainLeft, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 18}, view: viewport, last: rl.Rectangle{X: 30, Y: 602, Width: 36, Height: 18}, sourceWidth: 120, count: 1},
 		{name: "letterboxed joint", fit: picturePinned, bounds: session.WorldRect{X: 30, Y: 146, Width: 48, Height: 24}, view: letterbox, last: rl.Rectangle{X: 52.5, Y: 745, Width: 60, Height: 30}, sourceWidth: 120, count: 1, pin: picturePoint{.25, .25}},
 		{name: "terrain edge and cropped last tile", fit: pictureTilesAcross, bounds: session.WorldRect{X: 30, Y: 100, Width: 105, Height: 20}, view: viewport, last: rl.Rectangle{X: 110, Y: 600, Width: 25, Height: 20}, sourceWidth: 75, count: 3},
 		{name: "subpixel tiles cover the thin strip", fit: pictureTilesAcross, bounds: session.WorldRect{X: 30, Y: 100, Width: 120, Height: .25}, view: viewport, last: rl.Rectangle{X: 30, Y: 619.75, Width: 120, Height: .25}, sourceWidth: 120, count: 1},
@@ -515,7 +523,7 @@ func TestScheduledPropStatesAndLoosePictures(t *testing.T) {
 func TestBoardedGateKeepsItsPaintedJambs(t *testing.T) {
 	files := openLayoutRoot(t, "../../../..").FS()
 	delivered := newLayoutResources(t, files, checkoutPictures(t), nil)
-	gate := directedItem{prop: propHistoricalGate, key: "TXT-PIER-NINE-BOARDED", state: content.StateSaved, bounds: session.WorldRect{X: 290, Width: 20, Height: 400}, art: resolvedArt{proxy: true}}
+	gate := directedItem{layer: layerStatic, prop: propHistoricalGate, key: "TXT-PIER-NINE-BOARDED", state: content.StateSaved, bounds: session.WorldRect{X: 290, Width: 20, Height: 400}, art: resolvedArt{proxy: true}}
 	texture := delivered.pictures["item-gate-pier"]
 	if texture.Width <= 0 || texture.Height <= 0 {
 		t.Fatal("missing delivered gate texture")
@@ -533,8 +541,13 @@ func TestBoardedGateKeepsItsPaintedJambs(t *testing.T) {
 	}
 	drawWorldPicture(graphics, view, texture, parts[0])
 
-	if source != (rl.Rectangle{Width: float32(texture.Width), Height: float32(texture.Height)}) || !nearPicturePixel(dest.X+dest.Width/2, 640) || !nearPicturePixel(dest.Y+dest.Height, 720) {
+	near := screenPoint(view, session.Point{X: gate.bounds.X, Y: gate.bounds.Y})
+	farX := screenPoint(view, session.Point{X: gate.bounds.X + gate.bounds.Width}).X
+	if source != (rl.Rectangle{Width: float32(texture.Width), Height: float32(texture.Height)}) || !nearPicturePixel(dest.Y+dest.Height, near.Y) {
 		t.Errorf("gate lost its surround or ground contact: source %+v, destination %+v", source, dest)
+	}
+	if !nearPicturePixel(dest.X, near.X) || dest.X+dest.Width <= farX || !nearPicturePixel(dest.Width, 230) {
+		t.Errorf("gate %+v must fit at its original width from the near face %g past the far face %g", dest, near.X, farX)
 	}
 	if !nearPicturePixel(dest.Width*float32(texture.Height)/float32(texture.Width), dest.Height) {
 		t.Errorf("gate painting was stretched: source %+v, destination %+v", source, dest)
@@ -588,8 +601,10 @@ func TestPierNineBoardedGateCoversSolJump(t *testing.T) {
 		return body
 	}
 	walk := simulation.PlayerCommand{Move: 1}
-	var body simulation.Body
+	body, _ := world.PlayerState(ctx)
+	var approaching simulation.Body
 	for range 600 {
+		approaching = body
 		body = step(walk)
 		if body.Bounds.X+body.Bounds.Width >= gate.Bounds.X-.01 {
 			break
@@ -660,7 +675,7 @@ func TestPierNineBoardedGateCoversSolJump(t *testing.T) {
 		}
 	})
 	data := sectionPictureView(doc, section)
-	drawClearance := func(body simulation.Body) float32 {
+	drawClearance := func(body simulation.Body, stopped bool) float32 {
 		t.Helper()
 		*surface = worldSurface{}
 		painted = rl.Rectangle{}
@@ -676,9 +691,16 @@ func TestPierNineBoardedGateCoversSolJump(t *testing.T) {
 			t.Fatal(drawErr)
 		}
 
-		base := screenPoint(viewport, session.Point{Y: gate.Bounds.Y}).Y
-		if painted.Height <= 0 || !nearPicturePixel(painted.Y+painted.Height, base) {
-			t.Fatalf("gate picture %+v is not grounded at Y=%g", painted, base)
+		near := screenPoint(viewport, session.Point{X: gate.Bounds.X, Y: gate.Bounds.Y})
+		if painted.Height <= 0 || !nearPicturePixel(painted.Y+painted.Height, near.Y) {
+			t.Fatalf("gate picture %+v is not grounded at Y=%g", painted, near.Y)
+		}
+		if !nearPicturePixel(painted.X, near.X) {
+			t.Fatalf("gate picture starts at X=%g, want barrier near face X=%g", painted.X, near.X)
+		}
+		leadingX := screenPoint(viewport, session.Point{X: body.Bounds.X + body.Bounds.Width}).X
+		if (stopped && !nearPicturePixel(leadingX, painted.X)) || (!stopped && leadingX >= painted.X) {
+			t.Fatalf("Sol's leading edge X=%g does not match the expected contact with painted edge X=%g (stopped: %t)", leadingX, painted.X, stopped)
 		}
 		if cores != 1 || arms != 2 || legs != 2 || (!data.Player.Grounded && tilted != 4) {
 			t.Fatalf("incomplete live Sol rig: %d cores, %d arms, %d legs, %d tilted parts (grounded: %t)", cores, arms, legs, tilted, data.Player.Grounded)
@@ -686,7 +708,11 @@ func TestPierNineBoardedGateCoversSolJump(t *testing.T) {
 		return rigTop - painted.Y
 	}
 
-	clearance := drawClearance(body)
+	drawClearance(approaching, false)
+	clearance := drawClearance(body, true)
+	body = step(walk)
+	clearance = min(clearance, drawClearance(body, true))
+
 	jump := simulation.PlayerCommand{Move: 1, Edges: []simulation.PlayerEdge{{Action: settings.Jump, Pressed: true}}}
 	body = step(jump)
 	if body.Support != "" || body.Velocity.Y <= 0 {
@@ -696,7 +722,7 @@ func TestPierNineBoardedGateCoversSolJump(t *testing.T) {
 	var peak float64
 	for range 240 {
 		peak = max(peak, body.Bounds.Y+body.Bounds.Height)
-		clearance = min(clearance, drawClearance(body))
+		clearance = min(clearance, drawClearance(body, true))
 		if body.Bounds.X+body.Bounds.Width > gate.Bounds.X+.01 {
 			t.Fatalf("Sol crossed the boarded gate during the jump: %+v", body)
 		}
@@ -814,13 +840,19 @@ func checkPierNineGateThrow(t *testing.T, world *simulation.World, data session.
 	graphics.rectangle = func(rect rl.Rectangle, _ rl.Color) { masonry = append(masonry, rect) }
 	drawWorldPicture(graphics, viewport, delivered.pictures["item-gate-pier"], parts[i])
 
-	hit := screenPoint(viewport, session.Point{X: gate.Bounds.X, Y: impact.Position.Y})
+	hit := screenPoint(viewport, session.Point(impact.Position))
+	barrierTop := screenPoint(viewport, session.Point{X: gate.Bounds.X, Y: gate.Bounds.Y + gate.Bounds.Height})
 	farFace := screenPoint(viewport, session.Point{X: gate.Bounds.X + gate.Bounds.Width}).X
 	if painted.Height <= 0 || hit.Y >= painted.Y {
 		t.Fatalf("upper impact %v did not exercise the extension above the painting %+v", hit, painted)
 	}
+	if !nearPicturePixel(hit.X, painted.X) {
+		t.Errorf("impact X=%g is not on the painted gate's near face X=%g", hit.X, painted.X)
+	}
 	if !slices.ContainsFunc(masonry, func(rect rl.Rectangle) bool {
-		return nearPicturePixel(rect.X, hit.X) && nearPicturePixel(rect.X+rect.Width, farFace) && rect.Y <= hit.Y && hit.Y < rect.Y+rect.Height && rect.Y+rect.Height > painted.Y
+		bottom := rect.Y + rect.Height
+		return nearPicturePixel(rect.X, hit.X) && nearPicturePixel(rect.X+rect.Width, farFace) &&
+			nearPicturePixel(rect.Y, barrierTop.Y) && rect.Y <= hit.Y && hit.Y < bottom && bottom > painted.Y
 	}) {
 		t.Errorf("upper impact %v at the blocking plane has no continuous masonry backing", hit)
 	}
