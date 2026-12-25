@@ -46,8 +46,9 @@ The content contract is `VerifyMode`, `VerifyDevelopmentProxy`, `VerifyRelease`,
 The final readiness workflow runs `sh scripts/full.sh` (90-minute budget) and
 then `sh scripts/start.sh` (10-minute budget) as separate checks on the same
 final integrated candidate. Full does not launch the game; startup exercises it
-on a private display. The workflow records their results separately. Neither the fast check nor the
-pull-request evidence below stands for either final readiness result.
+on a private display. The workflow records their results separately. The fast
+check is not a substitute. A pull-request result establishes only the named
+check on the exact head in its log.
 
 ## Generated-artifact ownership
 
@@ -67,7 +68,8 @@ default asset mode and waits for its first successful frame. It sends keyboard
 confirmation to the built executable on the private X server and waits for the
 opening Quay save before timing play and requesting a clean shutdown.
 The same display then runs the native startup, settings, Noto and rendered-world
-probes, including native backdrop draws for all ten level entries, and then
+probes, including pixel readback of fitted and empty collars on Sol, Rook and
+the bailiff, and native backdrop draws for all ten level entries. It then runs
 `TestDesktopCampaignReplay`. The replay builds the desktop entrypoint with the
 `campaign_replay` tag, starts with a separate empty profile and runs the authored
 route through all ten levels in default asset mode. It substitutes sampled
@@ -120,13 +122,18 @@ fixture lets the next `sh scripts/full.sh` run write the replacement. The full
 suite tests both behaviors with a copy of a drawn title fixture in a test-owned
 directory. `TestPierNineBoardedGateCoversSolJump` compares the delivered gate's
 top edge with Sol's rendered torso and rotated limbs at every tick of a held
-jump in the authored section. It also checks that the 400-unit barrier remains
-impassable; the painting does not have to fill the entire collision height.
+jump in the authored section. It also throws a detached arm during a held
+jump, checks that the live collision bounces it back at the barrier's near
+face, and checks that the masonry above the painted capstone covers that
+impact. The gate retains its uniform fit and ground contact.
 
 ## Pull-request regeneration evidence
 
-The **Linux game checks** workflow logs the checked-out pull-request head and
-runs the real scripts through `scripts/regeneration-evidence.sh`:
+The **Linux game checks** workflow runs `verify` for every pull request, logs
+its checked-out head, and runs each check in a disposable worktree at that
+revision. A failed procedure remains a failure and does not skip later checks
+whose tool prerequisites succeeded. The regeneration exercises run the real
+scripts through `scripts/regeneration-evidence.sh`:
 
 - **Fonts:** remove Regular, Bold, `OFL.txt` and `provenance.json`, leaving
   the empty `content/fonts/FETCH` marker. Run `scripts/fast.sh` with the PR base
@@ -144,15 +151,16 @@ runs the real scripts through `scripts/regeneration-evidence.sh`:
   unchanged before restoring the committed fixture. A generic nonzero exit is
   not sufficient.
 
-The procedure restores the font and fixture paths it changes on exit. The
-workflow keeps the direct renderer deletion check, runs the standalone startup
-script separately, and checks for a clean checkout. The evidence is the log
-for that PR revision, including both full-script outcomes; no run log is
-committed. The qualification tests use controlled commands in temporary Git
-checkouts to test preparation, diagnostics and restoration without recursively
-running either suite. These tests do not provide candidate execution evidence.
-The separate final readiness workflow still runs full and startup on the final
-integrated candidate and records their results separately.
+Each exercise restores the font or fixture paths it changes on exit. The
+workflow also runs the direct renderer deletion check, `scripts/full.sh` on
+unmodified inputs, and `scripts/start.sh` on unmodified inputs, each as its
+own step. It reports unexpected writes before disposing of a check's worktree.
+The evidence is the step result and log for that exact PR head, not a result on
+an earlier revision. Qualification tests cover the step configuration, failure
+propagation and clean inputs for later steps with controlled commands in test-owned
+Git checkouts. They do not recursively run the suites or provide candidate
+execution evidence. The separate readiness workflow also records full and
+startup results on its own identified candidate.
 
 ## Explicit release maintenance
 

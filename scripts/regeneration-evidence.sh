@@ -60,13 +60,13 @@ case ${1-} in
             fi
         done
         printf '%s\n' 'All four acquired Noto artifacts are present.'
-        [ "$fast_status" -eq 0 ] || fail "Fast script failed after creating the font bundle (exit $fast_status)."
         go run ./cmd/tbtdaudio verify-fonts || fail 'Acquired Noto bundle failed pin verification.'
         printf '%s\n' 'Acquired Noto bundle passed pin verification.'
         for file do
             compare_committed "$file" || fail "Acquired font bytes differ from HEAD: $file"
             printf 'Matches committed bytes: %s\n' "$file"
         done
+        [ "$fast_status" -eq 0 ] || fail "Fast script failed after creating the font bundle (exit $fast_status)."
         ;;
     replace-snapshot)
         set -- internal/tbtd/desktop/render/testdata/layout/levels/brass-stairs.txt
@@ -126,5 +126,15 @@ case ${1-} in
         fi
         printf 'Full script rejected the altered snapshot by comparison: %s\n' "$1"
         ;;
-    *) fail 'Usage: sh scripts/regeneration-evidence.sh fonts [BASE] | replace-snapshot | reject-snapshot' ;;
+    direct-snapshot)
+        set -- internal/tbtd/desktop/render/testdata/layout/levels/brass-stairs.txt
+        prepare "$@"
+        scratch=$(mktemp -d)
+        trap 'restore "$?" "$@"' EXIT
+        trap 'exit 1' HUP INT TERM
+        rm -- "$1"
+        go test -race -count=1 -timeout 22m ./internal/tbtd/desktop/render
+        compare_committed "$1" || fail "Direct renderer tests did not restore committed snapshot bytes: $1"
+        ;;
+    *) fail 'Usage: sh scripts/regeneration-evidence.sh fonts [BASE] | replace-snapshot | reject-snapshot | direct-snapshot' ;;
 esac

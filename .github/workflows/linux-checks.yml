@@ -2,17 +2,6 @@ name: Linux game checks
 
 on:
   pull_request:
-    paths:
-      - .github/workflows/linux-checks.yml
-      - scripts/**
-      - cmd/**
-      - content/**
-      - internal/tbtd/content/**
-      - internal/tbtd/desktop/render/**
-      - internal/tbtd/qualification/**
-      - internal/tbtd/simulation/**
-      - go.mod
-      - go.sum
   workflow_dispatch:
 
 permissions:
@@ -21,7 +10,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 210
     env:
       CGO_ENABLED: "1"
     steps:
@@ -34,6 +23,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Install native build and virtual display dependencies
+        id: native
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential pkg-config \
@@ -53,38 +43,37 @@ jobs:
           test -z "$(git status --porcelain)"
       - name: Test command and script contracts
         run: |
-          go test -count=1 -run 'Test(FastCheck|FullCheck|FocusedLevels|CheckRejects|PlayBuilds|StartupSmoke|Help)' \
+          go test -count=1 -run 'Test(FastCheck|FullCheck|FocusedLevels|CheckRejects|PlayBuilds|StartupSmoke|Help|CandidateCheck|LinuxEvidence|RegenerationEvidence)' \
             ./internal/tbtd/qualification ./scripts ./cmd/tbtdcontent ./cmd/tbtdaudio
           test -z "$(git status --porcelain)"
       - name: Install the pinned linter
+        if: ${{ !cancelled() && steps.native.outcome == 'success' }}
+        id: linter
         run: |
           go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
           golangci-lint version
       - name: Acquire and verify pinned Noto Sans through the fast check, including startup and replay
+        if: ${{ !cancelled() && steps.linter.outcome == 'success' }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          sh scripts/regeneration-evidence.sh fonts "${BASE_SHA:-HEAD}"
-          test -z "$(git status --porcelain)"
+        run: sh scripts/candidate-check.sh sh scripts/regeneration-evidence.sh fonts "${BASE_SHA:-HEAD}"
       - name: Run the full source suite with an outdated snapshot deleted
-        run: |
-          sh scripts/regeneration-evidence.sh replace-snapshot
-          test -z "$(git status --porcelain)"
+        if: ${{ !cancelled() && steps.linter.outcome == 'success' }}
+        run: sh scripts/candidate-check.sh sh scripts/regeneration-evidence.sh replace-snapshot
       - name: Require the full source suite to reject an altered snapshot without overwriting it
-        run: |
-          sh scripts/regeneration-evidence.sh reject-snapshot
-          test -z "$(git status --porcelain)"
+        if: ${{ !cancelled() && steps.linter.outcome == 'success' }}
+        run: sh scripts/candidate-check.sh sh scripts/regeneration-evidence.sh reject-snapshot
       - name: Check that a missing layout snapshot is restored byte for byte by direct renderer tests
-        run: |
-          snapshot=internal/tbtd/desktop/render/testdata/layout/levels/brass-stairs.txt
-          git ls-files --error-unmatch "$snapshot"
-          trap 'git restore --source=HEAD --worktree -- "$snapshot"' EXIT
-          rm -- "$snapshot"
-          RECEIPT_WRITE_LAYOUT_SNAPSHOTS=1 go test -race -count=1 -timeout 22m ./internal/tbtd/desktop/render
-          git diff --exit-code HEAD -- "$snapshot"
+        if: ${{ !cancelled() && steps.native.outcome == 'success' }}
+        run: sh scripts/candidate-check.sh sh scripts/regeneration-evidence.sh direct-snapshot
+      - name: Run the full source suite on the unmodified candidate
+        if: ${{ !cancelled() && steps.linter.outcome == 'success' }}
+        timeout-minutes: 90
+        run: sh scripts/candidate-check.sh sh scripts/full.sh
       - name: Run the standalone startup suite on Xvfb
+        if: ${{ !cancelled() && steps.native.outcome == 'success' }}
         timeout-minutes: 10
-        run: sh scripts/start.sh
+        run: sh scripts/candidate-check.sh sh scripts/start.sh
       - name: Report unexpected checkout changes
         if: always()
         run: |

@@ -245,7 +245,7 @@ func TestDeliveredPictures(t *testing.T) {
 		"prop-counter.png":                {Cutout: true, Background: "#FFFFFF", LogicalWidth: 164, LogicalHeight: 90},
 		"item-seal-panel.png":             {Cutout: true, Background: "#FFFFFF", LogicalWidth: 110, LogicalHeight: 180},
 		"item-archive-reader.png":         {Cutout: true, Background: "#FFFFFF", LogicalWidth: 92, LogicalHeight: 127},
-		"item-offering-niche.png":         {Cutout: true, Background: "#FFFFFF", LogicalWidth: 90, LogicalHeight: 135},
+		"item-offering-niche.png":         {Cutout: true, Background: "#FFFFFF", LogicalWidth: 130, LogicalHeight: 90},
 		"item-interlock-arm.png":          {Cutout: true, Background: "#FFFFFF", LogicalWidth: 180, LogicalHeight: 40},
 	}
 	root, err := os.OpenRoot("../../../content/art")

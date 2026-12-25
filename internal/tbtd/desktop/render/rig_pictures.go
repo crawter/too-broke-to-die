@@ -10,6 +10,7 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"too-broke-to-die/internal/tbtd/content"
+	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
 )
 
@@ -196,8 +197,11 @@ type pictureJoints struct {
 func fitPictureRigs(ctx context.Context, items []directedItem, textures map[string]rl.Texture2D) {
 	defer mon.Task()(&ctx)(nil)
 
-	var grip session.Point
-	var hasGrip bool
+	var (
+		grip     session.Point
+		hasGrip  bool
+		receiver *directedItem
+	)
 	for i := range items {
 		item := &items[i]
 		if i > 0 && items[i-1].key == interlockArmPicture && items[i-1].fit == picturePinned {
@@ -221,7 +225,18 @@ func fitPictureRigs(ctx context.Context, items []directedItem, textures map[stri
 				}
 			}
 		}
+		if item.key == stairsReceiver && !item.art.proxy {
+			receiver = item
+		}
 		switch item.looseState {
+		case session.LimbSeated:
+			if receiver != nil && item.key == "ART-OBJECT-SOL-ARM-LOOSE" {
+				contact := item.bounds.X + item.bounds.Width/2
+				box := receiver.support
+				if contact >= box.X && contact <= box.X+box.Width && item.bounds.Y >= box.Y && item.bounds.Y <= box.Y+box.Height {
+					fitReceiverArm(item, *receiver, textures)
+				}
+			}
 		case session.LimbCarried:
 			if hasGrip {
 				item.bounds.X = grip.X - item.bounds.Width/2
@@ -300,6 +315,25 @@ func (joints *pictureJoints) fit(parts []directedItem, coreIndex int, textures m
 		writ.bounds = pinnedBounds(writHand, picturePoint{.5, .5}, writ.bounds.Width, writ.bounds.Height)
 	}
 	return hands[grip], true
+}
+
+// drawOpenCollars gives unoccupied joints a dark recess with a warm rim.
+// The near limbs draw afterwards, so they still occlude the far joins.
+func drawOpenCollars(graphics graphicsAPI, view input.Viewport, core directedItem) {
+	joints := core.joints
+	for i, limb := range joints.rig.limbs {
+		if limb.picture.key == "" || joints.parts[i] >= 0 {
+			continue
+		}
+		point := screenPoint(view, limb.collar.faced(core.mirror).world(core.bounds))
+		const nearRadius, farRadius = 6.0 / worldZoom, 4.5 / worldZoom
+		radius := float32(farRadius * worldScale(view))
+		if i%2 == joints.rig.near {
+			radius = float32(nearRadius * worldScale(view))
+		}
+		graphics.circle(point, radius, rl.Color{R: 191, G: 151, B: 98, A: 255})
+		graphics.circle(point, radius*.59, rl.Color{R: 42, G: 34, B: 30, A: 255})
+	}
 }
 
 func fittedPartSize(item directedItem, texture rl.Texture2D) (float64, float64) {
