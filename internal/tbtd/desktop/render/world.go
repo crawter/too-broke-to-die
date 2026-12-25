@@ -37,6 +37,7 @@ type drawItem struct {
 	path     []session.Point
 	progress float64
 	pulse    bool
+	edgeCue  bool
 }
 
 // validateScenery requires explicit placement for every background export.

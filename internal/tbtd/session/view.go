@@ -131,6 +131,9 @@ type ProgressView struct {
 
 	Checkpoints []campaign.CheckpointRecord
 
+	// Defeated contains only encounters whose victory save was acknowledged.
+	Defeated []content.EncounterID
+
 	SealedEnding content.EndingID
 }
 
@@ -608,6 +611,7 @@ func NewFrameView(ctx context.Context, data FrameViewData, committed campaign.Sn
 	progress.Level = state.Level
 	progress.Observations = state.Observations
 	progress.Checkpoints = state.Checkpoints
+	progress.Defeated = state.Defeated
 	progress.SealedEnding = state.SealedEnding
 	data.Progress = progress
 	return FrameView{data: cloneFrameView(data)}, nil
@@ -626,6 +630,7 @@ func cloneFrameView(data FrameViewData) FrameViewData {
 	data.StateKeys = slices.Clone(data.StateKeys)
 	data.Player.StateKeys = slices.Clone(data.Player.StateKeys)
 	data.Progress.Checkpoints = slices.Clone(data.Progress.Checkpoints)
+	data.Progress.Defeated = slices.Clone(data.Progress.Defeated)
 	data.Progress.Observations = slices.Clone(data.Progress.Observations)
 	for i := range data.Progress.Observations {
 		data.Progress.Observations[i].Evidence = slices.Clone(data.Progress.Observations[i].Evidence)

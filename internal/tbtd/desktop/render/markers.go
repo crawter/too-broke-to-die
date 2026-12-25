@@ -13,7 +13,11 @@ import (
 	"too-broke-to-die/internal/tbtd/session"
 )
 
-const maxMarkerSegments = 128
+const (
+	maxMarkerSegments = 128
+	reticleArmLength  = 12
+	reticleStroke     = 2
+)
 
 // markerShape keeps essential distinctions independent of color and audio.
 type markerShape string
@@ -112,8 +116,8 @@ func impactShape(kind string) markerShape {
 	return ""
 }
 
-// reticlePoint uses the unshaken viewport; mouse coordinates stay fixed in
-// logical screen space, while controller aim is projected from the player.
+// Mouse coordinates stay in logical screen space. Controller aim follows
+// the world projection used by the trajectory, including shake.
 func reticlePoint(view input.Viewport, aim session.AimView, player session.Point) (rl.Vector2, bool) {
 	if !aim.Visible || view.Width <= 0 || view.Height <= 0 {
 		return rl.Vector2{}, false
@@ -136,12 +140,48 @@ func reticlePoint(view input.Viewport, aim session.AimView, player session.Point
 	if length == 0 {
 		return rl.Vector2{}, false
 	}
-	target := session.Point{X: player.X + 96*aim.Direction.X/length, Y: player.Y + 29 + 96*aim.Direction.Y/length}
-	point := screenPoint(view, target)
-	if float64(point.X) < view.X || float64(point.X) >= view.X+view.Width || float64(point.Y) < view.Y || float64(point.Y) >= view.Y+view.Height {
+	const reticleDistance = 96
+	origin := session.Point{X: player.X, Y: player.Y + 29}
+	if len(aim.Trajectory) != 0 && validPoint(aim.Trajectory[0]) {
+		origin = aim.Trajectory[0]
+	}
+	target := session.Point{X: origin.X + reticleDistance*aim.Direction.X/length, Y: origin.Y + reticleDistance*aim.Direction.Y/length}
+	return clipControllerReticle(view, screenPoint(view, origin), screenPoint(view, target))
+}
+
+// clipControllerReticle shortens the projected aim segment without changing
+// its angle. The inset leaves room for the whole crosshair, not just its tip.
+func clipControllerReticle(view input.Viewport, origin, target rl.Vector2) (rl.Vector2, bool) {
+	inset := float32((reticleArmLength + reticleStroke) * view.Width / LogicalWidth)
+	left, top := float32(view.X)+inset, float32(view.Y)+inset
+	right, bottom := float32(view.X+view.Width)-inset, float32(view.Y+view.Height)-inset
+	if left >= right || top >= bottom {
 		return rl.Vector2{}, false
 	}
-	return point, true
+
+	dx, dy := target.X-origin.X, target.Y-origin.Y
+	enter, exit := float32(0), float32(1)
+	for _, axis := range [2]struct{ origin, delta, low, high float32 }{
+		{origin: origin.X, delta: dx, low: left, high: right},
+		{origin: origin.Y, delta: dy, low: top, high: bottom},
+	} {
+		if axis.delta == 0 {
+			if axis.origin < axis.low || axis.origin > axis.high {
+				return rl.Vector2{}, false
+			}
+			continue
+		}
+		a, b := (axis.low-axis.origin)/axis.delta, (axis.high-axis.origin)/axis.delta
+		enter = max(enter, min(a, b))
+		exit = min(exit, max(a, b))
+	}
+	if enter > exit {
+		return rl.Vector2{}, false
+	}
+	if exit == 1 {
+		return target, true
+	}
+	return rl.Vector2{X: origin.X + exit*dx, Y: origin.Y + exit*dy}, true
 }
 
 func drawReticle(point rl.Vector2, scale float32) {
@@ -151,8 +191,9 @@ func drawReticle(point rl.Vector2, scale float32) {
 func drawReticleOn(graphics graphicsAPI, point rl.Vector2, scale float32) {
 	graphics.ring(point, 9*scale, rl.Black)
 	graphics.ring(point, 7*scale, rl.White)
-	graphics.line(rl.Vector2{X: point.X - 12*scale, Y: point.Y}, rl.Vector2{X: point.X + 12*scale, Y: point.Y}, 2*scale, rl.White)
-	graphics.line(rl.Vector2{X: point.X, Y: point.Y - 12*scale}, rl.Vector2{X: point.X, Y: point.Y + 12*scale}, 2*scale, rl.White)
+	arm := reticleArmLength * scale
+	graphics.line(rl.Vector2{X: point.X - arm, Y: point.Y}, rl.Vector2{X: point.X + arm, Y: point.Y}, reticleStroke*scale, rl.White)
+	graphics.line(rl.Vector2{X: point.X, Y: point.Y - arm}, rl.Vector2{X: point.X, Y: point.Y + arm}, reticleStroke*scale, rl.White)
 }
 
 // drawMarker is called only after every asset and coordinate has been checked.
@@ -162,7 +203,7 @@ func drawMarker(view input.Viewport, font rl.Font, item drawItem, highContrast b
 }
 
 func drawMarkerOn(graphics graphicsAPI, view input.Viewport, font rl.Font, item drawItem, highContrast bool) {
-	scale := float32(view.Width / LogicalWidth)
+	scale := float32(worldScale(view))
 	color := paper
 	if item.shape == shapeActive || item.shape == shapeSerrated {
 		color = danger
@@ -200,6 +241,12 @@ func drawMarkerOn(graphics graphicsAPI, view input.Viewport, font rl.Font, item 
 	top := screenPoint(view, session.Point{X: bounds.X, Y: bounds.Y + bounds.Height})
 	w, h := float32(bounds.Width)*scale, float32(bounds.Height)*scale
 	left, right, upper, lower := top.X, top.X+w, top.Y, top.Y+h
+	if left >= float32(view.X+view.Width) || right <= float32(view.X) || upper >= float32(view.Y+view.Height) || lower <= float32(view.Y) {
+		if item.edgeCue {
+			drawEdgeCue(graphics, view, rl.Vector2{X: left + w/2, Y: upper + h/2}, color, highContrast)
+		}
+		return
+	}
 	line := func(x1, y1, x2, y2 float32) {
 		start, end := rl.Vector2{X: x1, Y: y1}, rl.Vector2{X: x2, Y: y2}
 		graphics.line(start, end, thickness+2*scale, ink)
@@ -341,9 +388,42 @@ func drawMarkerOn(graphics graphicsAPI, view input.Viewport, font rl.Font, item 
 		line(left+2*w/3, lower, right, upper+h/2)
 	}
 	if item.label != "" {
-		position := rl.Vector2{X: left, Y: upper - 22*scale}
-		size := graphics.measure(font, item.label, 20*scale, scale)
-		graphics.rectangle(rl.Rectangle{X: position.X - 2*scale, Y: position.Y, Width: size.X + 4*scale, Height: size.Y}, rl.Black)
-		graphics.text(font, item.label, position, 20*scale, scale, color)
+		// Warning text is attached to world geometry but read at interface scale.
+		canvasScale := float32(view.Width / LogicalWidth)
+		fontSize := 20 * canvasScale
+		padding := 2 * canvasScale
+		size := graphics.measure(font, item.label, fontSize, canvasScale)
+		minX, minY := float32(view.X)+padding, float32(view.Y)+padding
+		maxX := float32(view.X+view.Width) - size.X - padding
+		maxY := float32(view.Y+view.Height) - size.Y - padding
+		position := rl.Vector2{X: max(minX, min(maxX, left)), Y: max(minY, min(maxY, upper-size.Y-padding))}
+		graphics.rectangle(rl.Rectangle{X: position.X - padding, Y: position.Y, Width: size.X + 2*padding, Height: size.Y}, rl.Black)
+		graphics.text(font, item.label, position, fontSize, canvasScale, color)
+	}
+}
+
+// drawEdgeCue replaces completely off-screen geometry with a directional cue
+// in the logical canvas, rather than moving the warning's world bounds.
+func drawEdgeCue(graphics graphicsAPI, view input.Viewport, center rl.Vector2, color rl.Color, highContrast bool) {
+	left, top := float32(view.X), float32(view.Y)
+	right, bottom := left+float32(view.Width), top+float32(view.Height)
+	scale := float32(view.Width / LogicalWidth)
+	inset := 24 * scale
+	tip := rl.Vector2{X: max(left+inset, min(right-inset, center.X)), Y: max(top+inset, min(bottom-inset, center.Y))}
+	dx, dy := center.X-tip.X, center.Y-tip.Y
+	length := float32(math.Hypot(float64(dx), float64(dy)))
+	if length == 0 {
+		return
+	}
+	dx, dy = dx/length, dy/length
+	depth, spread := 12*scale, 8*scale
+	thickness := 2 * scale
+	if highContrast {
+		thickness = 4 * scale
+	}
+	for _, side := range []float32{-1, 1} {
+		end := rl.Vector2{X: tip.X - depth*dx - side*spread*dy, Y: tip.Y - depth*dy + side*spread*dx}
+		graphics.line(tip, end, thickness+2*scale, ink)
+		graphics.line(tip, end, thickness, color)
 	}
 }

@@ -72,7 +72,7 @@ func appendRigPictures(items []directedItem, resolver AssetResolver, group strin
 	start := len(items)
 	anyArt := false
 	add := func(picture rigPicture, art resolvedArt, center, top float64, fit pictureFit, angle float32, tint rl.Color) {
-		bounds := pictureEnvelope(x+center, y+top-picture.height/pictureScheduleScale, picture.width, picture.height)
+		bounds := pictureEnvelope(x+center, y+top-picture.height/worldZoom, picture.width, picture.height)
 		anyArt = anyArt || !art.proxy
 		items = append(items, directedItem{layer: actor.layer, key: picture.key, art: art, bounds: bounds, mirror: actor.facing < 0, angle: angle, fit: fit, piece: true, tint: tint})
 	}
@@ -89,10 +89,10 @@ func appendRigPictures(items []directedItem, resolver AssetResolver, group strin
 		}
 		art, tint := limbPictureArt(resolver, group, picture, actor.actor == actorSol && actor.bright[i+2])
 		spread := float64(2*i-1) * rig.legSpread
-		add(picture, art, spread+pose.lean, picture.height/pictureScheduleScale-pose.lower, pictureSocket, pose.legs[i], tint)
+		add(picture, art, spread+pose.lean, picture.height/worldZoom-pose.lower, pictureSocket, pose.legs[i], tint)
 	}
 	coreIndex := len(items)
-	add(rig.core, core, pose.lean, rig.hip+rig.core.height/pictureScheduleScale-pose.lower, pictureContain, 0, rl.White)
+	add(rig.core, core, pose.lean, rig.hip+rig.core.height/worldZoom-pose.lower, pictureContain, 0, rl.White)
 	joints := &pictureJoints{firstLeg: start, armEnd: coreIndex + 1, hook: -1, weight: -1, floor: y, rig: rig, pose: pose, actor: actor.actor}
 	items[coreIndex].joints = joints
 	for i := range 2 {
@@ -124,7 +124,7 @@ func appendRigPictures(items []directedItem, resolver AssetResolver, group strin
 	}
 	if actor.actor == actorRook && actor.state == content.StateDefeated && actor.key != windedRook {
 		hook := rigPicture{"ART-OBJECT-ROOK-HOOK-RESTING", 29, 66}
-		add(hook, pictureArt(resolver, group, resolvedArt{proxy: true}, hook.key, "ART-OBJECT-ROOK-HOOK"), -66, (hook.width+hook.height)/(2*pictureScheduleScale), pictureContain, -90, rl.White)
+		add(hook, pictureArt(resolver, group, resolvedArt{proxy: true}, hook.key, "ART-OBJECT-ROOK-HOOK"), -66, (hook.width+hook.height)/(2*worldZoom), pictureContain, -90, rl.White)
 	}
 	if !anyArt {
 		return append(items[:start], actor)
@@ -191,7 +191,7 @@ func (joints *pictureJoints) fit(parts []directedItem, coreIndex int, textures m
 	center := core.bounds.X + core.bounds.Width/2
 	width, height := fittedPartSize(*core, textures[core.art.id])
 	legs := parts[joints.firstLeg:coreIndex]
-	fullLeg := max(rig.leftLeg.height, rig.rightLeg.height) / pictureScheduleScale
+	fullLeg := max(rig.leftLeg.height, rig.rightLeg.height) / worldZoom
 	legHeight := fullLeg
 	for _, leg := range legs {
 		_, fitted := fittedPartSize(leg, textures[leg.art.id])
@@ -204,7 +204,7 @@ func (joints *pictureJoints) fit(parts []directedItem, coreIndex int, textures m
 		hip += max(0, rig.hip-joints.pose.lower) * legHeight / fullLeg
 	}
 	core.bounds = session.WorldRect{X: center - width/2, Y: hip, Width: width, Height: height}
-	spread := width / (rig.core.width / pictureScheduleScale)
+	spread := width / (rig.core.width / worldZoom)
 	for i := range legs {
 		leg := &legs[i]
 		w, h := fittedPartSize(*leg, textures[leg.art.id])
@@ -218,7 +218,7 @@ func (joints *pictureJoints) fit(parts []directedItem, coreIndex int, textures m
 		leg.bounds = session.WorldRect{X: x - w/2, Y: y, Width: w, Height: legHeight}
 	}
 
-	shoulder := hip + height*(rig.shoulder-rig.hip)/(rig.core.height/pictureScheduleScale)
+	shoulder := hip + height*(rig.shoulder-rig.hip)/(rig.core.height/worldZoom)
 	var hand session.Point
 	arms := parts[coreIndex+1 : joints.armEnd]
 	for i := range arms {

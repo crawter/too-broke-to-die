@@ -99,13 +99,14 @@ func TestActiveLevelRenderingBoundaryWithoutDisplay(t *testing.T) {
 			if !errors.Is(err, test.resourceErr) {
 				t.Fatalf("resource failure was not preserved: %v", err)
 			}
-			if test.resourceErr == nil && (viewport.Width != 1280 || surface.colorAt(1270, 10) != deepTeal || len(surface.texts) == 0) {
+			gradedBackdrop := rl.Color{R: 30, G: 58, B: 64, A: 255}
+			if test.resourceErr == nil && (viewport.Width != 1280 || surface.colorAt(1270, 10) != gradedBackdrop || len(surface.texts) == 0) {
 				t.Fatal("active Draw did not paint the bound level and HUD without a legacy background")
 			}
 			if slices.Contains(surface.texts, "DEV PROXY ART") {
 				t.Fatal("missing assets must not put a development label over the game")
 			}
-			if test.resourceErr == nil && (surface.colorAt(672, 477) == paper) == test.released {
+			if test.resourceErr == nil && (surface.colorAt(407, 443) == paper) == test.released {
 				t.Fatal("drawn strap did not follow the published tutorial release")
 			}
 		})
@@ -173,6 +174,7 @@ func TestImmunityOutlineDrawingWithoutDisplay(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			surface := &worldSurface{}
 			viewport := Camera{X: 640, Y: 360}.Viewport(1280, 720)
+			viewport.Zoom = 1
 			marker := session.WorldMarker{Kind: "immune", Key: content.StateProtected, Bounds: session.WorldRect{X: 100, Y: 100, Width: 120, Height: 100}}
 			item := drawItem{shape: markerFor(marker), bounds: marker.Bounds}
 
@@ -200,8 +202,8 @@ func TestDirectedReticleDrawingWithoutDisplay(t *testing.T) {
 	}{
 		{name: "mouse over health row", width: 1280, height: 720, aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, Visible: true, X: 100, Y: 35}}, x: 100, y: 35, want: rl.White},
 		{name: "letterboxed mouse over health row", width: 1600, height: 1200, aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, Visible: true, X: 100, Y: 35}}, x: 125, y: 193.75, want: rl.White},
-		{name: "controller", width: 1280, height: 720, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 736, y: 491, want: rl.White},
-		{name: "letterboxed controller", width: 1600, height: 1200, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 920, y: 763.75, want: rl.White},
+		{name: "controller", width: 1280, height: 720, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 551, y: 474.75, want: rl.White},
+		{name: "letterboxed controller", width: 1600, height: 1200, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 688.75, y: 743.4375, want: rl.White},
 		{name: "hidden pointer", width: 1280, height: 720, aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, X: 100, Y: 35}}, x: 100, y: 35, want: ink},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -575,7 +577,7 @@ type worldPaint struct {
 	color    rl.Color
 }
 
-// worldSurface records graphics primitives and samples their opaque coverage.
+// worldSurface records graphics primitives and samples their composited coverage.
 // Font metrics and glyph availability are controlled external responses; these
 // tests establish composition and geometry, not native font rasterization.
 type worldSurface struct {
@@ -588,6 +590,11 @@ type worldSurface struct {
 func (surface *worldSurface) api() graphicsAPI {
 	return graphicsAPI{
 		line: surface.line,
+		softOval: func(center, radii rl.Vector2, color rl.Color) {
+			surface.paint(func(x, y float64) bool {
+				return math.Hypot((x-float64(center.X))/float64(radii.X), (y-float64(center.Y))/float64(radii.Y)) < 1
+			}, color)
+		},
 		circle: func(center rl.Vector2, radius float32, color rl.Color) {
 			surface.paint(func(x, y float64) bool {
 				return math.Hypot(x-float64(center.X), y-float64(center.Y)) <= float64(radius)
@@ -647,12 +654,18 @@ func (surface *worldSurface) line(start, end rl.Vector2, width float32, color rl
 }
 
 func (surface *worldSurface) colorAt(x, y float64) rl.Color {
-	for i := len(surface.paints) - 1; i >= 0; i-- {
-		if surface.paints[i].contains(x, y) {
-			return surface.paints[i].color
+	result := rl.Black
+	for _, paint := range surface.paints {
+		if !paint.contains(x, y) {
+			continue
 		}
+		weight := int(paint.color.A)
+		mix := func(under, over uint8) uint8 {
+			return uint8((int(under)*(255-weight) + int(over)*weight + 127) / 255)
+		}
+		result = rl.Color{R: mix(result.R, paint.color.R), G: mix(result.G, paint.color.G), B: mix(result.B, paint.color.B), A: 255}
 	}
-	return rl.Black
+	return result
 }
 
 func withinWorldRect(rect rl.Rectangle, x, y float64) bool {

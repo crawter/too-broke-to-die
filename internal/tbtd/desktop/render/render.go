@@ -264,8 +264,7 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 	}
 	rl.BeginScissorMode(int32(viewport.X), int32(viewport.Y), int32(viewport.Width), int32(viewport.Height))
 	defer rl.EndScissorMode()
-	worldView := viewport
-	worldView.Target.X -= renderer.effects.shakeOffset(data.World.Tick, access)
+	worldView := renderer.shakenViewport(viewport, data.World.Tick, access)
 	for _, sprite := range scenery {
 		drawSprite(worldView, sprite)
 	}
@@ -291,13 +290,18 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 			drawMarker(worldView, font, item, access.HighContrast)
 		}
 	}
-	if point, ok := reticlePoint(viewport, data.Aim, position); ok {
+	if point, ok := reticlePoint(worldView, data.Aim, position); ok {
 		drawReticle(point, float32(viewport.Width/LogicalWidth))
 	}
 	if err = renderer.drawInterface(ctx, view, viewport); err != nil {
-		return viewport, err
+		return worldView, err
 	}
-	return viewport, nil
+	return worldView, nil
+}
+
+func (renderer *Renderer) shakenViewport(view input.Viewport, tick uint64, access settings.Accessibility) input.Viewport {
+	view.Offset.X += renderer.effects.shakeOffset(tick, access)
+	return view
 }
 
 // interfaceOnly keeps recovery independent of damaged or unavailable world art.
@@ -354,9 +358,15 @@ func validItem(item drawItem) bool {
 	return true
 }
 
+func worldScale(view input.Viewport) float64 {
+	return view.Zoom * view.Width / LogicalWidth
+}
+
 func screenPoint(view input.Viewport, point session.Point) rl.Vector2 {
-	scale := view.Width / LogicalWidth
-	return rl.Vector2{X: float32(view.X + (point.X-view.Target.X+640)*scale), Y: float32(view.Y + (360-(point.Y-view.Target.Y))*scale)}
+	return rl.Vector2{
+		X: float32(view.X + view.Offset.X*view.Width/LogicalWidth + (point.X-view.Target.X)*worldScale(view)),
+		Y: float32(view.Y + view.Offset.Y*view.Width/LogicalWidth - (point.Y-view.Target.Y)*worldScale(view)),
+	}
 }
 
 // terrainEdge projects the authoritative collision top for a readable ledge
@@ -376,7 +386,7 @@ func drawTerrainEdgeOn(graphics graphicsAPI, view input.Viewport, bounds session
 		return
 	}
 	left, right := terrainEdge(view, bounds)
-	graphics.line(left, right, float32(2*view.Width/LogicalWidth), rl.Color{R: 220, G: 220, B: 220, A: 180})
+	graphics.line(left, right, float32(2*worldScale(view)), rl.Color{R: 220, G: 220, B: 220, A: 180})
 }
 
 // spriteGeometry mirrors around the entity's bottom-centre anchor, not the
@@ -390,7 +400,7 @@ func spriteGeometry(view input.Viewport, sprite sprite) (rl.Rectangle, rl.Rectan
 		sourceWidth = -sourceWidth
 	}
 	top := screenPoint(view, session.Point{X: sprite.point.X + offsetX, Y: sprite.point.Y + part.Offset.Y + part.Size.Y})
-	scale := float32(view.Width / LogicalWidth)
+	scale := float32(worldScale(view))
 	source := rl.Rectangle{X: float32(part.Source.X), Y: float32(part.Source.Y), Width: float32(sourceWidth), Height: float32(part.Source.Height)}
 	destination := rl.Rectangle{X: top.X, Y: top.Y, Width: float32(part.Size.X) * scale, Height: float32(part.Size.Y) * scale}
 	return source, destination

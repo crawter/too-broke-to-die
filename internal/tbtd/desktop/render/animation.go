@@ -96,7 +96,7 @@ func loosePicture(entity session.EntityView, point session.Point, tick uint64) d
 	default:
 		item.looseState = session.LimbResting
 		item.fit = pictureCentered
-		item.bounds.Y += (width - height) / (2 * pictureScheduleScale)
+		item.bounds.Y += (width - height) / (2 * worldZoom)
 		item.angle = 90
 	}
 	return item

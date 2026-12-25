@@ -74,7 +74,7 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 		if rl.GetImageColor(*image, 1270, 10) == rl.Black {
 			t.Fatal("active level backdrop was not drawn through the native boundary")
 		}
-		if !worldPixelNear(image, 672, 477, paper) {
+		if !worldPixelNear(image, 407, 443, paper) {
 			t.Fatal("tutorial strap line was not drawn between the crate and collar")
 		}
 	})
@@ -85,7 +85,7 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 		y    int32
 	}{
 		{name: "mouse", aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, Visible: true, X: 800, Y: 400}}, x: 800, y: 400},
-		{name: "controller", aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 736, y: 491},
+		{name: "controller", aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 551, y: 475},
 	} {
 		t.Run(test.name+" reticle", func(t *testing.T) {
 			data := quayFirstFrame(t, ui)
@@ -107,8 +107,27 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 			}
 		})
 	}
+	t.Run("soft weather falloff", func(t *testing.T) {
+		graphics := nativeGraphics()
+		center := rl.Vector2{X: 400, Y: 320}
+		radii := rl.Vector2{X: 120, Y: 24}
+
+		image := captureWorldPixels(t, func() error {
+			graphics.softOval(center, radii, rl.Color{R: 240, G: 180, B: 80, A: 160})
+			graphics.rectangle(rl.Rectangle{X: 600, Y: 320, Width: 8, Height: 8}, paper)
+			return nil
+		})
+
+		bright := rl.GetImageColor(*image, 400, 320)
+		faded := rl.GetImageColor(*image, 460, 320)
+		outside := rl.GetImageColor(*image, 400, 350)
+		marker := rl.GetImageColor(*image, 603, 323)
+		if bright.R <= faded.R || faded.R <= outside.R || outside.R != 0 || marker != paper {
+			t.Fatalf("gradient falloff or transform restoration: %v %v %v %v", bright, faded, outside, marker)
+		}
+	})
 	t.Run("hollow immunity", func(t *testing.T) {
-		view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 360}}
+		view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 360}, Offset: input.Point{X: 640, Y: 360}, Zoom: 1}
 		marker := session.WorldMarker{Kind: "immune", Key: content.StateProtected, Bounds: session.WorldRect{X: 100, Y: 100, Width: 120, Height: 100}}
 
 		image := captureWorldPixels(t, func() error {
@@ -124,7 +143,7 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 		}
 	})
 	t.Run("danger hatching and relay ring", func(t *testing.T) {
-		view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 360}}
+		view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 360}, Offset: input.Point{X: 640, Y: 360}, Zoom: 1}
 		bounds := session.WorldRect{X: 100, Y: 100, Width: 120, Height: 100}
 		warning := captureWorldPixels(t, func() error {
 			drawMarker(view, rl.Font{}, drawItem{shape: shapeSerrated, bounds: bounds}, true)
