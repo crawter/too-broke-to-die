@@ -11,6 +11,8 @@ import (
 	"encoding/json"
 	"errors"
 	"io/fs"
+	"os"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -68,6 +70,42 @@ func TestInstalledManifestOmittedCanvasAndMarker(t *testing.T) {
 				t.Error("unmarked validation did not read source inputs")
 			}
 		})
+	}
+}
+
+func TestInstalledManifestRejectsMissingSceneBinding(t *testing.T) {
+	ctx := t.Context()
+	root, err := os.OpenRoot("../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	files := root.FS()
+	body, err := fs.ReadFile(files, "content/manifest.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := decodeInstalledManifest(ctx, body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const key PresentationID = "TXT-PIER-NINE-BOARDED"
+	index := slices.IndexFunc(manifest.Records, func(record ManifestRecord) bool { return record.ID == "item-gate-pier" })
+	if index < 0 || manifest.Records[index].Visual == nil || !slices.Contains(manifest.Records[index].Visual.Keys, key) {
+		t.Fatal("committed gate binding is missing from test input")
+	}
+	visual := manifest.Records[index].Visual
+	visual.Keys = slices.DeleteFunc(visual.Keys, func(candidate PresentationID) bool { return candidate == key })
+	changed := manifestBytesForTest(t, manifest)
+
+	_, err = LoadInstalledManifest(ctx, files, changed, VerifyDevelopmentProxy)
+
+	if !ErrInvalid.Has(err) || !strings.Contains(err.Error(), "required visual binding is absent: pier-nine/TXT-PIER-NINE-BOARDED") {
+		t.Fatalf("missing installed scene binding was not rejected: %v", err)
 	}
 }
 

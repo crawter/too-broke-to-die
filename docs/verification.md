@@ -46,8 +46,8 @@ The content contract is `VerifyMode`, `VerifyDevelopmentProxy`, `VerifyRelease`,
 The final readiness workflow runs `sh scripts/full.sh` (90-minute budget) and
 then `sh scripts/start.sh` (10-minute budget) as separate checks on the same
 final integrated candidate. Full does not launch the game; startup exercises it
-on a private display. The workflow records their results separately. The fast
-check's focused suite and startup run do not stand for either final result.
+on a private display. The workflow records their results separately. Neither the fast check nor the
+pull-request evidence below stands for either final readiness result.
 
 ## Generated-artifact ownership
 
@@ -118,7 +118,41 @@ with `go test`. No environment switch is required. An existing mismatch fails
 without overwriting the file. For an intentional layout change, removing its
 fixture lets the next `sh scripts/full.sh` run write the replacement. The full
 suite tests both behaviors with a copy of a drawn title fixture in a test-owned
-directory.
+directory. `TestPierNineBoardedGateCoversSolJump` compares the delivered gate's
+top edge with Sol's rendered torso and rotated limbs at every tick of a held
+jump in the authored section. It also checks that the 400-unit barrier remains
+impassable; the painting does not have to fill the entire collision height.
+
+## Pull-request regeneration evidence
+
+The **Linux game checks** workflow logs the checked-out pull-request head and
+runs the real scripts through `scripts/regeneration-evidence.sh`:
+
+- **Fonts:** remove Regular, Bold, `OFL.txt` and `provenance.json`, leaving
+  the empty `content/fonts/FETCH` marker. Run `scripts/fast.sh` with the PR base
+  so it acquires the pinned bundle and runs its normal focused source, startup
+  and replay checks. Require all four outputs, run the read-only
+  `tbtdaudio verify-fonts` command, then compare each output with its committed
+  bytes. Missing output, fast-script failure, pin failure and byte difference
+  each fail the check with a diagnostic.
+- **Missing snapshot:** make the tracked Brass Stairs layout outdated, delete
+  it and run `scripts/full.sh`. Require the full suite to pass and the layout
+  to reappear byte-for-byte as committed.
+- **Altered snapshot:** change the tracked Pier Nine layout and run
+  `scripts/full.sh` separately. Require the Pier Nine layout-comparison failure
+  with no other failing test or package, and require the altered bytes to be
+  unchanged before restoring the committed fixture. A generic nonzero exit is
+  not sufficient.
+
+The procedure restores the font and fixture paths it changes on exit. The
+workflow keeps the direct renderer deletion check, runs the standalone startup
+script separately, and checks for a clean checkout. The evidence is the log
+for that PR revision, including both full-script outcomes; no run log is
+committed. The qualification tests use controlled commands in temporary Git
+checkouts to test preparation, diagnostics and restoration without recursively
+running either suite. These tests do not provide candidate execution evidence.
+The separate final readiness workflow still runs full and startup on the final
+integrated candidate and records their results separately.
 
 ## Explicit release maintenance
 

@@ -17,6 +17,7 @@ import (
 const (
 	assetRegisterSchemaVersion   = 1
 	visualInventorySchemaVersion = 2
+	visualRegisterPath           = "content/catalogue/visuals.json"
 	// AssetBackdrop and AssetTerrain name scene layers without encoding filenames.
 	AssetBackdrop PresentationID = "ART-WORLD-BACKDROP"
 	AssetTerrain  PresentationID = "ART-WORLD-TERRAIN"
@@ -134,7 +135,7 @@ func LoadVisualAssets(ctx context.Context, filesystem fs.FS) (_ *VisualAssets, e
 		return nil, ErrInvalid.New("missing visual filesystem")
 	}
 	var register visualRegister
-	if err = readLevelDocument(ctx, filesystem, "content/catalogue/visuals.json", &register); err != nil {
+	if err = readLevelDocument(ctx, filesystem, visualRegisterPath, &register); err != nil {
 		return nil, err
 	}
 	if (register.SchemaVersion != assetRegisterSchemaVersion && register.SchemaVersion != visualInventorySchemaVersion) || register.Records == nil {

@@ -116,8 +116,11 @@ Ordinary render tests create missing [textual layout snapshots](docs/verificatio
 but report a mismatch without changing the existing fixture. Fast and full
 checks can therefore write tracked files. The final readiness workflow runs
 `sh scripts/full.sh` first and `sh scripts/start.sh` separately on the same
-integrated candidate. A fast result is not either of those final results.
-The scripts do not establish human playability, visual approval or first-clear duration.
+integrated candidate. The pull-request [regeneration evidence](docs/verification.md#pull-request-regeneration-evidence)
+shows font acquisition and layout snapshot replacement and rejection on the
+PR revision. Neither those results nor the fast result substitutes for the
+final readiness checks. The scripts do not establish human playability,
+visual approval or first-clear duration.
 Strict release verification and packaging require complete cue exports,
 which the source checkout currently lacks.
 

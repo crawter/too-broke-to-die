@@ -150,6 +150,178 @@ func TestFullCheckRunsAndWaitsForBothTestGroups(t *testing.T) {
 	}
 }
 
+func TestFastCheckFontRegenerationEvidence(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		outcome string
+		want    string
+		failed  bool
+	}{
+		{name: "verified bytes", want: "Matches committed bytes: content/fonts/provenance.json"},
+		{name: "acquisition failed", outcome: "acquisition", want: "Font acquisition did not complete", failed: true},
+		{name: "acquisition omitted a file", outcome: "missing", want: "Missing acquired font artifact: content/fonts/provenance.json", failed: true},
+		{name: "later fast failure", outcome: "fast", want: "Fast script failed after creating the font bundle", failed: true},
+		{name: "pin verification failed", outcome: "pins", want: "failed pin verification", failed: true},
+		{name: "verified artifact differs", outcome: "bytes", want: "Acquired font bytes differ from HEAD: content/fonts/OFL.txt", failed: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root, tools := checkFixture(t)
+			fontDir := filepath.Join(root, "content", "fonts")
+			writeReleaseFixture(t, filepath.Join(fontDir, "FETCH"), nil, 0600)
+			for _, name := range checkFontFiles() {
+				writeReleaseFixture(t, filepath.Join(fontDir, name), []byte(name+"\n"), 0600)
+			}
+			writeReleaseFixture(t, filepath.Join(root, "scripts", "fast.sh"), []byte(`#!/bin/sh
+set -eu
+[ "$*" = '--base HEAD' ]
+cd content/fonts
+[ -f FETCH ] && [ ! -s FETCH ] || exit 97
+for file in NotoSans-Regular.ttf NotoSans-Bold.ttf OFL.txt provenance.json; do
+    [ ! -e "$file" ] || exit 98
+done
+printf 'fast observed an empty bundle\n'
+[ "$OUTCOME" != acquisition ] || exit 17
+for file in NotoSans-Regular.ttf NotoSans-Bold.ttf OFL.txt provenance.json; do
+    [ "$OUTCOME:$file" != missing:provenance.json ] || continue
+    printf '%s\n' "$file" > "$file"
+done
+if [ "$OUTCOME" = bytes ]; then printf 'different\n' > OFL.txt; fi
+[ "$OUTCOME" != fast ] || exit 23
+`), 0700)
+			writeReleaseFixture(t, filepath.Join(tools, "go"), []byte(`#!/bin/sh
+set -eu
+[ "$*" = 'run ./cmd/tbtdaudio verify-fonts' ]
+printf 'verifier invoked\n'
+[ "$OUTCOME" != pins ]
+`), 0700)
+			command := regenerationEvidenceCommand(t, root, tools, "fonts", test.outcome)
+
+			output, err := command.CombinedOutput()
+			checkRegenerationOutcome(t, output, err, test.want, test.failed)
+
+			if !strings.Contains(string(output), "fast observed an empty bundle") {
+				t.Errorf("fast script did not see the prepared bundle:\n%s", output)
+			}
+			for _, name := range checkFontFiles() {
+				if got := string(readReleaseFixture(t, filepath.Join(fontDir, name))); got != name+"\n" {
+					t.Errorf("committed %s not restored: %q", name, got)
+				}
+			}
+		})
+	}
+}
+
+func TestFullCheckSnapshotRegenerationEvidence(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		mode    string
+		outcome string
+		want    string
+		failed  bool
+	}{
+		{name: "replacement", mode: "replace-snapshot", want: "replaced snapshot with committed bytes"},
+		{name: "no replacement", mode: "replace-snapshot", outcome: "missing", want: "did not replace snapshot", failed: true},
+		{name: "wrong replacement", mode: "replace-snapshot", outcome: "bytes", want: "Replacement snapshot differs from HEAD", failed: true},
+		{name: "rejected without overwrite", mode: "reject-snapshot", want: "rejected the altered snapshot by comparison"},
+		{name: "accepted mismatch", mode: "reject-snapshot", outcome: "accept", want: "accepted the altered snapshot", failed: true},
+		{name: "unrelated failure", mode: "reject-snapshot", outcome: "unrelated", want: "other than solely the expected snapshot comparison", failed: true},
+		{name: "comparison plus unrelated failure", mode: "reject-snapshot", outcome: "multiple", want: "other than solely the expected snapshot comparison", failed: true},
+		{name: "overwritten mismatch", mode: "reject-snapshot", outcome: "overwrite", want: "changed the altered snapshot", failed: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root, tools := checkFixture(t)
+			fixtureDir := filepath.Join(root, "internal", "tbtd", "desktop", "render", "testdata", "layout", "levels")
+			for _, name := range []string{"brass-stairs.txt", "pier-nine.txt"} {
+				writeReleaseFixture(t, filepath.Join(fixtureDir, name), []byte("original layout\n"), 0600)
+			}
+			writeReleaseFixture(t, filepath.Join(root, "scripts", "full.sh"), []byte(`#!/bin/sh
+set -eu
+[ "$#" -eq 0 ]
+cd internal/tbtd/desktop/render/testdata/layout/levels
+if [ "$EVIDENCE_MODE" = replace-snapshot ]; then
+    [ ! -e brass-stairs.txt ]
+    [ "$(cat pier-nine.txt)" = 'original layout' ]
+    printf 'full observed a missing snapshot\n'
+    case "$OUTCOME" in
+        missing) ;;
+        bytes) printf 'different\n' > brass-stairs.txt ;;
+        *) printf 'original layout\n' > brass-stairs.txt ;;
+    esac
+    exit 0
+fi
+[ "$(cat brass-stairs.txt)" = 'original layout' ]
+[ "$(head -n 1 pier-nine.txt)" = 'intentionally outdated layout' ]
+printf 'full observed an altered snapshot\n'
+case "$OUTCOME" in
+    accept) exit 0 ;;
+    unrelated) printf 'linter failed\n'; exit 1 ;;
+    overwrite) printf 'original layout\n' > pier-nine.txt ;;
+    multiple) printf '%s\n' 'FAIL example.test/internal/tbtd/levels' ;;
+esac
+cat <<'RESULT'
+--- FAIL: TestDrawnLayoutSnapshots (0.10s)
+    --- FAIL: TestDrawnLayoutSnapshots/levels (0.08s)
+        --- FAIL: TestDrawnLayoutSnapshots/levels/pier-nine (0.01s)
+            layout_snapshot_test.go:249: layout snapshot changed: levels/pier-nine.txt:1
+              want: intentionally outdated layout
+               got: resources
+FAIL
+FAIL example.test/internal/tbtd/desktop/render 0.1s
+FAIL
+RESULT
+exit 1
+`), 0700)
+			command := regenerationEvidenceCommand(t, root, tools, test.mode, test.outcome)
+
+			output, err := command.CombinedOutput()
+			checkRegenerationOutcome(t, output, err, test.want, test.failed)
+
+			if !strings.Contains(string(output), "full observed ") {
+				t.Errorf("full script did not see the prepared snapshot:\n%s", output)
+			}
+			for _, name := range []string{"brass-stairs.txt", "pier-nine.txt"} {
+				if got := string(readReleaseFixture(t, filepath.Join(fixtureDir, name))); got != "original layout\n" {
+					t.Errorf("committed %s not restored: %q", name, got)
+				}
+			}
+		})
+	}
+}
+
+func regenerationEvidenceCommand(t *testing.T, root, tools, mode, outcome string) *exec.Cmd {
+	t.Helper()
+	const script = "regeneration-evidence.sh"
+	path := filepath.Join("scripts", script)
+	writeReleaseFixture(t, filepath.Join(root, path), readReleaseFixture(t, filepath.Join("..", "..", "..", path)), 0700)
+	for _, args := range [][]string{
+		{"init", "-q"},
+		{"add", "--", "."},
+		{"-c", "user.name=Evidence Fixture", "-c", "user.email=fixture@example.test", "commit", "-qm", "Evidence inputs"},
+	} {
+		git := exec.CommandContext(t.Context(), "git", args...)
+		git.Dir, git.Env = root, checkEnvironment()
+		if output, err := git.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, output)
+		}
+	}
+	command := checkCommand(t, root, tools, script, 0, 0)
+	command.Args = append(command.Args, mode)
+	command.Env = append(command.Env, "EVIDENCE_MODE="+mode, "OUTCOME="+outcome)
+	return command
+}
+
+func checkRegenerationOutcome(t *testing.T, output []byte, err error, want string, failed bool) {
+	t.Helper()
+	wantExit := 0
+	if failed {
+		wantExit = 1
+	}
+	requireCheckExit(t, output, err, wantExit)
+	if !strings.Contains(string(output), want) {
+		t.Errorf("missing %q in log:\n%s", want, output)
+	}
+}
+
 // Do not inherit a calling hook's worktree, object store or staging index.
 func checkEnvironment() []string {
 	var env []string

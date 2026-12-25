@@ -1305,8 +1305,25 @@ func validateDelivery(ctx context.Context, filesystem fs.FS, manifest *Manifest,
 			}
 		}
 	}
-	if _, err = NewAssetBindings(ctx, manifest); err != nil {
+	bindings, err := NewAssetBindings(ctx, manifest)
+	if err != nil {
 		return err
+	}
+	if manifest.installed {
+		var register visualRegister
+		if err = readLevelDocument(ctx, filesystem, visualRegisterPath, &register); err != nil {
+			return err
+		}
+		switch register.SchemaVersion {
+		case assetRegisterSchemaVersion:
+			// Requirements-only registers do not declare a complete scene inventory.
+		case visualInventorySchemaVersion:
+			if err = validateSceneBindings(ctx, bindings); err != nil {
+				return err
+			}
+		default:
+			return ErrInvalid.New("unsupported installed visual register schema: %d", register.SchemaVersion)
+		}
 	}
 	var visuals []VisualRecord
 	for _, record := range manifest.Records {

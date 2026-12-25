@@ -14,9 +14,12 @@ import (
 
 	rl "github.com/gen2brain/raylib-go/raylib"
 
+	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
+	"too-broke-to-die/internal/tbtd/settings"
+	"too-broke-to-die/internal/tbtd/simulation"
 )
 
 var _ renderResources = (*scheduledResources)(nil)
@@ -531,6 +534,179 @@ func TestBoardedGateKeepsItsPaintedJambs(t *testing.T) {
 
 	if source != (rl.Rectangle{Width: float32(texture.Width), Height: float32(texture.Height)}) || !nearPicturePixel(dest.X+dest.Width/2, 640) || !nearPicturePixel(dest.Y+dest.Height, 720) {
 		t.Errorf("gate lost its surround or ground contact: source %+v, destination %+v", source, dest)
+	}
+}
+
+func TestPierNineBoardedGateCoversSolJump(t *testing.T) {
+	ctx := t.Context()
+	ui := englishInterface(t)
+	levelIndex := slices.IndexFunc(ui.levels.Levels, func(doc content.LevelDocument) bool {
+		return doc.Level.ID == content.LevelPierNine
+	})
+	if levelIndex < 0 {
+		t.Fatal("Pier Nine is missing")
+	}
+	doc := ui.levels.Levels[levelIndex]
+	gateIndex := slices.IndexFunc(doc.Level.Objects, func(object content.LevelObject) bool {
+		return object.ID == "pier-boarded-gate"
+	})
+	if gateIndex < 0 {
+		t.Fatal("Pier Nine boarded gate is missing")
+	}
+	gate := doc.Level.Objects[gateIndex]
+	sectionIndex := slices.IndexFunc(doc.Level.Sections, func(section content.LevelSection) bool {
+		return section.ID == gate.Section
+	})
+	if sectionIndex < 0 {
+		t.Fatal("Pier Nine boarded gate section is missing")
+	}
+	section := doc.Level.Sections[sectionIndex]
+	manifest, err := content.NewLevelCampaign(ctx, &content.LevelSet{ContentVersion: ui.levels.ContentVersion, Levels: []content.LevelDocument{doc}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	owner, err := campaign.New(ctx, manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	world, err := simulation.NewLevelWorld(ctx, owner, manifest, campaign.Snapshot{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	step := func(command simulation.PlayerCommand) simulation.Body {
+		t.Helper()
+		// Advance the live section's movement and collision without triggering
+		// the unrelated tide or interactions on the way to the gate.
+		if err := world.StepPlayer(ctx, command); err != nil {
+			t.Fatal(err)
+		}
+		body, _ := world.PlayerState(ctx)
+		return body
+	}
+	walk := simulation.PlayerCommand{Move: 1}
+	var body simulation.Body
+	for range 600 {
+		body = step(walk)
+		if body.Bounds.X+body.Bounds.Width >= gate.Bounds.X-.01 {
+			break
+		}
+	}
+	if body.Support == "" || math.Abs(body.Bounds.X+body.Bounds.Width-gate.Bounds.X) > .01 {
+		t.Fatalf("Sol did not reach the closed gate on foot: %+v", body)
+	}
+	files := openLayoutRoot(t, "../../../..").FS()
+	font := loadLayoutFont(t, files)
+	delivered := newLayoutResources(t, files, checkoutPictures(t), font)
+	texture := delivered.pictures["item-gate-pier"]
+	if texture.ID == 0 {
+		t.Fatal("missing delivered boarded gate picture")
+	}
+	core := delivered.pictures["char-sol-core"].ID
+	arm := delivered.pictures["char-sol-arm-tarnished"].ID
+	leg := delivered.pictures["char-sol-leg-tarnished"].ID
+	if core == 0 || arm == 0 || leg == 0 {
+		t.Fatal("missing delivered Sol rig pictures")
+	}
+	var painted rl.Rectangle
+	var rigTop float32
+	var cores, arms, legs, tilted, clips int
+	var inWorld bool
+	surface := &worldSurface{}
+	graphics := surface.api()
+	begin, end := graphics.beginScissor, graphics.endScissor
+	graphics.beginScissor = func(x, y, width, height int32) {
+		// The first clip is the world; the HUD also draws Sol's textures.
+		inWorld = clips == 0
+		clips++
+		begin(x, y, width, height)
+	}
+	graphics.endScissor = func() {
+		inWorld = false
+		end()
+	}
+	graphics.texture = func(textureDrawn rl.Texture2D, _, dest rl.Rectangle, origin rl.Vector2, angle float32, _ rl.Color) {
+		if !inWorld {
+			return
+		}
+		switch textureDrawn.ID {
+		case texture.ID:
+			painted = layoutRotatedBounds(dest, origin, angle)
+			return
+		case core:
+			cores++
+		case arm:
+			arms++
+		case leg:
+			legs++
+		default:
+			return
+		}
+		if angle != 0 {
+			tilted++
+		}
+		rigTop = min(rigTop, layoutRotatedBounds(dest, origin, angle).Y)
+	}
+	renderer, err := newRenderer(ctx, delivered, graphics, func() uint64 { return 1 }, ui, WithAssetResolver(delivered))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := renderer.Close(ctx); err != nil {
+			t.Error(err)
+		}
+	})
+	data := sectionPictureView(doc, section)
+	drawClearance := func(body simulation.Body) float32 {
+		t.Helper()
+		*surface = worldSurface{}
+		painted = rl.Rectangle{}
+		rigTop = float32(math.Inf(1))
+		cores, arms, legs, tilted, clips = 0, 0, 0, 0, 0
+		data.World.Tick++
+		data.Player.Grounded = body.Support != ""
+		data.Player.Velocity = session.Point{X: body.Velocity.X, Y: body.Velocity.Y}
+		data.Entities[0].X, data.Entities[0].Y = body.Bounds.X+body.Bounds.Width/2, body.Bounds.Y
+
+		viewport, drawErr := renderer.Draw(ctx, frameView(t, data), 1280, 720, 0, ui.values.Accessibility)
+		if drawErr != nil {
+			t.Fatal(drawErr)
+		}
+
+		base := screenPoint(viewport, session.Point{Y: gate.Bounds.Y}).Y
+		if painted.Height <= 0 || !nearPicturePixel(painted.Y+painted.Height, base) {
+			t.Fatalf("gate picture %+v is not grounded at Y=%g", painted, base)
+		}
+		if cores != 1 || arms != 2 || legs != 2 || (!data.Player.Grounded && tilted != 4) {
+			t.Fatalf("incomplete live Sol rig: %d cores, %d arms, %d legs, %d tilted parts (grounded: %t)", cores, arms, legs, tilted, data.Player.Grounded)
+		}
+		return rigTop - painted.Y
+	}
+
+	clearance := drawClearance(body)
+	jump := simulation.PlayerCommand{Move: 1, Edges: []simulation.PlayerEdge{{Action: settings.Jump, Pressed: true}}}
+	body = step(jump)
+	if body.Support != "" || body.Velocity.Y <= 0 {
+		t.Fatalf("Sol did not take off: %+v", body)
+	}
+	// Holding jump with both legs attached gives the highest arc on this floor.
+	var peak float64
+	for range 240 {
+		peak = max(peak, body.Bounds.Y+body.Bounds.Height)
+		clearance = min(clearance, drawClearance(body))
+		if body.Bounds.X+body.Bounds.Width > gate.Bounds.X+.01 {
+			t.Fatalf("Sol crossed the boarded gate during the jump: %+v", body)
+		}
+		if body.Support != "" {
+			break
+		}
+		body = step(walk)
+	}
+
+	if body.Support == "" || peak-gate.Bounds.Y < 180 || gate.Bounds.Height != 400 {
+		t.Fatalf("expected a completed full-height jump against a 400-unit barrier: peak=%g gate=%+v body=%+v", peak, gate.Bounds, body)
+	}
+	if clearance < 0 {
+		t.Errorf("Sol's drawn jump rig rises %.3f pixels above the painted gate", -clearance)
 	}
 }
 
