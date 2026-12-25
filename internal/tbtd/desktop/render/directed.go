@@ -433,7 +433,6 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 	}
 
 	graphics.beginScissor(int32(viewport.X), int32(viewport.Y), int32(viewport.Width), int32(viewport.Height))
-	defer graphics.endScissor()
 	for len(items) > 0 && items[0].layer == layerBackground {
 		drawPicture(items[0])
 		items = items[1:]
@@ -452,14 +451,22 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 	for _, item := range items {
 		if item.layer == layerEssential {
 			item.marker.pulse = warningPulse(data.World.Tick, item.state, access)
+			// Keep the world marks in the tableau without competing with panel text.
+			if data.State != session.StateActive {
+				item.marker.label = ""
+			}
 			drawMarkerOn(graphics, worldView, font, item.marker, access.HighContrast)
 		}
 	}
+	graphics.endScissor()
 	if err = renderer.drawInterface(ctx, view, viewport); err != nil {
 		return worldView, err
 	}
+	// The reticle stays above the HUD, but must not paint into letterboxing.
 	if point, visible := reticlePoint(worldView, data.Aim, position); visible {
+		graphics.beginScissor(int32(viewport.X), int32(viewport.Y), int32(viewport.Width), int32(viewport.Height))
 		drawReticleOn(graphics, point, float32(viewport.Width/LogicalWidth))
+		graphics.endScissor()
 	}
 	return worldView, nil
 }

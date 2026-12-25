@@ -1,0 +1,429 @@
+// Copyright (C) 2026 crawter
+// All rights reserved.
+
+package render
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"too-broke-to-die/internal/tbtd/campaign"
+	"too-broke-to-die/internal/tbtd/content"
+	"too-broke-to-die/internal/tbtd/session"
+	"too-broke-to-die/internal/tbtd/settings"
+)
+
+const writeLayoutSnapshots = "RECEIPT_WRITE_LAYOUT_SNAPSHOTS"
+
+var errLayoutSnapshotChanged = errors.New("layout snapshot changed")
+
+func TestLayoutSnapshotFiles(t *testing.T) {
+	root := openLayoutRoot(t, t.TempDir())
+	const path = "scene.txt"
+	before := []byte("text (24, 28; 96 × 32) Continue\n")
+	after := []byte("text (24, 32; 96 × 32) Continue\n")
+
+	if err := compareLayoutSnapshot(root, path, before, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := compareLayoutSnapshot(root, path, before, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := compareLayoutSnapshot(root, path, after, true); !errors.Is(err, errLayoutSnapshotChanged) {
+		t.Fatalf("stale fixture: expected mismatch, got %v", err)
+	}
+
+	if got, err := root.ReadFile(path); err != nil || !bytes.Equal(got, before) {
+		t.Fatalf("mismatching fixture was not preserved: %q, %v", got, err)
+	}
+	if err := root.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := compareLayoutSnapshot(root, path, after, false); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("read-only comparison of deleted fixture: %v", err)
+	}
+	if err := compareLayoutSnapshot(root, path, after, true); err != nil {
+		t.Fatal(err)
+	}
+
+	if got, err := root.ReadFile(path); err != nil || !bytes.Equal(got, after) {
+		t.Fatalf("expected newly drawn replacement: %q, %v", got, err)
+	}
+}
+
+func compareLayoutSnapshot(root *os.Root, path string, actual []byte, createMissing bool) error {
+	expected, err := root.ReadFile(path)
+	if err == nil {
+		if bytes.Equal(expected, actual) {
+			return nil
+		}
+		return layoutDifference(path, string(expected), string(actual))
+	}
+	if !errors.Is(err, fs.ErrNotExist) || !createMissing {
+		return err
+	}
+	if err = root.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+	file, err := root.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+	if errors.Is(err, fs.ErrExist) {
+		return compareLayoutSnapshot(root, path, actual, false)
+	}
+	if err != nil {
+		return err
+	}
+	_, writeErr := file.Write(actual)
+	if err = errors.Join(writeErr, file.Close()); err != nil {
+		return errors.Join(err, root.Remove(path))
+	}
+	return nil
+}
+
+func layoutDifference(path, expected, actual string) error {
+	oldLines, newLines := strings.Split(expected, "\n"), strings.Split(actual, "\n")
+	for i := range min(len(oldLines), len(newLines)) {
+		if oldLines[i] != newLines[i] {
+			return fmt.Errorf("%w: %s:%d\n  want: %s\n   got: %s", errLayoutSnapshotChanged, path, i+1, oldLines[i], newLines[i])
+		}
+	}
+	return fmt.Errorf("%w: %s has %d lines, drew %d", errLayoutSnapshotChanged, path, len(oldLines), len(newLines))
+}
+
+func openLayoutRoot(t *testing.T, dir string) *os.Root {
+	t.Helper()
+	root, err := os.OpenRoot(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if closeErr := root.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+	return root
+}
+
+func TestDrawnLayoutSnapshots(t *testing.T) {
+	root := openLayoutRoot(t, ".")
+	files := openLayoutRoot(t, "../../../..").FS()
+	manifest, err := content.GenerateManifest(t.Context(), files)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ui := englishInterface(t)
+	font := loadLayoutFont(t, files)
+	resources := newLayoutResources(t, files, ui.levels, manifest, font)
+	createMissing := os.Getenv(writeLayoutSnapshots) == "1"
+	retain := func(t *testing.T, category, name string, text *strings.Builder) {
+		t.Helper()
+		if t.Failed() {
+			return
+		}
+		path := filepath.Join("testdata", "layout", category, name+".txt")
+		if err := compareLayoutSnapshot(root, path, []byte(text.String()), createMissing); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	t.Run("screens", func(t *testing.T) {
+		for _, scene := range layoutScreens(t, ui) {
+			t.Run(scene.name, func(t *testing.T) {
+				var snapshot strings.Builder
+				for _, size := range []int{100, 125, 150} {
+					menu := layoutInterface(t, ui, size)
+					captureLayoutScreen(t, menu, resources, font, scene, size, &snapshot)
+				}
+
+				retain(t, "screens", scene.name, &snapshot)
+			})
+		}
+	})
+	t.Run("levels", func(t *testing.T) {
+		if len(ui.levels.Levels) != 10 {
+			t.Fatal("expected ten campaign levels")
+		}
+		for _, doc := range ui.levels.Levels {
+			t.Run(string(doc.Level.ID), func(t *testing.T) {
+				var snapshot strings.Builder
+				for _, section := range doc.Level.Sections {
+					data := sectionPictureView(doc, section)
+					data.Player.Feces, data.Player.SelectedSocket = 5, "LIM-LA"
+					data.World.Tick = 73
+					if section.ID == closingCounter {
+						data.Entities[0].X = 630
+					}
+					for _, size := range []int{100, 125, 150} {
+						levelUI := layoutInterface(t, ui, size)
+						renderer, capture := newLayoutCapture(t, levelUI, resources, font)
+
+						drawLayoutFrame(t, renderer, capture, frameView(t, data))
+
+						if capture.pictures == 0 || !slices.ContainsFunc(capture.texts, func(text capturedText) bool {
+							return !text.clipped && strings.HasPrefix(text.value, "Health:")
+						}) {
+							t.Errorf("%s at %d%%: section did not draw pictures and an unclipped HUD", section.ID, size)
+						}
+						if size == 100 {
+							fmt.Fprintf(&snapshot, "%s · %d%% · viewport %s\n%s\n", section.ID, size, layoutRect(capture.canvas), capture.trace.String())
+						}
+					}
+				}
+				retain(t, "levels", string(doc.Level.ID), &snapshot)
+			})
+		}
+	})
+}
+
+func layoutInterface(t *testing.T, base *Interface, size int) *Interface {
+	t.Helper()
+	values := settings.Defaults(t.Context())
+	values.Interface.TextSize = size
+	// The catalogue, level documents and sampler's binding inventory are
+	// read-only here. Each frame sequence starts with independent UI state.
+	return &Interface{
+		texts: base.texts, levels: base.levels, campaign: base.campaign, sampler: base.sampler,
+		values: values, draft: values.Clone(t.Context()),
+	}
+}
+
+type layoutScreenCase struct {
+	name        string
+	view        session.FrameView
+	prior       session.FrameView
+	retainPrior bool
+	adult       bool
+	section     string
+	tab         int
+	recovery    NativeRecovery
+	windowed    bool
+	pages       bool
+	want        string
+}
+
+func layoutScreens(t *testing.T, ui *Interface) []layoutScreenCase {
+	t.Helper()
+	owner, err := campaign.New(t.Context(), ui.campaign)
+	if err != nil {
+		t.Fatal(err)
+	}
+	progress := menuProgressBefore(t, ui, owner, content.LevelCountingHouseGate)
+	service, _, paused := loadMenuSession(t, ui, owner, progress)
+	ledger := menuFrame(t, service, session.FrameInput{Selections: []session.MenuSelection{{Action: "open_ledger"}}})
+	title := frameView(t, session.FrameViewData{State: session.StateTitle})
+	withSave := func(data session.FrameViewData) session.FrameView {
+		view, viewErr := session.NewFrameView(t.Context(), data, progress, "00000000-0000-4000-8000-000000000001", 5)
+		if viewErr != nil {
+			t.Fatal(viewErr)
+		}
+		return view
+	}
+	evidence := paused.Data(t.Context())
+	for _, observation := range progress.Data(t.Context()).Observations {
+		evidence.Menu = append(evidence.Menu, session.MenuItem{Action: session.RereadObservation, Target: string(observation.ID)})
+	}
+	quay := quayFirstFrame(t, ui)
+	hud := quay
+	hud.Player.Health = 17
+	hud.Player.Limbs = [4]bool{true, false, true, false}
+	hud.Player.RegrownLimbs = [4]bool{true, false, false, false}
+	hud.Player.RejectionKey = content.RejectionRegenEvidence
+	hud.Save = session.SaveConfirmed
+	hud.Texts = []session.TextView{{ID: "CAP-WARN-ENEMY", Direction: "left"}, {ID: "CAP-HURT"}}
+	if len(ui.levels.Bosses) == 0 {
+		t.Fatal("missing campaign boss definition")
+	}
+	hud.Boss = session.BossView{ID: ui.levels.Bosses[0].ID, Phase: 2, Health: 67, MaximumHealth: 100, Thresholds: []int{75, 35}, Protected: true}
+	closingIndex := slices.IndexFunc(ui.levels.Levels, func(doc content.LevelDocument) bool { return doc.Level.ID == content.LevelClosingSeal })
+	if closingIndex < 0 {
+		t.Fatal("closing level not found")
+	}
+	closing := ui.levels.Levels[closingIndex]
+	sectionIndex := slices.IndexFunc(closing.Level.Sections, func(section content.LevelSection) bool { return section.ID == closingCounter })
+	if sectionIndex < 0 {
+		t.Fatal("closing counter not found")
+	}
+	ending := sectionPictureView(closing, closing.Level.Sections[sectionIndex])
+	ending.State, ending.Entities[0].X = session.StateEnd, 630
+	dead := quay
+	dead.State = session.StateDead
+	pause := quay
+	pause.State = session.StatePause
+	pause.Menu = []session.MenuItem{
+		{Action: session.RecoverLimbs},
+		{Action: session.RereadObservation, Label: "Freight — Lantern Quay", Target: string(content.ObservationBrassStairs)},
+	}
+	scene := func(kind content.SceneUnitKind, cue session.TextView) session.FrameView {
+		data := quay
+		data.State = session.StateScene
+		data.Scene = session.SceneView{Paused: true, Kind: kind, CanSkip: true}
+		data.Texts = []session.TextView{cue}
+		return frameView(t, data)
+	}
+	return []layoutScreenCase{
+		{name: "content-notice", view: title, want: "18+"},
+		{name: "settings-content-notice", view: title, adult: true, section: "content", want: "18+"},
+		{name: "title", view: title, adult: true, want: "The Last Receipt"},
+		{name: "title-checking-save", adult: true, view: frameView(t, session.FrameViewData{State: session.StateTitle, TitleLoading: true}), want: "Checking save"},
+		{name: "title-saved-summary", adult: true, view: withSave(session.FrameViewData{State: session.StateTitle}), want: "Saved tickets"},
+		{name: "title-save-unavailable", adult: true, view: frameView(t, session.FrameViewData{State: session.StateTitle, TitleUnavailable: true}), want: "Save information is unavailable"},
+		{name: "settings-display", view: title, adult: true, section: "settings", windowed: true, want: "Display"},
+		{name: "settings-audio", view: title, adult: true, section: "settings", tab: 1, want: "Audio"},
+		{name: "settings-interface", view: title, adult: true, section: "settings", tab: 2, want: "Interface"},
+		{name: "settings-accessibility", view: title, adult: true, section: "settings", tab: 3, want: "Accessibility"},
+		{name: "settings-controls", view: paused, section: "settings", tab: 4, want: "Controls"},
+		{name: "settings-saving", view: title, adult: true, section: "settings", tab: 4, recovery: NativeRecovery{Saving: true}, want: "Saving…"},
+		{name: "pause", view: withSave(pause), want: "Saved tickets"},
+		{name: "ledger", view: ledger, pages: true, want: "Freight"},
+		{name: "evidence-empty", view: frameView(t, session.FrameViewData{State: session.StatePause}), section: "evidence", want: "Recorded evidence"},
+		{name: "evidence", view: withSave(evidence), section: "evidence", want: "K03"},
+		{name: "active-hud", view: frameView(t, hud), want: "Phase:"},
+		{name: "dialogue", view: scene(content.UnitDialogue, session.TextView{Kind: content.UnitDialogue, Speaker: "CHR-SOL", Text: strings.Repeat("I kept waiting for the office. ", 12)}), pages: true, want: "Sol:"},
+		{name: "perceived-sound", view: scene(content.UnitCaption, session.TextView{Kind: content.UnitCaption, Perceiver: "CHR-SOL", Text: "One knock. A pause. Two knocks."}), want: "Sol perceives:"},
+		{name: "document", view: scene(content.UnitDocument, session.TextView{Kind: content.UnitDocument, ID: "TUT-LANTERN-QUAY-REMOVE"}), pages: true, want: "Continue"},
+		{name: "evidence-card", view: scene(content.UnitEvidence, session.TextView{Kind: content.UnitEvidence, ID: "TXT-BRASS-STAIRS-EVIDENCE", Evidence: "K1"}), want: "K1"},
+		{name: "vault-comparison", view: scene(content.UnitDocument, session.TextView{Kind: content.UnitDocument, ID: "TXT-VAULT-THREE-DOCUMENTS"}), pages: true, want: "Continue"},
+		{name: "confirm-new-game", adult: true, view: withSave(session.FrameViewData{State: session.StateTitle, Confirmation: "new_game", Warning: "Start a new game and replace the saved campaign?"}), want: "Confirm"},
+		{name: "confirm-checkpoint", view: withSave(session.FrameViewData{State: session.StatePause, Confirmation: "return_checkpoint", Warning: "Return to the saved checkpoint. Uncertified attempt work resets."}), want: "Confirm"},
+		{name: "confirm-discard", view: withSave(session.FrameViewData{State: session.StateError, Confirmation: "reload_saved", Pending: session.PendingEvent{Label: "t-freight-quay"}}), want: "Freight"},
+		{name: "saving", adult: true, view: frameView(t, session.FrameViewData{State: session.StateSaving, Save: session.SavePending}), prior: title, retainPrior: true, want: "Saving…"},
+		{name: "restoring", view: withSave(session.FrameViewData{State: session.StateRestoring}), want: "Saved tickets"},
+		{name: "restoration-ready", view: withSave(session.FrameViewData{State: session.StatePause, RestorationReady: true}), want: "Recovery complete"},
+		{name: "death", view: withSave(dead), want: "Retry"},
+		{name: "save-failure", view: withSave(session.FrameViewData{State: session.StateError, Error: session.StorageFull, Pending: session.PendingEvent{Label: "t-freight-quay"}, Choices: []session.RecoveryChoice{session.RetrySave, session.ReloadSaved, session.ExitUnsaved}}), want: "Not enough space"},
+		{name: "save-revision", view: frameView(t, session.FrameViewData{State: session.StateError, Error: session.SaveCorrupt, Choices: []session.RecoveryChoice{session.ChooseOlder, session.NewCampaign, session.ExitGame}, Candidates: []session.RecoveryCandidate{{Anchor: "quay-start", Credits: 1, Revision: 3, UnknownDifference: true}}}), want: "Difference unknown"},
+		{name: "save-revisions-invalid", view: frameView(t, session.FrameViewData{State: session.StateError, Error: session.SaveCorrupt, BothRevisionsInvalid: true, Choices: []session.RecoveryChoice{session.NewCampaign, session.ExitGame}}), want: "New game"},
+		{name: "graphics-recovery", view: frameView(t, session.FrameViewData{State: session.StateError, Error: session.GraphicsUnavailable, Choices: []session.RecoveryChoice{session.ExitGame}}), want: "Quit"},
+		{name: "settings-recovery", view: title, recovery: NativeRecovery{Kind: RecoverySettings, Code: session.StorageFull, SaveFailed: true}, want: "Not enough space"},
+		{name: "settings-load-recovery", view: title, recovery: NativeRecovery{Kind: RecoverySettings, Code: session.StorageDenied}, want: "Settings"},
+		{name: "settings-pending", view: title, recovery: NativeRecovery{Kind: RecoverySettings, Pending: true}, want: "Saving…"},
+		{name: "settings-retained-pending", view: title, prior: title, retainPrior: true, adult: true, section: "settings", tab: 2, recovery: NativeRecovery{Kind: RecoverySettings, Pending: true, RetainMenu: true}, want: "Saving…"},
+		{name: "audio-recovery", view: title, recovery: NativeRecovery{Kind: RecoveryAudio, Code: session.AudioUnavailable}, want: "Audio is unavailable"},
+		{name: "ending", view: frameView(t, ending), want: "Campaign complete"},
+	}
+}
+
+func captureLayoutScreen(t *testing.T, ui *Interface, resources *layoutResources, font layoutFont, scene layoutScreenCase, size int, snapshot *strings.Builder) {
+	t.Helper()
+	ui.adultSeen, ui.section, ui.settingsTab = scene.adult, scene.section, scene.tab
+	ui.SetWindowedRecovery(scene.windowed)
+	renderer, capture := newLayoutCapture(t, ui, resources, font)
+	focusView := scene.view
+	if scene.retainPrior {
+		focusView = scene.prior
+	} else if err := ui.SetNativeRecovery(t.Context(), scene.recovery); err != nil {
+		t.Fatal(err)
+	}
+	screen, err := ui.Plan(t.Context(), focusView)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var initial []string
+	for index := range max(1, len(screen.Items)) {
+		if index > 0 && !ui.SetFocus(screen, index) {
+			t.Fatalf("%d%%: cannot select item %d", size, index)
+		}
+		if scene.retainPrior {
+			if err := ui.SetNativeRecovery(t.Context(), NativeRecovery{}); err != nil {
+				t.Fatal(err)
+			}
+			drawLayoutFrame(t, renderer, capture, scene.prior)
+			if err := ui.SetNativeRecovery(t.Context(), scene.recovery); err != nil {
+				t.Fatal(err)
+			}
+		}
+		drawLayoutFrame(t, renderer, capture, scene.view)
+		checkDrawnFocus(t, capture, screen.Items, index)
+		if index == 0 {
+			initial = drawnWords(capture.texts)
+		}
+		if index == 0 || index == len(screen.Items)-1 {
+			fmt.Fprintf(snapshot, "%d%% · focus %d · viewport %s\n%s\n", size, index, layoutRect(capture.canvas), capture.trace.String())
+		}
+	}
+	if !strings.Contains(strings.Join(initial, " "), scene.want) {
+		t.Errorf("%d%%: expected %q on opening frame, got %v", size, scene.want, initial)
+	}
+	if !scene.pages {
+		return
+	}
+	ui.SetFocus(screen, 0)
+	for page := 1; ; page++ {
+		drawLayoutFrame(t, renderer, capture, scene.view)
+		if !slices.ContainsFunc(capture.texts, func(text capturedText) bool {
+			return strings.HasPrefix(text.value, fmt.Sprintf("Page %d/", page))
+		}) {
+			break
+		}
+		checkDrawnFocus(t, capture, screen.Items, 0)
+		if screen.panel != "" {
+			for _, text := range capture.texts {
+				if strings.HasPrefix(text.value, "Page ") && text.ink.Y+text.ink.Height > 696 {
+					t.Errorf("page control %q falls below the panel: %s", text.value, layoutRect(text.ink))
+				}
+			}
+		}
+		if page > 1 {
+			fmt.Fprintf(snapshot, "%d%% · details page %d\n%s\n", size, page, capture.trace.String())
+		}
+		if slices.ContainsFunc(capture.texts, func(text capturedText) bool {
+			return strings.HasPrefix(text.value, fmt.Sprintf("Page %d/%d ", page, page))
+		}) {
+			break
+		}
+		ui.ScrollDetails(1)
+		if page >= 128 {
+			t.Fatal("document did not terminate")
+		}
+	}
+}
+
+func drawnWords(texts []capturedText) []string {
+	var words []string
+	for _, text := range texts {
+		words = append(words, strings.Fields(text.value)...)
+	}
+	return words
+}
+
+func checkDrawnFocus(t *testing.T, capture *layoutCapture, items []Item, index int) {
+	t.Helper()
+	if len(items) == 0 {
+		return
+	}
+	item := items[index]
+	label := item.Label
+	if item.DisabledReason != "" {
+		label += " — " + item.DisabledReason
+	}
+	var marked []capturedText
+	for _, text := range capture.texts {
+		if text.focus {
+			marked = append(marked, text)
+		}
+	}
+	if got := strings.Join(drawnWords(marked), " "); got != strings.Join(strings.Fields(label), " ") {
+		t.Errorf("selected item %d is not fully visible and marked: got %q, want %q", index, got, label)
+	}
+}
+
+func drawLayoutFrame(t *testing.T, renderer *Renderer, capture *layoutCapture, view session.FrameView) {
+	t.Helper()
+	capture.trace.Reset()
+	capture.texts, capture.outlines = capture.texts[:0], capture.outlines[:0]
+	capture.pictures = 0
+	_, err := renderer.Draw(t.Context(), view, 1280, 720, 0, renderer.interfaceUI.values.Accessibility)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if capture.clipped || capture.trace.Len() == 0 {
+		t.Fatal("incomplete frame at the graphics boundary")
+	}
+}

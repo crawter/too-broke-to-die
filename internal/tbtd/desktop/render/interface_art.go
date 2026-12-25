@@ -187,7 +187,7 @@ func (renderer *Renderer) drawTitleScene(ctx context.Context, view input.Viewpor
 			drawPicture(graphics, view, texture, bounds, prop.fit, false, 0, rl.White)
 		}
 	}
-	light := interfaceRect(view, rl.Rectangle{X: 884, Y: 602, Width: 122})
+	light := interfaceRect(view, rl.Rectangle{X: 884, Y: 602, Width: LogicalHeight - 602})
 	for i := range 6 {
 		graphics.circle(rl.Vector2{X: light.X, Y: light.Y}, light.Width-float32(i)*light.Width/9, rl.Color{R: 219, G: 164, B: 82, A: 10})
 	}
@@ -201,7 +201,7 @@ func (renderer *Renderer) drawTitleScene(ctx context.Context, view input.Viewpor
 	}
 	for i := range 48 {
 		x := float32(8 + (i*193)%1252)
-		y := float32((uint64(i*53) + tick%630*3) % 630)
+		y := float32(1 + (uint64(i*53)+tick%630*3)%630)
 		streak := interfaceRect(view, rl.Rectangle{X: x, Y: y, Width: 3, Height: 12})
 		graphics.line(rl.Vector2{X: streak.X, Y: streak.Y}, rl.Vector2{X: streak.X - streak.Width, Y: streak.Y + streak.Height}, frame.Width/LogicalWidth, rl.Color{R: 139, G: 183, B: 187, A: 50})
 	}

@@ -361,8 +361,10 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 	}
 	x, y, width := 240.0, max(100, headingY+16), 768.0
 	capacity := int((580 - y) / step)
+	const actionY, pageY = 608, 652
 	if screen.panel == panelDialogue {
-		x, y, width, capacity = 200, 480, 880, 3
+		x, y, width = 200, 480, 880
+		capacity = min(3, int((actionY-y)/step))
 	}
 	if capacity <= 0 {
 		return nil, content.ErrInvalid.New("refusal leaves no room for document")
@@ -400,10 +402,10 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 		}
 	}
 	if pages > 1 {
-		rows = append(rows, LayoutRow{Text: fmt.Sprintf("Page %d/%d — next", page+1, pages), X: x, Y: 670, Width: width, ItemIndex: -2, LastPage: page == pages-1})
+		rows = append(rows, LayoutRow{Text: fmt.Sprintf("Page %d/%d — next", page+1, pages), X: x, Y: pageY, Width: width, ItemIndex: -2, LastPage: page == pages-1})
 	}
 	for i, item := range screen.Items {
-		rows = append(rows, LayoutRow{Text: item.Label, X: x + float64(i)*400, Y: 624, Width: 380, ItemIndex: i, Focused: i == screen.Focus})
+		rows = append(rows, LayoutRow{Text: item.Label, X: x + float64(i)*400, Y: actionY, Width: 380, ItemIndex: i, Focused: i == screen.Focus})
 	}
 	return rows, nil
 }

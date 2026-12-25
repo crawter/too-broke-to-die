@@ -1,0 +1,112 @@
+100% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
+  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
+  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
+  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
+  rectangle (340.000, 100.000; 600.000 × 28.800) rgba=#101c20ff
+  text (344.000, 100.000; 435.000 × 24.000) ink=(345.500, 105.250; 433.500 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
+  rectangle (340.000, 130.000; 600.000 × 28.800) rgba=#21393eff
+  outline (340.000, 130.000; 600.000 × 28.800) rgba=#cdb170ff stroke=2.000
+  line (326.470, 138.552; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 139.400) to=(335.000, 144.400) stroke=2.000
+  line (326.470, 143.552; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 144.400) to=(327.000, 149.400) stroke=2.000
+  text (344.000, 130.000; 58.250 × 24.000) ink=(344.750, 135.250; 56.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
+  rectangle (340.000, 160.000; 600.000 × 28.800) rgba=#101c20ff
+  text (344.000, 160.000; 70.500 × 24.000) ink=(344.750, 165.250; 69.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Confirm"
+  rectangle (340.000, 190.000; 294.000 × 28.800) rgba=#101c20ff
+  text (344.000, 190.000; 76.000 × 24.000) ink=(345.500, 195.250; 74.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Previous"
+  rectangle (646.000, 190.000; 294.000 × 28.800) rgba=#101c20ff
+  text (650.000, 190.000; 40.500 × 24.000) ink=(651.500, 196.000; 39.000 × 13.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Next"
+
+100% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
+  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
+  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
+  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
+  rectangle (340.000, 100.000; 600.000 × 28.800) rgba=#101c20ff
+  text (344.000, 100.000; 435.000 × 24.000) ink=(345.500, 105.250; 433.500 × 18.000) size=24.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
+  rectangle (340.000, 130.000; 600.000 × 28.800) rgba=#101c20ff
+  text (344.000, 130.000; 58.250 × 24.000) ink=(344.750, 135.250; 56.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Cancel"
+  rectangle (340.000, 160.000; 600.000 × 28.800) rgba=#21393eff
+  outline (340.000, 160.000; 600.000 × 28.800) rgba=#cdb170ff stroke=2.000
+  line (326.470, 168.552; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 169.400) to=(335.000, 174.400) stroke=2.000
+  line (326.470, 173.552; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 174.400) to=(327.000, 179.400) stroke=2.000
+  text (344.000, 160.000; 70.500 × 24.000) ink=(344.750, 165.250; 69.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Confirm"
+  rectangle (340.000, 190.000; 294.000 × 28.800) rgba=#101c20ff
+  text (344.000, 190.000; 76.000 × 24.000) ink=(345.500, 195.250; 74.500 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "Previous"
+  rectangle (646.000, 190.000; 294.000 × 28.800) rgba=#101c20ff
+  text (650.000, 190.000; 40.500 × 24.000) ink=(651.500, 196.000; 39.000 × 13.500) size=24.000 spacing=1.000 rgba=#efebd7ff "Next"
+
+125% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
+  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
+  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
+  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
+  rectangle (340.000, 100.000; 600.000 × 36.000) rgba=#101c20ff
+  text (344.000, 100.000; 532.500 × 30.000) ink=(345.875, 106.562; 530.625 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
+  rectangle (340.000, 137.500; 600.000 × 36.000) rgba=#21393eff
+  outline (340.000, 137.500; 600.000 × 36.000) rgba=#cdb170ff stroke=2.000
+  line (326.470, 149.652; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 150.500) to=(335.000, 155.500) stroke=2.000
+  line (326.470, 154.652; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 155.500) to=(327.000, 160.500) stroke=2.000
+  text (344.000, 137.500; 71.562 × 30.000) ink=(344.938, 144.062; 69.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
+  rectangle (340.000, 175.000; 600.000 × 36.000) rgba=#101c20ff
+  text (344.000, 175.000; 86.625 × 30.000) ink=(344.938, 181.562; 85.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Confirm"
+  rectangle (340.000, 212.500; 294.000 × 36.000) rgba=#101c20ff
+  text (344.000, 212.500; 93.250 × 30.000) ink=(345.875, 219.062; 91.375 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Previous"
+  rectangle (646.000, 212.500; 294.000 × 36.000) rgba=#101c20ff
+  text (650.000, 212.500; 49.875 × 30.000) ink=(651.875, 220.000; 48.000 × 16.875) size=30.000 spacing=1.000 rgba=#efebd7ff "Next"
+
+125% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
+  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
+  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
+  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
+  rectangle (340.000, 100.000; 600.000 × 36.000) rgba=#101c20ff
+  text (344.000, 100.000; 532.500 × 30.000) ink=(345.875, 106.562; 530.625 × 22.500) size=30.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
+  rectangle (340.000, 137.500; 600.000 × 36.000) rgba=#101c20ff
+  text (344.000, 137.500; 71.562 × 30.000) ink=(344.938, 144.062; 69.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Cancel"
+  rectangle (340.000, 175.000; 600.000 × 36.000) rgba=#21393eff
+  outline (340.000, 175.000; 600.000 × 36.000) rgba=#cdb170ff stroke=2.000
+  line (326.470, 187.152; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 188.000) to=(335.000, 193.000) stroke=2.000
+  line (326.470, 192.152; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 193.000) to=(327.000, 198.000) stroke=2.000
+  text (344.000, 175.000; 86.625 × 30.000) ink=(344.938, 181.562; 85.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Confirm"
+  rectangle (340.000, 212.500; 294.000 × 36.000) rgba=#101c20ff
+  text (344.000, 212.500; 93.250 × 30.000) ink=(345.875, 219.062; 91.375 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "Previous"
+  rectangle (646.000, 212.500; 294.000 × 36.000) rgba=#101c20ff
+  text (650.000, 212.500; 49.875 × 30.000) ink=(651.875, 220.000; 48.000 × 16.875) size=30.000 spacing=1.000 rgba=#efebd7ff "Next"
+
+150% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
+  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
+  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
+  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
+  rectangle (340.000, 100.000; 600.000 × 43.200) rgba=#101c20ff
+  text (344.000, 100.000; 543.000 × 36.000) ink=(346.250, 107.875; 539.625 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern"
+  rectangle (340.000, 145.000; 600.000 × 43.200) rgba=#101c20ff
+  text (344.000, 145.000; 78.250 × 36.000) ink=(345.125, 152.875; 77.125 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Quay?"
+  rectangle (340.000, 190.000; 600.000 × 43.200) rgba=#21393eff
+  outline (340.000, 190.000; 600.000 × 43.200) rgba=#cdb170ff stroke=2.000
+  line (326.470, 205.752; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 206.600) to=(335.000, 211.600) stroke=2.000
+  line (326.470, 210.752; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 211.600) to=(327.000, 216.600) stroke=2.000
+  text (344.000, 190.000; 84.875 × 36.000) ink=(345.125, 197.875; 82.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
+  rectangle (340.000, 235.000; 600.000 × 43.200) rgba=#101c20ff
+  text (344.000, 235.000; 102.750 × 36.000) ink=(345.125, 242.875; 101.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Confirm"
+  rectangle (340.000, 280.000; 294.000 × 43.200) rgba=#101c20ff
+  text (344.000, 280.000; 110.500 × 36.000) ink=(346.250, 287.875; 108.250 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Previous"
+  rectangle (646.000, 280.000; 294.000 × 43.200) rgba=#101c20ff
+  text (650.000, 280.000; 59.250 × 36.000) ink=(652.250, 289.000; 57.000 × 20.250) size=36.000 spacing=1.000 rgba=#efebd7ff "Next"
+
+150% · focus 1 · viewport (0.000, 0.000; 1280.000 × 720.000)
+  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c2070
+  rectangle (320.000, 84.000; 640.000 × 612.000) rgba=#122226f4
+  outline (320.000, 84.000; 640.000 × 612.000) rgba=#9d8f66ff stroke=1.000
+  rectangle (340.000, 100.000; 600.000 × 43.200) rgba=#101c20ff
+  text (344.000, 100.000; 543.000 × 36.000) ink=(346.250, 107.875; 539.625 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Discard unsaved event: Freight — Lantern"
+  rectangle (340.000, 145.000; 600.000 × 43.200) rgba=#101c20ff
+  text (344.000, 145.000; 78.250 × 36.000) ink=(345.125, 152.875; 77.125 × 27.000) size=36.000 spacing=1.000 rgba=#efebd7ff "Quay?"
+  rectangle (340.000, 190.000; 600.000 × 43.200) rgba=#101c20ff
+  text (344.000, 190.000; 84.875 × 36.000) ink=(345.125, 197.875; 82.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Cancel"
+  rectangle (340.000, 235.000; 600.000 × 43.200) rgba=#21393eff
+  outline (340.000, 235.000; 600.000 × 43.200) rgba=#cdb170ff stroke=2.000
+  line (326.470, 250.752; 9.060 × 6.696) rgba=#cdb170ff from=(327.000, 251.600) to=(335.000, 256.600) stroke=2.000
+  line (326.470, 255.752; 9.060 × 6.696) rgba=#cdb170ff from=(335.000, 256.600) to=(327.000, 261.600) stroke=2.000
+  text (344.000, 235.000; 102.750 × 36.000) ink=(345.125, 242.875; 101.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Confirm"
+  rectangle (340.000, 280.000; 294.000 × 43.200) rgba=#101c20ff
+  text (344.000, 280.000; 110.500 × 36.000) ink=(346.250, 287.875; 108.250 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "Previous"
+  rectangle (646.000, 280.000; 294.000 × 43.200) rgba=#101c20ff
+  text (650.000, 280.000; 59.250 × 36.000) ink=(652.250, 289.000; 57.000 × 20.250) size=36.000 spacing=1.000 rgba=#efebd7ff "Next"
+

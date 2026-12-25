@@ -1,0 +1,45 @@
+100% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
+  picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#a3bec1ff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
+  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c20c3
+  rectangle (240.000, 84.000; 800.000 × 612.000) rgba=#122226f4
+  outline (240.000, 84.000; 800.000 × 612.000) rgba=#9d8f66ff stroke=1.000
+  rectangle (260.000, 100.000; 760.000 × 28.800) rgba=#101c20ff
+  text (264.000, 100.000; 740.500 × 24.000) ink=(265.500, 105.250; 738.250 × 16.500) size=24.000 spacing=1.000 rgba=#efebd7ff "18+. Blood, removable limbs, violence, death and accounts of medical abuse and a"
+  rectangle (260.000, 130.000; 760.000 × 28.800) rgba=#101c20ff
+  text (264.000, 130.000; 82.000 × 24.000) ink=(264.000, 135.250; 81.250 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff "fatal fire."
+  rectangle (260.000, 160.000; 760.000 × 28.800) rgba=#21393eff
+  outline (260.000, 160.000; 760.000 × 28.800) rgba=#cdb170ff stroke=2.000
+  line (246.470, 168.552; 9.060 × 6.696) rgba=#cdb170ff from=(247.000, 169.400) to=(255.000, 174.400) stroke=2.000
+  line (246.470, 173.552; 9.060 × 6.696) rgba=#cdb170ff from=(255.000, 174.400) to=(247.000, 179.400) stroke=2.000
+  text (264.000, 160.000; 58.250 × 24.000) ink=(264.750, 165.250; 56.750 × 14.250) size=24.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
+
+125% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
+  picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#a3bec1ff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
+  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c20c3
+  rectangle (240.000, 84.000; 800.000 × 612.000) rgba=#122226f4
+  outline (240.000, 84.000; 800.000 × 612.000) rgba=#9d8f66ff stroke=1.000
+  rectangle (260.000, 100.000; 760.000 × 36.000) rgba=#101c20ff
+  text (264.000, 100.000; 673.062 × 30.000) ink=(265.875, 106.562; 673.062 × 20.625) size=30.000 spacing=1.000 rgba=#efebd7ff "18+. Blood, removable limbs, violence, death and accounts of"
+  rectangle (260.000, 137.500; 760.000 × 36.000) rgba=#101c20ff
+  text (264.000, 137.500; 332.812 × 30.000) ink=(264.938, 144.062; 330.938 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff "medical abuse and a fatal fire."
+  rectangle (260.000, 175.000; 760.000 × 36.000) rgba=#21393eff
+  outline (260.000, 175.000; 760.000 × 36.000) rgba=#cdb170ff stroke=2.000
+  line (246.470, 187.152; 9.060 × 6.696) rgba=#cdb170ff from=(247.000, 188.000) to=(255.000, 193.000) stroke=2.000
+  line (246.470, 192.152; 9.060 × 6.696) rgba=#cdb170ff from=(255.000, 193.000) to=(247.000, 198.000) stroke=2.000
+  text (264.000, 175.000; 71.562 × 30.000) ink=(264.938, 181.562; 69.688 × 17.812) size=30.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
+
+150% · focus 0 · viewport (0.000, 0.000; 1280.000 × 720.000)
+  picture bg-quay-back [synthetic] (0.000, 0.000; 1280.000 × 720.000) rgba=#a3bec1ff source=(0.000, 7.719; 113.000 × 63.562) destination=(0.000, 0.000; 1280.000 × 720.000) pivot=(0.000, 0.000) rotate=0.000
+  rectangle (0.000, 0.000; 1280.000 × 720.000) rgba=#101c20c3
+  rectangle (240.000, 84.000; 800.000 × 612.000) rgba=#122226f4
+  outline (240.000, 84.000; 800.000 × 612.000) rgba=#9d8f66ff stroke=1.000
+  rectangle (260.000, 100.000; 760.000 × 43.200) rgba=#101c20ff
+  text (264.000, 100.000; 637.625 × 36.000) ink=(266.250, 107.875; 634.250 × 24.750) size=36.000 spacing=1.000 rgba=#efebd7ff "18+. Blood, removable limbs, violence, death and"
+  rectangle (260.000, 145.000; 760.000 × 43.200) rgba=#101c20ff
+  text (264.000, 145.000; 551.625 × 36.000) ink=(265.125, 152.875; 549.375 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff "accounts of medical abuse and a fatal fire."
+  rectangle (260.000, 190.000; 760.000 × 43.200) rgba=#21393eff
+  outline (260.000, 190.000; 760.000 × 43.200) rgba=#cdb170ff stroke=2.000
+  line (246.470, 205.752; 9.060 × 6.696) rgba=#cdb170ff from=(247.000, 206.600) to=(255.000, 211.600) stroke=2.000
+  line (246.470, 210.752; 9.060 × 6.696) rgba=#cdb170ff from=(255.000, 211.600) to=(247.000, 216.600) stroke=2.000
+  text (264.000, 190.000; 84.875 × 36.000) ink=(265.125, 197.875; 82.625 × 21.375) size=36.000 spacing=1.000 rgba=#efebd7ff focused "Cancel"
+

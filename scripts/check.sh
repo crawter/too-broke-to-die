@@ -15,8 +15,8 @@ go run ./cmd/tbtdcontent verify -mode development-proxy
 printf '%s\n' 'Manifest verified read-only; final media and rights acceptance are not implied.'
 go vet ./...
 go build ./...
-# Manifest verification finishes before either test group starts. Both groups
-# read the checkout; tests that generate files use isolated fixtures.
+# Manifest verification finishes before either test group starts. The render
+# tests may create missing layout fixtures when the check enables generation.
 levels=false
 test_timeout=45m
 focused=false
@@ -54,6 +54,10 @@ if "$levels"; then
     levels_pid=$!
 fi
 race_status=0
+# A cached successful test cannot recreate a deleted fixture.
+if [ "${RECEIPT_WRITE_LAYOUT_SNAPSHOTS:-}" = 1 ]; then
+    set -- -count=1 "$@"
+fi
 if "$focused"; then
     go test -json -race -timeout "$test_timeout" "$@" || race_status=$?
 else
