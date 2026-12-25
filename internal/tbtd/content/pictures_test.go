@@ -373,7 +373,7 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 	// Landmarks use the same painted features before and after a crop. Their
 	// recorded origin may differ from the first nonzero alpha in the export.
 	expected := map[string]cutoutBounds{
-		"char-annex-nurse.png":       {painted: image.Rect(1, 1, 630, 1165), canvas: image.Rect(0, 0, 641, 1182), landmarkOrigin: image.Pt(1, 1)},
+		"char-annex-nurse.png":       {painted: image.Rect(7, 9, 636, 1173), canvas: image.Rect(0, 0, 641, 1182), landmarkOrigin: image.Pt(7, 9)},
 		"char-ansel-core.png":        {painted: image.Rect(1, 9, 580, 1371), canvas: image.Rect(0, 0, 580, 1371), landmarkOrigin: image.Pt(0, 0)},
 		"char-ansel-down.png":        {painted: image.Rect(0, 0, 1644, 528), canvas: image.Rect(0, 0, 1644, 528), landmarkOrigin: image.Pt(0, 0)},
 		"char-ansel-leg.png":         {painted: image.Rect(0, 0, 391, 1214), canvas: image.Rect(0, 0, 391, 1214), landmarkOrigin: image.Pt(0, 0)},
@@ -382,7 +382,7 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 		"char-bailiff-core.png":      {painted: image.Rect(1, 0, 595, 1462), canvas: image.Rect(0, 0, 595, 1462), landmarkOrigin: image.Pt(0, 0)},
 		"char-bailiff-leg.png":       {painted: image.Rect(0, 0, 413, 1344), canvas: image.Rect(0, 0, 413, 1344), landmarkOrigin: image.Pt(0, 0)},
 		"char-bailiff-set.png":       {painted: image.Rect(0, 0, 454, 1425), canvas: image.Rect(0, 0, 454, 1425), landmarkOrigin: image.Pt(0, 0)},
-		"char-hale-sheet.png":        {painted: image.Rect(0, 1, 382, 1447), canvas: image.Rect(0, 0, 383, 1447), landmarkOrigin: image.Pt(-1, 0)},
+		"char-hale-sheet.png":        {painted: image.Rect(1, 1, 383, 1447), canvas: image.Rect(0, 0, 383, 1447), landmarkOrigin: image.Pt(0, 0)},
 		"char-hall-clerk.png":        {painted: image.Rect(1, 1, 342, 1308), canvas: image.Rect(0, 0, 342, 1308), landmarkOrigin: image.Pt(0, 0)},
 		"char-quay-worker.png":       {painted: image.Rect(0, 0, 490, 1354), canvas: image.Rect(0, 0, 490, 1354), landmarkOrigin: image.Pt(0, 0)},
 		"char-rook-arm.png":          {painted: image.Rect(0, 0, 351, 1321), canvas: image.Rect(0, 0, 351, 1322), landmarkOrigin: image.Pt(0, 0)},
@@ -393,7 +393,7 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 		"char-sol-arm-tarnished.png": {painted: image.Rect(0, 0, 299, 1348), canvas: image.Rect(0, 0, 299, 1348), landmarkOrigin: image.Pt(0, 0)},
 		"char-sol-core.png":          {painted: image.Rect(1, 0, 540, 1335), canvas: image.Rect(0, 0, 541, 1335), landmarkOrigin: image.Pt(0, 0)},
 		"char-sol-leg-tarnished.png": {painted: image.Rect(0, 0, 401, 1312), canvas: image.Rect(0, 0, 401, 1312), landmarkOrigin: image.Pt(0, 0)},
-		"char-sol-sheet.png":         {painted: image.Rect(0, 0, 458, 1290), canvas: image.Rect(0, 0, 458, 1290), landmarkOrigin: image.Pt(0, -1)},
+		"char-sol-sheet.png":         {painted: image.Rect(0, 1, 458, 1291), canvas: image.Rect(0, 0, 458, 1292), landmarkOrigin: image.Pt(0, 0)},
 		"char-thessaly-sheet.png":    {painted: image.Rect(0, 0, 417, 1432), canvas: image.Rect(0, 0, 418, 1433), landmarkOrigin: image.Pt(0, 0)},
 		"char-wren-sheet.png":        {painted: image.Rect(0, 0, 402, 1296), canvas: image.Rect(0, 0, 403, 1296), landmarkOrigin: image.Pt(0, 0)},
 		"clue-lock-plate-insert.png": {painted: image.Rect(0, 0, 1676, 684), canvas: image.Rect(0, 0, 1676, 684), landmarkOrigin: image.Pt(0, 0)},
@@ -401,15 +401,15 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 		"item-console-registry.png":  {painted: image.Rect(0, 0, 596, 1179), canvas: image.Rect(0, 0, 596, 1179), landmarkOrigin: image.Pt(0, 0)},
 		"item-crate-sealed.png":      {painted: image.Rect(0, 0, 861, 607), canvas: image.Rect(0, 0, 861, 607), landmarkOrigin: image.Pt(0, 0)},
 		"item-gate-pier.png":         {painted: image.Rect(0, 0, 829, 1596), canvas: image.Rect(0, 0, 829, 1596), landmarkOrigin: image.Pt(0, 0)},
-		"item-gate-service-pier.png": {painted: image.Rect(1, 1, 636, 1965), canvas: image.Rect(0, 0, 647, 1979), landmarkOrigin: image.Pt(-2, -7)},
+		"item-gate-service-pier.png": {painted: image.Rect(3, 4, 638, 1968), canvas: image.Rect(0, 0, 647, 1979), landmarkOrigin: image.Pt(0, -4)},
 		"item-gate-toll.png":         {painted: image.Rect(0, 0, 759, 1490), canvas: image.Rect(0, 0, 759, 1490), landmarkOrigin: image.Pt(0, 0)},
 		"item-interlock-arm.png":     {painted: image.Rect(0, 0, 2048, 433), canvas: image.Rect(0, 0, 2048, 433), landmarkOrigin: image.Pt(0, 0)},
 		"item-offering-niche.png":    {painted: image.Rect(0, 0, 946, 659), canvas: image.Rect(0, 0, 946, 659), landmarkOrigin: image.Pt(0, 0)},
 		"item-pickup-medical.png":    {painted: image.Rect(0, 0, 981, 822), canvas: image.Rect(0, 0, 981, 822), landmarkOrigin: image.Pt(0, 0)},
-		"item-rail-cart.png":         {painted: image.Rect(1, 1, 1966, 619), canvas: image.Rect(0, 0, 1980, 624), landmarkOrigin: image.Pt(-97, -60)},
+		"item-rail-cart.png":         {painted: image.Rect(7, 3, 1972, 621), canvas: image.Rect(0, 0, 1980, 624), landmarkOrigin: image.Pt(-91, -58)},
 		"item-relay.png":             {painted: image.Rect(0, 0, 704, 950), canvas: image.Rect(0, 0, 704, 950), landmarkOrigin: image.Pt(0, 0)},
 		"item-seal-panel.png":        {painted: image.Rect(0, 0, 1121, 870), canvas: image.Rect(0, 0, 1121, 870), landmarkOrigin: image.Pt(0, 0)},
-		"item-switch.png":            {painted: image.Rect(2, 1, 596, 950), canvas: image.Rect(0, 0, 604, 962), landmarkOrigin: image.Pt(-284, -227)},
+		"item-switch.png":            {painted: image.Rect(6, 4, 600, 953), canvas: image.Rect(0, 0, 604, 962), landmarkOrigin: image.Pt(-280, -224)},
 		"item-tally-chest.png":       {painted: image.Rect(0, 0, 795, 694), canvas: image.Rect(0, 0, 795, 694), landmarkOrigin: image.Pt(0, 0)},
 		"item-tally-projectile.png":  {painted: image.Rect(0, 0, 680, 754), canvas: image.Rect(0, 0, 680, 754), landmarkOrigin: image.Pt(0, 0)},
 		"item-target-marked.png":     {painted: image.Rect(0, 0, 525, 955), canvas: image.Rect(0, 0, 525, 955), landmarkOrigin: image.Pt(0, 0)},
@@ -420,11 +420,11 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 		"prop-emergency-release.png": {painted: image.Rect(0, 0, 751, 1004), canvas: image.Rect(0, 0, 751, 1004), landmarkOrigin: image.Pt(0, 0)},
 		"prop-rook-hook.png":         {painted: image.Rect(0, 0, 668, 867), canvas: image.Rect(0, 0, 668, 867), landmarkOrigin: image.Pt(0, 0)},
 		"terrain-dropthrough.png":    {painted: image.Rect(0, 0, 2016, 155), canvas: image.Rect(0, 0, 2016, 155), landmarkOrigin: image.Pt(0, 0)},
-		"terrain-hall.png":           {painted: image.Rect(3, 1, 2033, 396), canvas: image.Rect(0, 0, 2048, 404), landmarkOrigin: image.Pt(-37, -144)},
+		"terrain-hall.png":           {painted: image.Rect(11, 6, 2041, 401), canvas: image.Rect(0, 0, 2048, 404), landmarkOrigin: image.Pt(-29, -139)},
 		// The rectangular loft tile retains one transparent row below its paint.
 		"terrain-loft.png":   {painted: image.Rect(0, 0, 2048, 362), canvas: image.Rect(0, 0, 2048, 363), landmarkOrigin: image.Pt(0, 0)},
 		"terrain-pier.png":   {painted: image.Rect(0, 0, 1799, 476), canvas: image.Rect(0, 0, 1799, 476), landmarkOrigin: image.Pt(0, 0)},
-		"terrain-quay.png":   {painted: image.Rect(1, 3, 1817, 346), canvas: image.Rect(0, 0, 1823, 356), landmarkOrigin: image.Pt(-32, -244)},
+		"terrain-quay.png":   {painted: image.Rect(4, 4, 1820, 347), canvas: image.Rect(0, 0, 1823, 356), landmarkOrigin: image.Pt(-29, -243)},
 		"terrain-stairs.png": {painted: image.Rect(0, 0, 2048, 312), canvas: image.Rect(0, 0, 2048, 312), landmarkOrigin: image.Pt(0, 0)},
 	}
 	canvas := pixels.Bounds()
@@ -441,7 +441,7 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 	switch name {
 	case "char-annex-nurse.png", "item-gate-service-pier.png", "item-rail-cart.png", "item-switch.png", "terrain-hall.png", "terrain-quay.png":
 		checkRestoredCutout(t, pixels, 8)
-	case "char-hale-sheet.png", "char-sol-core.png", "char-sol-sheet.png", "char-thessaly-sheet.png":
+	case "char-hale-sheet.png", "char-sol-core.png", "char-sol-sheet.png", "char-thessaly-sheet.png", "item-gate-pier.png", "prop-counter.png":
 		checkRestoredCutout(t, pixels, 0)
 	}
 	return want.landmarkOrigin
