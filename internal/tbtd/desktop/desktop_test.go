@@ -42,6 +42,8 @@ var errFramesComplete = errors.New("scripted native input exhausted")
 // Digital events pass through the real sampler and interface navigation.
 type nativePacket struct {
 	buttons           map[input.Control]bool
+	width, height     int
+	worldOffset       float64
 	selections        []session.MenuSelection
 	pointer           input.Point
 	close             bool
@@ -64,7 +66,12 @@ func (device *queuedFrames) Screen(context.Context) (frameScreen, error) {
 	if device.index >= len(device.packets) {
 		return frameScreen{}, errFramesComplete
 	}
-	return frameScreen{width: 1280, height: 720, focused: true, close: device.packets[device.index].close}, nil
+	packet := device.packets[device.index]
+	width, height := packet.width, packet.height
+	if width == 0 || height == 0 {
+		width, height = 1280, 720
+	}
+	return frameScreen{width: width, height: height, focused: true, close: packet.close}, nil
 }
 
 func (device *queuedFrames) Sample(ctx context.Context, frame input.Frame) (session.FrameCommand, error) {
@@ -104,6 +111,7 @@ func (device *queuedFrames) Draw(ctx context.Context, view session.FrameView, wi
 	packet := device.packets[device.index]
 	device.index++
 	viewport := (render.Camera{}).Viewport(width, height)
+	viewport.Offset.X += packet.worldOffset
 	if packet.failDrawLayout {
 		_, err := device.program.ui.MenuLayout(ctx, screen, func(string, float64) float64 { return 2000 })
 		return viewport, err
@@ -112,6 +120,41 @@ func (device *queuedFrames) Draw(ctx context.Context, view session.FrameView, wi
 }
 
 func (device *queuedFrames) SetFPS(int32) {}
+
+func TestFrameLoopAimsThroughLastDrawnTransformAfterResize(t *testing.T) {
+	config := testConfig(t)
+	first := composedProgram(t, config)
+	drainProgress(t, first, session.ProgressInput{ID: "create", Kind: session.CreateCampaign, Campaign: "00000000-0000-4000-8000-000000000001"})
+
+	synctest.Test(t, func(t *testing.T) {
+		route := newDesktopRoute(t, config)
+		route.start()
+		route.choose("resume", "")
+		device := &queuedFrames{program: route.program, packets: []nativePacket{
+			{worldOffset: 4},
+			{width: 1600, height: 1200, pointer: input.Point{X: 1142.5, Y: 405.9375}},
+		}}
+
+		err := route.program.runFramesWith(t.Context(), device)
+		if !errors.Is(err, errFramesComplete) {
+			t.Fatal(err)
+		}
+
+		if len(device.samples) != len(device.packets) {
+			t.Fatalf("sampled %d frames, want %d", len(device.samples), len(device.packets))
+		}
+		last := device.samples[1]
+		// Sol's launch origin is (80, 29) and the cursor is over (120, 69).
+		if !slices.ContainsFunc(last.Values, func(value session.ActionValue) bool {
+			return value.Action == settings.Aim && value.X > .707 && value.X < .7072 && value.Y > .707 && value.Y < .7072
+		}) {
+			t.Fatalf("resized pointer did not aim through the drawn world from the projectile origin: %+v", last.Values)
+		}
+		if last.Reticle != (session.ReticleInput{Pointer: true, Visible: true, X: 914, Y: 204.75}) {
+			t.Fatalf("resized mouse reticle did not stay at the logical cursor: %+v", last.Reticle)
+		}
+	})
+}
 
 func TestFrameLoopKeepsSoundCaptionsWhenMuted(t *testing.T) {
 	program := recoveryProgram(t)

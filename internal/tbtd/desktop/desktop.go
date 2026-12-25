@@ -474,6 +474,8 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 		if width <= 0 || height <= 0 {
 			return session.GraphicsUnavailable
 		}
+		// Rebuild the letterbox for the current window, but aim through the
+		// last painted world, including its logical shake displacement.
 		geometry := (render.Camera{}).Viewport(width, height)
 		geometry.Target = viewport.Target
 		if viewport.Zoom > 0 {
@@ -484,7 +486,7 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 		if haveView {
 			for _, entity := range view.Data(ctx).Entities {
 				if entity.ID == "player" {
-					origin, facing = input.Point{X: entity.X, Y: entity.Y}, entity.Facing
+					origin, facing = input.Point{X: entity.X, Y: entity.Y + entity.Height/2}, entity.Facing
 					break
 				}
 			}

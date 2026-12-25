@@ -253,7 +253,7 @@ func checkScheduledObjectPlacements(t *testing.T, doc content.LevelDocument, sec
 		}
 		picture := bindings[bindingLookup{group: group, key: key}]
 		top := screenPoint(viewport, session.Point{X: surface.X, Y: surface.Y + surface.Height})
-		right := top.X + float32(surface.Width*viewport.Width/1280)
+		right := screenPoint(viewport, session.Point{X: surface.X + surface.Width}).X
 		if top.X >= float32(viewport.X+viewport.Width) || right <= float32(viewport.X) || top.Y >= float32(viewport.Y+viewport.Height) || top.Y < float32(viewport.Y) {
 			continue
 		}
@@ -318,7 +318,10 @@ func checkClosingFloor(t *testing.T, resources *scheduledResources, drawn map[ui
 		anchor := screenPoint(viewport, session.Point{X: subject.x})
 		maxGap := float32(.01)
 		if subject.legs {
-			maxGap = 12
+			// The feet can be staggered about the body anchor. Keep the
+			// same world-space allowance at every display scale.
+			const maxFootOffset = 9.6
+			maxGap = float32(maxFootOffset * worldScale(viewport))
 		}
 		if !slices.ContainsFunc(drawn[resources.pictures[subject.picture].ID], func(dest rl.Rectangle) bool {
 			return math.Abs(float64(dest.X+dest.Width/2-anchor.X)) <= float64(maxGap) && nearPicturePixel(dest.Y+dest.Height, anchor.Y)
@@ -354,6 +357,8 @@ func TestStairStoneCanUseItsScheduledAlias(t *testing.T) {
 
 func TestPictureGeometryAnchorsAndCropsWithoutStretching(t *testing.T) {
 	viewport := Camera{X: 640, Y: 360}.Viewport(1280, 720)
+	letterbox := Camera{X: 640, Y: 360}.Viewport(1600, 1000)
+	viewport.Zoom, letterbox.Zoom = 1, 1
 	texture := rl.Texture2D{ID: 7, Width: 120, Height: 60}
 	for _, test := range []struct {
 		name        string
@@ -367,7 +372,7 @@ func TestPictureGeometryAnchorsAndCropsWithoutStretching(t *testing.T) {
 	}{
 		{name: "body turns at the same anchor", fit: pictureContain, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: viewport, last: rl.Rectangle{X: 30, Y: 596, Width: 48, Height: 24}, sourceWidth: -120, count: 1, mirror: true},
 		{name: "bottom anchored", fit: pictureContain, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: viewport, last: rl.Rectangle{X: 30, Y: 596, Width: 48, Height: 24}, sourceWidth: 120, count: 1},
-		{name: "letterboxed joint", fit: pictureSocket, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: Camera{X: 640, Y: 360}.Viewport(1600, 1000), last: rl.Rectangle{X: 37.5, Y: 737.5, Width: 60, Height: 30}, sourceWidth: 120, count: 1},
+		{name: "letterboxed joint", fit: pictureSocket, bounds: session.WorldRect{X: 30, Y: 100, Width: 48, Height: 70}, view: letterbox, last: rl.Rectangle{X: 37.5, Y: 737.5, Width: 60, Height: 30}, sourceWidth: 120, count: 1},
 		{name: "terrain edge and cropped last tile", fit: pictureTilesAcross, bounds: session.WorldRect{X: 30, Y: 100, Width: 105, Height: 20}, view: viewport, last: rl.Rectangle{X: 110, Y: 600, Width: 25, Height: 20}, sourceWidth: 75, count: 3},
 		{name: "subpixel tiles cover the thin strip", fit: pictureTilesAcross, bounds: session.WorldRect{X: 30, Y: 100, Width: 120, Height: .25}, view: viewport, last: rl.Rectangle{X: 30, Y: 619.75, Width: 120, Height: .25}, sourceWidth: 120, count: 1},
 		{name: "tall barrier and cropped last tile", fit: pictureTilesUp, bounds: session.WorldRect{X: 30, Y: 100, Width: 40, Height: 45}, view: viewport, last: rl.Rectangle{X: 30, Y: 615, Width: 40, Height: 5}, sourceWidth: 120, count: 3},
@@ -484,7 +489,9 @@ func TestLoftBlockPictureUsesScheduledSizeAtLivePosition(t *testing.T) {
 	}
 
 	anchor := screenPoint(viewport, session.Point{X: 700, Y: 8})
-	if !nearPicturePixel(block.X+block.Width/2, anchor.X) || !nearPicturePixel(block.Y+block.Height, anchor.Y) || !nearPicturePixel(block.Width, 40) || !nearPicturePixel(block.Height, 40*79.0/113) {
+	// At the logical display size, the 90-pixel envelope fits this wide
+	// source by width. Its height follows the source's aspect ratio.
+	if !nearPicturePixel(block.X+block.Width/2, anchor.X) || !nearPicturePixel(block.Y+block.Height, anchor.Y) || !nearPicturePixel(block.Width, 90) || !nearPicturePixel(block.Height, 90*79.0/113) {
 		t.Fatalf("scheduled block did not fit its 90×90 envelope above the live contact: %+v", block)
 	}
 }
@@ -646,7 +653,7 @@ func TestRookWeightTelegraphKeepsTheWeightInHerFreeHand(t *testing.T) {
 				}
 			}
 
-			if arm.Height <= 0 || arm.X >= 100 || weightCount != 1 {
+			if arm.Height <= 0 || arm.X >= screenPoint(view, session.Point{X: 100}).X || weightCount != 1 {
 				t.Fatalf("expected a raised left arm holding one weight, got arm %+v and %d weights", arm, weightCount)
 			}
 			angle := float64(test.angle) * math.Pi / 180

@@ -74,7 +74,7 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 		if rl.GetImageColor(*image, 1270, 10) == rl.Black {
 			t.Fatal("active level backdrop was not drawn through the native boundary")
 		}
-		if !worldPixelNear(image, 672, 477, paper) {
+		if !worldPixelNear(image, 407, 443, paper) {
 			t.Fatal("tutorial strap line was not drawn between the crate and collar")
 		}
 	})
@@ -85,7 +85,7 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 		y    int32
 	}{
 		{name: "mouse", aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, Visible: true, X: 800, Y: 400}}, x: 800, y: 400},
-		{name: "controller", aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 736, y: 491},
+		{name: "controller", aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 551, y: 475},
 	} {
 		t.Run(test.name+" reticle", func(t *testing.T) {
 			data := quayFirstFrame(t, ui)
@@ -108,7 +108,7 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 		})
 	}
 	t.Run("hollow immunity", func(t *testing.T) {
-		view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 360}}
+		view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 360}, Offset: input.Point{X: 640, Y: 360}, Zoom: 1}
 		marker := session.WorldMarker{Kind: "immune", Key: content.StateProtected, Bounds: session.WorldRect{X: 100, Y: 100, Width: 120, Height: 100}}
 
 		image := captureWorldPixels(t, func() error {
@@ -124,7 +124,7 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 		}
 	})
 	t.Run("danger hatching and relay ring", func(t *testing.T) {
-		view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 360}}
+		view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 360}, Offset: input.Point{X: 640, Y: 360}, Zoom: 1}
 		bounds := session.WorldRect{X: 100, Y: 100, Width: 120, Height: 100}
 		warning := captureWorldPixels(t, func() error {
 			drawMarker(view, rl.Font{}, drawItem{shape: shapeSerrated, bounds: bounds}, true)

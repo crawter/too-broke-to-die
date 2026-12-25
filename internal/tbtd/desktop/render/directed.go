@@ -78,9 +78,11 @@ type directedItem struct {
 }
 
 type directedFrame struct {
-	group string
-	items []directedItem
-	proxy bool
+	group    string
+	items    []directedItem
+	proxy    bool
+	geometry content.SectionGeometry
+	arena    bool
 }
 
 // directedPlan consumes published state and authored placements only. It does
@@ -102,7 +104,16 @@ func directedPlan(ctx context.Context, data session.FrameViewData, levels *conte
 		return directedFrame{}, content.ErrInvalid.New("unknown presentation level %s", data.World.Location)
 	}
 	group := string(document.Level.LoadGroup)
-	frame := directedFrame{group: group}
+	frame := directedFrame{group: group, arena: data.World.BossLocked}
+	for _, section := range document.Level.Sections {
+		if section.ID == data.World.Encounter {
+			frame.geometry = section.Geometry
+			break
+		}
+	}
+	frame.arena = frame.arena || slices.ContainsFunc(levels.Bosses, func(boss content.BossSpec) bool {
+		return boss.Level == data.World.Location && boss.Section == data.World.Encounter
+	})
 	add := func(item directedItem) {
 		item.art = resolveArt(resolver, group, item.key)
 		frame.proxy = frame.proxy || item.art.proxy
@@ -283,7 +294,12 @@ func directedPlan(ctx context.Context, data session.FrameViewData, levels *conte
 				key = playerClip(data.Player)
 			}
 			bright := data.Player.RegrownLimbs
-			add(directedItem{layer: layerActor, key: key, pose: playerClip(data.Player), actor: actorSol, mask: data.Player.Limbs, bright: bright, facing: data.Player.Facing, bounds: session.WorldRect{X: point.X - 14, Y: point.Y, Width: 28, Height: 64}})
+			add(directedItem{layer: layerActor, key: key, pose: playerClip(data.Player), actor: actorSol, mask: data.Player.Limbs, bright: bright, facing: data.Player.Facing, bounds: session.WorldRect{X: point.X - playerHalfWidth, Y: point.Y, Width: 2 * playerHalfWidth, Height: playerHeight}})
+			for _, hazard := range frame.geometry.Hazards {
+				if atWaitingArea(point, hazard.Waiting) {
+					frame.items = append(frame.items, directedItem{layer: layerEssential, marker: drawItem{bounds: farLanding(frame.geometry, hazard), edgeCue: true}})
+				}
+			}
 		case "limb", "projectile":
 			add(loosePicture(entity, point, data.World.Tick))
 		}
@@ -304,11 +320,16 @@ func directedPlan(ctx context.Context, data session.FrameViewData, levels *conte
 		if marker.Kind == "object" || marker.Kind == "actor" {
 			continue
 		}
-		item := drawItem{shape: shape, bounds: marker.Bounds, label: marker.Label}
+		liveTarget := (marker.Kind == "relay" || marker.Kind == "boss") && marker.Key != content.StateDefeated
+		edgeCue := liveTarget || shape == shapeSerrated || shape == shapeActive
+		item := drawItem{shape: shape, bounds: marker.Bounds, label: marker.Label, edgeCue: edgeCue}
 		if marker.Kind == "interact" || marker.Kind == "interaction" {
 			item.progress = data.Player.ChannelProgress
 		}
 		frame.items = append(frame.items, directedItem{layer: layerEssential, state: marker.Key, marker: item})
+	}
+	for _, area := range data.World.Landings {
+		frame.items = append(frame.items, directedItem{layer: layerEssential, marker: drawItem{shape: shapeSafe, bounds: area, point: session.Point{X: area.X, Y: area.Y}, edgeCue: true}})
 	}
 	if data.Aim.Visible {
 		frame.items = append(frame.items, directedItem{layer: layerEssential, marker: drawItem{path: slices.Clone(data.Aim.Trajectory)}})
@@ -356,10 +377,12 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 		return input.Viewport{}, content.ErrInvalid.New("directed world has no player")
 	}
 	position := interpolate(*player, data.World.Fraction)
-	if err = renderer.camera.followLevel(ctx, position, data.Player.Velocity.X, elapsed, access, data.World.Landings); err != nil {
+	if err = renderer.camera.frameSection(ctx, position, data, frame, elapsed, access); err != nil {
 		return input.Viewport{}, err
 	}
+	renderer.effects.observeHealth(data.World.Tick, data.Player.Health)
 	viewport := renderer.camera.Viewport(width, height)
+	worldView := renderer.shakenViewport(viewport, data.World.Tick, access)
 	font, err := renderer.cache.Font(ctx, "FONT-NOTO-REGULAR")
 	if err != nil {
 		return viewport, err
@@ -398,23 +421,23 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 		switch {
 		case item.layer == layerUI:
 			if err = renderer.drawInterface(ctx, view, viewport); err != nil {
-				return viewport, err
+				return worldView, err
 			}
 		case item.layer == layerEssential:
 			item.marker.pulse = warningPulse(data.World.Tick, item.state, access)
-			drawMarkerOn(graphics, viewport, font, item.marker, access.HighContrast)
+			drawMarkerOn(graphics, worldView, font, item.marker, access.HighContrast)
 		case item.writ:
-			drawProxyRect(graphics, viewport, item.bounds, paper)
+			drawProxyRect(graphics, worldView, item.bounds, paper)
 		case item.art.proxy:
-			drawDirectedProxy(graphics, viewport, item, data.World.Location)
+			drawDirectedProxy(graphics, worldView, item, data.World.Location)
 		default:
-			drawWorldPicture(graphics, viewport, textures[item.art.id], item)
+			drawWorldPicture(graphics, worldView, textures[item.art.id], item)
 		}
 	}
-	if point, visible := reticlePoint(viewport, data.Aim, position); visible {
+	if point, visible := reticlePoint(worldView, data.Aim, position); visible {
 		drawReticleOn(graphics, point, float32(viewport.Width/LogicalWidth))
 	}
-	return viewport, nil
+	return worldView, nil
 }
 
 // tutorialStrap is per-object geometry measured by directedPlan. Both ends use
@@ -476,12 +499,12 @@ func drawDirectedProxy(graphics graphicsAPI, view input.Viewport, item directedI
 			bounds.Y += item.bounds.Y
 			if part.slot == slotLens {
 				center := screenPoint(view, session.Point{X: bounds.X + bounds.Width/2, Y: bounds.Y + bounds.Height/2})
-				graphics.ring(center, float32(bounds.Width*view.Width/LogicalWidth/2), part.color)
+				graphics.ring(center, float32(bounds.Width*worldScale(view)/2), part.color)
 				continue
 			}
 			if part.slot == slotCuff {
 				top := screenPoint(view, session.Point{X: bounds.X, Y: bounds.Y + bounds.Height})
-				scale := float32(view.Width / LogicalWidth)
+				scale := float32(worldScale(view))
 				graphics.outline(rl.Rectangle{X: top.X, Y: top.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}, scale, part.color)
 				continue
 			}
@@ -531,7 +554,7 @@ func drawDirectedProxy(graphics graphicsAPI, view input.Viewport, item directedI
 
 func drawProxyRect(graphics graphicsAPI, view input.Viewport, bounds session.WorldRect, color rl.Color) {
 	top := screenPoint(view, session.Point{X: bounds.X, Y: bounds.Y + bounds.Height})
-	scale := float32(view.Width / LogicalWidth)
+	scale := float32(worldScale(view))
 	graphics.rectangle(rl.Rectangle{X: top.X, Y: top.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}, color)
 }
 
@@ -541,6 +564,10 @@ func drawBackdrop(graphics graphicsAPI, view input.Viewport, level content.Locat
 		color = paper
 	}
 	graphics.rectangle(rl.Rectangle{X: float32(view.X), Y: float32(view.Y), Width: float32(view.Width), Height: float32(view.Height)}, color)
+	// The proxy skyline, like the painted backdrop, stays behind the play plane.
+	view.Zoom = 1
+	view.Offset = input.Point{X: LogicalWidth / 2, Y: LogicalHeight / 2}
+	view.Target.Y = 160
 	irregular := level == content.LevelLanternQuay || level == content.LevelTallyLoft || level == content.LevelPierNine || level == content.LevelDrownedPumps
 	for i := 0; i < 9; i++ {
 		height := 300.0

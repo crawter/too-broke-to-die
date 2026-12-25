@@ -15,11 +15,9 @@ import (
 )
 
 const (
-	// The picture schedule measures world envelopes at the play camera scale.
-	pictureScheduleScale                        = 2.25
-	hallTerrain          content.PresentationID = "ART-WORLD-HALL-TERRAIN"
-	grateTerrain         content.PresentationID = "ART-WORLD-DROPTHROUGH"
-	registryConsole      content.PresentationID = "ART-OBJECT-CONSOLE"
+	hallTerrain     content.PresentationID = "ART-WORLD-HALL-TERRAIN"
+	grateTerrain    content.PresentationID = "ART-WORLD-DROPTHROUGH"
+	registryConsole content.PresentationID = "ART-OBJECT-CONSOLE"
 )
 
 type pictureFit uint8
@@ -83,16 +81,19 @@ func pictureArt(resolver AssetResolver, group string, base resolvedArt, keys ...
 // drawWorldPicture is per-picture work measured by drawLevel. Tile crops are
 // expressed in source pixels at the same scale as the full tile.
 func drawWorldPicture(graphics graphicsAPI, view input.Viewport, texture rl.Texture2D, item directedItem) {
-	bounds := item.bounds
+	var dest rl.Rectangle
 	if item.layer == layerBackground {
-		bounds = session.WorldRect{X: view.Target.X - LogicalWidth/2, Y: view.Target.Y - LogicalHeight/2, Width: LogicalWidth, Height: LogicalHeight}
+		// The distant backdrop fills the frame independently of the play plane.
+		dest = rl.Rectangle{X: float32(view.X), Y: float32(view.Y), Width: float32(view.Width), Height: float32(view.Height)}
+	} else {
+		bounds := item.bounds
+		if bounds.Width <= 0 || bounds.Height <= 0 {
+			return
+		}
+		point := screenPoint(view, session.Point{X: bounds.X, Y: bounds.Y + bounds.Height})
+		scale := float32(worldScale(view))
+		dest = rl.Rectangle{X: point.X, Y: point.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}
 	}
-	if bounds.Width <= 0 || bounds.Height <= 0 {
-		return
-	}
-	point := screenPoint(view, session.Point{X: bounds.X, Y: bounds.Y + bounds.Height})
-	scale := float32(view.Width / LogicalWidth)
-	dest := rl.Rectangle{X: point.X, Y: point.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}
 	src := rl.Rectangle{Width: float32(texture.Width), Height: float32(texture.Height)}
 	color := item.tint
 	if color.A == 0 {
@@ -172,7 +173,7 @@ func drawPictureTiles(graphics graphicsAPI, view input.Viewport, texture rl.Text
 }
 
 func pictureEnvelope(x, y, width, height float64) session.WorldRect {
-	width /= pictureScheduleScale
-	height /= pictureScheduleScale
+	width /= worldZoom
+	height /= worldZoom
 	return session.WorldRect{X: x - width/2, Y: y, Width: width, Height: height}
 }

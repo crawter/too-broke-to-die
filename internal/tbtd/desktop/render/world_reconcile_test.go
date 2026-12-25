@@ -105,7 +105,7 @@ func TestActiveLevelRenderingBoundaryWithoutDisplay(t *testing.T) {
 			if slices.Contains(surface.texts, "DEV PROXY ART") {
 				t.Fatal("missing assets must not put a development label over the game")
 			}
-			if test.resourceErr == nil && (surface.colorAt(672, 477) == paper) == test.released {
+			if test.resourceErr == nil && (surface.colorAt(407, 443) == paper) == test.released {
 				t.Fatal("drawn strap did not follow the published tutorial release")
 			}
 		})
@@ -173,6 +173,7 @@ func TestImmunityOutlineDrawingWithoutDisplay(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			surface := &worldSurface{}
 			viewport := Camera{X: 640, Y: 360}.Viewport(1280, 720)
+			viewport.Zoom = 1
 			marker := session.WorldMarker{Kind: "immune", Key: content.StateProtected, Bounds: session.WorldRect{X: 100, Y: 100, Width: 120, Height: 100}}
 			item := drawItem{shape: markerFor(marker), bounds: marker.Bounds}
 
@@ -200,8 +201,8 @@ func TestDirectedReticleDrawingWithoutDisplay(t *testing.T) {
 	}{
 		{name: "mouse over health row", width: 1280, height: 720, aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, Visible: true, X: 100, Y: 35}}, x: 100, y: 35, want: rl.White},
 		{name: "letterboxed mouse over health row", width: 1600, height: 1200, aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, Visible: true, X: 100, Y: 35}}, x: 125, y: 193.75, want: rl.White},
-		{name: "controller", width: 1280, height: 720, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 736, y: 491, want: rl.White},
-		{name: "letterboxed controller", width: 1600, height: 1200, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 920, y: 763.75, want: rl.White},
+		{name: "controller", width: 1280, height: 720, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 551, y: 474.75, want: rl.White},
+		{name: "letterboxed controller", width: 1600, height: 1200, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 688.75, y: 743.4375, want: rl.White},
 		{name: "hidden pointer", width: 1280, height: 720, aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, X: 100, Y: 35}}, x: 100, y: 35, want: ink},
 	} {
 		t.Run(test.name, func(t *testing.T) {

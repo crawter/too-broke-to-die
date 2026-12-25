@@ -72,7 +72,7 @@ func appendPropPictures(items []directedItem, resolver AssetResolver, group stri
 		// The arm picture is horizontal, with its hinge at the housing end.
 		const armWidth, armHeight = 180, 40
 		hingeX := item.bounds.X + item.bounds.Width/2
-		arm.bounds = pictureEnvelope(hingeX-armWidth/(2*pictureScheduleScale), item.bounds.Y+item.bounds.Height*.56, armWidth, armHeight)
+		arm.bounds = pictureEnvelope(hingeX-armWidth/(2*worldZoom), item.bounds.Y+item.bounds.Height*.56, armWidth, armHeight)
 		arm.fit = pictureHinge
 		arm.angle = -5
 		if item.attackPose == content.StateActive && item.attackKey == "TXT-CLOSING-SEAL-SWEEP" {

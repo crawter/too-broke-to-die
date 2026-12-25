@@ -7,6 +7,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"math"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -15,9 +16,12 @@ import (
 	"time"
 	"unicode/utf8"
 
+	rl "github.com/gen2brain/raylib-go/raylib"
+
 	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/desktop/assets"
+	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
 	"too-broke-to-die/internal/tbtd/settings"
 )
@@ -902,6 +906,192 @@ func quayFirstFrame(t *testing.T, ui *Interface) session.FrameViewData {
 	}
 	t.Fatal("Lantern Quay unavailable")
 	return session.FrameViewData{}
+}
+
+func TestCloseCameraAcrossAuthoredLevels(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, resources := scheduledPictures(t, ui.levels)
+	core := resources.pictures["char-sol-core"]
+	core.Width, core.Height = 68, 92
+	resources.pictures["char-sol-core"] = core
+	leg := resources.pictures["char-sol-leg-tarnished"]
+	leg.Width, leg.Height = 25, 58
+	resources.pictures["char-sol-leg-tarnished"] = leg
+	if len(ui.levels.Levels) != 10 {
+		t.Fatal("expected the ten campaign levels")
+	}
+	for _, doc := range ui.levels.Levels {
+		t.Run(string(doc.Level.ID), func(t *testing.T) {
+			surface := &worldSurface{}
+			graphics := surface.api()
+			var coreDraw rl.Rectangle
+			var feet, hudSize float32
+			graphics.texture = func(texture rl.Texture2D, _, dest rl.Rectangle, _ rl.Vector2, _ float32, _ rl.Color) {
+				switch texture.ID {
+				case core.ID:
+					coreDraw = dest
+				case leg.ID:
+					feet = max(feet, dest.Y+dest.Height)
+				}
+			}
+			graphics.text = func(_ rl.Font, _ string, _ rl.Vector2, size, _ float32, _ rl.Color) {
+				hudSize = max(hudSize, size)
+			}
+			renderer, err := newRenderer(t.Context(), resources, graphics, func() uint64 { return 1 }, ui, WithAssetResolver(bindings))
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, section := range doc.Level.Sections {
+				data := sectionPictureView(doc, section)
+				player := session.Point{X: data.Entities[0].X, Y: data.Entities[0].Y}
+				data.Aim = session.AimView{Visible: true, Direction: session.Point{X: 1}}
+				feet, hudSize, coreDraw = 0, 0, rl.Rectangle{}
+				surface.paints = nil
+
+				viewport, drawErr := renderer.Draw(t.Context(), frameView(t, data), 1600, 1200, 0, settings.Accessibility{ReducedMotion: true})
+				if drawErr != nil {
+					t.Fatalf("%s: %v", section.ID, drawErr)
+				}
+
+				if math.Abs(float64(feet-coreDraw.Y)-180) > 1 || !nearPicturePixel(coreDraw.Width, 85) || !nearPicturePixel(coreDraw.Height, 115) || coreDraw.Y < 150 || feet > 1050 {
+					t.Errorf("%s: Sol's standing rig should span about 180 px with undistorted core: %+v feet %g", section.ID, coreDraw, feet)
+				}
+				if hudSize != 30 {
+					t.Errorf("%s: HUD font scaled with the world: %g", section.ID, hudSize)
+				}
+				aimPoint := session.Point{X: player.X + 96, Y: player.Y + 29}
+				pixel := screenPoint(viewport, aimPoint)
+				world, ok := viewport.WorldPoint(t.Context(), input.Point{X: float64(pixel.X), Y: float64(pixel.Y)})
+				if !ok || math.Abs(world.X-aimPoint.X) > .001 || math.Abs(world.Y-aimPoint.Y) > .001 || surface.colorAt(float64(pixel.X), float64(pixel.Y)) != rl.White {
+					t.Errorf("%s: controller reticle and pointer inverse disagree at %+v: %+v", section.ID, pixel, world)
+				}
+			}
+		})
+	}
+}
+
+func TestArenaWarningsStayReadableAtCloseScale(t *testing.T) {
+	ui := englishInterface(t)
+	if len(ui.levels.Bosses) != 2 {
+		t.Fatal("expected both authored boss arenas")
+	}
+	for _, boss := range ui.levels.Bosses {
+		t.Run(string(boss.ID), func(t *testing.T) {
+			renderer, ui, surface := worldDrawingFixture(t, nil)
+			level := slices.IndexFunc(ui.levels.Levels, func(document content.LevelDocument) bool { return document.Level.ID == boss.Level })
+			if level < 0 || len(boss.Attacks) == 0 || len(boss.Relays) == 0 {
+				t.Fatal("missing authored boss presentation")
+			}
+			doc := ui.levels.Levels[level]
+			index := slices.IndexFunc(doc.Level.Sections, func(section content.LevelSection) bool { return section.ID == boss.Section })
+			relay := slices.IndexFunc(doc.Level.Objects, func(object content.LevelObject) bool { return object.ID == boss.Relays[0].Object })
+			if index < 0 || relay < 0 {
+				t.Fatal("missing authored arena or relay")
+			}
+			section := doc.Level.Sections[index]
+			warning := session.WorldRect(boss.Attacks[0].Bounds)
+			relayBounds := session.WorldRect(doc.Level.Objects[relay].Bounds)
+			data := sectionPictureView(doc, section)
+			data.World.Markers = append(data.World.Markers,
+				session.WorldMarker{Kind: "danger", Key: content.StateTelegraph, Bounds: warning},
+				session.WorldMarker{Kind: "relay", Key: content.StateProtected, Bounds: relayBounds},
+			)
+
+			entry, err := renderer.Draw(t.Context(), frameView(t, data), 1280, 720, time.Second, settings.Accessibility{ReducedMotion: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			left, ok := entry.WorldPoint(t.Context(), input.Point{X: 0, Y: 360})
+			if !ok || math.Abs(left.X-section.Geometry.Bounds.X) > .001 {
+				t.Fatalf("camera looked outside arena entry: %+v", left)
+			}
+			x := 1256.0
+			relayCenter := screenPoint(entry, session.Point{X: relayBounds.X + relayBounds.Width/2, Y: relayBounds.Y + relayBounds.Height/2})
+			if relayCenter.X < 1280 || surface.colorAt(x, float64(relayCenter.Y)) != paper {
+				t.Fatal("off-screen required relay has no visible edge cue")
+			}
+			data.Entities[0].X = warning.X + warning.Width/2
+			data.World.Markers[len(data.World.Markers)-2].Key = content.StateActive
+			surface.paints = nil
+
+			inside, err := renderer.Draw(t.Context(), frameView(t, data), 1280, 720, time.Second, settings.Accessibility{ReducedMotion: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			top := screenPoint(inside, session.Point{X: data.Entities[0].X, Y: warning.Y + warning.Height})
+			if inside.Target.X <= entry.Target.X || surface.colorAt(float64(top.X), float64(top.Y+1)) != danger {
+				t.Fatalf("camera did not follow inside the arena or lost the active danger outline at %+v", top)
+			}
+		})
+	}
+}
+
+func TestControllerReticleStaysOnAimRayAtArenaEntries(t *testing.T) {
+	ui := englishInterface(t)
+	if len(ui.levels.Bosses) != 2 {
+		t.Fatal("expected both authored boss arenas")
+	}
+	for _, boss := range ui.levels.Bosses {
+		t.Run(string(boss.ID), func(t *testing.T) {
+			renderer, _, _ := worldDrawingFixture(t, nil)
+			level := slices.IndexFunc(ui.levels.Levels, func(doc content.LevelDocument) bool { return doc.Level.ID == boss.Level })
+			if level < 0 {
+				t.Fatal("missing boss level")
+			}
+			doc := ui.levels.Levels[level]
+			section := slices.IndexFunc(doc.Level.Sections, func(section content.LevelSection) bool { return section.ID == boss.Section })
+			entry := slices.IndexFunc(doc.Level.SafeAnchors, func(anchor content.Anchor) bool { return anchor.ID == boss.Anchor })
+			if section < 0 || entry < 0 {
+				t.Fatal("missing authored arena entry")
+			}
+			anchor := doc.Level.SafeAnchors[entry]
+			data := sectionPictureView(doc, doc.Level.Sections[section])
+			data.Entities[0].X, data.Entities[0].Y = anchor.X, anchor.Y
+			launch := session.Point{X: anchor.X, Y: anchor.Y + 29}
+			data.Aim = session.AimView{Visible: true, Trajectory: []session.Point{launch}}
+			access := settings.Accessibility{Shake: settings.ShakeFull}
+			var center rl.Vector2
+			renderer.graphics.ring = func(point rl.Vector2, radius float32, color rl.Color) {
+				if color == rl.White && radius == 8.75 {
+					center = point
+				}
+			}
+			var plainOffset input.Point
+			for _, test := range []struct {
+				tick   uint64
+				health int
+				rise   float64
+				shaken bool
+			}{
+				{tick: 10, health: 100},
+				{tick: 11, health: 99, rise: .5, shaken: true},
+			} {
+				data.World.Tick, data.Player.Health = test.tick, test.health
+				data.Aim.Direction = session.Point{X: -1, Y: test.rise}
+				center = rl.Vector2{}
+
+				view, err := renderer.Draw(t.Context(), frameView(t, data), 1600, 1200, 0, access)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				if !test.shaken {
+					plainOffset = view.Offset
+				} else if plainOffset == view.Offset {
+					t.Fatal("expected damage to shake the world")
+				}
+				from := screenPoint(view, launch)
+				const edge = 17.5 // Room for a complete reticle at 1.25× display scale.
+				x := view.X + edge
+				y := float64(from.Y) - (float64(from.X)-x)*test.rise
+				if !nearPicturePixel(center.X, float32(x)) || !nearPicturePixel(center.Y, float32(y)) {
+					t.Errorf("controller reticle at %+v, want (%g, %g) on the displayed aim ray", center, x, y)
+				}
+			}
+		})
+	}
 }
 
 func TestQuayFirstFrameRigScaleAndInterface(t *testing.T) {
