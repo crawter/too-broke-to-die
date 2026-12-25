@@ -118,7 +118,16 @@ func drawWorldPicture(graphics graphicsAPI, view input.Viewport, texture rl.Text
 		scale := float32(worldScale(view))
 		dest = rl.Rectangle{X: point.X, Y: point.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}
 	}
+	if item.prop == propHistoricalGate {
+		drawBoardedGateSurround(graphics, view, item, texture)
+	}
+	if item.key == stairsCart {
+		drawCartRail(graphics, view, item, texture)
+	}
 	drawPlacedPicture(graphics, view, texture, dest, item)
+	if item.joints != nil && item.joints.actor != actorAnsel {
+		drawOpenCollars(graphics, view, item)
+	}
 }
 
 func drawPlacedPicture(graphics graphicsAPI, view input.Viewport, texture rl.Texture2D, dest rl.Rectangle, item directedItem) {

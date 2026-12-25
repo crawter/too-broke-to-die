@@ -211,6 +211,137 @@ func TestNativeDirectedWorldAndWarningGeometry(t *testing.T) {
 	})
 }
 
+func TestNativePaintedCollars(t *testing.T) {
+	if os.Getenv("DISPLAY") == "" {
+		t.Skip("DISPLAY unavailable: painted collar pixels remain unexecuted")
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	rl.SetTraceLogLevel(rl.LogWarning)
+	defer rl.SetTraceLogLevel(rl.LogInfo)
+	rl.InitWindow(1280, 720, "The Last Receipt")
+	if !rl.IsWindowReady() {
+		t.Fatal("native window unavailable")
+	}
+	defer rl.CloseWindow()
+	ctx := t.Context()
+	manifest := checkoutPictures(t)
+	bindings, err := content.NewAssetBindings(ctx, manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cache, err := assets.New(ctx, os.DirFS("../../../.."), manifest, func() uint64 { return uint64(syscall.Gettid()) }, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if err := cache.Close(ctx); err != nil {
+			t.Error(err)
+		}
+	}()
+	if err := cache.LoadLevel(ctx, content.LevelLanternQuay); err != nil {
+		t.Fatal(err)
+	}
+	view := Camera{X: 100, Y: 60}.Viewport(1280, 720)
+	graphics := nativeGraphics()
+	for _, test := range []struct {
+		actor  actorKind
+		facing int
+		socket int
+		x, y   float64
+	}{
+		{actor: actorSol, facing: 1, socket: 1, x: .351, y: .45},
+		{actor: actorSol, facing: 1, socket: 3, x: .322, y: .915},
+		{actor: actorRook, facing: -1, socket: 0, x: .71, y: .38},
+		{actor: actorRook, facing: -1, socket: 2, x: .60, y: .93},
+		{actor: actorGuard, facing: -1, socket: 0, x: .64, y: .40},
+		{actor: actorGuard, facing: -1, socket: 2, x: .55, y: .91},
+	} {
+		var fitted, empty, withoutGraft *rl.Image
+		var fittedAt, emptyAt rl.Vector2
+		for _, occupied := range []bool{true, false} {
+			actor := directedItem{actor: test.actor, layer: layerActor, facing: test.facing, art: resolvedArt{proxy: true}, bounds: session.WorldRect{X: 86, Width: 28}}
+			// Keep a supporting leg in both captures to hold the torso at play height.
+			if test.actor == actorSol {
+				actor.mask[2] = true
+			} else {
+				actor.mask[3] = true
+			}
+			actor.mask[test.socket] = occupied
+			parts := appendRigPictures(nil, bindings, "level-lantern-quay", actor, 0, true)
+			textures := make(map[string]rl.Texture2D)
+			for _, part := range parts {
+				if part.art.proxy {
+					t.Fatalf("%s: missing painted part %s", test.actor, part.key)
+				}
+				uploads, loadErr := cache.Texture(ctx, part.art.id)
+				if loadErr != nil || len(uploads) != 1 || uploads[0].ID == 0 {
+					t.Fatalf("%s: missing texture %s: %v", test.actor, part.art.id, loadErr)
+				}
+				textures[part.art.id] = uploads[0]
+			}
+			fitPictureRigs(ctx, parts, textures)
+			var collar rl.Vector2
+			pixels := captureWorldPixels(t, func() error {
+				for _, part := range parts {
+					if part.joints != nil {
+						collar = screenPoint(view, (picturePoint{test.x, test.y}).world(part.bounds))
+					}
+					drawWorldPicture(graphics, view, textures[part.art.id], part)
+				}
+				return nil
+			})
+
+			if occupied {
+				fitted, fittedAt = pixels, collar
+				graftIndex := -1
+				for _, part := range parts {
+					if part.joints != nil {
+						graftIndex = part.joints.parts[test.socket]
+					}
+				}
+				if graftIndex < 0 {
+					t.Fatalf("%s socket %d has no painted graft", test.actor, test.socket)
+				}
+				withoutGraft = captureWorldPixels(t, func() error {
+					for i, part := range parts {
+						if i != graftIndex {
+							drawWorldPicture(graphics, view, textures[part.art.id], part)
+						}
+					}
+					return nil
+				})
+			} else {
+				empty, emptyAt = pixels, collar
+			}
+		}
+
+		x, y := int32(emptyAt.X), int32(emptyAt.Y)
+		if x < 10 || x >= 1270 || y < 10 || y >= 696 {
+			t.Fatalf("%s socket %d outside capture: %v", test.actor, test.socket, emptyAt)
+		}
+		recess := rl.Color{R: 42, G: 34, B: 30, A: 255}
+		rim := rl.Color{R: 191, G: 151, B: 98, A: 255}
+		if rl.GetImageColor(*empty, x, y) != recess || !worldPixelNear(empty, x+5, y, rim) || !worldPixelNear(empty, x-5, y, rim) {
+			t.Errorf("%s socket %d has no readable open rim and recess", test.actor, test.socket)
+		}
+		fx, fy := int32(fittedAt.X), int32(fittedAt.Y)
+		// Check continuity down from the pin into the graft, beyond the rim.
+		for _, row := range []int32{1, 4, 8, 12} {
+			changed := 0
+			for dx := int32(-5); dx <= 5; dx++ {
+				paint := rl.GetImageColor(*fitted, fx+dx, fy+row)
+				if paint != rl.Black && paint != rl.GetImageColor(*withoutGraft, fx+dx, fy+row) {
+					changed++
+				}
+			}
+			if changed < 2 {
+				t.Errorf("%s socket %d has no continuous fitted paint %d pixels below the collar", test.actor, test.socket, row)
+			}
+		}
+	}
+}
+
 func captureWorldPixels(t *testing.T, draw func() error) *rl.Image {
 	t.Helper()
 	target := rl.LoadRenderTexture(1280, 720)
