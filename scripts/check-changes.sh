@@ -27,7 +27,7 @@ git diff --no-renames --name-only -z -- '*.go' 'scripts/*.sh' >> "$paths"
 git ls-files --others --exclude-standard -z -- '*.go' 'scripts/*.sh' >> "$paths"
 
 # Exercise the verification contract even on content-only changes.
-packages=(./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render ./internal/tbtd/qualification)
+packages=(./cmd/tbtdcontent ./internal/tbtd/content ./docs/the-last-receipt ./internal/tbtd/desktop/render ./internal/tbtd/qualification ./internal/tbtd/audiogen)
 declare -A changed=()
 while IFS= read -r -d '' path; do
     dir=.

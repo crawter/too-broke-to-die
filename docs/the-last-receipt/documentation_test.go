@@ -5,6 +5,8 @@ package receipt
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"image/png"
@@ -286,6 +288,14 @@ func TestScheduledStyleAnchorPreservesSourcePixels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+
+	// Digest of the original PNG in the Lantern Quay painting receipt.
+	const wantSourceSHA256 = "cf6754b53095ce9c72954cfe7cb18ddfb9e50d0dfbc127c1e0d4014251a3ae74"
+	digest := sha256.Sum256(source)
+	if got := hex.EncodeToString(digest[:]); got != wantSourceSHA256 {
+		t.Fatalf("original style anchor SHA-256 = %s; want %s", got, wantSourceSHA256)
+	}
+
 	original, err := png.Decode(bytes.NewReader(source))
 	if err != nil {
 		t.Fatalf("decode original style anchor: %v", err)

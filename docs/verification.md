@@ -43,14 +43,25 @@ The content contract is `VerifyMode`, `VerifyDevelopmentProxy`, `VerifyRelease`,
 
 `scripts/check.sh` calls `verify -mode development-proxy`, never `generate`. `scripts/full.sh` generates the manifest and then runs `scripts/check.sh`. With no package arguments, `scripts/check.sh` runs two test groups concurrently after read-only verification and the other source checks: `internal/tbtd/levels` without the race detector, and every other package with it. It waits for both groups and fails if either fails. These source checks are not release qualification; downstream packaging and qualification scripts default to release.
 
+The final readiness workflow runs `sh scripts/full.sh` (90-minute budget) and
+then `sh scripts/start.sh` (10-minute budget) as separate checks on the same
+final integrated candidate. Full does not launch the game; startup exercises it
+on a private display. The workflow records their results separately. The fast
+check's focused suite and startup run do not stand for either final result.
+
 ## Generated-artifact ownership
 
 The configured `sh scripts/fast.sh` formats Go sources, acquires pinned Noto Sans
-when `content/fonts/FETCH` is present and font provenance is absent, then generates
-the manifest. It retains the font files, licence notice, provenance and manifest in
-the checkout. The fast check needs the source-check prerequisites above, Bash and
-Git for package selection and network access for a fresh font fetch.
-`sh scripts/start.sh` also needs Xvfb, software OpenGL and X11 development
+when the empty `content/fonts/FETCH` marker is present and font provenance is
+absent, then generates the manifest. It retains both font faces, `OFL.txt`,
+`provenance.json` and the manifest in the checkout. `TestBundledNotoSans` in the
+focused suite verifies the on-disk bundle and its pins, not the simulated
+shell acquisition. The fast check needs the prerequisites above and network
+access for a fresh font fetch. It runs the focused source suite before startup;
+a failed acquisition, source check or startup fails the check.
+`sh scripts/play.sh` builds and opens the game on the current desktop using the
+bundled assets and the player's normal profile. By contrast, `sh scripts/start.sh`
+uses a fresh profile and needs Xvfb, software OpenGL and X11 development
 headers (`libx11-dev` on Debian-family hosts). The smoke test uses the game's
 default asset mode and waits for its first successful frame. It sends keyboard
 confirmation to the built executable on the private X server and waits for the
@@ -68,8 +79,8 @@ binary. See [Qualification](qualification.md) for the boundaries of each test.
 None of these checks is a model review of composed frames at target size.
 
 The focused suite always includes `./cmd/tbtdcontent`, `./internal/tbtd/content`,
-`./docs/the-last-receipt`, `./internal/tbtd/desktop/render` and
-`./internal/tbtd/qualification`. It also includes current packages affected by
+`./docs/the-last-receipt`, `./internal/tbtd/desktop/render`,
+`./internal/tbtd/qualification` and `./internal/tbtd/audiogen`. It also includes current packages affected by
 staged, unstaged or untracked Go files and changes under `scripts/*.sh`.
 For a retry that starts from earlier commits use `sh scripts/fast.sh --base REV`.
 Choose the starting ref of the work. Git must have enough history to resolve
@@ -79,15 +90,10 @@ the fixed set. A changed package does not automatically select its dependents.
 `check.sh` resolves package patterns with `go list`. Focused tests get a 22-minute
 Go test timeout per package. A full run uses 45 minutes per package. The levels
 package runs separately without `-race`, including when it is the only selection.
-Both fast and full enable uncached race tests so missing snapshots can be rebuilt.
-
-A historical full-suite attempt inside the fast check reached the **30m0s**
-external limit before the smoke test. A later focused run reached that limit
-after reporting successful probes and replay, before script exit. Neither is
-a completed full check. Test timeouts do not guarantee an end-to-end deadline.
-The smoke script bounds display startup and gives the private display a short
-grace period before forcing it to stop. Post-merge automation runs the complete
-source suite against a regenerated manifest without package selection.
+Both fast and full run the race tests uncached so missing snapshots can be
+rebuilt. Per-package test timeouts do not bound the entire check. The smoke
+script bounds display startup and gives the private display a short grace
+period before forcing it to stop.
 
 `go test` does not require a fresh repository manifest and must never refresh it as a side effect. Content tests snapshot inputs independently of `content/manifest.json`; command tests write only in `t.TempDir()`. Complete synthetic final-media fixtures prove release success and failures independently of stale bytes; they do not ship or claim production media. Source startup derives its content digest from generated in-memory bytes. An installation missing an editable visual canvas may use only the canonical, validated `LoadInstalledManifest` result after the omitted-source error; that result retains the source provenance and exact packaged bytes for its digest. This is not a general fallback for malformed or missing runtime inputs.
 
@@ -107,10 +113,12 @@ show the transformed bounds. The active clip applies to every indented
 operation; `reuse clip N` repeats that numbered block, including its scissor,
 exactly at that position in paint order.
 
-The fast and full checks create missing fixtures and retain them in the
-checkout. They fail on a mismatch without overwriting the existing file.
-Deleting a fixture after an intentional layout change lets the next full check
-write the replacement. Direct `go test` runs compare fixtures read-only.
+Ordinary renderer tests create missing fixtures, including when run directly
+with `go test`. No environment switch is required. An existing mismatch fails
+without overwriting the file. For an intentional layout change, removing its
+fixture lets the next `sh scripts/full.sh` run write the replacement. The full
+suite tests both behaviors with a copy of a drawn title fixture in a test-owned
+directory.
 
 ## Explicit release maintenance
 

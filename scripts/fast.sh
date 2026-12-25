@@ -26,7 +26,6 @@ if [ "$#" -ne 0 ]; then
 fi
 
 export CGO_ENABLED=1
-export RECEIPT_WRITE_LAYOUT_SNAPSHOTS=1
 
 go mod tidy
 gofmt -l -w .
