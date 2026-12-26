@@ -47,7 +47,7 @@ Keep the existing warning. Acknowledge opens the title. While checking the profi
 
 **Journal.** Keep Tab as a shortcut to the existing ledger. Group tickets, saved receipts and recorded evidence here. Expose available job actions beside the relevant ticket with the current objective. Before removing any pause action, verify an equivalent route under the same level, location and save conditions. Preserve all seven tickets and the separate closing certification.
 
-**Settings.** Keep Display, Audio, Interface, Accessibility and Controls. Separate category navigation from values. Show Apply only for pending edits. Preserve immediate display and binding changes. Capture a requested input directly, explain conflicts and allow cancellation. Keep essential accessibility options visible. Add no Advanced category without a specific group of secondary options.
+**Settings.** Keep Display, Audio, Interface, Accessibility and Controls. Separate category navigation from values. Show Apply only for pending edits. Preserve immediate display and binding changes. Capture a requested input directly, explain conflicts and allow cancellation. Keep essential accessibility options visible. The [product readiness instruction](#product-readiness-for-game-menus) requires an Advanced entry. The current category list does not yet meet that requirement.
 
 ### Escape and controller Back
 
@@ -65,7 +65,7 @@ One press causes at most one transition. Focus loss and controller disconnect ne
 
 ### Interaction review
 
-Use these routes in the desktop game. The earlier browser prototype had only an in-memory save.
+These routes describe the current desktop implementation before the proposed Advanced revision. The earlier browser prototype had only an in-memory save.
 
 | Route | Expected result |
 | --- | --- |
@@ -106,6 +106,8 @@ The dialogue panel fits the current page. Continue and Skip scene share the focu
 
 ### Fix Forward
 
+Use [Product readiness for game menus](#product-readiness-for-game-menus) when briefing, planning and reviewing the next game or platform.
+
 **R1 evidence.** The direction assignment already listed Continue first, ticket actions before Resume and a reused quay background. The menu task checked reachability, the clean-profile task checked save handling, and the interface task checked drawing with synthetic assets. All three could pass with an unclear first choice.
 
 Brief item 17 requested model review at display size. Its criteria covered visual consistency, legibility and geometry. Plan review flagged the missing capture path. The plan retained that limitation because no listed workflow could show the running game to a model. Even a successful image review under those criteria would leave action priority untested.
@@ -123,3 +125,33 @@ Brief item 17 requested model review at display size. Its criteria covered visua
 If frame inspection is unavailable, run the interaction tests and report visual review as unverified. Do not infer human approval from plan acceptance. Keep merge repair limited to integration failures.
 
 **Open checks** — Unaided first play, physical controller use, a complete visual review of all size and state combinations and a full campaign run remain unverified. Adoption of the proposed instructions belongs to the separate Fix Forward review.
+
+## Product readiness for game menus
+
+**Instruction for the planner.** Treat the player interface as a required part of every game. Before assigning individual screens, name the product owner, the reusable implementation and the person who will review the running game. Plan the complete route from first launch to play, pause, recovery and exit. Give each screen one clear primary action. Default to the safe choice before irreversible changes. Include screens reached from gameplay as well as the title.
+
+### What to reuse
+
+| Owner | Responsibility |
+| --- | --- |
+| Shared library or modules | Navigation stack, focus and Back, input routing, settings definitions and persistence, prompts, confirmations and recovery. Each setting declares its default, supported devices, valid values, when it takes effect and how to undo it. |
+| Platform integration | Report available features and inputs. Handle system permissions, safe areas, interruption and return. Omit unsupported controls. Explain a temporarily unavailable choice when the player can restore it. |
+| Game team | Supply actions, save consequences, required notices, wording, layout, art, typography and sound. Keep the same interaction rules across title, pause and overlays. |
+
+Check existing libraries in the target language and engine first. Record which parts can be reused and what is missing. For Go, keep game-specific campaign types and rendering outside reusable navigation and settings logic. A second game should be able to supply different actions and artwork without copying that logic. Prefer an existing package or a small internal module over building a new engine for one screen.
+
+### Settings and first launch
+
+- Show the smallest useful set on the first Settings screen. Keep essential accessibility controls easy to reach before play. Always provide a visible **Advanced** button there. Give it meaningful supported options and a direct way back. An empty page or a disabled placeholder fails review.
+- On desktop, keep common audio, text and display choices close. Put less frequent options such as VSync and individual audio channels in Advanced. On mobile, start with sound, readability and touch controls. Offer device-specific adjustments such as haptic strength only where supported.
+- Distinguish a content warning, an agreement and an operating-system permission. Acknowledging a warning only dismisses it. For each required agreement, specify the decision, what is recorded and what declining does. Request optional permissions when the related feature is used. On refusal, keep unrelated play available. Omit prompts the game does not need.
+
+### Evidence required for acceptance
+
+For each shipped platform, record the entry state, intended player goal, first focused action, Back destination and effect on saved data. Give a reviewer the goal without the button sequence. Capture the actual choices and rendered result with each supported input family, the smallest supported view and the largest text setting.
+
+Check first launch, return with a save, pause during dialogue, Advanced and Back, apply and relaunch, discard, failed save and recovery. Where applicable, decline a request and interrupt the game while a prompt is open. Fail review if a single press crosses two screens, focus is lost, text hides the action, or a setting silently resets. Record untested routes as open.
+
+**The Last Receipt · open work.** The current Go desktop build shares settings between the title and pause. Its first screen lists categories. Verify a shorter path by exposing master volume, text size, window mode and direct access to Accessibility and Controls. Move VSync and channel mixing under Advanced. Check that Back restores focus to Advanced and that existing settings survive the change. Cross-game reuse and this settings revision have not been demonstrated.
+
+**Practice behind the instruction.** [Epic Common UI](https://dev.epicgames.com/documentation/en-us/unreal-engine/common-ui-plugin-for-advanced-user-interfaces-in-unreal-engine) covers shared input and focus. [Lyra settings](https://dev.epicgames.com/documentation/unreal-engine/lyra-sample-game-settings-in-unreal-engine?lang=en-US) demonstrates platform filtering. [Xbox XAG 112](https://learn.microsoft.com/en-us/xbox/accessibility/xbox-accessibility-guidelines/112) covers predictable navigation. [Android permission guidance](https://developer.android.com/training/permissions/usage-notes) covers contextual requests. [Progressive disclosure](https://www.nngroup.com/articles/progressive-disclosure/) supports keeping secondary choices out of the first view. Requiring a button named Advanced is a project decision.
