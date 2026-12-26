@@ -88,9 +88,21 @@ The desktop title now draws live actions over an embedded illustration. The clea
 
 The previous navigation test moved the pointer while sending keyboard and controller input. With hover enabled, that moved focus twice. Each test now drives one device at a time. The pointer test also releases outside a row to check that it does not activate.
 
-[Focused Linux checks](https://github.com/crawter/too-broke-to-die/actions/runs/51949623380/job/160618384338) passed against the committed snapshots for desktop, input and rendering. The native Xvfb run also passed for the quay first frame and six menu states at 100% and 150%. These are constructed game states, not a player walkthrough.
+### Reopened after the first player run
 
-Reviewed [native captures](https://github.com/crawter/too-broke-to-die/actions/runs/51949284429/job/160617323405) at 1280 × 720, including the saved title at 150%. The pause panel can cover Sol when the camera places him on the left. The scene stays frozen. Check visibility during play before deciding whether to move the panel.
+The first review missed the transition from New Game through the worker’s first line to Escape and back. I accepted six isolated menu examples while the player still saw competing interface layers on the quay. The reported frames establish the following failures.
+
+| Class | What the player saw | Check for the repair |
+| --- | --- | --- |
+| Product and interaction | A routine reset message interrupted a conversation and appeared again on pause. | Queue routine notices for play. Keep save failures, confirmations and hazard warnings available when needed. |
+| Direction and design | Aim guides surrounded the actors. A nearly empty dialogue box covered the action. Pause could cover Sol. | Inspect the first exchange with the mouse over the scene. The collar and crate should be visible. Place pause controls on the opposite side from Sol. |
+| Writing | “Sol perceives” introduced a sentence that already named Sol. | Preserve the authored sentence once. Identify the listener for an unattributed sound. |
+| Engineering | Scene text remained above the pause panel. A ticket could inherit another ticket’s objective. | Pause and return on the same caption. Change ticket focus without tracking it. Only the matching receipt and objective belong beside the selection. |
+| Validation and ownership | The first review checked navigation and a small set of separate screens. | Review the rendered sequence and the actions together. Record who played it before closing this story. |
+
+The dialogue panel fits the current page. Continue and Skip scene share the focus treatment used in pause, settings and confirmations. The ledger keeps Back available and shows the selected ticket beside its details. An empty evidence index explains why only Back is available.
+
+[Linux menu verification](https://github.com/crawter/too-broke-to-die/actions/runs/51952766505/job/160628142072) passed on `b32da05`. It covered repository lint, desktop, input, rendering, committed layouts, direction documentation and native drawing under Xvfb. The menu test draws 41 constructed states at 100%, 125% and 150% at 1280 × 720. The quay test and the pause transition test exercise separate paths. The previews use game assets and fixture data. They do not establish that a player completed the sequence.
 
 ### Fix Forward
 
@@ -104,10 +116,10 @@ Brief item 17 requested model review at display size. Its criteria covered visua
 | --- | --- |
 | Brief writer and sufficiency checker | Name the player’s goal, entry state and visible outcome. Separate required actions from inherited layout. Reject an acceptance scenario that gives away the choice it intends to test. |
 | Planner and plan reviewer | Assign the interaction decisions before splitting behavior and art. Name the task that verifies their combined result after real assets are bound. Check that the reviewer can receive the evidence. |
-| Visual direction writer and reviewer | For each root state, specify the first visible action, focus, secondary actions and return path. Challenge any inherited order or composition that obscures the goal. Preserve required operations. |
+| Visual direction writer and reviewer | For each root state and overlay, specify the first visible action, focus, secondary actions and return path. Challenge any inherited order or composition that obscures the goal. Preserve required operations. |
 | Prompt writer and code reviewer | Carry that state table into implementation and tests. Vary profile and job state. Check the visible label, selected action and resulting state together, including one Back press. |
 | Integrated review | Give a fresh reviewer an actual frame and a goal such as “start your first shift”. Record the predicted choice before revealing the expected path. Compare it with the input trace. Review visual tone separately against the art direction. |
 
 If frame inspection is unavailable, run the interaction tests and report visual review as unverified. Do not infer human approval from plan acceptance. Keep merge repair limited to integration failures.
 
-**Open checks** — Unaided first play, physical controller use, the 125% visual review and a complete campaign run remain unverified. Adoption of the proposed instructions belongs to the separate Fix Forward review.
+**Open checks** — Unaided first play, physical controller use, a complete visual review of all size and state combinations and a full campaign run remain unverified. Adoption of the proposed instructions belongs to the separate Fix Forward review.
