@@ -53,7 +53,8 @@ rerun `sh scripts/play.sh` or rebuild explicitly.
 
 ## First game and controls
 
-Confirm the content notice and choose **New game**. Accept work at a terminal,
+Choose **Acknowledge** and then **New Game**. At a terminal, hold **E** and
+open **Journal** when paused. Accept work there,
 complete the objective, certify it and wait for **Saved**. A pending or failed
 save does not count as a receipt. Save graft proof on a bound holder before
 regenerating. Inspect evidence from safety and reread it in the ledger.
@@ -70,9 +71,13 @@ the campaign.
 | 1–4 | Select socket |
 | Hold R / F | Remove a graft / regenerate |
 | Hold E | Interact, replace a nearby graft or refill at a chest |
-| Tab / Escape | Ledger / pause |
+| Tab / Escape | Ticket ledger / pause, back or resume |
 
-Use **Settings → Controls** to remap inputs and review controller bindings.
+**Journal** contains available job actions, tickets, receipts and recorded
+evidence. **Tab** goes directly to the ticket ledger. **Esc** returns one level.
+
+In **Settings → Controls**, select a binding, then press the replacement.
+**Esc** cancels capture. **Restore Default Controls** asks for confirmation.
 Display and gameplay bindings apply immediately and persist after saving.
 Menu rows scroll. Captions start enabled. Settings include text size, mixer
 levels and reduced motion and shake.

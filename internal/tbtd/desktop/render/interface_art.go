@@ -5,6 +5,7 @@ package render
 
 import (
 	"context"
+	_ "embed"
 	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -13,6 +14,25 @@ import (
 	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
 )
+
+// The title is a single screen-space illustration, independent of the level
+// streaming groups. Only its wordmark is painted. All actions are live text.
+//
+//go:embed title.png
+var titlePNG []byte
+
+func loadTitleTexture() rl.Texture2D {
+	image := rl.LoadImageFromMemory(".png", titlePNG, int32(len(titlePNG)))
+	if image == nil {
+		return rl.Texture2D{}
+	}
+	defer rl.UnloadImage(image)
+	texture := rl.LoadTextureFromImage(image)
+	if texture.ID != 0 {
+		rl.SetTextureFilter(texture, rl.FilterBilinear)
+	}
+	return texture
+}
 
 var _ AssetResolver = closingFrameBindings{}
 
@@ -76,6 +96,9 @@ type rowStyle uint8
 
 const (
 	rowPlain rowStyle = iota
+	rowChoice
+	rowBody
+	rowWarning
 	rowCaption
 	rowHeading
 	rowPaper
@@ -106,12 +129,18 @@ func (screen Screen) menuColumn() rl.Rectangle {
 		return rl.Rectangle{X: 320, Y: 84, Width: 640, Height: 612}
 	case screen.contentOnly:
 		return rl.Rectangle{X: 240, Y: 84, Width: 800, Height: 612}
-	case screen.section == "settings":
+	case screen.categories:
+		return rl.Rectangle{X: 352, Y: 66, Width: 576, Height: 612}
+	case len(screen.tickets) > 0:
+		return rl.Rectangle{X: 48, Y: 40, Width: 1184, Height: 640}
+	case screen.section == "settings" || screen.section == "journal":
 		return rl.Rectangle{X: 160, Y: 40, Width: 960, Height: 640}
 	case screen.titleMenu():
 		return rl.Rectangle{X: 80, Y: 84, Width: 480, Height: 612}
-	case screen.state == session.StatePause:
-		return rl.Rectangle{X: 80, Y: 84, Width: 560, Height: 612}
+	case screen.pauseMenu() && screen.pauseRight:
+		return rl.Rectangle{X: 696, Y: 84, Width: 560, Height: 612}
+	case screen.pauseMenu():
+		return rl.Rectangle{X: 24, Y: 84, Width: 560, Height: 612}
 	case screen.state == session.StateEnd:
 		return rl.Rectangle{X: 240, Y: 42, Width: 800, Height: 392}
 	default:
@@ -216,13 +245,24 @@ func (renderer *Renderer) drawMenuSurfaces(ctx context.Context, view input.Viewp
 	defer mon.Task()(&ctx)(&err)
 
 	graphics := renderer.graphics
+	if screen.titleMenu() && graphics.loadTitle != nil {
+		if renderer.title.ID == 0 {
+			renderer.title = graphics.loadTitle()
+			if renderer.title.ID == 0 {
+				return content.ErrInvalid.New("cannot load title illustration")
+			}
+		}
+		frame := interfaceRect(view, rl.Rectangle{Width: LogicalWidth, Height: LogicalHeight})
+		drawPicture(graphics, view, renderer.title, frame, pictureCover, false, 0, rl.White)
+		return nil
+	}
 	if screen.state == session.StateTitle {
 		if err = renderer.drawTitleScene(ctx, view, screen.contentOnly, tick); err != nil {
 			return err
 		}
 	}
 	shade := ink
-	shade.A = 112
+	shade.A = 152
 	if screen.titleMenu() {
 		shade.A = 24
 	} else if screen.contentOnly {
@@ -237,12 +277,44 @@ func (renderer *Renderer) drawMenuSurfaces(ctx context.Context, view input.Viewp
 	case panelCard, panelComparison:
 		column = rl.Rectangle{X: 216, Y: 84, Width: 848, Height: 612}
 	case panelDialogue:
-		column = rl.Rectangle{X: 176, Y: 464, Width: 928, Height: 232}
+		column = rl.Rectangle{X: 160, Y: 464, Width: 960, Height: 232}
 	}
 	scale := float32(view.Width / LogicalWidth)
 	bounds := interfaceRect(view, column)
-	graphics.rectangle(bounds, rl.Color{R: 18, G: 34, B: 38, A: 244})
-	graphics.outline(bounds, scale, brass)
+	if screen.rootMenu() {
+		panel := interfaceRect(view, rl.Rectangle{X: column.X - 24, Width: column.Width + 48, Height: LogicalHeight})
+		graphics.rectangle(panel, rl.Color{R: 17, G: 17, B: 16, A: 242})
+		edge := panel.X + panel.Width - scale
+		if screen.pauseRight {
+			edge = panel.X
+		}
+		graphics.rectangle(rl.Rectangle{X: edge, Y: panel.Y, Width: scale, Height: panel.Height}, brass)
+		return nil
+	}
+	// Fit the folio to its contents. Captions and the save indicator have
+	// independent screen anchors and must never stretch the folio.
+	if screen.panel == "" || screen.panel == panelDialogue {
+		top, bottom := bounds.Y+bounds.Height, bounds.Y
+		for _, row := range rows {
+			if row.style == rowSaving || row.style == rowWarning || row.style == rowCaption || row.y < bounds.Y {
+				continue
+			}
+			top = min(top, row.y)
+			bottom = max(bottom, row.y+row.size*1.25)
+		}
+		if bottom > top {
+			if screen.panel == panelDialogue {
+				bounds.Y = top - 20*scale
+			} else if !screen.recoveryMark {
+				bounds.Y = top - 16*scale
+			}
+			bounds.Height = min(float32(view.Y+view.Height)-bounds.Y, bottom-bounds.Y+22*scale)
+		}
+	}
+	graphics.rectangle(bounds, rl.Color{R: 19, G: 19, B: 18, A: 247})
+	graphics.rectangle(rl.Rectangle{X: bounds.X, Y: bounds.Y, Width: bounds.Width, Height: scale}, brass)
+	graphics.rectangle(rl.Rectangle{X: bounds.X, Y: bounds.Y, Width: 52 * scale, Height: 3 * scale}, lamp)
+	graphics.rectangle(rl.Rectangle{X: bounds.X, Y: bounds.Y + bounds.Height - scale, Width: bounds.Width, Height: scale}, brass)
 	if screen.recoveryMark {
 		corner := rl.Vector2{X: bounds.X + 8*scale, Y: bounds.Y + 8*scale}
 		far := rl.Vector2{X: corner.X + 8*scale, Y: corner.Y + 8*scale}
@@ -306,11 +378,21 @@ func drawInterfaceRows(ctx context.Context, graphics graphicsAPI, rows []interfa
 			background.A = 0
 		case rowCaption:
 			background.A = uint8(255 * min(100, max(0, captionOpacity)) / 100)
-		case rowHeading:
+		case rowHeading, rowChoice, rowBody:
 			background.A = 0
-		case rowPlain, rowSaving, rowHUD, rowBossBar:
+			if !highContrast {
+				switch {
+				case row.style == rowHeading || row.focused:
+					foreground = rl.Color{R: 255, G: 224, B: 166, A: 255}
+				case row.style == rowChoice:
+					foreground = rl.Color{R: 231, G: 225, B: 210, A: 255}
+				case row.style == rowBody:
+					foreground = rl.Color{R: 202, G: 198, B: 186, A: 255}
+				}
+			}
+		case rowPlain, rowWarning, rowSaving, rowHUD, rowBossBar:
 		}
-		if row.focused && row.style != rowPaper {
+		if row.focused && row.style != rowPaper && row.style != rowChoice {
 			background = deepTeal
 		}
 		if row.inactive {
@@ -331,9 +413,18 @@ func drawInterfaceRows(ctx context.Context, graphics graphicsAPI, rows []interfa
 					accent = ink
 				}
 			}
-			graphics.outline(bounds, stroke, accent)
+			if row.style == rowChoice && !highContrast {
+				length := graphics.measure(font, row.text, row.size, scale).X
+				graphics.rectangle(rl.Rectangle{X: row.x, Y: bounds.Y + bounds.Height, Width: length, Height: stroke}, accent)
+			} else {
+				graphics.outline(bounds, stroke, accent)
+			}
 			mid := row.y + row.size*.6
 			left, right := row.x-17*scale, row.x-9*scale
+			if row.style == rowChoice {
+				graphics.line(rl.Vector2{X: left, Y: mid - 5*scale}, rl.Vector2{X: left - 8*scale, Y: mid}, stroke, accent)
+				graphics.line(rl.Vector2{X: left - 8*scale, Y: mid}, rl.Vector2{X: left, Y: mid + 5*scale}, stroke, accent)
+			}
 			graphics.line(rl.Vector2{X: left, Y: mid - 5*scale}, rl.Vector2{X: right, Y: mid}, stroke, accent)
 			graphics.line(rl.Vector2{X: right, Y: mid}, rl.Vector2{X: left, Y: mid + 5*scale}, stroke, accent)
 		}

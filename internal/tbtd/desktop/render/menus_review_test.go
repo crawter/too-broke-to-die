@@ -40,7 +40,7 @@ func TestMouseCanNavigateEveryMenuChoice(t *testing.T) {
 				}
 				var next *LayoutRow
 				for i := range rows {
-					if rows[i].ItemIndex == -4 {
+					if rows[i].ItemIndex == -4 || rows[i].ItemIndex == (index+1)%count {
 						next = &rows[i]
 					}
 				}

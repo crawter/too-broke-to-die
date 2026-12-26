@@ -150,6 +150,7 @@ func TestContextualRecoveryMenuInvokesSession(t *testing.T) {
 			}
 			requests := len(store.requests)
 
+			openJournal(t, ui, paused)
 			result := selectMenuAction(t, ui, service, paused, test.action, "stairs-test")
 
 			after := result.Data(t.Context())
@@ -169,6 +170,7 @@ func TestContextualRecoveryMenuInvokesSession(t *testing.T) {
 					t.Fatal("menu retrieval did not move the loose limb without attaching, regenerating or saving it")
 				}
 			}
+			openJournal(t, ui, paused)
 			screen, planErr := ui.Plan(t.Context(), paused)
 			if planErr != nil {
 				t.Fatal(planErr)
@@ -288,6 +290,7 @@ func TestRecordedEvidencePlayerPathPausesHazardsAndSupportsSkipping(t *testing.T
 	progress, requests := view.Data(t.Context()).Progress, len(store.requests)
 
 	for _, id := range []content.ObservationID{content.ObservationBrassStairs, content.ObservationTallyLoft, content.ObservationPierNine} {
+		openJournal(t, ui, view)
 		view = selectMenuAction(t, ui, service, view, "ui_evidence", "")
 		view = selectMenuAction(t, ui, service, view, session.RereadObservation, string(id))
 		reading := view.Data(t.Context())
@@ -376,7 +379,7 @@ func TestMutedEvidenceAndRecoveryLayoutAtMinimumWindow(t *testing.T) {
 					if screen.Warning != "[X] Save the proof before regenerating." || len(screen.Lines) == 0 || !slices.ContainsFunc(rows, func(row LayoutRow) bool { return row.ItemIndex == 1 && row.Text == "Skip scene" }) {
 						t.Fatal("muting hid mandatory prose, a non-color refusal or the replay control")
 					}
-					if unit.Kind == content.UnitCaption && !strings.HasPrefix(screen.Lines[0], "Sol perceives: ") {
+					if unit.Kind == content.UnitCaption && !strings.HasPrefix(screen.Lines[0], "Sol ") {
 						t.Fatal("caption lost its subjective perceiver")
 					}
 					assertMenuProsePages(t, ui, screen, float64(size)*24/100)
@@ -408,7 +411,7 @@ func TestMutedContextualAndEvidenceMenusAtMinimumWindow(t *testing.T) {
 
 	for _, size := range []int{100, 125, 150} {
 		ui.values.Interface.TextSize = size
-		ui.section = ""
+		ui.section = "journal"
 		screen, planErr := ui.Plan(t.Context(), view)
 		if planErr != nil {
 			t.Fatal(planErr)

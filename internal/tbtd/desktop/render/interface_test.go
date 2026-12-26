@@ -359,10 +359,10 @@ func checkScheduledMenuPictures(t *testing.T, bindings AssetResolver, resources 
 		label    string
 		recovery bool
 	}{
-		{name: "title", data: session.FrameViewData{State: session.StateTitle}, adult: true, pictures: titlePictures, label: "The Last Receipt"},
-		{name: "adult notice", data: session.FrameViewData{State: session.StateTitle}, pictures: []string{"bg-quay-back"}, label: "Continue"},
-		{name: "settings", data: session.FrameViewData{State: session.StateTitle}, adult: true, section: "settings", pictures: titlePictures, label: "Audio"},
-		{name: "scrolled controls", data: session.FrameViewData{State: session.StateTitle}, adult: true, section: "settings", tab: 4, last: true, pictures: titlePictures, label: "Cancel"},
+		{name: "title", data: session.FrameViewData{State: session.StateTitle}, adult: true, pictures: titlePictures, label: "New Game"},
+		{name: "adult notice", data: session.FrameViewData{State: session.StateTitle}, pictures: []string{"bg-quay-back"}, label: "Acknowledge"},
+		{name: "settings", data: session.FrameViewData{State: session.StateTitle}, adult: true, section: "settings", tab: -1, pictures: titlePictures, label: "Audio"},
+		{name: "scrolled controls", data: session.FrameViewData{State: session.StateTitle}, adult: true, section: "settings", tab: 4, last: true, pictures: titlePictures, label: "Back"},
 		{name: "recovery", data: session.FrameViewData{State: session.StateError, Error: session.StorageFull, Choices: []session.RecoveryChoice{session.RetrySave}}, label: "Not enough space to save.", recovery: true},
 		{name: "document", data: session.FrameViewData{State: session.StateScene, Scene: session.SceneView{Paused: true, Kind: content.UnitDocument}, Texts: []session.TextView{{Kind: content.UnitDocument, Text: "Work order — keep this copy."}}}, pictures: []string{"ui-card-paper"}, label: "Work order - keep this copy."},
 	} {
@@ -651,8 +651,8 @@ func TestTitleSaveRetainsSceneAndFocusMarker(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(before) != 2 || !slices.Equal(before, pointers) || len(draws[resources.pictures["bg-quay-back"].ID]) != 1 ||
-		!slices.Contains(surface.texts, "Saving...") || !slices.Contains(surface.texts, "The Last Receipt") {
+	if len(before) != 4 || !slices.Equal(before, pointers) || len(draws[resources.pictures["bg-quay-back"].ID]) != 1 ||
+		!slices.Contains(surface.texts, "Saving...") || !slices.Contains(surface.texts, "New Game") {
 		t.Fatalf("pending save lost its title scene, focus or notice: %v %v %v", pointers, draws, surface.texts)
 	}
 }

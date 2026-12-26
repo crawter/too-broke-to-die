@@ -11,25 +11,24 @@ p8 char-sol-core 541×1335
 100% · focus 0
 clip 1 0,0 1280×720
   p1 0,0 1280×720 src=0,0.813 1670×939.375
-  rectangle 0,540 1280×180 #101c20ff
-  p2 -766.742,540 921.742×180
-  p2 155,540 921.742×180
-  p2 1076.742,540 203.258×180 src=0,0 402×356
-  p3 740,297 234.116×18
-  p3 974.116,297 234.116×18
-  p3 1208.232,297 26.768×18 src=0,0 230.5×155
-  soft-oval 447.5,535.5 90×9 #13101644
-  soft-oval 551,535.5 63×9 #13101644
-  soft-oval 303.5,535.5 63×9 #13101644
-  p4 447.5,476.551 90×63.449
-  p5 555.539,391 53.922×149
-  p6 350.264,479.369 21.895×71.636 pivot=8.758,8.596 rot=18 bounds=322.455,468.487 42.96×74.896 #d8d3c8ff
-  p7 320.907,435.209 11.978×54 pivot=5.39,5.94 rot=-42 bounds=312.927,426.386 45.034×48.145 #d8d3c8ff
-  p8 316.359,398.409 37.282×92
-  p6 328.35,482.589 20.777×67.977 pivot=8.311,8.157 rot=-28 bounds=317.182,469.534 50.258×69.774 #d8d3c8ff
-  p7 329.452,439.809 11.978×54 pivot=5.39,5.94 rot=-25 bounds=322.057,431.641 33.677×54.003 #d8d3c8ff
+  rectangle 0,446 1280×274 #101c20ff
+  p2 -1248.095,446 1403.095×274
+  p2 155,446 1125×274 src=0,0 1461.679×356
+  p3 740,203 234.116×18
+  p3 974.116,203 234.116×18
+  p3 1208.232,203 26.768×18 src=0,0 230.5×155
+  soft-oval 447.5,441.5 90×9 #13101644
+  soft-oval 551,441.5 63×9 #13101644
+  soft-oval 303.5,441.5 63×9 #13101644
+  p4 447.5,382.551 90×63.449
+  p5 555.539,297 53.922×149
+  p6 350.264,385.369 21.895×71.636 pivot=8.758,8.596 rot=18 bounds=322.455,374.487 42.96×74.896 #d8d3c8ff
+  p7 320.907,341.209 11.978×54 pivot=5.39,5.94 rot=-42 bounds=312.927,332.386 45.034×48.145 #d8d3c8ff
+  p8 316.359,304.409 37.282×92
+  p6 328.35,388.589 20.777×67.977 pivot=8.311,8.157 rot=-28 bounds=317.182,375.534 50.258×69.774 #d8d3c8ff
+  p7 329.452,345.809 11.978×54 pivot=5.39,5.94 rot=-25 bounds=322.057,337.641 33.677×54.003 #d8d3c8ff
   rectangle 0,0 1280×720 #163e453a
-  soft-oval 254,123.75 567×567 #f9b55835
+  soft-oval 254,29.75 567×567 #f9b55835
   line 4.301,0→4.301,0 #b9d5dc35 stroke=1
   line 567.061,289.389→572.386,308.109 #b9d5dc35 stroke=1
   line 1133.211,596.902→1139.559,619.222 #b9d5dc35 stroke=1
@@ -84,94 +83,100 @@ clip 1 0,0 1280×720
   line 877.953,184.36→882.253,199.48 #b9d5dc35 stroke=1
   line 169.634,489.846→174.958,508.566 #b9d5dc35 stroke=1
   line 736.103,56.015→742.451,78.335 #b9d5dc35 stroke=1
-  soft-oval 595.533,534.641 11.619×3.6 #b9d5dc2d
-  line 447.5,450→366.5,436.5 #101c20ff stroke=9
-  line 447.5,450→366.5,436.5 #efebd7ff stroke=4.5
+  soft-oval 595.533,440.641 11.619×3.6 #b9d5dc2d
+  line 454.25,387.5→344,333.5 #101c20ff stroke=5
+  line 454.25,387.5→344,333.5 #9d8f66ff stroke=3
 end clip
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×28.8 #101c20ff
-text 200,480 424.5×24 ink=200.75,485.25 423×18 size=24 spacing=1 #efebd7ff "Sol perceives: One knock. A pause. Two knocks."
-rectangle 196,608 388×28.8 #21393eff
-outline 196,608 388×28.8 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,542 960×118 #131312f7
+rectangle 160,542 960×1 #9d8f66ff
+rectangle 160,542 52×3 #cdb170ff
+rectangle 160,659 960×1 #9d8f66ff
+text 200,562 352.5×24 ink=200.75,567.25 351×18 size=24 spacing=1 #cac6baff "Sol — One knock. A pause. Two knocks."
+rectangle 200,636.8 79.75×2 #cdb170ff
+line 183,617.4→175,622.4 #cdb170ff stroke=2
+line 175,622.4→183,627.4 #cdb170ff stroke=2
 line 183,617.4→191,622.4 #cdb170ff stroke=2
 line 191,622.4→183,627.4 #cdb170ff stroke=2
-text 200,608 79.75×24 ink=200.75,613.25 79×14.25 size=24 spacing=1 #efebd7ff focused "Continue"
-rectangle 596,608 388×28.8 #101c20ff
-text 600,608 93×24 ink=600.75,613.25 92.25×18 size=24 spacing=1 #efebd7ff "Skip scene"
+text 200,608 79.75×24 ink=200.75,613.25 79×14.25 size=24 spacing=1 #ffe0a6ff focused "Continue"
+text 600,608 93×24 ink=600.75,613.25 92.25×18 size=24 spacing=1 #e7e1d2ff "Skip scene"
 
 100% · focus 1
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×28.8 #101c20ff
-text 200,480 424.5×24 ink=200.75,485.25 423×18 size=24 spacing=1 #efebd7ff "Sol perceives: One knock. A pause. Two knocks."
-rectangle 196,608 388×28.8 #101c20ff
-text 200,608 79.75×24 ink=200.75,613.25 79×14.25 size=24 spacing=1 #efebd7ff "Continue"
-rectangle 596,608 388×28.8 #21393eff
-outline 596,608 388×28.8 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,542 960×118 #131312f7
+rectangle 160,542 960×1 #9d8f66ff
+rectangle 160,542 52×3 #cdb170ff
+rectangle 160,659 960×1 #9d8f66ff
+text 200,562 352.5×24 ink=200.75,567.25 351×18 size=24 spacing=1 #cac6baff "Sol — One knock. A pause. Two knocks."
+text 200,608 79.75×24 ink=200.75,613.25 79×14.25 size=24 spacing=1 #e7e1d2ff "Continue"
+rectangle 600,636.8 93×2 #cdb170ff
+line 583,617.4→575,622.4 #cdb170ff stroke=2
+line 575,622.4→583,627.4 #cdb170ff stroke=2
 line 583,617.4→591,622.4 #cdb170ff stroke=2
 line 591,622.4→583,627.4 #cdb170ff stroke=2
-text 600,608 93×24 ink=600.75,613.25 92.25×18 size=24 spacing=1 #efebd7ff focused "Skip scene"
+text 600,608 93×24 ink=600.75,613.25 92.25×18 size=24 spacing=1 #ffe0a6ff focused "Skip scene"
 
 125% · focus 0
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×36 #101c20ff
-text 200,480 519.375×30 ink=200.938,486.562 517.5×22.5 size=30 spacing=1 #efebd7ff "Sol perceives: One knock. A pause. Two knocks."
-rectangle 196,608 388×36 #21393eff
-outline 196,608 388×36 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,534.5 960×133 #131312f7
+rectangle 160,534.5 960×1 #9d8f66ff
+rectangle 160,534.5 52×3 #cdb170ff
+rectangle 160,666.5 960×1 #9d8f66ff
+text 200,554.5 431.625×30 ink=200.938,561.062 429.75×22.5 size=30 spacing=1 #cac6baff "Sol — One knock. A pause. Two knocks."
+rectangle 200,644 97.938×2 #cdb170ff
+line 183,621→175,626 #cdb170ff stroke=2
+line 175,626→183,631 #cdb170ff stroke=2
 line 183,621→191,626 #cdb170ff stroke=2
 line 191,626→183,631 #cdb170ff stroke=2
-text 200,608 97.938×30 ink=200.938,614.562 97×17.812 size=30 spacing=1 #efebd7ff focused "Continue"
-rectangle 596,608 388×36 #101c20ff
-text 600,608 114×30 ink=600.938,614.562 113.062×22.5 size=30 spacing=1 #efebd7ff "Skip scene"
+text 200,608 97.938×30 ink=200.938,614.562 97×17.812 size=30 spacing=1 #ffe0a6ff focused "Continue"
+text 600,608 114×30 ink=600.938,614.562 113.062×22.5 size=30 spacing=1 #e7e1d2ff "Skip scene"
 
 125% · focus 1
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×36 #101c20ff
-text 200,480 519.375×30 ink=200.938,486.562 517.5×22.5 size=30 spacing=1 #efebd7ff "Sol perceives: One knock. A pause. Two knocks."
-rectangle 196,608 388×36 #101c20ff
-text 200,608 97.938×30 ink=200.938,614.562 97×17.812 size=30 spacing=1 #efebd7ff "Continue"
-rectangle 596,608 388×36 #21393eff
-outline 596,608 388×36 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,534.5 960×133 #131312f7
+rectangle 160,534.5 960×1 #9d8f66ff
+rectangle 160,534.5 52×3 #cdb170ff
+rectangle 160,666.5 960×1 #9d8f66ff
+text 200,554.5 431.625×30 ink=200.938,561.062 429.75×22.5 size=30 spacing=1 #cac6baff "Sol — One knock. A pause. Two knocks."
+text 200,608 97.938×30 ink=200.938,614.562 97×17.812 size=30 spacing=1 #e7e1d2ff "Continue"
+rectangle 600,644 114×2 #cdb170ff
+line 583,621→575,626 #cdb170ff stroke=2
+line 575,626→583,631 #cdb170ff stroke=2
 line 583,621→591,626 #cdb170ff stroke=2
 line 591,626→583,631 #cdb170ff stroke=2
-text 600,608 114×30 ink=600.938,614.562 113.062×22.5 size=30 spacing=1 #efebd7ff focused "Skip scene"
+text 600,608 114×30 ink=600.938,614.562 113.062×22.5 size=30 spacing=1 #ffe0a6ff focused "Skip scene"
 
 150% · focus 0
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×43.2 #101c20ff
-text 200,480 614.25×36 ink=201.125,487.875 612×27 size=36 spacing=1 #efebd7ff "Sol perceives: One knock. A pause. Two knocks."
-rectangle 196,608 388×43.2 #21393eff
-outline 196,608 388×43.2 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,527 960×148 #131312f7
+rectangle 160,527 960×1 #9d8f66ff
+rectangle 160,527 52×3 #cdb170ff
+rectangle 160,674 960×1 #9d8f66ff
+text 200,547 510.75×36 ink=201.125,554.875 508.5×27 size=36 spacing=1 #cac6baff "Sol — One knock. A pause. Two knocks."
+rectangle 200,651.2 116.125×2 #cdb170ff
+line 183,624.6→175,629.6 #cdb170ff stroke=2
+line 175,629.6→183,634.6 #cdb170ff stroke=2
 line 183,624.6→191,629.6 #cdb170ff stroke=2
 line 191,629.6→183,634.6 #cdb170ff stroke=2
-text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #efebd7ff focused "Continue"
-rectangle 596,608 388×43.2 #101c20ff
-text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #efebd7ff "Skip scene"
+text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #ffe0a6ff focused "Continue"
+text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #e7e1d2ff "Skip scene"
 
 150% · focus 1
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×43.2 #101c20ff
-text 200,480 614.25×36 ink=201.125,487.875 612×27 size=36 spacing=1 #efebd7ff "Sol perceives: One knock. A pause. Two knocks."
-rectangle 196,608 388×43.2 #101c20ff
-text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #efebd7ff "Continue"
-rectangle 596,608 388×43.2 #21393eff
-outline 596,608 388×43.2 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,527 960×148 #131312f7
+rectangle 160,527 960×1 #9d8f66ff
+rectangle 160,527 52×3 #cdb170ff
+rectangle 160,674 960×1 #9d8f66ff
+text 200,547 510.75×36 ink=201.125,554.875 508.5×27 size=36 spacing=1 #cac6baff "Sol — One knock. A pause. Two knocks."
+text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #e7e1d2ff "Continue"
+rectangle 600,651.2 135×2 #cdb170ff
+line 583,624.6→575,629.6 #cdb170ff stroke=2
+line 575,629.6→583,634.6 #cdb170ff stroke=2
 line 583,624.6→591,629.6 #cdb170ff stroke=2
 line 591,629.6→583,634.6 #cdb170ff stroke=2
-text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #efebd7ff focused "Skip scene"
+text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #ffe0a6ff focused "Skip scene"

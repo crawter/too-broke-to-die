@@ -11,24 +11,24 @@ p8 char-sol-core 541×1335
 100% · focus 0
 clip 1 0,0 1280×720
   p1 0,0 1280×720 src=0,0.813 1670×939.375
-  rectangle 0,450 1280×270 #101c20ff
-  p2 -1227.612,450 1382.612×270
-  p2 155,450 1125×270 src=0,0 1483.333×356
-  p3 740,207 234.116×18
-  p3 974.116,207 234.116×18
-  p3 1208.232,207 26.768×18 src=0,0 230.5×155
-  soft-oval 447.5,445.5 90×9 #13101644
-  soft-oval 551,445.5 63×9 #13101644
-  soft-oval 303.5,445.5 63×9 #13101644
-  p4 447.5,386.551 90×63.449
-  p5 555.539,301 53.922×149
-  p6 350.264,389.369 21.895×71.636 pivot=8.758,8.596 rot=18 bounds=322.455,378.487 42.96×74.896 #d8d3c8ff
-  p7 320.907,345.209 11.978×54 pivot=5.39,5.94 rot=-42 bounds=312.927,336.386 45.034×48.145 #d8d3c8ff
-  p8 316.359,308.409 37.282×92
-  p6 328.35,392.589 20.777×67.977 pivot=8.311,8.157 rot=-28 bounds=317.182,379.534 50.258×69.774 #d8d3c8ff
-  p7 329.452,349.809 11.978×54 pivot=5.39,5.94 rot=-25 bounds=322.057,341.641 33.677×54.003 #d8d3c8ff
+  rectangle 0,446 1280×274 #101c20ff
+  p2 -1248.095,446 1403.095×274
+  p2 155,446 1125×274 src=0,0 1461.679×356
+  p3 740,203 234.116×18
+  p3 974.116,203 234.116×18
+  p3 1208.232,203 26.768×18 src=0,0 230.5×155
+  soft-oval 447.5,441.5 90×9 #13101644
+  soft-oval 551,441.5 63×9 #13101644
+  soft-oval 303.5,441.5 63×9 #13101644
+  p4 447.5,382.551 90×63.449
+  p5 555.539,297 53.922×149
+  p6 350.264,385.369 21.895×71.636 pivot=8.758,8.596 rot=18 bounds=322.455,374.487 42.96×74.896 #d8d3c8ff
+  p7 320.907,341.209 11.978×54 pivot=5.39,5.94 rot=-42 bounds=312.927,332.386 45.034×48.145 #d8d3c8ff
+  p8 316.359,304.409 37.282×92
+  p6 328.35,388.589 20.777×67.977 pivot=8.311,8.157 rot=-28 bounds=317.182,375.534 50.258×69.774 #d8d3c8ff
+  p7 329.452,345.809 11.978×54 pivot=5.39,5.94 rot=-25 bounds=322.057,337.641 33.677×54.003 #d8d3c8ff
   rectangle 0,0 1280×720 #163e453a
-  soft-oval 254,33.75 567×567 #f9b55835
+  soft-oval 254,29.75 567×567 #f9b55835
   line 4.301,0→4.301,0 #b9d5dc35 stroke=1
   line 567.061,289.389→572.386,308.109 #b9d5dc35 stroke=1
   line 1133.211,596.902→1139.559,619.222 #b9d5dc35 stroke=1
@@ -83,200 +83,187 @@ clip 1 0,0 1280×720
   line 877.953,184.36→882.253,199.48 #b9d5dc35 stroke=1
   line 169.634,489.846→174.958,508.566 #b9d5dc35 stroke=1
   line 736.103,56.015→742.451,78.335 #b9d5dc35 stroke=1
-  soft-oval 595.533,444.641 11.619×3.6 #b9d5dc2d
-  line 447.5,360→366.5,346.5 #101c20ff stroke=9
-  line 447.5,360→366.5,346.5 #efebd7ff stroke=4.5
+  soft-oval 595.533,440.641 11.619×3.6 #b9d5dc2d
+  line 454.25,387.5→344,333.5 #101c20ff stroke=5
+  line 454.25,387.5→344,333.5 #9d8f66ff stroke=3
 end clip
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×28.8 #101c20ff
-text 200,480 858.25×24 ink=200.75,485.25 857.5×18 size=24 spacing=1 #efebd7ff "Sol: I kept waiting for the office. I kept waiting for the office. I kept waiting for the office. I kept"
-rectangle 196,510 888×28.8 #101c20ff
-text 200,510 867.25×24 ink=200,515.25 868×18 size=24 spacing=1 #efebd7ff "waiting for the office. I kept waiting for the office. I kept waiting for the office. I kept waiting for"
-rectangle 196,540 888×28.8 #101c20ff
-text 200,540 872.25×24 ink=200,545.25 873×18 size=24 spacing=1 #efebd7ff "the office. I kept waiting for the office. I kept waiting for the office. I kept waiting for the office. I"
-rectangle 196,652 888×28.8 #101c20ff
-text 200,652 146×24 ink=201.5,657.25 144.5×18 size=24 spacing=1 #efebd7ff "Page 1/2 — next"
-rectangle 196,608 388×28.8 #21393eff
-outline 196,608 388×28.8 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,482 960×224 #131312f7
+rectangle 160,482 960×1 #9d8f66ff
+rectangle 160,482 52×3 #cdb170ff
+rectangle 160,705 960×1 #9d8f66ff
+text 200,502 858.25×24 ink=200.75,507.25 857.5×18 size=24 spacing=1 #cac6baff "Sol: I kept waiting for the office. I kept waiting for the office. I kept waiting for the office. I kept"
+text 200,532 867.25×24 ink=200,537.25 868×18 size=24 spacing=1 #cac6baff "waiting for the office. I kept waiting for the office. I kept waiting for the office. I kept waiting for"
+text 200,562 872.25×24 ink=200,567.25 873×18 size=24 spacing=1 #cac6baff "the office. I kept waiting for the office. I kept waiting for the office. I kept waiting for the office. I"
+text 200,654 146×24 ink=201.5,659.25 144.5×18 size=24 spacing=1 #e7e1d2ff "Page 1/2 — next"
+rectangle 200,636.8 79.75×2 #cdb170ff
+line 183,617.4→175,622.4 #cdb170ff stroke=2
+line 175,622.4→183,627.4 #cdb170ff stroke=2
 line 183,617.4→191,622.4 #cdb170ff stroke=2
 line 191,622.4→183,627.4 #cdb170ff stroke=2
-text 200,608 79.75×24 ink=200.75,613.25 79×14.25 size=24 spacing=1 #efebd7ff focused "Continue"
-rectangle 596,608 388×28.8 #101c20ff
-text 600,608 93×24 ink=600.75,613.25 92.25×18 size=24 spacing=1 #efebd7ff "Skip scene"
+text 200,608 79.75×24 ink=200.75,613.25 79×14.25 size=24 spacing=1 #ffe0a6ff focused "Continue"
+text 600,608 93×24 ink=600.75,613.25 92.25×18 size=24 spacing=1 #e7e1d2ff "Skip scene"
 
 100% · focus 1
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×28.8 #101c20ff
-text 200,480 858.25×24 ink=200.75,485.25 857.5×18 size=24 spacing=1 #efebd7ff "Sol: I kept waiting for the office. I kept waiting for the office. I kept waiting for the office. I kept"
-rectangle 196,510 888×28.8 #101c20ff
-text 200,510 867.25×24 ink=200,515.25 868×18 size=24 spacing=1 #efebd7ff "waiting for the office. I kept waiting for the office. I kept waiting for the office. I kept waiting for"
-rectangle 196,540 888×28.8 #101c20ff
-text 200,540 872.25×24 ink=200,545.25 873×18 size=24 spacing=1 #efebd7ff "the office. I kept waiting for the office. I kept waiting for the office. I kept waiting for the office. I"
-rectangle 196,652 888×28.8 #101c20ff
-text 200,652 146×24 ink=201.5,657.25 144.5×18 size=24 spacing=1 #efebd7ff "Page 1/2 — next"
-rectangle 196,608 388×28.8 #101c20ff
-text 200,608 79.75×24 ink=200.75,613.25 79×14.25 size=24 spacing=1 #efebd7ff "Continue"
-rectangle 596,608 388×28.8 #21393eff
-outline 596,608 388×28.8 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,482 960×224 #131312f7
+rectangle 160,482 960×1 #9d8f66ff
+rectangle 160,482 52×3 #cdb170ff
+rectangle 160,705 960×1 #9d8f66ff
+text 200,502 858.25×24 ink=200.75,507.25 857.5×18 size=24 spacing=1 #cac6baff "Sol: I kept waiting for the office. I kept waiting for the office. I kept waiting for the office. I kept"
+text 200,532 867.25×24 ink=200,537.25 868×18 size=24 spacing=1 #cac6baff "waiting for the office. I kept waiting for the office. I kept waiting for the office. I kept waiting for"
+text 200,562 872.25×24 ink=200,567.25 873×18 size=24 spacing=1 #cac6baff "the office. I kept waiting for the office. I kept waiting for the office. I kept waiting for the office. I"
+text 200,654 146×24 ink=201.5,659.25 144.5×18 size=24 spacing=1 #e7e1d2ff "Page 1/2 — next"
+text 200,608 79.75×24 ink=200.75,613.25 79×14.25 size=24 spacing=1 #e7e1d2ff "Continue"
+rectangle 600,636.8 93×2 #cdb170ff
+line 583,617.4→575,622.4 #cdb170ff stroke=2
+line 575,622.4→583,627.4 #cdb170ff stroke=2
 line 583,617.4→591,622.4 #cdb170ff stroke=2
 line 591,622.4→583,627.4 #cdb170ff stroke=2
-text 600,608 93×24 ink=600.75,613.25 92.25×18 size=24 spacing=1 #efebd7ff focused "Skip scene"
+text 600,608 93×24 ink=600.75,613.25 92.25×18 size=24 spacing=1 #ffe0a6ff focused "Skip scene"
 
 100% · details page 2
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×28.8 #101c20ff
-text 200,480 495.25×24 ink=200.75,485.25 493.75×18 size=24 spacing=1 #efebd7ff "kept waiting for the office. I kept waiting for the office."
-rectangle 196,652 888×28.8 #101c20ff
-text 200,652 146×24 ink=201.5,657.25 144.5×18 size=24 spacing=1 #efebd7ff "Page 2/2 — next"
-rectangle 196,608 388×28.8 #21393eff
-outline 196,608 388×28.8 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,542 960×164 #131312f7
+rectangle 160,542 960×1 #9d8f66ff
+rectangle 160,542 52×3 #cdb170ff
+rectangle 160,705 960×1 #9d8f66ff
+text 200,562 495.25×24 ink=200.75,567.25 493.75×18 size=24 spacing=1 #cac6baff "kept waiting for the office. I kept waiting for the office."
+text 200,654 146×24 ink=201.5,659.25 144.5×18 size=24 spacing=1 #e7e1d2ff "Page 2/2 — next"
+rectangle 200,636.8 79.75×2 #cdb170ff
+line 183,617.4→175,622.4 #cdb170ff stroke=2
+line 175,622.4→183,627.4 #cdb170ff stroke=2
 line 183,617.4→191,622.4 #cdb170ff stroke=2
 line 191,622.4→183,627.4 #cdb170ff stroke=2
-text 200,608 79.75×24 ink=200.75,613.25 79×14.25 size=24 spacing=1 #efebd7ff focused "Continue"
-rectangle 596,608 388×28.8 #101c20ff
-text 600,608 93×24 ink=600.75,613.25 92.25×18 size=24 spacing=1 #efebd7ff "Skip scene"
+text 200,608 79.75×24 ink=200.75,613.25 79×14.25 size=24 spacing=1 #ffe0a6ff focused "Continue"
+text 600,608 93×24 ink=600.75,613.25 92.25×18 size=24 spacing=1 #e7e1d2ff "Skip scene"
 
 125% · focus 0
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×36 #101c20ff
-text 200,480 860.25×30 ink=200.938,486.562 860.25×22.5 size=30 spacing=1 #efebd7ff "Sol: I kept waiting for the office. I kept waiting for the office. I kept waiting for"
-rectangle 196,517.5 888×36 #101c20ff
-text 200,517.5 805.562×30 ink=200,524.062 805.562×22.5 size=30 spacing=1 #efebd7ff "the office. I kept waiting for the office. I kept waiting for the office. I kept"
-rectangle 196,555 888×36 #101c20ff
-text 200,555 877.25×30 ink=200,561.562 878.188×22.5 size=30 spacing=1 #efebd7ff "waiting for the office. I kept waiting for the office. I kept waiting for the office. I"
-rectangle 196,652 888×36 #101c20ff
-text 200,652 179×30 ink=201.875,658.562 177.125×22.5 size=30 spacing=1 #efebd7ff "Page 1/2 — next"
-rectangle 196,608 388×36 #21393eff
-outline 196,608 388×36 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,460 960×253.5 #131312f7
+rectangle 160,460 960×1 #9d8f66ff
+rectangle 160,460 52×3 #cdb170ff
+rectangle 160,712.5 960×1 #9d8f66ff
+text 200,480 860.25×30 ink=200.938,486.562 860.25×22.5 size=30 spacing=1 #cac6baff "Sol: I kept waiting for the office. I kept waiting for the office. I kept waiting for"
+text 200,517.5 893.25×30 ink=200,524.062 892.312×22.5 size=30 spacing=1 #cac6baff "the office. I kept waiting for the office. I kept waiting for the office. I kept waiting"
+text 200,555 844.25×30 ink=200,561.562 844.25×22.5 size=30 spacing=1 #cac6baff "for the office. I kept waiting for the office. I kept waiting for the office. I kept"
+text 200,654 179×30 ink=201.875,660.562 177.125×22.5 size=30 spacing=1 #e7e1d2ff "Page 1/2 — next"
+rectangle 200,644 97.938×2 #cdb170ff
+line 183,621→175,626 #cdb170ff stroke=2
+line 175,626→183,631 #cdb170ff stroke=2
 line 183,621→191,626 #cdb170ff stroke=2
 line 191,626→183,631 #cdb170ff stroke=2
-text 200,608 97.938×30 ink=200.938,614.562 97×17.812 size=30 spacing=1 #efebd7ff focused "Continue"
-rectangle 596,608 388×36 #101c20ff
-text 600,608 114×30 ink=600.938,614.562 113.062×22.5 size=30 spacing=1 #efebd7ff "Skip scene"
+text 200,608 97.938×30 ink=200.938,614.562 97×17.812 size=30 spacing=1 #ffe0a6ff focused "Continue"
+text 600,608 114×30 ink=600.938,614.562 113.062×22.5 size=30 spacing=1 #e7e1d2ff "Skip scene"
 
 125% · focus 1
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×36 #101c20ff
-text 200,480 860.25×30 ink=200.938,486.562 860.25×22.5 size=30 spacing=1 #efebd7ff "Sol: I kept waiting for the office. I kept waiting for the office. I kept waiting for"
-rectangle 196,517.5 888×36 #101c20ff
-text 200,517.5 805.562×30 ink=200,524.062 805.562×22.5 size=30 spacing=1 #efebd7ff "the office. I kept waiting for the office. I kept waiting for the office. I kept"
-rectangle 196,555 888×36 #101c20ff
-text 200,555 877.25×30 ink=200,561.562 878.188×22.5 size=30 spacing=1 #efebd7ff "waiting for the office. I kept waiting for the office. I kept waiting for the office. I"
-rectangle 196,652 888×36 #101c20ff
-text 200,652 179×30 ink=201.875,658.562 177.125×22.5 size=30 spacing=1 #efebd7ff "Page 1/2 — next"
-rectangle 196,608 388×36 #101c20ff
-text 200,608 97.938×30 ink=200.938,614.562 97×17.812 size=30 spacing=1 #efebd7ff "Continue"
-rectangle 596,608 388×36 #21393eff
-outline 596,608 388×36 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,460 960×253.5 #131312f7
+rectangle 160,460 960×1 #9d8f66ff
+rectangle 160,460 52×3 #cdb170ff
+rectangle 160,712.5 960×1 #9d8f66ff
+text 200,480 860.25×30 ink=200.938,486.562 860.25×22.5 size=30 spacing=1 #cac6baff "Sol: I kept waiting for the office. I kept waiting for the office. I kept waiting for"
+text 200,517.5 893.25×30 ink=200,524.062 892.312×22.5 size=30 spacing=1 #cac6baff "the office. I kept waiting for the office. I kept waiting for the office. I kept waiting"
+text 200,555 844.25×30 ink=200,561.562 844.25×22.5 size=30 spacing=1 #cac6baff "for the office. I kept waiting for the office. I kept waiting for the office. I kept"
+text 200,654 179×30 ink=201.875,660.562 177.125×22.5 size=30 spacing=1 #e7e1d2ff "Page 1/2 — next"
+text 200,608 97.938×30 ink=200.938,614.562 97×17.812 size=30 spacing=1 #e7e1d2ff "Continue"
+rectangle 600,644 114×2 #cdb170ff
+line 583,621→575,626 #cdb170ff stroke=2
+line 575,626→583,631 #cdb170ff stroke=2
 line 583,621→591,626 #cdb170ff stroke=2
 line 591,626→583,631 #cdb170ff stroke=2
-text 600,608 114×30 ink=600.938,614.562 113.062×22.5 size=30 spacing=1 #efebd7ff focused "Skip scene"
+text 600,608 114×30 ink=600.938,614.562 113.062×22.5 size=30 spacing=1 #ffe0a6ff focused "Skip scene"
 
 125% · details page 2
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×36 #101c20ff
-text 200,480 842.25×30 ink=200.938,486.562 841.312×22.5 size=30 spacing=1 #efebd7ff "kept waiting for the office. I kept waiting for the office. I kept waiting for the"
-rectangle 196,517.5 888×36 #101c20ff
-text 200,517.5 381.062×30 ink=200.938,524.062 379.188×22.5 size=30 spacing=1 #efebd7ff "office. I kept waiting for the office."
-rectangle 196,652 888×36 #101c20ff
-text 200,652 179×30 ink=201.875,658.562 177.125×22.5 size=30 spacing=1 #efebd7ff "Page 2/2 — next"
-rectangle 196,608 388×36 #21393eff
-outline 196,608 388×36 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,497 960×216.5 #131312f7
+rectangle 160,497 960×1 #9d8f66ff
+rectangle 160,497 52×3 #cdb170ff
+rectangle 160,712.5 960×1 #9d8f66ff
+text 200,517 877.25×30 ink=200,523.562 878.188×22.5 size=30 spacing=1 #cac6baff "waiting for the office. I kept waiting for the office. I kept waiting for the office. I"
+text 200,554.5 291.375×30 ink=200.938,561.062 289.5×22.5 size=30 spacing=1 #cac6baff "kept waiting for the office."
+text 200,654 179×30 ink=201.875,660.562 177.125×22.5 size=30 spacing=1 #e7e1d2ff "Page 2/2 — next"
+rectangle 200,644 97.938×2 #cdb170ff
+line 183,621→175,626 #cdb170ff stroke=2
+line 175,626→183,631 #cdb170ff stroke=2
 line 183,621→191,626 #cdb170ff stroke=2
 line 191,626→183,631 #cdb170ff stroke=2
-text 200,608 97.938×30 ink=200.938,614.562 97×17.812 size=30 spacing=1 #efebd7ff focused "Continue"
-rectangle 596,608 388×36 #101c20ff
-text 600,608 114×30 ink=600.938,614.562 113.062×22.5 size=30 spacing=1 #efebd7ff "Skip scene"
+text 200,608 97.938×30 ink=200.938,614.562 97×17.812 size=30 spacing=1 #ffe0a6ff focused "Continue"
+text 600,608 114×30 ink=600.938,614.562 113.062×22.5 size=30 spacing=1 #e7e1d2ff "Skip scene"
 
 150% · focus 0
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×43.2 #101c20ff
-text 200,480 866.25×36 ink=201.125,487.875 865.125×27 size=36 spacing=1 #efebd7ff "Sol: I kept waiting for the office. I kept waiting for the office. I kept"
-rectangle 196,525 888×43.2 #101c20ff
-text 200,525 879.75×36 ink=200,532.875 880.875×27 size=36 spacing=1 #efebd7ff "waiting for the office. I kept waiting for the office. I kept waiting for"
-rectangle 196,652 888×43.2 #101c20ff
-text 200,652 212×36 ink=202.25,659.875 209.75×27 size=36 spacing=1 #efebd7ff "Page 1/3 — next"
-rectangle 196,608 388×43.2 #21393eff
-outline 196,608 388×43.2 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,482 960×238 #131312f7
+rectangle 160,482 960×1 #9d8f66ff
+rectangle 160,482 52×3 #cdb170ff
+rectangle 160,719 960×1 #9d8f66ff
+text 200,502 866.25×36 ink=201.125,509.875 865.125×27 size=36 spacing=1 #cac6baff "Sol: I kept waiting for the office. I kept waiting for the office. I kept"
+text 200,547 879.75×36 ink=200,554.875 880.875×27 size=36 spacing=1 #cac6baff "waiting for the office. I kept waiting for the office. I kept waiting for"
+text 200,654 212×36 ink=202.25,661.875 209.75×27 size=36 spacing=1 #e7e1d2ff "Page 1/3 — next"
+rectangle 200,651.2 116.125×2 #cdb170ff
+line 183,624.6→175,629.6 #cdb170ff stroke=2
+line 175,629.6→183,634.6 #cdb170ff stroke=2
 line 183,624.6→191,629.6 #cdb170ff stroke=2
 line 191,629.6→183,634.6 #cdb170ff stroke=2
-text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #efebd7ff focused "Continue"
-rectangle 596,608 388×43.2 #101c20ff
-text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #efebd7ff "Skip scene"
+text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #ffe0a6ff focused "Continue"
+text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #e7e1d2ff "Skip scene"
 
 150% · focus 1
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×43.2 #101c20ff
-text 200,480 866.25×36 ink=201.125,487.875 865.125×27 size=36 spacing=1 #efebd7ff "Sol: I kept waiting for the office. I kept waiting for the office. I kept"
-rectangle 196,525 888×43.2 #101c20ff
-text 200,525 879.75×36 ink=200,532.875 880.875×27 size=36 spacing=1 #efebd7ff "waiting for the office. I kept waiting for the office. I kept waiting for"
-rectangle 196,652 888×43.2 #101c20ff
-text 200,652 212×36 ink=202.25,659.875 209.75×27 size=36 spacing=1 #efebd7ff "Page 1/3 — next"
-rectangle 196,608 388×43.2 #101c20ff
-text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #efebd7ff "Continue"
-rectangle 596,608 388×43.2 #21393eff
-outline 596,608 388×43.2 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,482 960×238 #131312f7
+rectangle 160,482 960×1 #9d8f66ff
+rectangle 160,482 52×3 #cdb170ff
+rectangle 160,719 960×1 #9d8f66ff
+text 200,502 866.25×36 ink=201.125,509.875 865.125×27 size=36 spacing=1 #cac6baff "Sol: I kept waiting for the office. I kept waiting for the office. I kept"
+text 200,547 879.75×36 ink=200,554.875 880.875×27 size=36 spacing=1 #cac6baff "waiting for the office. I kept waiting for the office. I kept waiting for"
+text 200,654 212×36 ink=202.25,661.875 209.75×27 size=36 spacing=1 #e7e1d2ff "Page 1/3 — next"
+text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #e7e1d2ff "Continue"
+rectangle 600,651.2 135×2 #cdb170ff
+line 583,624.6→575,629.6 #cdb170ff stroke=2
+line 575,629.6→583,634.6 #cdb170ff stroke=2
 line 583,624.6→591,629.6 #cdb170ff stroke=2
 line 591,629.6→583,634.6 #cdb170ff stroke=2
-text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #efebd7ff focused "Skip scene"
+text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #ffe0a6ff focused "Skip scene"
 
 150% · details page 2
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×43.2 #101c20ff
-text 200,480 869.625×36 ink=200,487.875 868.5×27 size=36 spacing=1 #efebd7ff "the office. I kept waiting for the office. I kept waiting for the office."
-rectangle 196,525 888×43.2 #101c20ff
-text 200,525 811.75×36 ink=200,532.875 811.75×27 size=36 spacing=1 #efebd7ff "I kept waiting for the office. I kept waiting for the office. I kept"
-rectangle 196,652 888×43.2 #101c20ff
-text 200,652 212×36 ink=202.25,659.875 209.75×27 size=36 spacing=1 #efebd7ff "Page 2/3 — next"
-rectangle 196,608 388×43.2 #21393eff
-outline 196,608 388×43.2 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,482 960×238 #131312f7
+rectangle 160,482 960×1 #9d8f66ff
+rectangle 160,482 52×3 #cdb170ff
+rectangle 160,719 960×1 #9d8f66ff
+text 200,502 886.25×36 ink=200,509.875 887.375×27 size=36 spacing=1 #cac6baff "the office. I kept waiting for the office. I kept waiting for the office. I"
+text 200,547 795.125×36 ink=201.125,554.875 794×27 size=36 spacing=1 #cac6baff "kept waiting for the office. I kept waiting for the office. I kept"
+text 200,654 212×36 ink=202.25,661.875 209.75×27 size=36 spacing=1 #e7e1d2ff "Page 2/3 — next"
+rectangle 200,651.2 116.125×2 #cdb170ff
+line 183,624.6→175,629.6 #cdb170ff stroke=2
+line 175,629.6→183,634.6 #cdb170ff stroke=2
 line 183,624.6→191,629.6 #cdb170ff stroke=2
 line 191,629.6→183,634.6 #cdb170ff stroke=2
-text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #efebd7ff focused "Continue"
-rectangle 596,608 388×43.2 #101c20ff
-text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #efebd7ff "Skip scene"
+text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #ffe0a6ff focused "Continue"
+text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #e7e1d2ff "Skip scene"
 
 150% · details page 3
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 176,464 928×232 #122226f4
-outline 176,464 928×232 #9d8f66ff stroke=1
-rectangle 196,480 888×43.2 #101c20ff
-text 200,480 879.75×36 ink=200,487.875 880.875×27 size=36 spacing=1 #efebd7ff "waiting for the office. I kept waiting for the office. I kept waiting for"
-rectangle 196,525 888×43.2 #101c20ff
-text 200,525 130.375×36 ink=200,532.875 129.25×21.375 size=36 spacing=1 #efebd7ff "the office."
-rectangle 196,652 888×43.2 #101c20ff
-text 200,652 212×36 ink=202.25,659.875 209.75×27 size=36 spacing=1 #efebd7ff "Page 3/3 — next"
-rectangle 196,608 388×43.2 #21393eff
-outline 196,608 388×43.2 #cdb170ff stroke=2
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,482 960×238 #131312f7
+rectangle 160,482 960×1 #9d8f66ff
+rectangle 160,482 52×3 #cdb170ff
+rectangle 160,719 960×1 #9d8f66ff
+text 200,502 879.75×36 ink=200,509.875 880.875×27 size=36 spacing=1 #cac6baff "waiting for the office. I kept waiting for the office. I kept waiting for"
+text 200,547 130.375×36 ink=200,554.875 129.25×21.375 size=36 spacing=1 #cac6baff "the office."
+text 200,654 212×36 ink=202.25,661.875 209.75×27 size=36 spacing=1 #e7e1d2ff "Page 3/3 — next"
+rectangle 200,651.2 116.125×2 #cdb170ff
+line 183,624.6→175,629.6 #cdb170ff stroke=2
+line 175,629.6→183,634.6 #cdb170ff stroke=2
 line 183,624.6→191,629.6 #cdb170ff stroke=2
 line 191,629.6→183,634.6 #cdb170ff stroke=2
-text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #efebd7ff focused "Continue"
-rectangle 596,608 388×43.2 #101c20ff
-text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #efebd7ff "Skip scene"
+text 200,608 116.125×36 ink=201.125,615.875 115×21.375 size=36 spacing=1 #ffe0a6ff focused "Continue"
+text 600,608 135×36 ink=601.125,615.875 133.875×27 size=36 spacing=1 #e7e1d2ff "Skip scene"

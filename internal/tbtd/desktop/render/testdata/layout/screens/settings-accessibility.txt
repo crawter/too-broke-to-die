@@ -73,50 +73,28 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×28.8 #101c20ff
-text 184,56 108.75×24 ink=184,61.25 109.5×18 size=24 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,86 920×28.8 #21393eff
-outline 180,86 920×28.8 #cdb170ff stroke=2
-line 167,95.4→175,100.4 #cdb170ff stroke=2
-line 175,100.4→167,105.4 #cdb170ff stroke=2
-text 184,86 64.5×24 ink=185.5,91.25 63.75×18 size=24 spacing=1 #efebd7ff focused "Display"
-rectangle 180,116 920×28.8 #101c20ff
-text 184,116 51.25×24 ink=184,121.25 50.5×14.25 size=24 spacing=1 #efebd7ff "Audio"
-rectangle 180,146 920×28.8 #101c20ff
-text 184,146 80×24 ink=184,151.25 80×14.25 size=24 spacing=1 #efebd7ff "Interface"
-rectangle 180,176 920×28.8 #101c20ff
-text 184,176 108.75×24 ink=184,181.25 109.5×18 size=24 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,206 920×28.8 #101c20ff
-text 184,206 74.5×24 ink=184.75,211.25 73.75×14.25 size=24 spacing=1 #efebd7ff "Controls"
-rectangle 180,236 920×28.8 #101c20ff
-text 184,236 163.75×24 ink=184.75,241.25 163.75×14.25 size=24 spacing=1 #efebd7ff "Screen shake: Low"
-rectangle 180,266 920×28.8 #101c20ff
-text 184,266 177.5×24 ink=185.5,271.25 175.25×18 size=24 spacing=1 #efebd7ff "Blood particles: Full"
-rectangle 180,296 920×28.8 #101c20ff
-text 184,296 184.5×24 ink=185.5,301.25 184.5×14.25 size=24 spacing=1 #efebd7ff "Reduced motion: Off"
-rectangle 180,326 920×28.8 #101c20ff
-text 184,326 239.5×24 ink=185.5,331.25 239.5×18 size=24 spacing=1 #efebd7ff "High-contrast markers: Off"
-rectangle 180,356 920×28.8 #101c20ff
-text 184,356 179.5×24 ink=185.5,361.25 179.5×14.25 size=24 spacing=1 #efebd7ff "Hold assistance: Off"
-rectangle 180,386 920×28.8 #101c20ff
-text 184,386 253×24 ink=185.5,391.25 253×18 size=24 spacing=1 #efebd7ff "Reduced dynamic range: Off"
-rectangle 180,416 920×28.8 #101c20ff
-text 184,416 89.75×24 ink=185.5,421.25 89.75×14.25 size=24 spacing=1 #efebd7ff "Mono: Off"
-rectangle 180,446 920×28.8 #101c20ff
-text 184,446 183.5×24 ink=184,451.25 183.5×18 size=24 spacing=1 #aeb9b6ff "Apply — No changes"
-rectangle 180,476 920×28.8 #101c20ff
-text 184,476 130.75×24 ink=184.75,481.25 130×14.25 size=24 spacing=1 #efebd7ff "Content notice"
-rectangle 180,506 920×28.8 #101c20ff
-text 184,506 58.25×24 ink=184.75,511.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
-rectangle 180,536 454×28.8 #101c20ff
-text 184,536 76×24 ink=185.5,541.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,536 454×28.8 #101c20ff
-text 650,536 40.5×24 ink=651.5,542 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,127.25 960×487.5 #131312f7
+rectangle 160,127.25 960×1 #9d8f66ff
+rectangle 160,127.25 52×3 #cdb170ff
+rectangle 160,613.75 960×1 #9d8f66ff
+rectangle 184,178.65 912×1 #9d8f66ff
+text 184,143.25 132.938×30 ink=184,149.812 133.875×22.5 size=30 spacing=1 #ffe0a6ff "Accessibility"
+rectangle 184,241.55 163.75×2 #cdb170ff
+line 167,222.15→159,227.15 #cdb170ff stroke=2
+line 159,227.15→167,232.15 #cdb170ff stroke=2
+line 167,222.15→175,227.15 #cdb170ff stroke=2
+line 175,227.15→167,232.15 #cdb170ff stroke=2
+text 184,212.75 163.75×24 ink=184.75,218 163.75×14.25 size=24 spacing=1 #ffe0a6ff focused "Screen shake: Low"
+text 184,262.75 177.5×24 ink=185.5,268 175.25×18 size=24 spacing=1 #e7e1d2ff "Blood particles: Full"
+text 184,312.75 184.5×24 ink=185.5,318 184.5×14.25 size=24 spacing=1 #e7e1d2ff "Reduced motion: Off"
+text 184,362.75 239.5×24 ink=185.5,368 239.5×18 size=24 spacing=1 #e7e1d2ff "High-contrast markers: Off"
+text 184,412.75 179.5×24 ink=185.5,418 179.5×14.25 size=24 spacing=1 #e7e1d2ff "Hold assistance: Off"
+text 184,462.75 253×24 ink=185.5,468 253×18 size=24 spacing=1 #e7e1d2ff "Reduced dynamic range: Off"
+text 184,512.75 89.75×24 ink=185.5,518 89.75×14.25 size=24 spacing=1 #e7e1d2ff "Mono: Off"
+text 184,562.75 41.25×24 ink=185.5,568 40.5×14.25 size=24 spacing=1 #e7e1d2ff "Back"
 
-100% · focus 14
+100% · focus 7
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,540 1280×180 #101c20ff
 p2 0,540 921.742×180
@@ -182,48 +160,26 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×28.8 #101c20ff
-text 184,56 108.75×24 ink=184,61.25 109.5×18 size=24 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,86 920×28.8 #101c20ff
-text 184,86 64.5×24 ink=185.5,91.25 63.75×18 size=24 spacing=1 #efebd7ff "Display"
-rectangle 180,116 920×28.8 #101c20ff
-text 184,116 51.25×24 ink=184,121.25 50.5×14.25 size=24 spacing=1 #efebd7ff "Audio"
-rectangle 180,146 920×28.8 #101c20ff
-text 184,146 80×24 ink=184,151.25 80×14.25 size=24 spacing=1 #efebd7ff "Interface"
-rectangle 180,176 920×28.8 #101c20ff
-text 184,176 108.75×24 ink=184,181.25 109.5×18 size=24 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,206 920×28.8 #101c20ff
-text 184,206 74.5×24 ink=184.75,211.25 73.75×14.25 size=24 spacing=1 #efebd7ff "Controls"
-rectangle 180,236 920×28.8 #101c20ff
-text 184,236 163.75×24 ink=184.75,241.25 163.75×14.25 size=24 spacing=1 #efebd7ff "Screen shake: Low"
-rectangle 180,266 920×28.8 #101c20ff
-text 184,266 177.5×24 ink=185.5,271.25 175.25×18 size=24 spacing=1 #efebd7ff "Blood particles: Full"
-rectangle 180,296 920×28.8 #101c20ff
-text 184,296 184.5×24 ink=185.5,301.25 184.5×14.25 size=24 spacing=1 #efebd7ff "Reduced motion: Off"
-rectangle 180,326 920×28.8 #101c20ff
-text 184,326 239.5×24 ink=185.5,331.25 239.5×18 size=24 spacing=1 #efebd7ff "High-contrast markers: Off"
-rectangle 180,356 920×28.8 #101c20ff
-text 184,356 179.5×24 ink=185.5,361.25 179.5×14.25 size=24 spacing=1 #efebd7ff "Hold assistance: Off"
-rectangle 180,386 920×28.8 #101c20ff
-text 184,386 253×24 ink=185.5,391.25 253×18 size=24 spacing=1 #efebd7ff "Reduced dynamic range: Off"
-rectangle 180,416 920×28.8 #101c20ff
-text 184,416 89.75×24 ink=185.5,421.25 89.75×14.25 size=24 spacing=1 #efebd7ff "Mono: Off"
-rectangle 180,446 920×28.8 #101c20ff
-text 184,446 183.5×24 ink=184,451.25 183.5×18 size=24 spacing=1 #aeb9b6ff "Apply — No changes"
-rectangle 180,476 920×28.8 #101c20ff
-text 184,476 130.75×24 ink=184.75,481.25 130×14.25 size=24 spacing=1 #efebd7ff "Content notice"
-rectangle 180,506 920×28.8 #21393eff
-outline 180,506 920×28.8 #cdb170ff stroke=2
-line 167,515.4→175,520.4 #cdb170ff stroke=2
-line 175,520.4→167,525.4 #cdb170ff stroke=2
-text 184,506 58.25×24 ink=184.75,511.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
-rectangle 180,536 454×28.8 #101c20ff
-text 184,536 76×24 ink=185.5,541.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,536 454×28.8 #101c20ff
-text 650,536 40.5×24 ink=651.5,542 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,127.25 960×487.5 #131312f7
+rectangle 160,127.25 960×1 #9d8f66ff
+rectangle 160,127.25 52×3 #cdb170ff
+rectangle 160,613.75 960×1 #9d8f66ff
+rectangle 184,178.65 912×1 #9d8f66ff
+text 184,143.25 132.938×30 ink=184,149.812 133.875×22.5 size=30 spacing=1 #ffe0a6ff "Accessibility"
+text 184,212.75 163.75×24 ink=184.75,218 163.75×14.25 size=24 spacing=1 #e7e1d2ff "Screen shake: Low"
+text 184,262.75 177.5×24 ink=185.5,268 175.25×18 size=24 spacing=1 #e7e1d2ff "Blood particles: Full"
+text 184,312.75 184.5×24 ink=185.5,318 184.5×14.25 size=24 spacing=1 #e7e1d2ff "Reduced motion: Off"
+text 184,362.75 239.5×24 ink=185.5,368 239.5×18 size=24 spacing=1 #e7e1d2ff "High-contrast markers: Off"
+text 184,412.75 179.5×24 ink=185.5,418 179.5×14.25 size=24 spacing=1 #e7e1d2ff "Hold assistance: Off"
+text 184,462.75 253×24 ink=185.5,468 253×18 size=24 spacing=1 #e7e1d2ff "Reduced dynamic range: Off"
+text 184,512.75 89.75×24 ink=185.5,518 89.75×14.25 size=24 spacing=1 #e7e1d2ff "Mono: Off"
+rectangle 184,591.55 41.25×2 #cdb170ff
+line 167,572.15→159,577.15 #cdb170ff stroke=2
+line 159,577.15→167,582.15 #cdb170ff stroke=2
+line 167,572.15→175,577.15 #cdb170ff stroke=2
+line 175,577.15→167,582.15 #cdb170ff stroke=2
+text 184,562.75 41.25×24 ink=185.5,568 40.5×14.25 size=24 spacing=1 #ffe0a6ff focused "Back"
 
 125% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -291,46 +247,28 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×36 #101c20ff
-text 184,56 132.938×30 ink=184,62.562 133.875×22.5 size=30 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,93.5 920×36 #21393eff
-outline 180,93.5 920×36 #cdb170ff stroke=2
-line 167,106.5→175,111.5 #cdb170ff stroke=2
-line 175,111.5→167,116.5 #cdb170ff stroke=2
-text 184,93.5 79.125×30 ink=185.875,100.062 78.188×22.5 size=30 spacing=1 #efebd7ff focused "Display"
-rectangle 180,131 920×36 #101c20ff
-text 184,131 63.062×30 ink=184,137.562 62.125×17.812 size=30 spacing=1 #efebd7ff "Audio"
-rectangle 180,168.5 920×36 #101c20ff
-text 184,168.5 98×30 ink=184,175.062 98×17.812 size=30 spacing=1 #efebd7ff "Interface"
-rectangle 180,206 920×36 #101c20ff
-text 184,206 132.938×30 ink=184,212.562 133.875×22.5 size=30 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,243.5 920×36 #101c20ff
-text 184,243.5 91.375×30 ink=184.938,250.062 90.438×17.812 size=30 spacing=1 #efebd7ff "Controls"
-rectangle 180,281 920×36 #101c20ff
-text 184,281 200.688×30 ink=184.938,287.562 200.688×17.812 size=30 spacing=1 #efebd7ff "Screen shake: Low"
-rectangle 180,318.5 920×36 #101c20ff
-text 184,318.5 216.875×30 ink=185.875,325.062 214.062×22.5 size=30 spacing=1 #efebd7ff "Blood particles: Full"
-rectangle 180,356 920×36 #101c20ff
-text 184,356 226.125×30 ink=185.875,362.562 226.125×17.812 size=30 spacing=1 #efebd7ff "Reduced motion: Off"
-rectangle 180,393.5 920×36 #101c20ff
-text 184,393.5 293.125×30 ink=185.875,400.062 293.125×22.5 size=30 spacing=1 #efebd7ff "High-contrast markers: Off"
-rectangle 180,431 920×36 #101c20ff
-text 184,431 219.625×30 ink=185.875,437.562 219.625×17.812 size=30 spacing=1 #efebd7ff "Hold assistance: Off"
-rectangle 180,468.5 920×36 #101c20ff
-text 184,468.5 310×30 ink=185.875,475.062 310×22.5 size=30 spacing=1 #efebd7ff "Reduced dynamic range: Off"
-rectangle 180,506 920×36 #101c20ff
-text 184,506 110.188×30 ink=185.875,512.562 110.188×17.812 size=30 spacing=1 #efebd7ff "Mono: Off"
-rectangle 180,543.5 920×36 #101c20ff
-text 184,543.5 225.125×30 ink=184,550.062 225.125×22.5 size=30 spacing=1 #aeb9b6ff "Apply — No changes"
-rectangle 180,581 454×36 #101c20ff
-text 184,581 93.25×30 ink=185.875,587.562 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,581 454×36 #101c20ff
-text 650,581 49.875×30 ink=651.875,588.5 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,92.562 960×556.875 #131312f7
+rectangle 160,92.562 960×1 #9d8f66ff
+rectangle 160,92.562 52×3 #cdb170ff
+rectangle 160,648.438 960×1 #9d8f66ff
+rectangle 184,152.812 912×1 #9d8f66ff
+text 184,108.562 163.172×37.5 ink=184,116.766 164.344×28.125 size=37.5 spacing=1 #ffe0a6ff "Accessibility"
+rectangle 184,223.438 200.688×2 #cdb170ff
+line 167,200.438→159,205.438 #cdb170ff stroke=2
+line 159,205.438→167,210.438 #cdb170ff stroke=2
+line 167,200.438→175,205.438 #cdb170ff stroke=2
+line 175,205.438→167,210.438 #cdb170ff stroke=2
+text 184,187.438 200.688×30 ink=184.938,194 200.688×17.812 size=30 spacing=1 #ffe0a6ff focused "Screen shake: Low"
+text 184,244.938 216.875×30 ink=185.875,251.5 214.062×22.5 size=30 spacing=1 #e7e1d2ff "Blood particles: Full"
+text 184,302.438 226.125×30 ink=185.875,309 226.125×17.812 size=30 spacing=1 #e7e1d2ff "Reduced motion: Off"
+text 184,359.938 293.125×30 ink=185.875,366.5 293.125×22.5 size=30 spacing=1 #e7e1d2ff "High-contrast markers: Off"
+text 184,417.438 219.625×30 ink=185.875,424 219.625×17.812 size=30 spacing=1 #e7e1d2ff "Hold assistance: Off"
+text 184,474.938 310×30 ink=185.875,481.5 310×22.5 size=30 spacing=1 #e7e1d2ff "Reduced dynamic range: Off"
+text 184,532.438 110.188×30 ink=185.875,539 110.188×17.812 size=30 spacing=1 #e7e1d2ff "Mono: Off"
+text 184,589.938 50.812×30 ink=185.875,596.5 49.875×17.812 size=30 spacing=1 #e7e1d2ff "Back"
 
-125% · focus 14
+125% · focus 7
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,540 1280×180 #101c20ff
 p2 0,540 921.742×180
@@ -396,44 +334,26 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×36 #101c20ff
-text 184,56 132.938×30 ink=184,62.562 133.875×22.5 size=30 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,93.5 920×36 #101c20ff
-text 184,93.5 98×30 ink=184,100.062 98×17.812 size=30 spacing=1 #efebd7ff "Interface"
-rectangle 180,131 920×36 #101c20ff
-text 184,131 132.938×30 ink=184,137.562 133.875×22.5 size=30 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,168.5 920×36 #101c20ff
-text 184,168.5 91.375×30 ink=184.938,175.062 90.438×17.812 size=30 spacing=1 #efebd7ff "Controls"
-rectangle 180,206 920×36 #101c20ff
-text 184,206 200.688×30 ink=184.938,212.562 200.688×17.812 size=30 spacing=1 #efebd7ff "Screen shake: Low"
-rectangle 180,243.5 920×36 #101c20ff
-text 184,243.5 216.875×30 ink=185.875,250.062 214.062×22.5 size=30 spacing=1 #efebd7ff "Blood particles: Full"
-rectangle 180,281 920×36 #101c20ff
-text 184,281 226.125×30 ink=185.875,287.562 226.125×17.812 size=30 spacing=1 #efebd7ff "Reduced motion: Off"
-rectangle 180,318.5 920×36 #101c20ff
-text 184,318.5 293.125×30 ink=185.875,325.062 293.125×22.5 size=30 spacing=1 #efebd7ff "High-contrast markers: Off"
-rectangle 180,356 920×36 #101c20ff
-text 184,356 219.625×30 ink=185.875,362.562 219.625×17.812 size=30 spacing=1 #efebd7ff "Hold assistance: Off"
-rectangle 180,393.5 920×36 #101c20ff
-text 184,393.5 310×30 ink=185.875,400.062 310×22.5 size=30 spacing=1 #efebd7ff "Reduced dynamic range: Off"
-rectangle 180,431 920×36 #101c20ff
-text 184,431 110.188×30 ink=185.875,437.562 110.188×17.812 size=30 spacing=1 #efebd7ff "Mono: Off"
-rectangle 180,468.5 920×36 #101c20ff
-text 184,468.5 225.125×30 ink=184,475.062 225.125×22.5 size=30 spacing=1 #aeb9b6ff "Apply — No changes"
-rectangle 180,506 920×36 #101c20ff
-text 184,506 160.188×30 ink=184.938,512.562 159.25×17.812 size=30 spacing=1 #efebd7ff "Content notice"
-rectangle 180,543.5 920×36 #21393eff
-outline 180,543.5 920×36 #cdb170ff stroke=2
-line 167,556.5→175,561.5 #cdb170ff stroke=2
-line 175,561.5→167,566.5 #cdb170ff stroke=2
-text 184,543.5 71.562×30 ink=184.938,550.062 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
-rectangle 180,581 454×36 #101c20ff
-text 184,581 93.25×30 ink=185.875,587.562 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,581 454×36 #101c20ff
-text 650,581 49.875×30 ink=651.875,588.5 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,92.562 960×556.875 #131312f7
+rectangle 160,92.562 960×1 #9d8f66ff
+rectangle 160,92.562 52×3 #cdb170ff
+rectangle 160,648.438 960×1 #9d8f66ff
+rectangle 184,152.812 912×1 #9d8f66ff
+text 184,108.562 163.172×37.5 ink=184,116.766 164.344×28.125 size=37.5 spacing=1 #ffe0a6ff "Accessibility"
+text 184,187.438 200.688×30 ink=184.938,194 200.688×17.812 size=30 spacing=1 #e7e1d2ff "Screen shake: Low"
+text 184,244.938 216.875×30 ink=185.875,251.5 214.062×22.5 size=30 spacing=1 #e7e1d2ff "Blood particles: Full"
+text 184,302.438 226.125×30 ink=185.875,309 226.125×17.812 size=30 spacing=1 #e7e1d2ff "Reduced motion: Off"
+text 184,359.938 293.125×30 ink=185.875,366.5 293.125×22.5 size=30 spacing=1 #e7e1d2ff "High-contrast markers: Off"
+text 184,417.438 219.625×30 ink=185.875,424 219.625×17.812 size=30 spacing=1 #e7e1d2ff "Hold assistance: Off"
+text 184,474.938 310×30 ink=185.875,481.5 310×22.5 size=30 spacing=1 #e7e1d2ff "Reduced dynamic range: Off"
+text 184,532.438 110.188×30 ink=185.875,539 110.188×17.812 size=30 spacing=1 #e7e1d2ff "Mono: Off"
+rectangle 184,625.938 50.812×2 #cdb170ff
+line 167,602.938→159,607.938 #cdb170ff stroke=2
+line 159,607.938→167,612.938 #cdb170ff stroke=2
+line 167,602.938→175,607.938 #cdb170ff stroke=2
+line 175,607.938→167,612.938 #cdb170ff stroke=2
+text 184,589.938 50.812×30 ink=185.875,596.5 49.875×17.812 size=30 spacing=1 #ffe0a6ff focused "Back"
 
 150% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -501,40 +421,28 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×43.2 #101c20ff
-text 184,56 157.125×36 ink=184,63.875 158.25×27 size=36 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,101 920×43.2 #21393eff
-outline 180,101 920×43.2 #cdb170ff stroke=2
-line 167,117.6→175,122.6 #cdb170ff stroke=2
-line 175,122.6→167,127.6 #cdb170ff stroke=2
-text 184,101 93.75×36 ink=186.25,108.875 92.625×27 size=36 spacing=1 #efebd7ff focused "Display"
-rectangle 180,146 920×43.2 #101c20ff
-text 184,146 74.875×36 ink=184,153.875 73.75×21.375 size=36 spacing=1 #efebd7ff "Audio"
-rectangle 180,191 920×43.2 #101c20ff
-text 184,191 116×36 ink=184,198.875 116×21.375 size=36 spacing=1 #efebd7ff "Interface"
-rectangle 180,236 920×43.2 #101c20ff
-text 184,236 157.125×36 ink=184,243.875 158.25×27 size=36 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,281 920×43.2 #101c20ff
-text 184,281 108.25×36 ink=185.125,288.875 107.125×21.375 size=36 spacing=1 #efebd7ff "Controls"
-rectangle 180,326 920×43.2 #101c20ff
-text 184,326 237.625×36 ink=185.125,333.875 237.625×21.375 size=36 spacing=1 #efebd7ff "Screen shake: Low"
-rectangle 180,371 920×43.2 #101c20ff
-text 184,371 256.25×36 ink=186.25,378.875 252.875×27 size=36 spacing=1 #efebd7ff "Blood particles: Full"
-rectangle 180,416 920×43.2 #101c20ff
-text 184,416 267.75×36 ink=186.25,423.875 267.75×21.375 size=36 spacing=1 #efebd7ff "Reduced motion: Off"
-rectangle 180,461 920×43.2 #101c20ff
-text 184,461 346.75×36 ink=186.25,468.875 346.75×27 size=36 spacing=1 #efebd7ff "High-contrast markers: Off"
-rectangle 180,506 920×43.2 #101c20ff
-text 184,506 259.75×36 ink=186.25,513.875 259.75×21.375 size=36 spacing=1 #efebd7ff "Hold assistance: Off"
-rectangle 180,551 454×43.2 #101c20ff
-text 184,551 110.5×36 ink=186.25,558.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,551 454×43.2 #101c20ff
-text 650,551 59.25×36 ink=652.25,560 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,57.875 960×626.25 #131312f7
+rectangle 160,57.875 960×1 #9d8f66ff
+rectangle 160,57.875 52×3 #cdb170ff
+rectangle 160,683.125 960×1 #9d8f66ff
+rectangle 184,126.975 912×1 #9d8f66ff
+text 184,73.875 193.406×45 ink=184,83.719 194.812×33.75 size=45 spacing=1 #ffe0a6ff "Accessibility"
+rectangle 184,205.325 237.625×2 #cdb170ff
+line 167,178.725→159,183.725 #cdb170ff stroke=2
+line 159,183.725→167,188.725 #cdb170ff stroke=2
+line 167,178.725→175,183.725 #cdb170ff stroke=2
+line 175,183.725→167,188.725 #cdb170ff stroke=2
+text 184,162.125 237.625×36 ink=185.125,170 237.625×21.375 size=36 spacing=1 #ffe0a6ff focused "Screen shake: Low"
+text 184,227.125 256.25×36 ink=186.25,235 252.875×27 size=36 spacing=1 #e7e1d2ff "Blood particles: Full"
+text 184,292.125 267.75×36 ink=186.25,300 267.75×21.375 size=36 spacing=1 #e7e1d2ff "Reduced motion: Off"
+text 184,357.125 346.75×36 ink=186.25,365 346.75×27 size=36 spacing=1 #e7e1d2ff "High-contrast markers: Off"
+text 184,422.125 259.75×36 ink=186.25,430 259.75×21.375 size=36 spacing=1 #e7e1d2ff "Hold assistance: Off"
+text 184,487.125 367×36 ink=186.25,495 367×27 size=36 spacing=1 #e7e1d2ff "Reduced dynamic range: Off"
+text 184,552.125 130.625×36 ink=186.25,560 130.625×21.375 size=36 spacing=1 #e7e1d2ff "Mono: Off"
+text 184,617.125 60.375×36 ink=186.25,625 59.25×21.375 size=36 spacing=1 #e7e1d2ff "Back"
 
-150% · focus 14
+150% · focus 7
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,540 1280×180 #101c20ff
 p2 0,540 921.742×180
@@ -600,35 +508,23 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×43.2 #101c20ff
-text 184,56 157.125×36 ink=184,63.875 158.25×27 size=36 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,101 920×43.2 #101c20ff
-text 184,101 237.625×36 ink=185.125,108.875 237.625×21.375 size=36 spacing=1 #efebd7ff "Screen shake: Low"
-rectangle 180,146 920×43.2 #101c20ff
-text 184,146 256.25×36 ink=186.25,153.875 252.875×27 size=36 spacing=1 #efebd7ff "Blood particles: Full"
-rectangle 180,191 920×43.2 #101c20ff
-text 184,191 267.75×36 ink=186.25,198.875 267.75×21.375 size=36 spacing=1 #efebd7ff "Reduced motion: Off"
-rectangle 180,236 920×43.2 #101c20ff
-text 184,236 346.75×36 ink=186.25,243.875 346.75×27 size=36 spacing=1 #efebd7ff "High-contrast markers: Off"
-rectangle 180,281 920×43.2 #101c20ff
-text 184,281 259.75×36 ink=186.25,288.875 259.75×21.375 size=36 spacing=1 #efebd7ff "Hold assistance: Off"
-rectangle 180,326 920×43.2 #101c20ff
-text 184,326 367×36 ink=186.25,333.875 367×27 size=36 spacing=1 #efebd7ff "Reduced dynamic range: Off"
-rectangle 180,371 920×43.2 #101c20ff
-text 184,371 130.625×36 ink=186.25,378.875 130.625×21.375 size=36 spacing=1 #efebd7ff "Mono: Off"
-rectangle 180,416 920×43.2 #101c20ff
-text 184,416 266.75×36 ink=184,423.875 266.75×27 size=36 spacing=1 #aeb9b6ff "Apply — No changes"
-rectangle 180,461 920×43.2 #101c20ff
-text 184,461 189.625×36 ink=185.125,468.875 188.5×21.375 size=36 spacing=1 #efebd7ff "Content notice"
-rectangle 180,506 920×43.2 #21393eff
-outline 180,506 920×43.2 #cdb170ff stroke=2
-line 167,522.6→175,527.6 #cdb170ff stroke=2
-line 175,527.6→167,532.6 #cdb170ff stroke=2
-text 184,506 84.875×36 ink=185.125,513.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
-rectangle 180,551 454×43.2 #101c20ff
-text 184,551 110.5×36 ink=186.25,558.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,551 454×43.2 #101c20ff
-text 650,551 59.25×36 ink=652.25,560 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,57.875 960×626.25 #131312f7
+rectangle 160,57.875 960×1 #9d8f66ff
+rectangle 160,57.875 52×3 #cdb170ff
+rectangle 160,683.125 960×1 #9d8f66ff
+rectangle 184,126.975 912×1 #9d8f66ff
+text 184,73.875 193.406×45 ink=184,83.719 194.812×33.75 size=45 spacing=1 #ffe0a6ff "Accessibility"
+text 184,162.125 237.625×36 ink=185.125,170 237.625×21.375 size=36 spacing=1 #e7e1d2ff "Screen shake: Low"
+text 184,227.125 256.25×36 ink=186.25,235 252.875×27 size=36 spacing=1 #e7e1d2ff "Blood particles: Full"
+text 184,292.125 267.75×36 ink=186.25,300 267.75×21.375 size=36 spacing=1 #e7e1d2ff "Reduced motion: Off"
+text 184,357.125 346.75×36 ink=186.25,365 346.75×27 size=36 spacing=1 #e7e1d2ff "High-contrast markers: Off"
+text 184,422.125 259.75×36 ink=186.25,430 259.75×21.375 size=36 spacing=1 #e7e1d2ff "Hold assistance: Off"
+text 184,487.125 367×36 ink=186.25,495 367×27 size=36 spacing=1 #e7e1d2ff "Reduced dynamic range: Off"
+text 184,552.125 130.625×36 ink=186.25,560 130.625×21.375 size=36 spacing=1 #e7e1d2ff "Mono: Off"
+rectangle 184,660.325 60.375×2 #cdb170ff
+line 167,633.725→159,638.725 #cdb170ff stroke=2
+line 159,638.725→167,643.725 #cdb170ff stroke=2
+line 167,633.725→175,638.725 #cdb170ff stroke=2
+line 175,638.725→167,643.725 #cdb170ff stroke=2
+text 184,617.125 60.375×36 ink=186.25,625 59.25×21.375 size=36 spacing=1 #ffe0a6ff focused "Back"

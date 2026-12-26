@@ -1,0 +1,524 @@
+viewport 0,0 1280×720
+p1 bg-quay-back 1670×941
+p2 terrain-quay 1823×356
+p3 item-crate-sealed 861×607
+p4 item-console-registry 596×1179
+p5 char-sol-leg-tarnished 401×1312
+p6 char-sol-arm-tarnished 299×1348
+p7 char-sol-core 541×1335
+
+100% · focus 0
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
+rectangle 0,540 1280×180 #101c20ff
+p2 0,540 921.742×180
+p2 921.742,540 358.258×180 src=0,0 708.556×356
+p3 884,476.551 90×63.449
+p4 1037.752,450 45.496×90
+circle 766,367 236×236 #dba4520a
+circle 779.111,380.111 209.778×209.778 #dba4520a
+circle 792.222,393.222 183.556×183.556 #dba4520a
+circle 805.333,406.333 157.333×157.333 #dba4520a
+circle 818.444,419.444 131.111×131.111 #dba4520a
+circle 831.556,432.556 104.889×104.889 #dba4520a
+p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
+p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
+p7 795.859,396 37.282×92
+p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
+p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
+line 8,1→5,13 #8bb7bb32 stroke=1
+line 201,54→198,66 #8bb7bb32 stroke=1
+line 394,107→391,119 #8bb7bb32 stroke=1
+line 587,160→584,172 #8bb7bb32 stroke=1
+line 780,213→777,225 #8bb7bb32 stroke=1
+line 973,266→970,278 #8bb7bb32 stroke=1
+line 1166,319→1163,331 #8bb7bb32 stroke=1
+line 107,372→104,384 #8bb7bb32 stroke=1
+line 300,425→297,437 #8bb7bb32 stroke=1
+line 493,478→490,490 #8bb7bb32 stroke=1
+line 686,531→683,543 #8bb7bb32 stroke=1
+line 879,584→876,596 #8bb7bb32 stroke=1
+line 1072,7→1069,19 #8bb7bb32 stroke=1
+line 13,60→10,72 #8bb7bb32 stroke=1
+line 206,113→203,125 #8bb7bb32 stroke=1
+line 399,166→396,178 #8bb7bb32 stroke=1
+line 592,219→589,231 #8bb7bb32 stroke=1
+line 785,272→782,284 #8bb7bb32 stroke=1
+line 978,325→975,337 #8bb7bb32 stroke=1
+line 1171,378→1168,390 #8bb7bb32 stroke=1
+line 112,431→109,443 #8bb7bb32 stroke=1
+line 305,484→302,496 #8bb7bb32 stroke=1
+line 498,537→495,549 #8bb7bb32 stroke=1
+line 691,590→688,602 #8bb7bb32 stroke=1
+line 884,13→881,25 #8bb7bb32 stroke=1
+line 1077,66→1074,78 #8bb7bb32 stroke=1
+line 18,119→15,131 #8bb7bb32 stroke=1
+line 211,172→208,184 #8bb7bb32 stroke=1
+line 404,225→401,237 #8bb7bb32 stroke=1
+line 597,278→594,290 #8bb7bb32 stroke=1
+line 790,331→787,343 #8bb7bb32 stroke=1
+line 983,384→980,396 #8bb7bb32 stroke=1
+line 1176,437→1173,449 #8bb7bb32 stroke=1
+line 117,490→114,502 #8bb7bb32 stroke=1
+line 310,543→307,555 #8bb7bb32 stroke=1
+line 503,596→500,608 #8bb7bb32 stroke=1
+line 696,19→693,31 #8bb7bb32 stroke=1
+line 889,72→886,84 #8bb7bb32 stroke=1
+line 1082,125→1079,137 #8bb7bb32 stroke=1
+line 23,178→20,190 #8bb7bb32 stroke=1
+line 216,231→213,243 #8bb7bb32 stroke=1
+line 409,284→406,296 #8bb7bb32 stroke=1
+line 602,337→599,349 #8bb7bb32 stroke=1
+line 795,390→792,402 #8bb7bb32 stroke=1
+line 988,443→985,455 #8bb7bb32 stroke=1
+line 1181,496→1178,508 #8bb7bb32 stroke=1
+line 122,549→119,561 #8bb7bb32 stroke=1
+line 315,602→312,614 #8bb7bb32 stroke=1
+rectangle 0,0 1280×720 #101c2098
+rectangle 352,164.25 576×437.5 #131312f7
+rectangle 352,164.25 576×1 #9d8f66ff
+rectangle 352,164.25 52×3 #cdb170ff
+rectangle 352,600.75 576×1 #9d8f66ff
+rectangle 376,215.65 528×1 #9d8f66ff
+text 376,180.25 87.625×30 ink=376.938,186.812 86.688×22.5 size=30 spacing=1 #ffe0a6ff "Settings"
+rectangle 376,278.55 64.5×2 #cdb170ff
+line 359,259.15→351,264.15 #cdb170ff stroke=2
+line 351,264.15→359,269.15 #cdb170ff stroke=2
+line 359,259.15→367,264.15 #cdb170ff stroke=2
+line 367,264.15→359,269.15 #cdb170ff stroke=2
+text 376,249.75 64.5×24 ink=377.5,255 63.75×18 size=24 spacing=1 #ffe0a6ff focused "Display"
+text 376,299.75 51.25×24 ink=376,305 50.5×14.25 size=24 spacing=1 #e7e1d2ff "Audio"
+text 376,349.75 80×24 ink=376,355 80×14.25 size=24 spacing=1 #e7e1d2ff "Interface"
+text 376,399.75 108.75×24 ink=376,405 109.5×18 size=24 spacing=1 #e7e1d2ff "Accessibility"
+text 376,449.75 74.5×24 ink=376.75,455 73.75×14.25 size=24 spacing=1 #e7e1d2ff "Controls"
+text 376,499.75 133×24 ink=376.75,505 132.25×14.25 size=24 spacing=1 #e7e1d2ff "Content Notice"
+text 376,549.75 41.25×24 ink=377.5,555 40.5×14.25 size=24 spacing=1 #e7e1d2ff "Back"
+
+100% · focus 6
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
+rectangle 0,540 1280×180 #101c20ff
+p2 0,540 921.742×180
+p2 921.742,540 358.258×180 src=0,0 708.556×356
+p3 884,476.551 90×63.449
+p4 1037.752,450 45.496×90
+circle 766,367 236×236 #dba4520a
+circle 779.111,380.111 209.778×209.778 #dba4520a
+circle 792.222,393.222 183.556×183.556 #dba4520a
+circle 805.333,406.333 157.333×157.333 #dba4520a
+circle 818.444,419.444 131.111×131.111 #dba4520a
+circle 831.556,432.556 104.889×104.889 #dba4520a
+p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
+p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
+p7 795.859,396 37.282×92
+p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
+p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
+line 8,1→5,13 #8bb7bb32 stroke=1
+line 201,54→198,66 #8bb7bb32 stroke=1
+line 394,107→391,119 #8bb7bb32 stroke=1
+line 587,160→584,172 #8bb7bb32 stroke=1
+line 780,213→777,225 #8bb7bb32 stroke=1
+line 973,266→970,278 #8bb7bb32 stroke=1
+line 1166,319→1163,331 #8bb7bb32 stroke=1
+line 107,372→104,384 #8bb7bb32 stroke=1
+line 300,425→297,437 #8bb7bb32 stroke=1
+line 493,478→490,490 #8bb7bb32 stroke=1
+line 686,531→683,543 #8bb7bb32 stroke=1
+line 879,584→876,596 #8bb7bb32 stroke=1
+line 1072,7→1069,19 #8bb7bb32 stroke=1
+line 13,60→10,72 #8bb7bb32 stroke=1
+line 206,113→203,125 #8bb7bb32 stroke=1
+line 399,166→396,178 #8bb7bb32 stroke=1
+line 592,219→589,231 #8bb7bb32 stroke=1
+line 785,272→782,284 #8bb7bb32 stroke=1
+line 978,325→975,337 #8bb7bb32 stroke=1
+line 1171,378→1168,390 #8bb7bb32 stroke=1
+line 112,431→109,443 #8bb7bb32 stroke=1
+line 305,484→302,496 #8bb7bb32 stroke=1
+line 498,537→495,549 #8bb7bb32 stroke=1
+line 691,590→688,602 #8bb7bb32 stroke=1
+line 884,13→881,25 #8bb7bb32 stroke=1
+line 1077,66→1074,78 #8bb7bb32 stroke=1
+line 18,119→15,131 #8bb7bb32 stroke=1
+line 211,172→208,184 #8bb7bb32 stroke=1
+line 404,225→401,237 #8bb7bb32 stroke=1
+line 597,278→594,290 #8bb7bb32 stroke=1
+line 790,331→787,343 #8bb7bb32 stroke=1
+line 983,384→980,396 #8bb7bb32 stroke=1
+line 1176,437→1173,449 #8bb7bb32 stroke=1
+line 117,490→114,502 #8bb7bb32 stroke=1
+line 310,543→307,555 #8bb7bb32 stroke=1
+line 503,596→500,608 #8bb7bb32 stroke=1
+line 696,19→693,31 #8bb7bb32 stroke=1
+line 889,72→886,84 #8bb7bb32 stroke=1
+line 1082,125→1079,137 #8bb7bb32 stroke=1
+line 23,178→20,190 #8bb7bb32 stroke=1
+line 216,231→213,243 #8bb7bb32 stroke=1
+line 409,284→406,296 #8bb7bb32 stroke=1
+line 602,337→599,349 #8bb7bb32 stroke=1
+line 795,390→792,402 #8bb7bb32 stroke=1
+line 988,443→985,455 #8bb7bb32 stroke=1
+line 1181,496→1178,508 #8bb7bb32 stroke=1
+line 122,549→119,561 #8bb7bb32 stroke=1
+line 315,602→312,614 #8bb7bb32 stroke=1
+rectangle 0,0 1280×720 #101c2098
+rectangle 352,164.25 576×437.5 #131312f7
+rectangle 352,164.25 576×1 #9d8f66ff
+rectangle 352,164.25 52×3 #cdb170ff
+rectangle 352,600.75 576×1 #9d8f66ff
+rectangle 376,215.65 528×1 #9d8f66ff
+text 376,180.25 87.625×30 ink=376.938,186.812 86.688×22.5 size=30 spacing=1 #ffe0a6ff "Settings"
+text 376,249.75 64.5×24 ink=377.5,255 63.75×18 size=24 spacing=1 #e7e1d2ff "Display"
+text 376,299.75 51.25×24 ink=376,305 50.5×14.25 size=24 spacing=1 #e7e1d2ff "Audio"
+text 376,349.75 80×24 ink=376,355 80×14.25 size=24 spacing=1 #e7e1d2ff "Interface"
+text 376,399.75 108.75×24 ink=376,405 109.5×18 size=24 spacing=1 #e7e1d2ff "Accessibility"
+text 376,449.75 74.5×24 ink=376.75,455 73.75×14.25 size=24 spacing=1 #e7e1d2ff "Controls"
+text 376,499.75 133×24 ink=376.75,505 132.25×14.25 size=24 spacing=1 #e7e1d2ff "Content Notice"
+rectangle 376,578.55 41.25×2 #cdb170ff
+line 359,559.15→351,564.15 #cdb170ff stroke=2
+line 351,564.15→359,569.15 #cdb170ff stroke=2
+line 359,559.15→367,564.15 #cdb170ff stroke=2
+line 367,564.15→359,569.15 #cdb170ff stroke=2
+text 376,549.75 41.25×24 ink=377.5,555 40.5×14.25 size=24 spacing=1 #ffe0a6ff focused "Back"
+
+125% · focus 0
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
+rectangle 0,540 1280×180 #101c20ff
+p2 0,540 921.742×180
+p2 921.742,540 358.258×180 src=0,0 708.556×356
+p3 884,476.551 90×63.449
+p4 1037.752,450 45.496×90
+circle 766,367 236×236 #dba4520a
+circle 779.111,380.111 209.778×209.778 #dba4520a
+circle 792.222,393.222 183.556×183.556 #dba4520a
+circle 805.333,406.333 157.333×157.333 #dba4520a
+circle 818.444,419.444 131.111×131.111 #dba4520a
+circle 831.556,432.556 104.889×104.889 #dba4520a
+p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
+p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
+p7 795.859,396 37.282×92
+p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
+p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
+line 8,1→5,13 #8bb7bb32 stroke=1
+line 201,54→198,66 #8bb7bb32 stroke=1
+line 394,107→391,119 #8bb7bb32 stroke=1
+line 587,160→584,172 #8bb7bb32 stroke=1
+line 780,213→777,225 #8bb7bb32 stroke=1
+line 973,266→970,278 #8bb7bb32 stroke=1
+line 1166,319→1163,331 #8bb7bb32 stroke=1
+line 107,372→104,384 #8bb7bb32 stroke=1
+line 300,425→297,437 #8bb7bb32 stroke=1
+line 493,478→490,490 #8bb7bb32 stroke=1
+line 686,531→683,543 #8bb7bb32 stroke=1
+line 879,584→876,596 #8bb7bb32 stroke=1
+line 1072,7→1069,19 #8bb7bb32 stroke=1
+line 13,60→10,72 #8bb7bb32 stroke=1
+line 206,113→203,125 #8bb7bb32 stroke=1
+line 399,166→396,178 #8bb7bb32 stroke=1
+line 592,219→589,231 #8bb7bb32 stroke=1
+line 785,272→782,284 #8bb7bb32 stroke=1
+line 978,325→975,337 #8bb7bb32 stroke=1
+line 1171,378→1168,390 #8bb7bb32 stroke=1
+line 112,431→109,443 #8bb7bb32 stroke=1
+line 305,484→302,496 #8bb7bb32 stroke=1
+line 498,537→495,549 #8bb7bb32 stroke=1
+line 691,590→688,602 #8bb7bb32 stroke=1
+line 884,13→881,25 #8bb7bb32 stroke=1
+line 1077,66→1074,78 #8bb7bb32 stroke=1
+line 18,119→15,131 #8bb7bb32 stroke=1
+line 211,172→208,184 #8bb7bb32 stroke=1
+line 404,225→401,237 #8bb7bb32 stroke=1
+line 597,278→594,290 #8bb7bb32 stroke=1
+line 790,331→787,343 #8bb7bb32 stroke=1
+line 983,384→980,396 #8bb7bb32 stroke=1
+line 1176,437→1173,449 #8bb7bb32 stroke=1
+line 117,490→114,502 #8bb7bb32 stroke=1
+line 310,543→307,555 #8bb7bb32 stroke=1
+line 503,596→500,608 #8bb7bb32 stroke=1
+line 696,19→693,31 #8bb7bb32 stroke=1
+line 889,72→886,84 #8bb7bb32 stroke=1
+line 1082,125→1079,137 #8bb7bb32 stroke=1
+line 23,178→20,190 #8bb7bb32 stroke=1
+line 216,231→213,243 #8bb7bb32 stroke=1
+line 409,284→406,296 #8bb7bb32 stroke=1
+line 602,337→599,349 #8bb7bb32 stroke=1
+line 795,390→792,402 #8bb7bb32 stroke=1
+line 988,443→985,455 #8bb7bb32 stroke=1
+line 1181,496→1178,508 #8bb7bb32 stroke=1
+line 122,549→119,561 #8bb7bb32 stroke=1
+line 315,602→312,614 #8bb7bb32 stroke=1
+rectangle 0,0 1280×720 #101c2098
+rectangle 352,133.312 576×499.375 #131312f7
+rectangle 352,133.312 576×1 #9d8f66ff
+rectangle 352,133.312 52×3 #cdb170ff
+rectangle 352,631.688 576×1 #9d8f66ff
+rectangle 376,193.562 528×1 #9d8f66ff
+text 376,149.312 107.781×37.5 ink=377.172,157.516 106.609×28.125 size=37.5 spacing=1 #ffe0a6ff "Settings"
+rectangle 376,264.188 79.125×2 #cdb170ff
+line 359,241.188→351,246.188 #cdb170ff stroke=2
+line 351,246.188→359,251.188 #cdb170ff stroke=2
+line 359,241.188→367,246.188 #cdb170ff stroke=2
+line 367,246.188→359,251.188 #cdb170ff stroke=2
+text 376,228.188 79.125×30 ink=377.875,234.75 78.188×22.5 size=30 spacing=1 #ffe0a6ff focused "Display"
+text 376,285.688 63.062×30 ink=376,292.25 62.125×17.812 size=30 spacing=1 #e7e1d2ff "Audio"
+text 376,343.188 98×30 ink=376,349.75 98×17.812 size=30 spacing=1 #e7e1d2ff "Interface"
+text 376,400.688 132.938×30 ink=376,407.25 133.875×22.5 size=30 spacing=1 #e7e1d2ff "Accessibility"
+text 376,458.188 91.375×30 ink=376.938,464.75 90.438×17.812 size=30 spacing=1 #e7e1d2ff "Controls"
+text 376,515.688 163×30 ink=376.938,522.25 162.062×17.812 size=30 spacing=1 #e7e1d2ff "Content Notice"
+text 376,573.188 50.812×30 ink=377.875,579.75 49.875×17.812 size=30 spacing=1 #e7e1d2ff "Back"
+
+125% · focus 6
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
+rectangle 0,540 1280×180 #101c20ff
+p2 0,540 921.742×180
+p2 921.742,540 358.258×180 src=0,0 708.556×356
+p3 884,476.551 90×63.449
+p4 1037.752,450 45.496×90
+circle 766,367 236×236 #dba4520a
+circle 779.111,380.111 209.778×209.778 #dba4520a
+circle 792.222,393.222 183.556×183.556 #dba4520a
+circle 805.333,406.333 157.333×157.333 #dba4520a
+circle 818.444,419.444 131.111×131.111 #dba4520a
+circle 831.556,432.556 104.889×104.889 #dba4520a
+p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
+p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
+p7 795.859,396 37.282×92
+p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
+p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
+line 8,1→5,13 #8bb7bb32 stroke=1
+line 201,54→198,66 #8bb7bb32 stroke=1
+line 394,107→391,119 #8bb7bb32 stroke=1
+line 587,160→584,172 #8bb7bb32 stroke=1
+line 780,213→777,225 #8bb7bb32 stroke=1
+line 973,266→970,278 #8bb7bb32 stroke=1
+line 1166,319→1163,331 #8bb7bb32 stroke=1
+line 107,372→104,384 #8bb7bb32 stroke=1
+line 300,425→297,437 #8bb7bb32 stroke=1
+line 493,478→490,490 #8bb7bb32 stroke=1
+line 686,531→683,543 #8bb7bb32 stroke=1
+line 879,584→876,596 #8bb7bb32 stroke=1
+line 1072,7→1069,19 #8bb7bb32 stroke=1
+line 13,60→10,72 #8bb7bb32 stroke=1
+line 206,113→203,125 #8bb7bb32 stroke=1
+line 399,166→396,178 #8bb7bb32 stroke=1
+line 592,219→589,231 #8bb7bb32 stroke=1
+line 785,272→782,284 #8bb7bb32 stroke=1
+line 978,325→975,337 #8bb7bb32 stroke=1
+line 1171,378→1168,390 #8bb7bb32 stroke=1
+line 112,431→109,443 #8bb7bb32 stroke=1
+line 305,484→302,496 #8bb7bb32 stroke=1
+line 498,537→495,549 #8bb7bb32 stroke=1
+line 691,590→688,602 #8bb7bb32 stroke=1
+line 884,13→881,25 #8bb7bb32 stroke=1
+line 1077,66→1074,78 #8bb7bb32 stroke=1
+line 18,119→15,131 #8bb7bb32 stroke=1
+line 211,172→208,184 #8bb7bb32 stroke=1
+line 404,225→401,237 #8bb7bb32 stroke=1
+line 597,278→594,290 #8bb7bb32 stroke=1
+line 790,331→787,343 #8bb7bb32 stroke=1
+line 983,384→980,396 #8bb7bb32 stroke=1
+line 1176,437→1173,449 #8bb7bb32 stroke=1
+line 117,490→114,502 #8bb7bb32 stroke=1
+line 310,543→307,555 #8bb7bb32 stroke=1
+line 503,596→500,608 #8bb7bb32 stroke=1
+line 696,19→693,31 #8bb7bb32 stroke=1
+line 889,72→886,84 #8bb7bb32 stroke=1
+line 1082,125→1079,137 #8bb7bb32 stroke=1
+line 23,178→20,190 #8bb7bb32 stroke=1
+line 216,231→213,243 #8bb7bb32 stroke=1
+line 409,284→406,296 #8bb7bb32 stroke=1
+line 602,337→599,349 #8bb7bb32 stroke=1
+line 795,390→792,402 #8bb7bb32 stroke=1
+line 988,443→985,455 #8bb7bb32 stroke=1
+line 1181,496→1178,508 #8bb7bb32 stroke=1
+line 122,549→119,561 #8bb7bb32 stroke=1
+line 315,602→312,614 #8bb7bb32 stroke=1
+rectangle 0,0 1280×720 #101c2098
+rectangle 352,133.312 576×499.375 #131312f7
+rectangle 352,133.312 576×1 #9d8f66ff
+rectangle 352,133.312 52×3 #cdb170ff
+rectangle 352,631.688 576×1 #9d8f66ff
+rectangle 376,193.562 528×1 #9d8f66ff
+text 376,149.312 107.781×37.5 ink=377.172,157.516 106.609×28.125 size=37.5 spacing=1 #ffe0a6ff "Settings"
+text 376,228.188 79.125×30 ink=377.875,234.75 78.188×22.5 size=30 spacing=1 #e7e1d2ff "Display"
+text 376,285.688 63.062×30 ink=376,292.25 62.125×17.812 size=30 spacing=1 #e7e1d2ff "Audio"
+text 376,343.188 98×30 ink=376,349.75 98×17.812 size=30 spacing=1 #e7e1d2ff "Interface"
+text 376,400.688 132.938×30 ink=376,407.25 133.875×22.5 size=30 spacing=1 #e7e1d2ff "Accessibility"
+text 376,458.188 91.375×30 ink=376.938,464.75 90.438×17.812 size=30 spacing=1 #e7e1d2ff "Controls"
+text 376,515.688 163×30 ink=376.938,522.25 162.062×17.812 size=30 spacing=1 #e7e1d2ff "Content Notice"
+rectangle 376,609.188 50.812×2 #cdb170ff
+line 359,586.188→351,591.188 #cdb170ff stroke=2
+line 351,591.188→359,596.188 #cdb170ff stroke=2
+line 359,586.188→367,591.188 #cdb170ff stroke=2
+line 367,591.188→359,596.188 #cdb170ff stroke=2
+text 376,573.188 50.812×30 ink=377.875,579.75 49.875×17.812 size=30 spacing=1 #ffe0a6ff focused "Back"
+
+150% · focus 0
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
+rectangle 0,540 1280×180 #101c20ff
+p2 0,540 921.742×180
+p2 921.742,540 358.258×180 src=0,0 708.556×356
+p3 884,476.551 90×63.449
+p4 1037.752,450 45.496×90
+circle 766,367 236×236 #dba4520a
+circle 779.111,380.111 209.778×209.778 #dba4520a
+circle 792.222,393.222 183.556×183.556 #dba4520a
+circle 805.333,406.333 157.333×157.333 #dba4520a
+circle 818.444,419.444 131.111×131.111 #dba4520a
+circle 831.556,432.556 104.889×104.889 #dba4520a
+p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
+p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
+p7 795.859,396 37.282×92
+p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
+p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
+line 8,1→5,13 #8bb7bb32 stroke=1
+line 201,54→198,66 #8bb7bb32 stroke=1
+line 394,107→391,119 #8bb7bb32 stroke=1
+line 587,160→584,172 #8bb7bb32 stroke=1
+line 780,213→777,225 #8bb7bb32 stroke=1
+line 973,266→970,278 #8bb7bb32 stroke=1
+line 1166,319→1163,331 #8bb7bb32 stroke=1
+line 107,372→104,384 #8bb7bb32 stroke=1
+line 300,425→297,437 #8bb7bb32 stroke=1
+line 493,478→490,490 #8bb7bb32 stroke=1
+line 686,531→683,543 #8bb7bb32 stroke=1
+line 879,584→876,596 #8bb7bb32 stroke=1
+line 1072,7→1069,19 #8bb7bb32 stroke=1
+line 13,60→10,72 #8bb7bb32 stroke=1
+line 206,113→203,125 #8bb7bb32 stroke=1
+line 399,166→396,178 #8bb7bb32 stroke=1
+line 592,219→589,231 #8bb7bb32 stroke=1
+line 785,272→782,284 #8bb7bb32 stroke=1
+line 978,325→975,337 #8bb7bb32 stroke=1
+line 1171,378→1168,390 #8bb7bb32 stroke=1
+line 112,431→109,443 #8bb7bb32 stroke=1
+line 305,484→302,496 #8bb7bb32 stroke=1
+line 498,537→495,549 #8bb7bb32 stroke=1
+line 691,590→688,602 #8bb7bb32 stroke=1
+line 884,13→881,25 #8bb7bb32 stroke=1
+line 1077,66→1074,78 #8bb7bb32 stroke=1
+line 18,119→15,131 #8bb7bb32 stroke=1
+line 211,172→208,184 #8bb7bb32 stroke=1
+line 404,225→401,237 #8bb7bb32 stroke=1
+line 597,278→594,290 #8bb7bb32 stroke=1
+line 790,331→787,343 #8bb7bb32 stroke=1
+line 983,384→980,396 #8bb7bb32 stroke=1
+line 1176,437→1173,449 #8bb7bb32 stroke=1
+line 117,490→114,502 #8bb7bb32 stroke=1
+line 310,543→307,555 #8bb7bb32 stroke=1
+line 503,596→500,608 #8bb7bb32 stroke=1
+line 696,19→693,31 #8bb7bb32 stroke=1
+line 889,72→886,84 #8bb7bb32 stroke=1
+line 1082,125→1079,137 #8bb7bb32 stroke=1
+line 23,178→20,190 #8bb7bb32 stroke=1
+line 216,231→213,243 #8bb7bb32 stroke=1
+line 409,284→406,296 #8bb7bb32 stroke=1
+line 602,337→599,349 #8bb7bb32 stroke=1
+line 795,390→792,402 #8bb7bb32 stroke=1
+line 988,443→985,455 #8bb7bb32 stroke=1
+line 1181,496→1178,508 #8bb7bb32 stroke=1
+line 122,549→119,561 #8bb7bb32 stroke=1
+line 315,602→312,614 #8bb7bb32 stroke=1
+rectangle 0,0 1280×720 #101c2098
+rectangle 352,102.375 576×561.25 #131312f7
+rectangle 352,102.375 576×1 #9d8f66ff
+rectangle 352,102.375 52×3 #cdb170ff
+rectangle 352,662.625 576×1 #9d8f66ff
+rectangle 376,171.475 528×1 #9d8f66ff
+text 376,118.375 127.938×45 ink=377.406,128.219 126.531×33.75 size=45 spacing=1 #ffe0a6ff "Settings"
+rectangle 376,249.825 93.75×2 #cdb170ff
+line 359,223.225→351,228.225 #cdb170ff stroke=2
+line 351,228.225→359,233.225 #cdb170ff stroke=2
+line 359,223.225→367,228.225 #cdb170ff stroke=2
+line 367,228.225→359,233.225 #cdb170ff stroke=2
+text 376,206.625 93.75×36 ink=378.25,214.5 92.625×27 size=36 spacing=1 #ffe0a6ff focused "Display"
+text 376,271.625 74.875×36 ink=376,279.5 73.75×21.375 size=36 spacing=1 #e7e1d2ff "Audio"
+text 376,336.625 116×36 ink=376,344.5 116×21.375 size=36 spacing=1 #e7e1d2ff "Interface"
+text 376,401.625 157.125×36 ink=376,409.5 158.25×27 size=36 spacing=1 #e7e1d2ff "Accessibility"
+text 376,466.625 108.25×36 ink=377.125,474.5 107.125×21.375 size=36 spacing=1 #e7e1d2ff "Controls"
+text 376,531.625 193×36 ink=377.125,539.5 191.875×21.375 size=36 spacing=1 #e7e1d2ff "Content Notice"
+text 376,596.625 60.375×36 ink=378.25,604.5 59.25×21.375 size=36 spacing=1 #e7e1d2ff "Back"
+
+150% · focus 6
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
+rectangle 0,540 1280×180 #101c20ff
+p2 0,540 921.742×180
+p2 921.742,540 358.258×180 src=0,0 708.556×356
+p3 884,476.551 90×63.449
+p4 1037.752,450 45.496×90
+circle 766,367 236×236 #dba4520a
+circle 779.111,380.111 209.778×209.778 #dba4520a
+circle 792.222,393.222 183.556×183.556 #dba4520a
+circle 805.333,406.333 157.333×157.333 #dba4520a
+circle 818.444,419.444 131.111×131.111 #dba4520a
+circle 831.556,432.556 104.889×104.889 #dba4520a
+p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
+p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
+p7 795.859,396 37.282×92
+p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
+p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
+line 8,1→5,13 #8bb7bb32 stroke=1
+line 201,54→198,66 #8bb7bb32 stroke=1
+line 394,107→391,119 #8bb7bb32 stroke=1
+line 587,160→584,172 #8bb7bb32 stroke=1
+line 780,213→777,225 #8bb7bb32 stroke=1
+line 973,266→970,278 #8bb7bb32 stroke=1
+line 1166,319→1163,331 #8bb7bb32 stroke=1
+line 107,372→104,384 #8bb7bb32 stroke=1
+line 300,425→297,437 #8bb7bb32 stroke=1
+line 493,478→490,490 #8bb7bb32 stroke=1
+line 686,531→683,543 #8bb7bb32 stroke=1
+line 879,584→876,596 #8bb7bb32 stroke=1
+line 1072,7→1069,19 #8bb7bb32 stroke=1
+line 13,60→10,72 #8bb7bb32 stroke=1
+line 206,113→203,125 #8bb7bb32 stroke=1
+line 399,166→396,178 #8bb7bb32 stroke=1
+line 592,219→589,231 #8bb7bb32 stroke=1
+line 785,272→782,284 #8bb7bb32 stroke=1
+line 978,325→975,337 #8bb7bb32 stroke=1
+line 1171,378→1168,390 #8bb7bb32 stroke=1
+line 112,431→109,443 #8bb7bb32 stroke=1
+line 305,484→302,496 #8bb7bb32 stroke=1
+line 498,537→495,549 #8bb7bb32 stroke=1
+line 691,590→688,602 #8bb7bb32 stroke=1
+line 884,13→881,25 #8bb7bb32 stroke=1
+line 1077,66→1074,78 #8bb7bb32 stroke=1
+line 18,119→15,131 #8bb7bb32 stroke=1
+line 211,172→208,184 #8bb7bb32 stroke=1
+line 404,225→401,237 #8bb7bb32 stroke=1
+line 597,278→594,290 #8bb7bb32 stroke=1
+line 790,331→787,343 #8bb7bb32 stroke=1
+line 983,384→980,396 #8bb7bb32 stroke=1
+line 1176,437→1173,449 #8bb7bb32 stroke=1
+line 117,490→114,502 #8bb7bb32 stroke=1
+line 310,543→307,555 #8bb7bb32 stroke=1
+line 503,596→500,608 #8bb7bb32 stroke=1
+line 696,19→693,31 #8bb7bb32 stroke=1
+line 889,72→886,84 #8bb7bb32 stroke=1
+line 1082,125→1079,137 #8bb7bb32 stroke=1
+line 23,178→20,190 #8bb7bb32 stroke=1
+line 216,231→213,243 #8bb7bb32 stroke=1
+line 409,284→406,296 #8bb7bb32 stroke=1
+line 602,337→599,349 #8bb7bb32 stroke=1
+line 795,390→792,402 #8bb7bb32 stroke=1
+line 988,443→985,455 #8bb7bb32 stroke=1
+line 1181,496→1178,508 #8bb7bb32 stroke=1
+line 122,549→119,561 #8bb7bb32 stroke=1
+line 315,602→312,614 #8bb7bb32 stroke=1
+rectangle 0,0 1280×720 #101c2098
+rectangle 352,102.375 576×561.25 #131312f7
+rectangle 352,102.375 576×1 #9d8f66ff
+rectangle 352,102.375 52×3 #cdb170ff
+rectangle 352,662.625 576×1 #9d8f66ff
+rectangle 376,171.475 528×1 #9d8f66ff
+text 376,118.375 127.938×45 ink=377.406,128.219 126.531×33.75 size=45 spacing=1 #ffe0a6ff "Settings"
+text 376,206.625 93.75×36 ink=378.25,214.5 92.625×27 size=36 spacing=1 #e7e1d2ff "Display"
+text 376,271.625 74.875×36 ink=376,279.5 73.75×21.375 size=36 spacing=1 #e7e1d2ff "Audio"
+text 376,336.625 116×36 ink=376,344.5 116×21.375 size=36 spacing=1 #e7e1d2ff "Interface"
+text 376,401.625 157.125×36 ink=376,409.5 158.25×27 size=36 spacing=1 #e7e1d2ff "Accessibility"
+text 376,466.625 108.25×36 ink=377.125,474.5 107.125×21.375 size=36 spacing=1 #e7e1d2ff "Controls"
+text 376,531.625 193×36 ink=377.125,539.5 191.875×21.375 size=36 spacing=1 #e7e1d2ff "Content Notice"
+rectangle 376,639.825 60.375×2 #cdb170ff
+line 359,613.225→351,618.225 #cdb170ff stroke=2
+line 351,618.225→359,623.225 #cdb170ff stroke=2
+line 359,613.225→367,618.225 #cdb170ff stroke=2
+line 367,618.225→359,623.225 #cdb170ff stroke=2
+text 376,596.625 60.375×36 ink=378.25,604.5 59.25×21.375 size=36 spacing=1 #ffe0a6ff focused "Back"

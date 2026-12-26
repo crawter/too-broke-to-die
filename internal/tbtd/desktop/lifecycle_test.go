@@ -811,6 +811,7 @@ func testLiveSettingsRestart(t *testing.T) {
 	}
 	activateSettingsRow(t, program, view, "ui_adult_continue", "")
 	activateSettingsRow(t, program, view, "ui_settings", "0")
+	activateSettingsRow(t, program, view, "ui_settings_tab", "0")
 	campaignSave := session.FrameViewData{State: session.StateSaving, Save: session.SavePending}
 
 	for _, change := range []struct {
@@ -830,8 +831,10 @@ func testLiveSettingsRestart(t *testing.T) {
 			t.Fatalf("%s did not change the window while persistence was blocked: %v", change.row, window.applied)
 		}
 	}
+	activateSettingsRow(t, program, view, "ui_back", "")
 	activateSettingsRow(t, program, view, "ui_settings_tab", "4")
 	activateSettingsRow(t, program, view, "ui_binding", "Interact / retrieve / replace (Keyboard): E")
+	captureSettingsKey(t, program, view, "G")
 	if err = program.updateSettings(ctx, session.FrameViewData{}); err != nil {
 		t.Fatal(err)
 	}
@@ -865,9 +868,11 @@ func testLiveSettingsRestart(t *testing.T) {
 	// An unrelated save from the forced window must not store its mode.
 	activateSettingsRow(t, recovery, view, "ui_adult_continue", "")
 	activateSettingsRow(t, recovery, view, "ui_settings", "0")
+	activateSettingsRow(t, recovery, view, "ui_settings_tab", "0")
 	if screen := recoveryScreen(t, recovery, view); !slices.ContainsFunc(screen.Items, func(item render.Item) bool { return item.Label == "Display mode: Fullscreen" }) {
 		t.Fatalf("recovery menu replaced the desired display: %+v", screen)
 	}
+	activateSettingsRow(t, recovery, view, "ui_back", "")
 	activateSettingsRow(t, recovery, view, "ui_settings_tab", "1")
 	activateSettingsRow(t, recovery, view, "ui_setting", "TXT-SET-MASTER")
 	activateSettingsRow(t, recovery, view, "ui_settings_apply", "")
@@ -953,6 +958,19 @@ func activateSettingsRow(t *testing.T, program *Program, view session.FrameView,
 		return
 	}
 	t.Fatalf("missing settings row %s/%s in %+v", action, match, screen.Items)
+}
+
+func captureSettingsKey(t *testing.T, program *Program, view session.FrameView, key string) {
+	t.Helper()
+	ctx := t.Context()
+	command, err := program.sampler.SampleSnapshot(ctx, input.Frame{}, input.Snapshot{Focused: true, Buttons: map[input.Control]bool{{Device: settings.Keyboard, Name: key}: true}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	command, err = program.ui.Navigate(ctx, view, command, input.Point{}, (&queuedFrames{}).Measure)
+	if err != nil || len(command.Data(ctx).Selections) != 0 {
+		t.Fatalf("capture %q: %v", key, err)
+	}
 }
 
 func sampleInteract(t *testing.T, sampler *input.Sampler, key string) bool {

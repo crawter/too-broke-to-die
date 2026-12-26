@@ -1,566 +1,92 @@
 viewport 0,0 1280×720
-p1 bg-quay-back 1670×941
-p2 terrain-quay 1823×356
-p3 item-crate-sealed 861×607
-p4 item-console-registry 596×1179
-p5 char-sol-leg-tarnished 401×1312
-p6 char-sol-arm-tarnished 299×1348
-p7 char-sol-core 541×1335
+p1 title-illustration 1600×900
 
 100% · focus 0
-p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
-rectangle 0,540 1280×180 #101c20ff
-p2 0,540 921.742×180
-p2 921.742,540 358.258×180 src=0,0 708.556×356
-p3 884,476.551 90×63.449
-p4 1037.752,450 45.496×90
-circle 766,367 236×236 #dba4520a
-circle 779.111,380.111 209.778×209.778 #dba4520a
-circle 792.222,393.222 183.556×183.556 #dba4520a
-circle 805.333,406.333 157.333×157.333 #dba4520a
-circle 818.444,419.444 131.111×131.111 #dba4520a
-circle 831.556,432.556 104.889×104.889 #dba4520a
-p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
-p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
-p7 795.859,396 37.282×92
-p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
-p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
-line 8,1→5,13 #8bb7bb32 stroke=1
-line 201,54→198,66 #8bb7bb32 stroke=1
-line 394,107→391,119 #8bb7bb32 stroke=1
-line 587,160→584,172 #8bb7bb32 stroke=1
-line 780,213→777,225 #8bb7bb32 stroke=1
-line 973,266→970,278 #8bb7bb32 stroke=1
-line 1166,319→1163,331 #8bb7bb32 stroke=1
-line 107,372→104,384 #8bb7bb32 stroke=1
-line 300,425→297,437 #8bb7bb32 stroke=1
-line 493,478→490,490 #8bb7bb32 stroke=1
-line 686,531→683,543 #8bb7bb32 stroke=1
-line 879,584→876,596 #8bb7bb32 stroke=1
-line 1072,7→1069,19 #8bb7bb32 stroke=1
-line 13,60→10,72 #8bb7bb32 stroke=1
-line 206,113→203,125 #8bb7bb32 stroke=1
-line 399,166→396,178 #8bb7bb32 stroke=1
-line 592,219→589,231 #8bb7bb32 stroke=1
-line 785,272→782,284 #8bb7bb32 stroke=1
-line 978,325→975,337 #8bb7bb32 stroke=1
-line 1171,378→1168,390 #8bb7bb32 stroke=1
-line 112,431→109,443 #8bb7bb32 stroke=1
-line 305,484→302,496 #8bb7bb32 stroke=1
-line 498,537→495,549 #8bb7bb32 stroke=1
-line 691,590→688,602 #8bb7bb32 stroke=1
-line 884,13→881,25 #8bb7bb32 stroke=1
-line 1077,66→1074,78 #8bb7bb32 stroke=1
-line 18,119→15,131 #8bb7bb32 stroke=1
-line 211,172→208,184 #8bb7bb32 stroke=1
-line 404,225→401,237 #8bb7bb32 stroke=1
-line 597,278→594,290 #8bb7bb32 stroke=1
-line 790,331→787,343 #8bb7bb32 stroke=1
-line 983,384→980,396 #8bb7bb32 stroke=1
-line 1176,437→1173,449 #8bb7bb32 stroke=1
-line 117,490→114,502 #8bb7bb32 stroke=1
-line 310,543→307,555 #8bb7bb32 stroke=1
-line 503,596→500,608 #8bb7bb32 stroke=1
-line 696,19→693,31 #8bb7bb32 stroke=1
-line 889,72→886,84 #8bb7bb32 stroke=1
-line 1082,125→1079,137 #8bb7bb32 stroke=1
-line 23,178→20,190 #8bb7bb32 stroke=1
-line 216,231→213,243 #8bb7bb32 stroke=1
-line 409,284→406,296 #8bb7bb32 stroke=1
-line 602,337→599,349 #8bb7bb32 stroke=1
-line 795,390→792,402 #8bb7bb32 stroke=1
-line 988,443→985,455 #8bb7bb32 stroke=1
-line 1181,496→1178,508 #8bb7bb32 stroke=1
-line 122,549→119,561 #8bb7bb32 stroke=1
-line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2018
-rectangle 80,84 480×612 #122226f4
-outline 80,84 480×612 #9d8f66ff stroke=1
-rectangle 104,135.4 432×1 #9d8f66ff
-text 104,100 179.062×30 ink=104,106.562 179.062×22.5 size=30 spacing=1 #efebd7ff "The Last Receipt"
-rectangle 100,149.5 440×28.8 #101c20ff
-text 104,149.5 190.5×24 ink=104.75,154.75 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,179.5 440×28.8 #101c20ff
-text 104,179.5 81.5×24 ink=104,184.75 82.25×14.25 size=24 spacing=1 #efebd7ff "The offer"
-rectangle 100,209.5 440×28.8 #101c20ff
-text 104,209.5 155×24 ink=104.75,214.75 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,239.5 440×28.8 #21393eff
-outline 100,239.5 440×28.8 #cdb170ff stroke=2
-line 87,248.9→95,253.9 #cdb170ff stroke=2
-line 95,253.9→87,258.9 #cdb170ff stroke=2
-text 104,239.5 79.75×24 ink=104.75,244.75 79×14.25 size=24 spacing=1 #efebd7ff focused "Continue"
-rectangle 100,269.5 440×28.8 #101c20ff
-text 104,269.5 93.25×24 ink=105.5,275.5 91.75×17.25 size=24 spacing=1 #efebd7ff "New game"
-rectangle 100,299.5 440×28.8 #101c20ff
-text 104,299.5 71.5×24 ink=104.75,304.75 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
-rectangle 100,329.5 440×28.8 #101c20ff
-text 104,329.5 37.5×24 ink=104.75,334.75 36.75×16.5 size=24 spacing=1 #efebd7ff "Quit"
-rectangle 100,359.5 214×28.8 #101c20ff
-text 104,359.5 76×24 ink=105.5,364.75 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 326,359.5 214×28.8 #101c20ff
-text 330,359.5 40.5×24 ink=331.5,365.5 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+p1 0,0 1280×720
+text 104,324 190.5×24 ink=104.75,329.25 189.75×18 size=24 spacing=1 #cac6baff "Counting House Gate"
+text 104,354 81.5×24 ink=104,359.25 82.25×14.25 size=24 spacing=1 #cac6baff "The offer"
+text 104,384 155×24 ink=104.75,389.25 154.25×14.25 size=24 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 104,462.8 79.75×2 #cdb170ff
+line 87,443.4→79,448.4 #cdb170ff stroke=2
+line 79,448.4→87,453.4 #cdb170ff stroke=2
+line 87,443.4→95,448.4 #cdb170ff stroke=2
+line 95,448.4→87,453.4 #cdb170ff stroke=2
+text 104,434 79.75×24 ink=104.75,439.25 79×14.25 size=24 spacing=1 #ffe0a6ff focused "Continue"
+text 104,484 95.5×24 ink=105.5,489.25 94×14.25 size=24 spacing=1 #e7e1d2ff "New Game"
+text 104,534 71.5×24 ink=104.75,539.25 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
+text 104,584 37.5×24 ink=104.75,589.25 36.75×16.5 size=24 spacing=1 #e7e1d2ff "Quit"
 
 100% · focus 3
-p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
-rectangle 0,540 1280×180 #101c20ff
-p2 0,540 921.742×180
-p2 921.742,540 358.258×180 src=0,0 708.556×356
-p3 884,476.551 90×63.449
-p4 1037.752,450 45.496×90
-circle 766,367 236×236 #dba4520a
-circle 779.111,380.111 209.778×209.778 #dba4520a
-circle 792.222,393.222 183.556×183.556 #dba4520a
-circle 805.333,406.333 157.333×157.333 #dba4520a
-circle 818.444,419.444 131.111×131.111 #dba4520a
-circle 831.556,432.556 104.889×104.889 #dba4520a
-p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
-p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
-p7 795.859,396 37.282×92
-p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
-p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
-line 8,1→5,13 #8bb7bb32 stroke=1
-line 201,54→198,66 #8bb7bb32 stroke=1
-line 394,107→391,119 #8bb7bb32 stroke=1
-line 587,160→584,172 #8bb7bb32 stroke=1
-line 780,213→777,225 #8bb7bb32 stroke=1
-line 973,266→970,278 #8bb7bb32 stroke=1
-line 1166,319→1163,331 #8bb7bb32 stroke=1
-line 107,372→104,384 #8bb7bb32 stroke=1
-line 300,425→297,437 #8bb7bb32 stroke=1
-line 493,478→490,490 #8bb7bb32 stroke=1
-line 686,531→683,543 #8bb7bb32 stroke=1
-line 879,584→876,596 #8bb7bb32 stroke=1
-line 1072,7→1069,19 #8bb7bb32 stroke=1
-line 13,60→10,72 #8bb7bb32 stroke=1
-line 206,113→203,125 #8bb7bb32 stroke=1
-line 399,166→396,178 #8bb7bb32 stroke=1
-line 592,219→589,231 #8bb7bb32 stroke=1
-line 785,272→782,284 #8bb7bb32 stroke=1
-line 978,325→975,337 #8bb7bb32 stroke=1
-line 1171,378→1168,390 #8bb7bb32 stroke=1
-line 112,431→109,443 #8bb7bb32 stroke=1
-line 305,484→302,496 #8bb7bb32 stroke=1
-line 498,537→495,549 #8bb7bb32 stroke=1
-line 691,590→688,602 #8bb7bb32 stroke=1
-line 884,13→881,25 #8bb7bb32 stroke=1
-line 1077,66→1074,78 #8bb7bb32 stroke=1
-line 18,119→15,131 #8bb7bb32 stroke=1
-line 211,172→208,184 #8bb7bb32 stroke=1
-line 404,225→401,237 #8bb7bb32 stroke=1
-line 597,278→594,290 #8bb7bb32 stroke=1
-line 790,331→787,343 #8bb7bb32 stroke=1
-line 983,384→980,396 #8bb7bb32 stroke=1
-line 1176,437→1173,449 #8bb7bb32 stroke=1
-line 117,490→114,502 #8bb7bb32 stroke=1
-line 310,543→307,555 #8bb7bb32 stroke=1
-line 503,596→500,608 #8bb7bb32 stroke=1
-line 696,19→693,31 #8bb7bb32 stroke=1
-line 889,72→886,84 #8bb7bb32 stroke=1
-line 1082,125→1079,137 #8bb7bb32 stroke=1
-line 23,178→20,190 #8bb7bb32 stroke=1
-line 216,231→213,243 #8bb7bb32 stroke=1
-line 409,284→406,296 #8bb7bb32 stroke=1
-line 602,337→599,349 #8bb7bb32 stroke=1
-line 795,390→792,402 #8bb7bb32 stroke=1
-line 988,443→985,455 #8bb7bb32 stroke=1
-line 1181,496→1178,508 #8bb7bb32 stroke=1
-line 122,549→119,561 #8bb7bb32 stroke=1
-line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2018
-rectangle 80,84 480×612 #122226f4
-outline 80,84 480×612 #9d8f66ff stroke=1
-rectangle 104,135.4 432×1 #9d8f66ff
-text 104,100 179.062×30 ink=104,106.562 179.062×22.5 size=30 spacing=1 #efebd7ff "The Last Receipt"
-rectangle 100,149.5 440×28.8 #101c20ff
-text 104,149.5 190.5×24 ink=104.75,154.75 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,179.5 440×28.8 #101c20ff
-text 104,179.5 81.5×24 ink=104,184.75 82.25×14.25 size=24 spacing=1 #efebd7ff "The offer"
-rectangle 100,209.5 440×28.8 #101c20ff
-text 104,209.5 155×24 ink=104.75,214.75 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,239.5 440×28.8 #101c20ff
-text 104,239.5 79.75×24 ink=104.75,244.75 79×14.25 size=24 spacing=1 #efebd7ff "Continue"
-rectangle 100,269.5 440×28.8 #101c20ff
-text 104,269.5 93.25×24 ink=105.5,275.5 91.75×17.25 size=24 spacing=1 #efebd7ff "New game"
-rectangle 100,299.5 440×28.8 #101c20ff
-text 104,299.5 71.5×24 ink=104.75,304.75 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
-rectangle 100,329.5 440×28.8 #21393eff
-outline 100,329.5 440×28.8 #cdb170ff stroke=2
-line 87,338.9→95,343.9 #cdb170ff stroke=2
-line 95,343.9→87,348.9 #cdb170ff stroke=2
-text 104,329.5 37.5×24 ink=104.75,334.75 36.75×16.5 size=24 spacing=1 #efebd7ff focused "Quit"
-rectangle 100,359.5 214×28.8 #101c20ff
-text 104,359.5 76×24 ink=105.5,364.75 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 326,359.5 214×28.8 #101c20ff
-text 330,359.5 40.5×24 ink=331.5,365.5 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+p1 0,0 1280×720
+text 104,324 190.5×24 ink=104.75,329.25 189.75×18 size=24 spacing=1 #cac6baff "Counting House Gate"
+text 104,354 81.5×24 ink=104,359.25 82.25×14.25 size=24 spacing=1 #cac6baff "The offer"
+text 104,384 155×24 ink=104.75,389.25 154.25×14.25 size=24 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 104,434 79.75×24 ink=104.75,439.25 79×14.25 size=24 spacing=1 #e7e1d2ff "Continue"
+text 104,484 95.5×24 ink=105.5,489.25 94×14.25 size=24 spacing=1 #e7e1d2ff "New Game"
+text 104,534 71.5×24 ink=104.75,539.25 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
+rectangle 104,612.8 37.5×2 #cdb170ff
+line 87,593.4→79,598.4 #cdb170ff stroke=2
+line 79,598.4→87,603.4 #cdb170ff stroke=2
+line 87,593.4→95,598.4 #cdb170ff stroke=2
+line 95,598.4→87,603.4 #cdb170ff stroke=2
+text 104,584 37.5×24 ink=104.75,589.25 36.75×16.5 size=24 spacing=1 #ffe0a6ff focused "Quit"
 
 125% · focus 0
-p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
-rectangle 0,540 1280×180 #101c20ff
-p2 0,540 921.742×180
-p2 921.742,540 358.258×180 src=0,0 708.556×356
-p3 884,476.551 90×63.449
-p4 1037.752,450 45.496×90
-circle 766,367 236×236 #dba4520a
-circle 779.111,380.111 209.778×209.778 #dba4520a
-circle 792.222,393.222 183.556×183.556 #dba4520a
-circle 805.333,406.333 157.333×157.333 #dba4520a
-circle 818.444,419.444 131.111×131.111 #dba4520a
-circle 831.556,432.556 104.889×104.889 #dba4520a
-p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
-p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
-p7 795.859,396 37.282×92
-p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
-p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
-line 8,1→5,13 #8bb7bb32 stroke=1
-line 201,54→198,66 #8bb7bb32 stroke=1
-line 394,107→391,119 #8bb7bb32 stroke=1
-line 587,160→584,172 #8bb7bb32 stroke=1
-line 780,213→777,225 #8bb7bb32 stroke=1
-line 973,266→970,278 #8bb7bb32 stroke=1
-line 1166,319→1163,331 #8bb7bb32 stroke=1
-line 107,372→104,384 #8bb7bb32 stroke=1
-line 300,425→297,437 #8bb7bb32 stroke=1
-line 493,478→490,490 #8bb7bb32 stroke=1
-line 686,531→683,543 #8bb7bb32 stroke=1
-line 879,584→876,596 #8bb7bb32 stroke=1
-line 1072,7→1069,19 #8bb7bb32 stroke=1
-line 13,60→10,72 #8bb7bb32 stroke=1
-line 206,113→203,125 #8bb7bb32 stroke=1
-line 399,166→396,178 #8bb7bb32 stroke=1
-line 592,219→589,231 #8bb7bb32 stroke=1
-line 785,272→782,284 #8bb7bb32 stroke=1
-line 978,325→975,337 #8bb7bb32 stroke=1
-line 1171,378→1168,390 #8bb7bb32 stroke=1
-line 112,431→109,443 #8bb7bb32 stroke=1
-line 305,484→302,496 #8bb7bb32 stroke=1
-line 498,537→495,549 #8bb7bb32 stroke=1
-line 691,590→688,602 #8bb7bb32 stroke=1
-line 884,13→881,25 #8bb7bb32 stroke=1
-line 1077,66→1074,78 #8bb7bb32 stroke=1
-line 18,119→15,131 #8bb7bb32 stroke=1
-line 211,172→208,184 #8bb7bb32 stroke=1
-line 404,225→401,237 #8bb7bb32 stroke=1
-line 597,278→594,290 #8bb7bb32 stroke=1
-line 790,331→787,343 #8bb7bb32 stroke=1
-line 983,384→980,396 #8bb7bb32 stroke=1
-line 1176,437→1173,449 #8bb7bb32 stroke=1
-line 117,490→114,502 #8bb7bb32 stroke=1
-line 310,543→307,555 #8bb7bb32 stroke=1
-line 503,596→500,608 #8bb7bb32 stroke=1
-line 696,19→693,31 #8bb7bb32 stroke=1
-line 889,72→886,84 #8bb7bb32 stroke=1
-line 1082,125→1079,137 #8bb7bb32 stroke=1
-line 23,178→20,190 #8bb7bb32 stroke=1
-line 216,231→213,243 #8bb7bb32 stroke=1
-line 409,284→406,296 #8bb7bb32 stroke=1
-line 602,337→599,349 #8bb7bb32 stroke=1
-line 795,390→792,402 #8bb7bb32 stroke=1
-line 988,443→985,455 #8bb7bb32 stroke=1
-line 1181,496→1178,508 #8bb7bb32 stroke=1
-line 122,549→119,561 #8bb7bb32 stroke=1
-line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2018
-rectangle 80,84 480×612 #122226f4
-outline 80,84 480×612 #9d8f66ff stroke=1
-rectangle 104,144.25 432×1 #9d8f66ff
-text 104,100 220.078×37.5 ink=104,108.203 220.078×28.125 size=37.5 spacing=1 #efebd7ff "The Last Receipt"
-rectangle 100,158.875 440×36 #101c20ff
-text 104,158.875 233.625×30 ink=104.938,165.438 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,196.375 440×36 #101c20ff
-text 104,196.375 99.875×30 ink=104,202.938 100.812×17.812 size=30 spacing=1 #efebd7ff "The offer"
-rectangle 100,233.875 440×36 #101c20ff
-text 104,233.875 189.5×30 ink=104.938,240.438 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,271.375 440×36 #21393eff
-outline 100,271.375 440×36 #cdb170ff stroke=2
-line 87,284.375→95,289.375 #cdb170ff stroke=2
-line 95,289.375→87,294.375 #cdb170ff stroke=2
-text 104,271.375 97.938×30 ink=104.938,277.938 97×17.812 size=30 spacing=1 #efebd7ff focused "Continue"
-rectangle 100,308.875 440×36 #101c20ff
-text 104,308.875 114.812×30 ink=105.875,316.375 112.938×21.562 size=30 spacing=1 #efebd7ff "New game"
-rectangle 100,346.375 440×36 #101c20ff
-text 104,346.375 87.625×30 ink=104.938,352.938 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
-rectangle 100,383.875 440×36 #101c20ff
-text 104,383.875 46.125×30 ink=104.938,390.438 45.188×20.625 size=30 spacing=1 #efebd7ff "Quit"
-rectangle 100,421.375 214×36 #101c20ff
-text 104,421.375 93.25×30 ink=105.875,427.938 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 326,421.375 214×36 #101c20ff
-text 330,421.375 49.875×30 ink=331.875,428.875 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+p1 0,0 1280×720
+text 104,324 233.625×30 ink=104.938,330.562 232.688×22.5 size=30 spacing=1 #cac6baff "Counting House Gate"
+text 104,361.5 99.875×30 ink=104,368.062 100.812×17.812 size=30 spacing=1 #cac6baff "The offer"
+text 104,399 189.5×30 ink=104.938,405.562 188.562×17.812 size=30 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 104,492.5 97.938×2 #cdb170ff
+line 87,469.5→79,474.5 #cdb170ff stroke=2
+line 79,474.5→87,479.5 #cdb170ff stroke=2
+line 87,469.5→95,474.5 #cdb170ff stroke=2
+line 95,474.5→87,479.5 #cdb170ff stroke=2
+text 104,456.5 97.938×30 ink=104.938,463.062 97×17.812 size=30 spacing=1 #ffe0a6ff focused "Continue"
+text 104,514 117.625×30 ink=105.875,520.562 115.75×17.812 size=30 spacing=1 #e7e1d2ff "New Game"
+text 104,571.5 87.625×30 ink=104.938,578.062 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
+text 104,629 46.125×30 ink=104.938,635.562 45.188×20.625 size=30 spacing=1 #e7e1d2ff "Quit"
 
 125% · focus 3
-p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
-rectangle 0,540 1280×180 #101c20ff
-p2 0,540 921.742×180
-p2 921.742,540 358.258×180 src=0,0 708.556×356
-p3 884,476.551 90×63.449
-p4 1037.752,450 45.496×90
-circle 766,367 236×236 #dba4520a
-circle 779.111,380.111 209.778×209.778 #dba4520a
-circle 792.222,393.222 183.556×183.556 #dba4520a
-circle 805.333,406.333 157.333×157.333 #dba4520a
-circle 818.444,419.444 131.111×131.111 #dba4520a
-circle 831.556,432.556 104.889×104.889 #dba4520a
-p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
-p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
-p7 795.859,396 37.282×92
-p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
-p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
-line 8,1→5,13 #8bb7bb32 stroke=1
-line 201,54→198,66 #8bb7bb32 stroke=1
-line 394,107→391,119 #8bb7bb32 stroke=1
-line 587,160→584,172 #8bb7bb32 stroke=1
-line 780,213→777,225 #8bb7bb32 stroke=1
-line 973,266→970,278 #8bb7bb32 stroke=1
-line 1166,319→1163,331 #8bb7bb32 stroke=1
-line 107,372→104,384 #8bb7bb32 stroke=1
-line 300,425→297,437 #8bb7bb32 stroke=1
-line 493,478→490,490 #8bb7bb32 stroke=1
-line 686,531→683,543 #8bb7bb32 stroke=1
-line 879,584→876,596 #8bb7bb32 stroke=1
-line 1072,7→1069,19 #8bb7bb32 stroke=1
-line 13,60→10,72 #8bb7bb32 stroke=1
-line 206,113→203,125 #8bb7bb32 stroke=1
-line 399,166→396,178 #8bb7bb32 stroke=1
-line 592,219→589,231 #8bb7bb32 stroke=1
-line 785,272→782,284 #8bb7bb32 stroke=1
-line 978,325→975,337 #8bb7bb32 stroke=1
-line 1171,378→1168,390 #8bb7bb32 stroke=1
-line 112,431→109,443 #8bb7bb32 stroke=1
-line 305,484→302,496 #8bb7bb32 stroke=1
-line 498,537→495,549 #8bb7bb32 stroke=1
-line 691,590→688,602 #8bb7bb32 stroke=1
-line 884,13→881,25 #8bb7bb32 stroke=1
-line 1077,66→1074,78 #8bb7bb32 stroke=1
-line 18,119→15,131 #8bb7bb32 stroke=1
-line 211,172→208,184 #8bb7bb32 stroke=1
-line 404,225→401,237 #8bb7bb32 stroke=1
-line 597,278→594,290 #8bb7bb32 stroke=1
-line 790,331→787,343 #8bb7bb32 stroke=1
-line 983,384→980,396 #8bb7bb32 stroke=1
-line 1176,437→1173,449 #8bb7bb32 stroke=1
-line 117,490→114,502 #8bb7bb32 stroke=1
-line 310,543→307,555 #8bb7bb32 stroke=1
-line 503,596→500,608 #8bb7bb32 stroke=1
-line 696,19→693,31 #8bb7bb32 stroke=1
-line 889,72→886,84 #8bb7bb32 stroke=1
-line 1082,125→1079,137 #8bb7bb32 stroke=1
-line 23,178→20,190 #8bb7bb32 stroke=1
-line 216,231→213,243 #8bb7bb32 stroke=1
-line 409,284→406,296 #8bb7bb32 stroke=1
-line 602,337→599,349 #8bb7bb32 stroke=1
-line 795,390→792,402 #8bb7bb32 stroke=1
-line 988,443→985,455 #8bb7bb32 stroke=1
-line 1181,496→1178,508 #8bb7bb32 stroke=1
-line 122,549→119,561 #8bb7bb32 stroke=1
-line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2018
-rectangle 80,84 480×612 #122226f4
-outline 80,84 480×612 #9d8f66ff stroke=1
-rectangle 104,144.25 432×1 #9d8f66ff
-text 104,100 220.078×37.5 ink=104,108.203 220.078×28.125 size=37.5 spacing=1 #efebd7ff "The Last Receipt"
-rectangle 100,158.875 440×36 #101c20ff
-text 104,158.875 233.625×30 ink=104.938,165.438 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,196.375 440×36 #101c20ff
-text 104,196.375 99.875×30 ink=104,202.938 100.812×17.812 size=30 spacing=1 #efebd7ff "The offer"
-rectangle 100,233.875 440×36 #101c20ff
-text 104,233.875 189.5×30 ink=104.938,240.438 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,271.375 440×36 #101c20ff
-text 104,271.375 97.938×30 ink=104.938,277.938 97×17.812 size=30 spacing=1 #efebd7ff "Continue"
-rectangle 100,308.875 440×36 #101c20ff
-text 104,308.875 114.812×30 ink=105.875,316.375 112.938×21.562 size=30 spacing=1 #efebd7ff "New game"
-rectangle 100,346.375 440×36 #101c20ff
-text 104,346.375 87.625×30 ink=104.938,352.938 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
-rectangle 100,383.875 440×36 #21393eff
-outline 100,383.875 440×36 #cdb170ff stroke=2
-line 87,396.875→95,401.875 #cdb170ff stroke=2
-line 95,401.875→87,406.875 #cdb170ff stroke=2
-text 104,383.875 46.125×30 ink=104.938,390.438 45.188×20.625 size=30 spacing=1 #efebd7ff focused "Quit"
-rectangle 100,421.375 214×36 #101c20ff
-text 104,421.375 93.25×30 ink=105.875,427.938 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 326,421.375 214×36 #101c20ff
-text 330,421.375 49.875×30 ink=331.875,428.875 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+p1 0,0 1280×720
+text 104,324 233.625×30 ink=104.938,330.562 232.688×22.5 size=30 spacing=1 #cac6baff "Counting House Gate"
+text 104,361.5 99.875×30 ink=104,368.062 100.812×17.812 size=30 spacing=1 #cac6baff "The offer"
+text 104,399 189.5×30 ink=104.938,405.562 188.562×17.812 size=30 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 104,456.5 97.938×30 ink=104.938,463.062 97×17.812 size=30 spacing=1 #e7e1d2ff "Continue"
+text 104,514 117.625×30 ink=105.875,520.562 115.75×17.812 size=30 spacing=1 #e7e1d2ff "New Game"
+text 104,571.5 87.625×30 ink=104.938,578.062 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
+rectangle 104,665 46.125×2 #cdb170ff
+line 87,642→79,647 #cdb170ff stroke=2
+line 79,647→87,652 #cdb170ff stroke=2
+line 87,642→95,647 #cdb170ff stroke=2
+line 95,647→87,652 #cdb170ff stroke=2
+text 104,629 46.125×30 ink=104.938,635.562 45.188×20.625 size=30 spacing=1 #ffe0a6ff focused "Quit"
 
 150% · focus 0
-p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
-rectangle 0,540 1280×180 #101c20ff
-p2 0,540 921.742×180
-p2 921.742,540 358.258×180 src=0,0 708.556×356
-p3 884,476.551 90×63.449
-p4 1037.752,450 45.496×90
-circle 766,367 236×236 #dba4520a
-circle 779.111,380.111 209.778×209.778 #dba4520a
-circle 792.222,393.222 183.556×183.556 #dba4520a
-circle 805.333,406.333 157.333×157.333 #dba4520a
-circle 818.444,419.444 131.111×131.111 #dba4520a
-circle 831.556,432.556 104.889×104.889 #dba4520a
-p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
-p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
-p7 795.859,396 37.282×92
-p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
-p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
-line 8,1→5,13 #8bb7bb32 stroke=1
-line 201,54→198,66 #8bb7bb32 stroke=1
-line 394,107→391,119 #8bb7bb32 stroke=1
-line 587,160→584,172 #8bb7bb32 stroke=1
-line 780,213→777,225 #8bb7bb32 stroke=1
-line 973,266→970,278 #8bb7bb32 stroke=1
-line 1166,319→1163,331 #8bb7bb32 stroke=1
-line 107,372→104,384 #8bb7bb32 stroke=1
-line 300,425→297,437 #8bb7bb32 stroke=1
-line 493,478→490,490 #8bb7bb32 stroke=1
-line 686,531→683,543 #8bb7bb32 stroke=1
-line 879,584→876,596 #8bb7bb32 stroke=1
-line 1072,7→1069,19 #8bb7bb32 stroke=1
-line 13,60→10,72 #8bb7bb32 stroke=1
-line 206,113→203,125 #8bb7bb32 stroke=1
-line 399,166→396,178 #8bb7bb32 stroke=1
-line 592,219→589,231 #8bb7bb32 stroke=1
-line 785,272→782,284 #8bb7bb32 stroke=1
-line 978,325→975,337 #8bb7bb32 stroke=1
-line 1171,378→1168,390 #8bb7bb32 stroke=1
-line 112,431→109,443 #8bb7bb32 stroke=1
-line 305,484→302,496 #8bb7bb32 stroke=1
-line 498,537→495,549 #8bb7bb32 stroke=1
-line 691,590→688,602 #8bb7bb32 stroke=1
-line 884,13→881,25 #8bb7bb32 stroke=1
-line 1077,66→1074,78 #8bb7bb32 stroke=1
-line 18,119→15,131 #8bb7bb32 stroke=1
-line 211,172→208,184 #8bb7bb32 stroke=1
-line 404,225→401,237 #8bb7bb32 stroke=1
-line 597,278→594,290 #8bb7bb32 stroke=1
-line 790,331→787,343 #8bb7bb32 stroke=1
-line 983,384→980,396 #8bb7bb32 stroke=1
-line 1176,437→1173,449 #8bb7bb32 stroke=1
-line 117,490→114,502 #8bb7bb32 stroke=1
-line 310,543→307,555 #8bb7bb32 stroke=1
-line 503,596→500,608 #8bb7bb32 stroke=1
-line 696,19→693,31 #8bb7bb32 stroke=1
-line 889,72→886,84 #8bb7bb32 stroke=1
-line 1082,125→1079,137 #8bb7bb32 stroke=1
-line 23,178→20,190 #8bb7bb32 stroke=1
-line 216,231→213,243 #8bb7bb32 stroke=1
-line 409,284→406,296 #8bb7bb32 stroke=1
-line 602,337→599,349 #8bb7bb32 stroke=1
-line 795,390→792,402 #8bb7bb32 stroke=1
-line 988,443→985,455 #8bb7bb32 stroke=1
-line 1181,496→1178,508 #8bb7bb32 stroke=1
-line 122,549→119,561 #8bb7bb32 stroke=1
-line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2018
-rectangle 80,84 480×612 #122226f4
-outline 80,84 480×612 #9d8f66ff stroke=1
-rectangle 104,153.1 432×1 #9d8f66ff
-text 104,100 261.094×45 ink=104,109.844 261.094×33.75 size=45 spacing=1 #efebd7ff "The Last Receipt"
-rectangle 100,168.25 440×43.2 #101c20ff
-text 104,168.25 276.75×36 ink=105.125,176.125 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,213.25 440×43.2 #101c20ff
-text 104,213.25 118.25×36 ink=104,221.125 119.375×21.375 size=36 spacing=1 #efebd7ff "The offer"
-rectangle 100,258.25 440×43.2 #101c20ff
-text 104,258.25 224×36 ink=105.125,266.125 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,303.25 440×43.2 #21393eff
-outline 100,303.25 440×43.2 #cdb170ff stroke=2
-line 87,319.85→95,324.85 #cdb170ff stroke=2
-line 95,324.85→87,329.85 #cdb170ff stroke=2
-text 104,303.25 116.125×36 ink=105.125,311.125 115×21.375 size=36 spacing=1 #efebd7ff focused "Continue"
-rectangle 100,348.25 440×43.2 #101c20ff
-text 104,348.25 136.375×36 ink=106.25,357.25 134.125×25.875 size=36 spacing=1 #efebd7ff "New game"
-rectangle 100,393.25 440×43.2 #101c20ff
-text 104,393.25 103.75×36 ink=105.125,401.125 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
-rectangle 100,438.25 440×43.2 #101c20ff
-text 104,438.25 54.75×36 ink=105.125,446.125 53.625×24.75 size=36 spacing=1 #efebd7ff "Quit"
-rectangle 100,483.25 214×43.2 #101c20ff
-text 104,483.25 110.5×36 ink=106.25,491.125 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 326,483.25 214×43.2 #101c20ff
-text 330,483.25 59.25×36 ink=332.25,492.25 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+p1 0,0 1280×720
+text 104,324 276.75×36 ink=105.125,331.875 275.625×27 size=36 spacing=1 #cac6baff "Counting House Gate"
+text 104,369 118.25×36 ink=104,376.875 119.375×21.375 size=36 spacing=1 #cac6baff "The offer"
+text 104,414 224×36 ink=105.125,421.875 222.875×21.375 size=36 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 104,512 116.125×2 #cdb170ff
+line 87,485.4→79,490.4 #cdb170ff stroke=2
+line 79,490.4→87,495.4 #cdb170ff stroke=2
+line 87,485.4→95,490.4 #cdb170ff stroke=2
+line 95,490.4→87,495.4 #cdb170ff stroke=2
+text 104,468.8 116.125×36 ink=105.125,476.675 115×21.375 size=36 spacing=1 #ffe0a6ff focused "Continue"
+text 104,523.6 139.75×36 ink=106.25,531.475 137.5×21.375 size=36 spacing=1 #e7e1d2ff "New Game"
+text 104,578.4 103.75×36 ink=105.125,586.275 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
+text 104,633.2 54.75×36 ink=105.125,641.075 53.625×24.75 size=36 spacing=1 #e7e1d2ff "Quit"
 
 150% · focus 3
-p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
-rectangle 0,540 1280×180 #101c20ff
-p2 0,540 921.742×180
-p2 921.742,540 358.258×180 src=0,0 708.556×356
-p3 884,476.551 90×63.449
-p4 1037.752,450 45.496×90
-circle 766,367 236×236 #dba4520a
-circle 779.111,380.111 209.778×209.778 #dba4520a
-circle 792.222,393.222 183.556×183.556 #dba4520a
-circle 805.333,406.333 157.333×157.333 #dba4520a
-circle 818.444,419.444 131.111×131.111 #dba4520a
-circle 831.556,432.556 104.889×104.889 #dba4520a
-p5 829.764,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=821.006,468.364 21.895×71.636 #d8d3c8ff
-p6 800.407,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=795.017,426.86 11.978×54 #d8d3c8ff
-p7 795.859,396 37.282×92
-p5 807.85,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=799.539,472.023 20.777×67.977 #d8d3c8ff
-p6 808.952,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=803.562,431.46 11.978×54 #d8d3c8ff
-line 8,1→5,13 #8bb7bb32 stroke=1
-line 201,54→198,66 #8bb7bb32 stroke=1
-line 394,107→391,119 #8bb7bb32 stroke=1
-line 587,160→584,172 #8bb7bb32 stroke=1
-line 780,213→777,225 #8bb7bb32 stroke=1
-line 973,266→970,278 #8bb7bb32 stroke=1
-line 1166,319→1163,331 #8bb7bb32 stroke=1
-line 107,372→104,384 #8bb7bb32 stroke=1
-line 300,425→297,437 #8bb7bb32 stroke=1
-line 493,478→490,490 #8bb7bb32 stroke=1
-line 686,531→683,543 #8bb7bb32 stroke=1
-line 879,584→876,596 #8bb7bb32 stroke=1
-line 1072,7→1069,19 #8bb7bb32 stroke=1
-line 13,60→10,72 #8bb7bb32 stroke=1
-line 206,113→203,125 #8bb7bb32 stroke=1
-line 399,166→396,178 #8bb7bb32 stroke=1
-line 592,219→589,231 #8bb7bb32 stroke=1
-line 785,272→782,284 #8bb7bb32 stroke=1
-line 978,325→975,337 #8bb7bb32 stroke=1
-line 1171,378→1168,390 #8bb7bb32 stroke=1
-line 112,431→109,443 #8bb7bb32 stroke=1
-line 305,484→302,496 #8bb7bb32 stroke=1
-line 498,537→495,549 #8bb7bb32 stroke=1
-line 691,590→688,602 #8bb7bb32 stroke=1
-line 884,13→881,25 #8bb7bb32 stroke=1
-line 1077,66→1074,78 #8bb7bb32 stroke=1
-line 18,119→15,131 #8bb7bb32 stroke=1
-line 211,172→208,184 #8bb7bb32 stroke=1
-line 404,225→401,237 #8bb7bb32 stroke=1
-line 597,278→594,290 #8bb7bb32 stroke=1
-line 790,331→787,343 #8bb7bb32 stroke=1
-line 983,384→980,396 #8bb7bb32 stroke=1
-line 1176,437→1173,449 #8bb7bb32 stroke=1
-line 117,490→114,502 #8bb7bb32 stroke=1
-line 310,543→307,555 #8bb7bb32 stroke=1
-line 503,596→500,608 #8bb7bb32 stroke=1
-line 696,19→693,31 #8bb7bb32 stroke=1
-line 889,72→886,84 #8bb7bb32 stroke=1
-line 1082,125→1079,137 #8bb7bb32 stroke=1
-line 23,178→20,190 #8bb7bb32 stroke=1
-line 216,231→213,243 #8bb7bb32 stroke=1
-line 409,284→406,296 #8bb7bb32 stroke=1
-line 602,337→599,349 #8bb7bb32 stroke=1
-line 795,390→792,402 #8bb7bb32 stroke=1
-line 988,443→985,455 #8bb7bb32 stroke=1
-line 1181,496→1178,508 #8bb7bb32 stroke=1
-line 122,549→119,561 #8bb7bb32 stroke=1
-line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2018
-rectangle 80,84 480×612 #122226f4
-outline 80,84 480×612 #9d8f66ff stroke=1
-rectangle 104,153.1 432×1 #9d8f66ff
-text 104,100 261.094×45 ink=104,109.844 261.094×33.75 size=45 spacing=1 #efebd7ff "The Last Receipt"
-rectangle 100,168.25 440×43.2 #101c20ff
-text 104,168.25 276.75×36 ink=105.125,176.125 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,213.25 440×43.2 #101c20ff
-text 104,213.25 118.25×36 ink=104,221.125 119.375×21.375 size=36 spacing=1 #efebd7ff "The offer"
-rectangle 100,258.25 440×43.2 #101c20ff
-text 104,258.25 224×36 ink=105.125,266.125 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,303.25 440×43.2 #101c20ff
-text 104,303.25 116.125×36 ink=105.125,311.125 115×21.375 size=36 spacing=1 #efebd7ff "Continue"
-rectangle 100,348.25 440×43.2 #101c20ff
-text 104,348.25 136.375×36 ink=106.25,357.25 134.125×25.875 size=36 spacing=1 #efebd7ff "New game"
-rectangle 100,393.25 440×43.2 #101c20ff
-text 104,393.25 103.75×36 ink=105.125,401.125 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
-rectangle 100,438.25 440×43.2 #21393eff
-outline 100,438.25 440×43.2 #cdb170ff stroke=2
-line 87,454.85→95,459.85 #cdb170ff stroke=2
-line 95,459.85→87,464.85 #cdb170ff stroke=2
-text 104,438.25 54.75×36 ink=105.125,446.125 53.625×24.75 size=36 spacing=1 #efebd7ff focused "Quit"
-rectangle 100,483.25 214×43.2 #101c20ff
-text 104,483.25 110.5×36 ink=106.25,491.125 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 326,483.25 214×43.2 #101c20ff
-text 330,483.25 59.25×36 ink=332.25,492.25 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+p1 0,0 1280×720
+text 104,324 276.75×36 ink=105.125,331.875 275.625×27 size=36 spacing=1 #cac6baff "Counting House Gate"
+text 104,369 118.25×36 ink=104,376.875 119.375×21.375 size=36 spacing=1 #cac6baff "The offer"
+text 104,414 224×36 ink=105.125,421.875 222.875×21.375 size=36 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 104,468.8 116.125×36 ink=105.125,476.675 115×21.375 size=36 spacing=1 #e7e1d2ff "Continue"
+text 104,523.6 139.75×36 ink=106.25,531.475 137.5×21.375 size=36 spacing=1 #e7e1d2ff "New Game"
+text 104,578.4 103.75×36 ink=105.125,586.275 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
+rectangle 104,676.4 54.75×2 #cdb170ff
+line 87,649.8→79,654.8 #cdb170ff stroke=2
+line 79,654.8→87,659.8 #cdb170ff stroke=2
+line 87,649.8→95,654.8 #cdb170ff stroke=2
+line 95,654.8→87,659.8 #cdb170ff stroke=2
+text 104,633.2 54.75×36 ink=105.125,641.075 53.625×24.75 size=36 spacing=1 #ffe0a6ff focused "Quit"

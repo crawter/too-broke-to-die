@@ -90,7 +90,7 @@ func TestLiveSettingsMenuKeepsUnappliedAudioDraft(t *testing.T) {
 		t.Fatalf("missing editable row %s", target)
 	}
 	activate("TXT-SET-MASTER")
-	activate("0")
+	ui.settingsTab = 0 // Simulate a live display edit while the audio draft is retained.
 
 	activate("TXT-SET-VSYNC")
 	live, ready := ui.TakeLiveSettings(ctx)
@@ -206,7 +206,7 @@ func TestMenuViewportFollowsNavigation(t *testing.T) {
 		{name: "display", state: session.StateTitle, section: "settings"},
 		{name: "audio", state: session.StateTitle, section: "settings", tab: 1},
 		{name: "interface", state: session.StateTitle, section: "settings", tab: 2},
-		{name: "accessibility", state: session.StateTitle, section: "settings", tab: 3, scroll: true},
+		{name: "accessibility", state: session.StateTitle, section: "settings", tab: 3},
 		{name: "controls", state: session.StatePause, section: "settings", tab: 4, scroll: true},
 	} {
 		for _, device := range []struct {
@@ -230,7 +230,7 @@ func TestMenuViewportFollowsNavigation(t *testing.T) {
 				}
 				view := frameView(t, session.FrameViewData{State: test.state})
 				first, err := ui.Plan(ctx, view)
-				if err != nil || len(first.Items) < 4 {
+				if err != nil || len(first.Items) < 3 {
 					t.Fatalf("menu unavailable: %+v, %v", first, err)
 				}
 				measure := measuredEnglish
@@ -256,7 +256,7 @@ func TestMenuViewportFollowsNavigation(t *testing.T) {
 						if row.ItemIndex >= 0 {
 							seen[row.ItemIndex] = true
 						}
-						if row.ItemIndex == -4 {
+						if device.name == "pointer" && (row.ItemIndex == -4 || row.ItemIndex == (index+1)%len(screen.Items)) {
 							pointer = input.Point{X: row.X + 1, Y: row.Y + 1}
 						}
 					}
@@ -267,10 +267,15 @@ func TestMenuViewportFollowsNavigation(t *testing.T) {
 					if device.wheel == 0 {
 						snapshot.Buttons = map[input.Control]bool{device.control: true}
 					}
-					for _, sample := range []input.Snapshot{snapshot, {Focused: true, Connected: true, Pointer: pointer}} {
+					samples := []input.Snapshot{snapshot, {Focused: true, Connected: true, Pointer: pointer}}
+					for n, sample := range samples {
 						command, err := sampler.SampleSnapshot(ctx, frame, sample)
 						if err != nil {
 							t.Fatal(err)
+						}
+						if n == 1 && device.name == "pointer" {
+							// Release off the row to exercise targeting without entering it.
+							pointer = input.Point{X: -1, Y: -1}
 						}
 						command, err = ui.Navigate(ctx, view, command, pointer, measure)
 						if err != nil || len(command.Data(ctx).Selections) != 0 {

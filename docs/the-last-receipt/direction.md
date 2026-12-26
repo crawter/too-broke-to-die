@@ -144,7 +144,7 @@ The maintenance grille stands apart from the historical gate in place and silhou
 
 **Character references.** Each rigged character needs one assembled, whole-figure identity agreed with the anchor before its parts are painted from it, so head, coat, collars and limb proportions match at every joint. Later appearances reuse the same pictures.
 
-**Reuse.** Title and menu backgrounds reuse the L1 quay backdrop and cut-outs. The end screen keeps the L10-S3 closing frame, dimmed, behind its actions, and the game recomposes that frame after a restart. There is no extra title or ending painting. All other interface is game-drawn or reuses world cut-outs, including the HUD body figure from Sol's parts and tally pips from the tally weight. Every visible thing in play is one of these pictures or a game-drawn element; no stand-in art or development label appears.
+**Reuse.** The notice and secondary menus reuse the L1 quay backdrop and cut-outs. The end screen keeps the L10-S3 closing frame, dimmed, behind its actions, and the game recomposes that frame after a restart. The title uses an embedded illustration. The ending uses no separate painting. All other interface is game-drawn or reuses world cut-outs, including the HUD body figure from Sol's parts and tally pips from the tally weight. Every visible thing in play is one of these pictures or a game-drawn element; no stand-in art or development label appears.
 
 ## Interactive states
 
@@ -219,34 +219,34 @@ Inspection happens outside hazard timing. Entries can be reread without sound an
 
 ## Menus and interface
 
-Every screen is composed in 1280x720 logical space in Noto Sans, base 24 logical px, at 100, 125 or 150%. The interface is never magnified with the world. The game draws every panel, row, word, bar, mark and dim layer; no picture carries lettering or a button. Labels stay the English catalogue's: Exit reads "Quit", Resume "Resume game", Title "Return to title", Evidence "Recorded evidence", and a back row "Cancel".
+Every screen uses 1280x720 logical space. Live text uses Noto Sans at 100, 125 or 150%. The world camera never scales the interface. Only the title wordmark is painted into the illustration. The game draws every choice and its focus mark.
 
 ### Shared screen behaviour
 
-- Panels are deep ink-teal, near-opaque, with a thin brass rule and cream text, at least 24 px inside the screen edge. A focused row has a brass bar and a pointer mark. An unavailable row stays in the list, dimmed, with its reason written on it, and can still take focus so the reason can be read.
-- A panel has a fixed heading, a scrolling body and, where named, a fixed footer. Long labels wrap and their rows grow. A brass thumb with arrow marks above and below shows that more follows. Keyboard, controller and pointer reach every row; the view scrolls so the focused row is wholly visible. At 150% nothing is shrunk, clipped, overlapped or dropped.
+- The title and pause use a brass diamond and underline for focus, with an outline in high-contrast mode. Secondary panels use cream text on ink teal. An unavailable row includes its reason.
+- Long labels wrap. Keyboard, controller and pointer reach each action. Scroll the list to keep the focused choice visible. Reserve paging controls for overflow.
 - Text without rows, such as a long receipt, scrolls inside its own body while the action row stays in place.
 - Opening a screen puts focus on its first available action, except where named below. Going back restores the row the player left.
 - A layout fault never closes the game and has no player-facing art: no error card, placeholder or label. The game logs it and carries on, keeping the previous controls usable.
 
 ### Content notice and title
 
-**Content notice.** The quay backdrop, heavily dimmed, behind one centred panel 800 px wide. It carries "18+. Blood, removable limbs, violence, death and accounts of medical abuse and a fatal fire." Rows: Continue (focused), Audio, Accessibility, Exit. Audio and Accessibility open those settings tabs and return here. The content view, opened from settings, is the same panel with only the back row.
+**Content notice.** The quay recedes behind a centred warning. Acknowledge opens the title. Audio and Accessibility return to the warning. Quit closes the game.
 
-**Title.** A still harbour moment at world scale under L1's teal dusk, amber lantern pools and light rain: the L1 quay backdrop and quay deck, with Sol standing right of centre beside the sealed freight crate and the registry console. No Rook, threat or story action. "The Last Receipt" is set in Noto Sans, large, in cream, above a left-hand column inside x 80–560. Rows: Continue, New game, Settings, Exit. Only quay ambience plays; no constant-tone music.
+**Title.** A suspended iron hand looms over Sol and the paper receipt. The image represents debt and establishes no supernatural event. The embedded title.png includes the ivory wordmark. Keep the lower left clear for live choices. A saved campaign offers Continue, New Game, Settings and Quit.
 
 | Title state | Presentation |
 | --- | --- |
 | Saved summary | Under the title: level name, checkpoint name, "Saved tickets: {count}/7". Focus on Continue. |
-| Checking save | Continue and New game are dimmed with "Checking save" and a turning or static mark. Settings and Exit work. No success or failure mark. |
-| Clean profile | No summary, warning or failure panel. Continue is dimmed with "No saved campaign"; focus is on New game, which starts at once. A missing save is not damage. |
-| Save cannot be read | "Save information is unavailable. Choose Continue for recovery." |
+| Checking save | Show progress while retaining Settings and Quit. |
+| Clean profile | Focus New Game. Omit Continue. Start immediately on activation. |
+| Save cannot be read | Recover Save enters recovery. Keep Settings and Quit available. |
 
 New game over an existing campaign asks for confirmation first.
 
 ### Settings
 
-One panel, x 160–1120, y 40–680, over the title scene or the dimmed live level. The five tabs sit along the top and wrap to a second line when needed; the active tab has a brass underline and pointer. The value rows scroll, label left and value right, the value moving to a second line when both do not fit. The footer holds the actions and the back row, always visible.
+Choose a category, then edit its values on a dedicated screen. Back restores the category selection. Content Notice is available from the category list.
 
 | Tab | Every value row |
 | --- | --- |
@@ -254,27 +254,27 @@ One panel, x 160–1120, y 40–680, over the title scene or the dimmed live lev
 | Audio | Master volume; Music; Effects; Ambience. No voice row. |
 | Interface | Text size; Dialogue text; Meaningful sound captions; Caption background opacity |
 | Accessibility | Screen shake; Blood particles; Reduced motion; High-contrast markers; Hold assistance (with its description under the focused row); Reduced dynamic range; Mono |
-| Controls | Move left; Move right; Down; Jump; Aim; Melee; Throw; Evade; Interact; Select payload; Left arm; Right arm; Left leg; Right leg; Remove limb; Regenerate; Ledger; Pause; then Restore default bindings |
+| Controls | Move left; Move right; Down; Jump; Aim; Melee; Throw; Evade; Interact; Select payload; Left arm; Right arm; Left leg; Right leg; Remove limb; Regenerate; Ledger; Pause; Restore Default Controls |
 
 - Display and Controls choices are live rows, never dimmed as a group. A choice takes effect at once, shows its new value on the row and is kept after restart. The window visibly changes; a new binding appears in the row and in every prompt. An unavailable display mode leaves the previous one and shows "Display mode unavailable. Choose another mode."
-- Rebinding: activate a control row to cycle through unused compatible inputs. Keyboard and mouse slots can cycle between those devices; controller slots stay on the controller. Menu recovery controls stay reserved, and a slot with no alternative is marked unavailable.
-- Audio, Interface and Accessibility rows change the shown draft, and Apply puts it into effect and keeps it. Apply reads "No changes" when there is nothing to apply.
-- Footer: Apply (on those three tabs), Content notice, back.
+- Select a binding and press the replacement control. Escape cancels. Conflicts preserve the current binding. Restore Default Controls requires confirmation.
+- Audio, Interface and Accessibility edits remain in a draft. Leaving a changed page offers Stay, Apply and Discard.
+- Display and control changes are independent of this draft.
 - A failed settings save shows "Settings could not be saved. Campaign progress is unchanged. Retry saving settings." with a cross and a retry action. A settings reset notice says "Settings reset. Campaign progress is unchanged."
 
 ### Pause, ledger and evidence
 
-**Pause.** The live level freezes and dims under a panel on the left, x 80–640; the right side keeps Sol's situation visible. The heading gives level, checkpoint and saved tickets. The level's available ticket actions come first (accept, certify, reset, abandon, enter, record, recover or reread, as the moment offers), then a brass divider, then Resume, Ledger, Evidence, Settings, Controls, Return to checkpoint, Title. Settings opens on Display, Controls on the Controls tab. A window losing focus or a lost controller pauses here with its written notice.
+**Pause.** Freeze and dim the scene. The charcoal panel opposite Sol gives the location, checkpoint and saved ticket count. Focus Resume. Journal groups available job actions, tickets, receipts and recorded evidence. Settings, Restart Checkpoint and Main Menu follow. Escape backs out one level. At the root it resumes when controls are released. Loss of focus or controller connection never resumes play.
 
-**Ticket ledger.** This is the seven-ticket ledger: a wide panel with the seven ordinary tickets on the left, grouped under level names, each with its title and written state plus a state mark. The closing certification is not an eighth row. Choosing a row tracks it, shown by a pin mark. The right side shows the tracked next action and the focused ticket's saved receipt on a paper card, verbatim; an unsaved ticket has no receipt card. Both sides scroll independently. Back is fixed in the footer.
+**Ticket ledger.** Keep the seven-ticket ledger in two columns. The left column names each ticket and its available state. The closing certification remains separate. Focus previews the place and any acknowledged receipt on the right. Choosing a row tracks it. Show the tracked objective only beside its own ticket. Keep Back in the footer.
 
-**Evidence list.** One scrolling column in evidence order, each row naming its identifiers and level, such as "K1, K2 — Lantern Quay". Only acknowledged evidence appears. Choosing a row opens its card with "Rereading recorded evidence does not change saved progress."; closing returns to the same row. With nothing recorded it reads "No recorded evidence" above the back row. Reading is always silent, safe and outside hazard timing.
+**Evidence list.** Display acknowledged entries in evidence order with identifiers and level names. Use a short list for up to three entries and a two-column index for longer lists. Choosing a row opens the recorded card for silent rereading outside hazard timing. With nothing recorded show “No recorded evidence” above Back.
 
 ### Document card and dialogue panel
 
 **Document or receipt card.** The one card template: the card-paper texture, umber text, a brass rule under the heading, centred about 800 px wide over a dimmed paused scene. It serves the writ, offer, work order, chart, register, annex, log plate, declaration, receipts and clock result. All text is game-set. Long text scrolls; Continue and, for recorded scenes, Skip scene stay fixed below. The three-document comparison of L9-S2 uses three such cards in reading order in one scrolling column on one safe screen; see L9-S2 Compare. A receipt card and its saved stamp mark appear only after exact acknowledgment.
 
-**Dialogue panel.** A two-to-three-line dialogue panel at the bottom, x 200–1080, bottom edge at y 696: speaker name, then at most three lines per page, a page mark when there is more, Continue and, where allowed, Skip scene. A perceived sound reads "Sol perceives: …", never as a speaker. The panel grows upward with text size. While it is open the camera may shift vertically, at the same scale, so that the floor line and everyone speaking stay above it.
+**Dialogue panel.** Fit a short line or a two-to-three-line dialogue page above Continue and, when allowed, Skip scene. Keep the speaker with the line. Identify the listener once for perceived sounds. Move the camera up or down at the same scale to keep the actors above the panel. Hide the sight and interaction guides during dialogue and pause. Keep the physical strap in the opening exchange.
 
 ### Confirmations
 
@@ -308,7 +308,7 @@ At larger text the side groups grow downward in their own columns; when one woul
 ### Picture needs for these screens
 
 - **New:** the card-paper texture, one opaque full frame with a calm centre for text.
-- **Reused:** the L1 quay backdrop, quay deck, Sol's cut-outs, the freight crate and registry console (title and content notice); Sol's parts and the tally weight (HUD); the live level's pictures (pause, confirmations, recovery, death); the L10-S3 frame's pictures (end screen).
+- **Reused:** the L1 quay backdrop, quay deck, Sol's cut-outs, the freight crate and registry console (secondary menus); Sol's parts and the tally weight (HUD); the live level's pictures (pause, confirmations, recovery, death); the L10-S3 frame's pictures (end screen).
 - **Game-drawn:** everything else, including logo lettering, panels, icons, focus and scroll marks, bars, brackets, rings, stamp mark, dim layers and weather over backgrounds.
 
 ## Directed sequence

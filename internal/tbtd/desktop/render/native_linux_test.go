@@ -164,7 +164,108 @@ func checkNativeTitleFont(t *testing.T, renderer *Renderer, ui *Interface, cache
 		}
 	}
 
-	if !slices.Contains(text, "The Last Receipt") || !slices.Contains(text, "Saving…") || !slices.Contains(text, "Archive — Sol's copy.") {
+	if renderer.title.ID == 0 || !slices.Contains(text, "New Game") || !slices.Contains(text, "Saving…") || !slices.Contains(text, "Archive — Sol's copy.") {
 		t.Fatalf("native interface lost authored typography: %v", text)
+	}
+}
+
+func TestNativeMenuFrames(t *testing.T) {
+	if os.Getenv("DISPLAY") == "" {
+		t.Skip("DISPLAY unavailable: directed world, warning pixels and reticles remain unexecuted")
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	rl.SetTraceLogLevel(rl.LogWarning)
+	defer rl.SetTraceLogLevel(rl.LogInfo)
+	rl.InitWindow(1280, 720, "The Last Receipt")
+	if !rl.IsWindowReady() {
+		t.Fatal("native window unavailable")
+	}
+	defer rl.CloseWindow()
+	filesystem := os.DirFS("../../../..")
+	manifest := checkoutPictures(t)
+	bindings, err := content.NewAssetBindings(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	thread := func() uint64 { return uint64(syscall.Gettid()) }
+	cache, err := assets.New(t.Context(), filesystem, manifest, thread, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if closeErr := cache.Close(t.Context()); closeErr != nil {
+			t.Error(closeErr)
+		}
+	}()
+	if err = cache.LoadLevel(t.Context(), content.LevelLanternQuay); err != nil {
+		t.Fatal(err)
+	}
+	ui := englishInterface(t)
+	ui.values.Audio.Master = 0
+	renderer, err := New(t.Context(), cache, thread, ui, WithAssetResolver(bindings))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if closeErr := renderer.Close(t.Context()); closeErr != nil {
+			t.Error(closeErr)
+		}
+	}()
+
+	scenes := layoutScreens(t, ui)
+	opening := quayFirstFrame(t, ui)
+	opening.State = session.StateScene
+	opening.Aim = session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, Visible: true, X: 800, Y: 400}}
+	opening.Scene = session.SceneView{Paused: true, Kind: content.UnitDialogue, CanSkip: true}
+	opening.Texts = []session.TextView{{Kind: content.UnitDialogue, Speaker: "CHR-WORKER", Text: "You need a hand?"}}
+	opening.NoticeKey = session.NoticeAttemptWorkReset
+	scenes = append(scenes, layoutScreenCase{name: "opening", view: frameView(t, opening)})
+	level := content.LevelLanternQuay
+	for _, scene := range scenes {
+		if scene.name == "active-hud" {
+			continue
+		}
+		if location := scene.view.Data(t.Context()).World.Location; location != "" && location != level {
+			if err := cache.LoadLevel(t.Context(), location); err != nil {
+				t.Fatal(err)
+			}
+			level = location
+		}
+		for _, size := range []int{100, 125, 150} {
+			frameUI := layoutInterface(t, ui, size)
+			renderer.interfaceUI = frameUI
+			frameUI.section, frameUI.adultSeen, frameUI.settingsTab = scene.section, scene.adult, scene.tab
+			frameUI.SetWindowedRecovery(scene.windowed)
+			if scene.retainPrior {
+				if _, err := frameUI.Plan(t.Context(), scene.prior); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := frameUI.SetNativeRecovery(t.Context(), scene.recovery); err != nil {
+				t.Fatal(err)
+			}
+			t.Log(scene.name, size)
+			image := readWorldPixels(t, func() error {
+				_, err := renderer.Draw(t.Context(), scene.view, 1280, 720, 0, frameUI.values.Accessibility)
+				return err
+			})
+			if scene.name == "opening" && rl.GetImageColor(*image, 800, 400) == rl.White {
+				t.Error("mouse sight painted over opening dialogue")
+			}
+			if dir := os.Getenv("MENU_PREVIEW_DIR"); dir != "" {
+				name := scene.name
+				switch size {
+				case 125:
+					name += "-medium"
+				case 150:
+					name += "-large"
+				}
+				if !rl.ExportImage(*image, filepath.Join(dir, name+".png")) {
+					t.Errorf("export %s", name)
+				}
+			}
+			rl.UnloadImage(image)
+		}
 	}
 }

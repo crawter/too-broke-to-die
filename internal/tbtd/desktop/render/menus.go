@@ -27,6 +27,7 @@ var ErrScreenLayout = errors.New("screen layout failed")
 // or chooses a storage outcome. The owner supplies validated content and the
 // same input sampler used for frame commands.
 type Interface struct {
+	navigation        menuNavigation
 	nativeRecovery    NativeRecovery
 	texts             *content.Text
 	levels            *content.LevelSet
@@ -125,6 +126,8 @@ type Item struct {
 // Screen is an immutable presentation plan derived from a frame's committed
 // view. Focus indexes Items and always starts on Cancel for confirmations.
 type Screen struct {
+	pauseRight   bool
+	categories   bool
 	panel        panelKind
 	identity     string
 	state        session.AppState
@@ -132,8 +135,7 @@ type Screen struct {
 	confirmation bool
 	contentOnly  bool
 	recoveryMark bool
-	receiptStart int
-	receiptLines int
+	tickets      []ledgerEntry
 	bossStatus   session.BossView
 	Lines        []string
 	Items        []Item
@@ -176,9 +178,15 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		return ui.nativeRecoveryScreen(ctx)
 	}
 	if data.State != session.StateTitle && data.State != session.StatePause && data.State != session.StateEnd {
-		ui.section, ui.returnSection = "", ""
+		if data.State != session.StateLedger || ui.section != "journal" {
+			ui.section, ui.returnSection = "", ""
+		}
+		if data.State != session.StateLedger {
+			ui.navigation = menuNavigation{}
+		}
 	}
 	screen := Screen{
+		pauseRight:   ui.navigation.pauseRight,
 		identity:     data.Scene.ID + "/" + data.Scene.Unit,
 		state:        data.State,
 		section:      ui.section,
@@ -256,14 +264,24 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		if err = add("TXT-MENU-CONFIRM", "confirm", ""); err != nil {
 			return Screen{}, err
 		}
+		switch data.Confirmation {
+		case "new_game":
+			screen.Items[1].Label = "Start New Game"
+		case "return_checkpoint":
+			screen.Items[1].Label = "Restart Checkpoint"
+		case "quit_to_title":
+			screen.Items[1].Label = "Main Menu"
+		case "reload_saved":
+			screen.Items[1].Label = "Load Last Save"
+		case "exit_unsaved":
+			screen.Items[1].Label = "Quit Without Saving"
+		}
 	} else if (data.State == session.StateTitle && !ui.adultSeen && ui.section == "") || ui.section == "content" {
 		if err = line("TXT-NOTICE-ADULT"); err != nil {
 			return Screen{}, err
 		}
 		if ui.section == "content" {
-			if err = add("TXT-MENU-CANCEL", "ui_back", ""); err != nil {
-				return Screen{}, err
-			}
+			screen.Items = append(screen.Items, backItem())
 		} else {
 			for _, entry := range []struct {
 				id, action, target string
@@ -273,6 +291,19 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 				}
 			}
 		}
+		if ui.section == "" {
+			screen.Items[0].Label = "Acknowledge"
+		}
+	} else if ui.section == "journal" && data.State == session.StatePause {
+		if err = ui.journal(ctx, &screen, data); err != nil {
+			return Screen{}, err
+		}
+	} else if ui.section == "reset" {
+		screen.Lines = []string{"Restore default controls?"}
+		screen.Items = []Item{{Label: "Cancel", Action: "ui_back"}, {Label: "Restore", Action: "ui_reset"}}
+	} else if ui.section == "changes" {
+		screen.Lines = []string{"Apply changes?"}
+		screen.Items = []Item{{Label: "Stay", Action: "ui_back"}, {Label: "Apply", Action: "ui_apply_leave"}, {Label: "Discard", Action: "ui_discard"}}
 	} else if ui.section == "evidence" {
 		if err = ui.evidenceScreen(ctx, &screen, data); err != nil {
 			return Screen{}, err
@@ -284,48 +315,11 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 	} else {
 		switch data.State {
 		case session.StateTitle:
-			if err = line("TXT-TITLE-SUBTITLE"); err != nil {
-				return Screen{}, err
-			}
-			if !data.TitleLoading {
-				if err = ui.savedSummary(ctx, &screen, data.Progress); err != nil {
-					return Screen{}, err
-				}
-			}
-			if data.TitleUnavailable {
-				screen.Lines = append(screen.Lines, "Save information is unavailable. Choose Continue for recovery.")
-			}
-			if err = add("TXT-MENU-CONTINUE", "continue", ""); err != nil {
-				return Screen{}, err
-			}
-			if data.TitleLoading {
-				screen.Items[len(screen.Items)-1].DisabledReason = "Checking save"
-			} else if data.TitleEmpty {
-				screen.Items[len(screen.Items)-1].DisabledReason = "No saved campaign"
-				screen.identity = "empty-profile"
-			}
-			if err = add("TXT-MENU-NEW", "new_game", ""); err != nil {
-				return Screen{}, err
-			}
-			if data.TitleLoading {
-				screen.Items[len(screen.Items)-1].DisabledReason = "Checking save"
-			}
-			if err = add("TXT-MENU-SETTINGS", "ui_settings", "0"); err != nil {
-				return Screen{}, err
-			}
-			if err = add("TXT-MENU-EXIT", "exit_game", ""); err != nil {
+			if err = ui.titleChoices(ctx, &screen, data); err != nil {
 				return Screen{}, err
 			}
 		case session.StatePause:
-			if ui.levels != nil {
-				for _, action := range data.Menu {
-					item, actionErr := ui.levelAction(ctx, action)
-					if actionErr != nil {
-						return Screen{}, actionErr
-					}
-					screen.Items = append(screen.Items, item)
-				}
-			}
+			screen.Lines = append(screen.Lines, "Paused")
 			if data.RestorationReady {
 				if err = line("TXT-REC-READY"); err != nil {
 					return Screen{}, err
@@ -334,13 +328,12 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			if err = ui.savedSummary(ctx, &screen, data.Progress); err != nil {
 				return Screen{}, err
 			}
-			for _, entry := range []struct {
-				id     string
-				action session.MenuAction
-			}{{"TXT-MENU-RESUME", "resume"}, {"TXT-MENU-LEDGER", "open_ledger"}, {"TXT-MENU-EVIDENCE", "ui_evidence"}, {"TXT-MENU-SETTINGS", "ui_settings"}, {"TXT-MENU-CONTROLS", "ui_controls"}, {"TXT-MENU-RETURN", "return_checkpoint"}, {"TXT-MENU-TITLE", "quit_to_title"}} {
-				if err = add(entry.id, entry.action, ""); err != nil {
-					return Screen{}, err
-				}
+			screen.Items = []Item{
+				{Label: "Resume", Action: "resume"},
+				{Label: "Journal", Action: "ui_journal"},
+				{Label: "Settings", Action: "ui_settings", Target: "0"},
+				{Label: "Restart Checkpoint", Action: "return_checkpoint"},
+				{Label: "Main Menu", Action: "quit_to_title"},
 			}
 		case session.StateRestoring:
 			if err = ui.savedSummary(ctx, &screen, data.Progress); err != nil {
@@ -379,7 +372,9 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			}
 		}
 	}
-	if screen.Notice != "" && data.State != session.StateActive {
+	// Timed gameplay notices wait for play to resume. Never splice them
+	// into a line of dialogue, an unrelated choice or a document.
+	if screen.Notice != "" && (data.State == session.StateError || data.State == session.StateRestoring) && !screen.confirmation {
 		screen.Lines = append(screen.Lines, screen.Notice)
 	}
 	if data.State != session.StateActive && ui.values.Interface.SoundCaptions {
@@ -398,11 +393,12 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		key += fmt.Sprintf("/%s/%s", action.Action, action.Target)
 	}
 	if key != ui.key {
+		if ui.lastScreen.identity == "checking" && screen.titleMenu() && ui.focus > 0 && ui.focus < len(ui.lastScreen.Items) {
+			ui.remember(ui.lastScreen)
+		}
 		ui.key, ui.focus, ui.detailPage, ui.menuStart = key, 0, 0, 0
 		ui.readingCard = 0
-		if screen.identity == "empty-profile" {
-			ui.focus = 1
-		}
+		ui.restoreChoice(screen)
 	}
 	if ui.focus >= len(screen.Items) {
 		ui.focus = max(0, len(screen.Items)-1)
@@ -419,15 +415,21 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	tabs := []string{"TXT-SET-DISPLAY", "TXT-SET-AUDIO", "TXT-SET-INTERFACE", "TXT-SET-ACCESS", "TXT-SET-CONTROLS"}
-	if ui.settingsTab < 0 || ui.settingsTab >= len(tabs) {
+	if ui.settingsTab < -1 || ui.settingsTab >= len(tabs) {
 		return content.ErrInvalid.New("invalid settings tab")
 	}
-	for index, id := range tabs {
-		item, itemErr := ui.item(ctx, id, "ui_settings_tab", strconv.Itoa(index))
-		if itemErr != nil {
-			return itemErr
+	if ui.settingsTab == -1 {
+		screen.categories = true
+		screen.Lines = []string{"Settings"}
+		for index, id := range tabs {
+			item, itemErr := ui.item(ctx, id, "ui_settings_tab", strconv.Itoa(index))
+			if itemErr != nil {
+				return itemErr
+			}
+			screen.Items = append(screen.Items, item)
 		}
-		screen.Items = append(screen.Items, item)
+		screen.Items = append(screen.Items, Item{Label: "Content Notice", Action: "ui_content"}, backItem())
+		return nil
 	}
 	title, err := ui.text(ctx, tabs[ui.settingsTab], nil)
 	if err != nil {
@@ -519,11 +521,8 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 			}
 		}
 	case 4:
-		hint, hintErr := ui.text(ctx, "TXT-SET-CYCLE-BINDING", nil)
-		if hintErr != nil {
-			return hintErr
-		}
-		screen.Lines = append(screen.Lines, hint)
+		screen.Lines = append(screen.Lines, "Select a control, then press its replacement.")
+		screen.Items = append(screen.Items, Item{Label: "Restore Default Controls", Action: "ui_defaults"})
 		for _, binding := range []struct {
 			id     string
 			action settings.Action
@@ -548,28 +547,15 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 			}
 		}
 	}
-	if (ui.settingsTab != 0 && ui.settingsTab != 4) || ui.settingsDirty {
-		apply, itemErr := ui.item(ctx, "TXT-SET-APPLY", "ui_settings_apply", "")
-		if itemErr != nil {
-			return itemErr
-		}
-		if !ui.settingsDirty {
-			apply.DisabledReason, err = ui.text(ctx, "TXT-SET-UNCHANGED", nil)
-			if err != nil {
-				return err
-			}
-		}
-		screen.Items = append(screen.Items, apply)
+	if ui.settingsDirty {
+		screen.Items = append(screen.Items, Item{Label: "Apply", Action: "ui_settings_apply"})
 	}
-	contentItem, err := ui.item(ctx, "TXT-SET-CONTENT", "ui_content", "")
-	if err != nil {
-		return err
+	screen.Items = append(screen.Items, backItem())
+	if ui.navigation.binding != 0 {
+		screen.Lines = []string{ui.navigation.prompt}
+		screen.Items = []Item{{Label: "Cancel", Action: "ui_cancel_binding"}}
+		screen.identity = "binding"
 	}
-	back, err := ui.item(ctx, "TXT-MENU-CANCEL", "ui_back", "")
-	if err != nil {
-		return err
-	}
-	screen.Items = append(screen.Items, contentItem, back)
 	return nil
 }
 
@@ -690,7 +676,7 @@ func (ui *Interface) changeSetting(id string) {
 	default:
 		return
 	}
-	ui.settingsDirty = true
+	ui.settingsDirty = ui.draft.Audio != ui.values.Audio || ui.draft.Interface != ui.values.Interface || ui.draft.Accessibility != ui.values.Accessibility
 }
 
 // MoveFocus moves through the complete list, including disabled rows.
@@ -725,10 +711,21 @@ func (ui *Interface) activate(ctx context.Context, screen Screen) (session.MenuS
 	case "ui_setting":
 		ui.changeSetting(item.Target)
 		return session.MenuSelection{}, false
+	case "ui_defaults":
+		ui.remember(screen)
+		ui.section = "reset"
+		return session.MenuSelection{}, false
+	case "ui_reset":
+		ui.draft.Bindings = settings.Defaults(ctx).Bindings
+		ui.liveSettingsDirty = true
+		ui.section = "settings"
+		return session.MenuSelection{}, false
 	case "ui_binding":
 		index, err := strconv.Atoi(item.Target)
-		if err == nil && ui.draft.CycleGameplayBinding(ctx, index) {
-			ui.liveSettingsDirty = true
+		if err == nil && index >= 0 && index < len(ui.draft.Bindings) {
+			ui.remember(screen)
+			ui.navigation.binding = index + 1
+			ui.navigation.prompt = "Press a new control. Escape cancels."
 		}
 		return session.MenuSelection{}, false
 	case "ui_settings_apply":
@@ -737,39 +734,45 @@ func (ui *Interface) activate(ctx context.Context, screen Screen) (session.MenuS
 	case "ui_adult_continue":
 		ui.adultSeen = true
 		return session.MenuSelection{}, false
-	case "ui_settings", "ui_controls":
-		ui.section = "settings"
-		ui.settingsTab = 0
-		if item.Action == "ui_controls" {
-			ui.settingsTab = 4
-		} else if item.Target != "" {
-			if value, err := strconv.Atoi(item.Target); err == nil && value >= 0 && value < 5 {
-				ui.settingsTab = value
-			}
+	case "ui_settings":
+		ui.remember(screen)
+		ui.section, ui.settingsTab = "settings", -1
+		if screen.contentOnly {
+			ui.settingsTab, _ = strconv.Atoi(item.Target)
+			ui.navigation.shortcut = true
 		}
 		return session.MenuSelection{}, false
 	case "ui_settings_tab":
-		if value, err := strconv.Atoi(item.Target); err == nil && value >= 0 && value < 5 {
-			ui.settingsTab = value
+		ui.remember(screen)
+		ui.settingsTab, _ = strconv.Atoi(item.Target)
+		return session.MenuSelection{}, false
+	case "ui_journal", "ui_evidence", "ui_content":
+		ui.remember(screen)
+		ui.returnSection, ui.section = ui.section, strings.TrimPrefix(string(item.Action), "ui_")
+		return session.MenuSelection{}, false
+	case "ui_apply_leave", "ui_discard":
+		if item.Action == "ui_apply_leave" {
+			ui.settingsPending = true
+		} else {
+			ui.draft.Audio, ui.draft.Interface, ui.draft.Accessibility = ui.values.Audio, ui.values.Interface, ui.values.Accessibility
+			ui.settingsDirty = false
 		}
-		return session.MenuSelection{}, false
-	case "ui_evidence":
-		ui.section = "evidence"
-		return session.MenuSelection{}, false
-	case "ui_content":
-		ui.returnSection, ui.section = ui.section, "content"
+		ui.section = "settings"
+		ui.leaveSettings()
 		return session.MenuSelection{}, false
 	case "ui_back":
-		if ui.section == "content" {
-			ui.section, ui.returnSection = ui.returnSection, ""
-		} else {
-			ui.section = ""
-		}
+		ui.back(screen)
 		return session.MenuSelection{}, false
 	case "ui_track":
 		ui.tracked = content.DeedID(item.Target)
 		return session.MenuSelection{}, false
 	default:
+		if screen.titleMenu() || screen.state == session.StatePause && !screen.confirmation {
+			ui.remember(screen)
+		}
+		if ui.section == "journal" && screen.state == session.StatePause && item.Action != "open_ledger" {
+			ui.section = ""
+		}
 		return session.MenuSelection{Action: item.Action, Target: item.Target}, true
 	}
 }
@@ -886,7 +889,15 @@ func (ui *Interface) Advance(ctx context.Context, view session.FrameView, elapse
 		ui.captions, ui.captionSource = nil, nil
 	}
 	captionData := data
-	if data.State != session.StateActive && data.State != session.StatePause && data.State != session.StateLedger {
+	switch data.State {
+	case session.StateActive:
+	case session.StatePause, session.StateLedger:
+		// A paused scene still publishes its current line. Only gameplay
+		// alerts belong in the queue while the scene is suspended.
+		captionData.Texts = slices.DeleteFunc(slices.Clone(data.Texts), func(cue session.TextView) bool {
+			return cue.Kind == content.UnitCaption && !warningCaption(string(cue.ID))
+		})
+	default:
 		// Scene prose has its own panel; only external sound cues enter the
 		// timed queue while that panel or a recovery screen is open.
 		captionData.Texts = nil
@@ -975,6 +986,11 @@ func (ui *Interface) SetFocus(screen Screen, index int) bool {
 	return true
 }
 
+func (ui *Interface) hit(row LayoutRow, pointer input.Point) bool {
+	height := 30 * float64(ui.values.Interface.TextSize) / 100
+	return pointer.X >= row.X && pointer.X < row.X+row.Width && pointer.Y >= row.Y && pointer.Y < row.Y+height
+}
+
 // Navigate translates sampled keyboard, controller and pointer edges into at
 // most one selection. Confirmation is emitted on release so Resume observes
 // the session's release-before-resume safety rule.
@@ -993,26 +1009,62 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 		frame.Selections = nil
 		return session.NewFrameCommand(ctx, frame)
 	}
-	modal := ui.nativeRecovery.Kind != RecoveryNone || ui.section != "" || view.Data(ctx).Confirmation != "" || (view.Data(ctx).State == session.StateTitle && !ui.adultSeen)
+	modal := ui.nativeRecovery.Kind != RecoveryNone || (ui.section != "" && screen.state != session.StateLedger) || view.Data(ctx).Confirmation != "" || (view.Data(ctx).State == session.StateTitle && !ui.adultSeen)
 	if frame.Focus == session.FocusLost {
 		ui.armedKey = ""
+		ui.navigation.binding = 0
 		return command, nil
 	}
 	for _, device := range frame.Devices {
 		if device.Device == settings.Controller && device.Active && !device.Connected {
 			ui.armedKey = ""
+			ui.navigation.binding = 0
 			return command, nil
 		}
 	}
 	if ui.armedKey != "" && ui.armedKey != ui.key {
 		ui.armedKey = ""
 	}
+	moved := ui.navigation.pointer != pointer && ui.navigation.pointerKey == ui.key
+	ui.navigation.pointer, ui.navigation.pointerKey = pointer, ui.key
+	if ui.navigation.binding != 0 && ui.nativeRecovery.Kind == RecoveryNone && !screen.confirmation {
+		cancel := false
+		if slices.Contains(frame.Edges, session.ActionEdge{Action: settings.MenuSelect, Kind: session.Pressed}) {
+			rows, layoutErr := ui.MenuLayout(ctx, screen, measure)
+			if layoutErr != nil {
+				return session.FrameCommand{}, layoutErr
+			}
+			for _, row := range rows {
+				if row.ItemIndex == 0 && ui.hit(row, pointer) {
+					cancel = true
+				}
+			}
+		}
+		if cancel {
+			ui.navigation.binding = 0
+		} else {
+			ui.captureBinding(ctx, frame)
+		}
+		frame.Edges = withoutShortcuts(frame.Edges)
+		frame.Selections = nil
+		return session.NewFrameCommand(ctx, frame)
+	}
 	var pointerRows []LayoutRow
-	if pointer.X >= 0 && pointer.Y >= 0 && len(screen.Items) > 0 && slices.Contains(frame.Edges, session.ActionEdge{Action: settings.MenuSelect, Kind: session.Pressed}) {
+	click := slices.Contains(frame.Edges, session.ActionEdge{Action: settings.MenuSelect, Kind: session.Pressed})
+	release := ui.armedAction == settings.MenuSelect && ui.armedKey != "" && slices.Contains(frame.Edges, session.ActionEdge{Action: settings.MenuSelect, Kind: session.Released})
+	if pointer.X >= 0 && pointer.Y >= 0 && len(screen.Items) > 0 && (click || release || (moved && ui.armedKey == "" && ui.sampler.MenuWheel() == 0)) {
 		pointerRows, err = ui.MenuLayout(ctx, screen, measure)
 		if err != nil {
 			ui.armedKey = ""
 			return command, err
+		}
+		if moved && !click && !release {
+			for _, row := range pointerRows {
+				if row.ItemIndex >= 0 && row.ItemIndex != ui.focus && ui.hit(row, pointer) {
+					ui.SetFocus(screen, row.ItemIndex)
+					break
+				}
+			}
 		}
 	} else if screen.panel == "" && len(screen.Items) > 1 && ui.armedKey == "" {
 		if delta := ui.sampler.MenuWheel(); delta != 0 {
@@ -1042,19 +1094,29 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 				}
 				ui.ScrollDetails(delta)
 			case settings.MenuBack:
-				if ui.section == "content" {
-					ui.section, ui.returnSection = ui.returnSection, ""
-				} else if ui.section != "" {
-					ui.section = ""
-				} else if view.Data(ctx).Confirmation != "" {
-					frame.Selections = append(frame.Selections, session.MenuSelection{Action: "cancel"})
-				} else if view.Data(ctx).State == session.StateLedger {
-					frame.Selections = append(frame.Selections, session.MenuSelection{Action: "close_ledger"})
+				ui.armedKey = ""
+				if ui.nativeRecovery.Kind != RecoveryNone {
+					continue
+				}
+				switch {
+				case screen.confirmation:
+					frame.Selections = []session.MenuSelection{{Action: "cancel"}}
+				case screen.state == session.StateLedger:
+					frame.Selections = []session.MenuSelection{{Action: "close_ledger"}}
+				case ui.section != "":
+					ui.back(screen)
+				case screen.state == session.StatePause:
+					if ui.sampler.CanResume() && !frame.ResumeBlocked {
+						frame.Selections = []session.MenuSelection{{Action: "resume"}}
+					}
+				}
+				if modal || screen.state == session.StateLedger || screen.state == session.StatePause {
+					frame.Edges = withoutShortcuts(frame.Edges)
+					return session.NewFrameCommand(ctx, frame)
 				}
 			case settings.MenuSelect:
 				for _, row := range pointerRows {
-					height := 24 * float64(ui.values.Interface.TextSize) / 100 * 1.25
-					if pointer.X < row.X || pointer.X >= row.X+row.Width || pointer.Y < row.Y || pointer.Y >= row.Y+height {
+					if !ui.hit(row, pointer) {
 						continue
 					}
 					if screen.panel == panelComparison && row.paperCard != 0 {
@@ -1089,18 +1151,22 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 				}
 			}
 		} else if edge.Kind == session.Released && ui.armedKey == ui.key && ui.armedAction == edge.Action {
+			ui.armedKey = ""
+			if edge.Action == settings.MenuSelect && !slices.ContainsFunc(pointerRows, func(row LayoutRow) bool {
+				return row.ItemIndex == ui.armedIndex && ui.hit(row, pointer)
+			}) {
+				continue
+			}
 			ui.focus = ui.armedIndex
 			selection, ok := ui.activate(ctx, screen)
-			ui.armedKey = ""
 			if ok {
 				frame.Selections = append(frame.Selections, selection)
 			}
+			break
 		}
 	}
 	if modal {
-		frame.Edges = slices.DeleteFunc(frame.Edges, func(edge session.ActionEdge) bool {
-			return edge.Kind == session.Pressed && (edge.Action == settings.Pause || edge.Action == settings.Ledger)
-		})
+		frame.Edges = withoutShortcuts(frame.Edges)
 	}
 	if len(frame.Selections) > 1 {
 		return session.FrameCommand{}, session.InvalidAction
@@ -1160,6 +1226,18 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrScreenLayout, err)
 	}
+	if screen.panel == "" && len(screen.tickets) == 0 && !screen.rootMenu() && !screen.recoveryMark && screen.Warning == "" && len(screen.Captions) == 0 {
+		// Move the hit targets with the text, including pointer navigation.
+		column := screen.menuColumn()
+		bottom := float64(column.Y)
+		for _, row := range rows {
+			bottom = max(bottom, row.Y+max(row.TextSize, 24*float64(ui.values.Interface.TextSize)/100)*1.25)
+		}
+		offset := max(0, (float64(column.Y+column.Height)-bottom)/2)
+		for i := range rows {
+			rows[i].Y += offset
+		}
+	}
 	if screen.Saving != "" {
 		const noticeSize, noticeWidth = 16, 166
 		if measure(screen.Saving, noticeSize) > noticeWidth {
@@ -1193,7 +1271,7 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 			return nil, wrapErr
 		}
 		for _, line := range lines {
-			rows = append(rows, LayoutRow{Text: line, X: 360, Y: y, Width: 560, ItemIndex: -1})
+			rows = append(rows, LayoutRow{Text: line, X: 360, Y: y, Width: 560, ItemIndex: -1, style: rowWarning})
 			y += step
 		}
 	}
@@ -1202,6 +1280,9 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 	x, width := float64(column.X)+24, float64(column.Width)-48
 	lines := screen.Lines
 	if screen.titleMenu() && len(lines) > 0 {
+		y = max(y, 324)
+		lines = lines[1:]
+	} else if len(lines) > 0 && (screen.pauseMenu() || screen.section == "settings" || screen.section == "journal" || screen.section == "evidence" || screen.state == session.StateLedger || screen.state == session.StateEnd) && !screen.confirmation {
 		headingSize := size * 1.25
 		heading, wrapErr := wrapText(lines[0], width, func(text string) float64 { return measure(text, headingSize) })
 		if wrapErr != nil {
@@ -1219,16 +1300,16 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 		return nil, content.ErrInvalid.New("warning leaves no room for menu")
 	}
 	var details []LayoutRow
-	for index, text := range lines {
+	if len(screen.tickets) > 0 {
+		return ui.ledgerRows(screen, rows, y, step, wrap)
+	}
+	for _, text := range lines {
 		wrapped, wrapErr := wrap(text, width)
 		if wrapErr != nil {
 			return nil, wrapErr
 		}
 		for _, line := range wrapped {
 			detail := LayoutRow{Text: line, ItemIndex: -1}
-			if index >= screen.receiptStart && index-screen.receiptStart < screen.receiptLines {
-				detail.style, detail.paperCard = rowPaper, index-screen.receiptStart+1
-			}
 			details = append(details, detail)
 		}
 	}
@@ -1251,8 +1332,25 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 
 	// Leave room for paging and for pointer navigation independently of
 	// the number of choices that can fit in the viewport.
+	if itemRows+len(details) <= budget {
+		for _, row := range details {
+			row.X, row.Y, row.Width = x, y, width
+			rows = append(rows, row)
+			y += step
+		}
+		gap := min(20.0, (float64(column.Y+column.Height)-8-y-float64(itemRows)*step)/float64(len(items)+1))
+		y += gap
+		for i, item := range items {
+			for _, text := range item {
+				rows = append(rows, LayoutRow{Text: text, X: x, Y: y, Width: width, ItemIndex: i, Focused: i == screen.Focus, style: rowChoice})
+				y += step
+			}
+			y += gap
+		}
+		return rows, nil
+	}
 	budget--
-	arrows := len(items) > 1
+	arrows := len(items) > 1 && itemRows+len(details) > budget
 	if arrows {
 		budget--
 	}
@@ -1516,6 +1614,12 @@ func (renderer *Renderer) drawScreenWithLabels(ctx context.Context, viewport inp
 	var rows []interfaceRow
 	add := func(line LayoutRow, x, y float32) error {
 		text := line.Text
+		if !active && line.style == rowPlain {
+			line.style = rowBody
+			if line.ItemIndex != -1 {
+				line.style = rowChoice
+			}
+		}
 		width := float32(line.Width) * scale
 		textSize := size
 		if line.TextSize > 0 {

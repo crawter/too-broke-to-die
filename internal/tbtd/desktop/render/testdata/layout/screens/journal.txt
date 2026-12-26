@@ -1,0 +1,219 @@
+viewport 0,0 1280×720
+p1 bg-quay-back 1670×941
+p2 terrain-quay 1823×356
+p3 terrain-dropthrough 2016×155
+p4 item-crate-sealed 861×607
+p5 char-quay-worker 490×1354
+p6 char-sol-leg-tarnished 401×1312
+p7 char-sol-arm-tarnished 299×1348
+p8 char-sol-core 541×1335
+
+100% · focus 0
+clip 1 0,0 1280×720
+  p1 0,0 1280×720 src=0,0.813 1670×939.375
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -766.742,540 921.742×180
+  p2 155,540 921.742×180
+  p2 1076.742,540 203.258×180 src=0,0 402×356
+  p3 740,297 234.116×18
+  p3 974.116,297 234.116×18
+  p3 1208.232,297 26.768×18 src=0,0 230.5×155
+  soft-oval 447.5,535.5 90×9 #13101644
+  soft-oval 551,535.5 63×9 #13101644
+  soft-oval 303.5,535.5 63×9 #13101644
+  p4 447.5,476.551 90×63.449
+  p5 555.539,391 53.922×149
+  p6 350.264,479.369 21.895×71.636 pivot=8.758,8.596 rot=18 bounds=322.455,468.487 42.96×74.896 #d8d3c8ff
+  p7 320.907,435.209 11.978×54 pivot=5.39,5.94 rot=-42 bounds=312.927,426.386 45.034×48.145 #d8d3c8ff
+  p8 316.359,398.409 37.282×92
+  p6 328.35,482.589 20.777×67.977 pivot=8.311,8.157 rot=-28 bounds=317.182,469.534 50.258×69.774 #d8d3c8ff
+  p7 329.452,439.809 11.978×54 pivot=5.39,5.94 rot=-25 bounds=322.057,431.641 33.677×54.003 #d8d3c8ff
+  rectangle 0,0 1280×720 #163e453a
+  soft-oval 254,123.75 567×567 #f9b55835
+  line 4.301,0→4.301,0 #b9d5dc35 stroke=1
+  line 567.061,289.389→572.386,308.109 #b9d5dc35 stroke=1
+  line 1133.211,596.902→1139.559,619.222 #b9d5dc35 stroke=1
+  line 426.85,169.584→431.151,184.704 #b9d5dc35 stroke=1
+  line 993.568,474.997→998.893,493.717 #b9d5dc35 stroke=1
+  line 285.724,41.094→292.073,63.414 #b9d5dc35 stroke=1
+  line 853.7,354.287→858.001,369.407 #b9d5dc35 stroke=1
+  line 145.4,660.605→150.725,679.325 #b9d5dc35 stroke=1
+  line 711.889,227.607→718.237,249.927 #b9d5dc35 stroke=1
+  line 4.851,538.991→9.151,554.111 #b9d5dc35 stroke=1
+  line 571.907,107.493→577.232,126.213 #b9d5dc35 stroke=1
+  line 1138.053,414.119→1144.402,436.439 #b9d5dc35 stroke=1
+  line 434.951,0→436.001,3.694 #b9d5dc35 stroke=1
+  line 998.415,293.102→1003.74,311.822 #b9d5dc35 stroke=1
+  line 290.567,600.632→296.916,622.952 #b9d5dc35 stroke=1
+  line 858.55,173.278→862.851,188.398 #b9d5dc35 stroke=1
+  line 150.247,478.71→155.572,497.43 #b9d5dc35 stroke=1
+  line 716.732,44.825→723.08,67.145 #b9d5dc35 stroke=1
+  line 9.701,357.981→14.002,373.101 #b9d5dc35 stroke=1
+  line 576.754,664.318→582.079,683.038 #b9d5dc35 stroke=1
+  line 1142.896,231.337→1149.245,253.657 #b9d5dc35 stroke=1
+  line 436.551,542.685→440.852,557.805 #b9d5dc35 stroke=1
+  line 1003.261,111.206→1008.586,129.926 #b9d5dc35 stroke=1
+  line 295.41,417.85→301.758,440.17 #b9d5dc35 stroke=1
+  line 865.6,0→867.702,7.388 #b9d5dc35 stroke=1
+  line 155.094,296.814→160.418,315.534 #b9d5dc35 stroke=1
+  line 721.574,604.362→727.923,626.682 #b9d5dc35 stroke=1
+  line 14.552,176.972→18.853,192.092 #b9d5dc35 stroke=1
+  line 581.601,482.422→586.926,501.142 #b9d5dc35 stroke=1
+  line 1147.739,48.555→1154.088,70.875 #b9d5dc35 stroke=1
+  line 441.402,361.675→445.702,376.795 #b9d5dc35 stroke=1
+  line 1008.108,668.03→1013.433,686.75 #b9d5dc35 stroke=1
+  line 300.252,235.067→306.601,257.387 #b9d5dc35 stroke=1
+  line 868.252,546.379→872.552,561.499 #b9d5dc35 stroke=1
+  line 159.94,114.918→165.265,133.638 #b9d5dc35 stroke=1
+  line 726.417,421.58→732.766,443.9 #b9d5dc35 stroke=1
+  line 20.551,0→23.703,11.082 #b9d5dc35 stroke=1
+  line 586.448,300.526→591.772,319.246 #b9d5dc35 stroke=1
+  line 1152.582,608.092→1158.931,630.412 #b9d5dc35 stroke=1
+  line 446.252,180.666→450.553,195.786 #b9d5dc35 stroke=1
+  line 1012.955,486.134→1018.28,504.854 #b9d5dc35 stroke=1
+  line 305.095,52.285→311.444,74.605 #b9d5dc35 stroke=1
+  line 873.102,365.369→877.403,380.489 #b9d5dc35 stroke=1
+  line 164.787,671.742→170.112,690.462 #b9d5dc35 stroke=1
+  line 731.26,238.798→737.609,261.118 #b9d5dc35 stroke=1
+  line 24.253,550.073→28.554,565.193 #b9d5dc35 stroke=1
+  line 591.294,118.63→596.619,137.35 #b9d5dc35 stroke=1
+  line 1157.424,425.31→1163.773,447.63 #b9d5dc35 stroke=1
+  line 451.201,0→455.404,14.776 #b9d5dc35 stroke=1
+  line 1017.802,304.238→1023.126,322.958 #b9d5dc35 stroke=1
+  line 309.938,611.823→316.287,634.143 #b9d5dc35 stroke=1
+  line 877.953,184.36→882.253,199.48 #b9d5dc35 stroke=1
+  line 169.634,489.846→174.958,508.566 #b9d5dc35 stroke=1
+  line 736.103,56.015→742.451,78.335 #b9d5dc35 stroke=1
+  soft-oval 595.533,534.641 11.619×3.6 #b9d5dc2d
+  line 454.25,481.5→344,427.5 #101c20ff stroke=5
+  line 454.25,481.5→344,427.5 #9d8f66ff stroke=3
+end clip
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,182.25 960×377.5 #131312f7
+rectangle 160,182.25 960×1 #9d8f66ff
+rectangle 160,182.25 52×3 #cdb170ff
+rectangle 160,558.75 960×1 #9d8f66ff
+rectangle 184,233.65 912×1 #9d8f66ff
+text 184,198.25 77.25×30 ink=182.125,204.812 78.188×21.562 size=30 spacing=1 #ffe0a6ff "Journal"
+text 184,247.75 190.5×24 ink=184.75,253 189.75×18 size=24 spacing=1 #cac6baff "Counting House Gate"
+text 184,277.75 81.5×24 ink=184,283 82.25×14.25 size=24 spacing=1 #cac6baff "The offer"
+text 184,307.75 155×24 ink=184.75,313 154.25×14.25 size=24 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 184,386.55 180.25×2 #cdb170ff
+line 167,367.15→159,372.15 #cdb170ff stroke=2
+line 159,372.15→167,377.15 #cdb170ff stroke=2
+line 167,367.15→175,372.15 #cdb170ff stroke=2
+line 175,372.15→167,377.15 #cdb170ff stroke=2
+text 184,357.75 180.25×24 ink=185.5,363 178.75×14.25 size=24 spacing=1 #ffe0a6ff focused "Retrieve loose limbs"
+text 184,407.75 181.75×24 ink=184,413 181.75×18 size=24 spacing=1 #e7e1d2ff "Tickets and Receipts"
+text 184,457.75 168.25×24 ink=185.5,463 166.75×14.25 size=24 spacing=1 #e7e1d2ff "Recorded Evidence"
+text 184,507.75 41.25×24 ink=185.5,513 40.5×14.25 size=24 spacing=1 #e7e1d2ff "Back"
+
+100% · focus 3
+reuse clip 1
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,182.25 960×377.5 #131312f7
+rectangle 160,182.25 960×1 #9d8f66ff
+rectangle 160,182.25 52×3 #cdb170ff
+rectangle 160,558.75 960×1 #9d8f66ff
+rectangle 184,233.65 912×1 #9d8f66ff
+text 184,198.25 77.25×30 ink=182.125,204.812 78.188×21.562 size=30 spacing=1 #ffe0a6ff "Journal"
+text 184,247.75 190.5×24 ink=184.75,253 189.75×18 size=24 spacing=1 #cac6baff "Counting House Gate"
+text 184,277.75 81.5×24 ink=184,283 82.25×14.25 size=24 spacing=1 #cac6baff "The offer"
+text 184,307.75 155×24 ink=184.75,313 154.25×14.25 size=24 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 184,357.75 180.25×24 ink=185.5,363 178.75×14.25 size=24 spacing=1 #e7e1d2ff "Retrieve loose limbs"
+text 184,407.75 181.75×24 ink=184,413 181.75×18 size=24 spacing=1 #e7e1d2ff "Tickets and Receipts"
+text 184,457.75 168.25×24 ink=185.5,463 166.75×14.25 size=24 spacing=1 #e7e1d2ff "Recorded Evidence"
+rectangle 184,536.55 41.25×2 #cdb170ff
+line 167,517.15→159,522.15 #cdb170ff stroke=2
+line 159,522.15→167,527.15 #cdb170ff stroke=2
+line 167,517.15→175,522.15 #cdb170ff stroke=2
+line 175,522.15→167,527.15 #cdb170ff stroke=2
+text 184,507.75 41.25×24 ink=185.5,513 40.5×14.25 size=24 spacing=1 #ffe0a6ff focused "Back"
+
+125% · focus 0
+reuse clip 1
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,151.312 960×439.375 #131312f7
+rectangle 160,151.312 960×1 #9d8f66ff
+rectangle 160,151.312 52×3 #cdb170ff
+rectangle 160,589.688 960×1 #9d8f66ff
+rectangle 184,211.562 912×1 #9d8f66ff
+text 184,167.312 95.062×37.5 ink=181.656,175.516 96.234×26.953 size=37.5 spacing=1 #ffe0a6ff "Journal"
+text 184,226.188 233.625×30 ink=184.938,232.75 232.688×22.5 size=30 spacing=1 #cac6baff "Counting House Gate"
+text 184,263.688 99.875×30 ink=184,270.25 100.812×17.812 size=30 spacing=1 #cac6baff "The offer"
+text 184,301.188 189.5×30 ink=184.938,307.75 188.562×17.812 size=30 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 184,394.688 220.562×2 #cdb170ff
+line 167,371.688→159,376.688 #cdb170ff stroke=2
+line 159,376.688→167,381.688 #cdb170ff stroke=2
+line 167,371.688→175,376.688 #cdb170ff stroke=2
+line 175,376.688→167,381.688 #cdb170ff stroke=2
+text 184,358.688 220.562×30 ink=185.875,365.25 218.688×17.812 size=30 spacing=1 #ffe0a6ff focused "Retrieve loose limbs"
+text 184,416.188 222.438×30 ink=184,422.75 222.438×22.5 size=30 spacing=1 #e7e1d2ff "Tickets and Receipts"
+text 184,473.688 206.312×30 ink=185.875,480.25 204.438×17.812 size=30 spacing=1 #e7e1d2ff "Recorded Evidence"
+text 184,531.188 50.812×30 ink=185.875,537.75 49.875×17.812 size=30 spacing=1 #e7e1d2ff "Back"
+
+125% · focus 3
+reuse clip 1
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,151.312 960×439.375 #131312f7
+rectangle 160,151.312 960×1 #9d8f66ff
+rectangle 160,151.312 52×3 #cdb170ff
+rectangle 160,589.688 960×1 #9d8f66ff
+rectangle 184,211.562 912×1 #9d8f66ff
+text 184,167.312 95.062×37.5 ink=181.656,175.516 96.234×26.953 size=37.5 spacing=1 #ffe0a6ff "Journal"
+text 184,226.188 233.625×30 ink=184.938,232.75 232.688×22.5 size=30 spacing=1 #cac6baff "Counting House Gate"
+text 184,263.688 99.875×30 ink=184,270.25 100.812×17.812 size=30 spacing=1 #cac6baff "The offer"
+text 184,301.188 189.5×30 ink=184.938,307.75 188.562×17.812 size=30 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 184,358.688 220.562×30 ink=185.875,365.25 218.688×17.812 size=30 spacing=1 #e7e1d2ff "Retrieve loose limbs"
+text 184,416.188 222.438×30 ink=184,422.75 222.438×22.5 size=30 spacing=1 #e7e1d2ff "Tickets and Receipts"
+text 184,473.688 206.312×30 ink=185.875,480.25 204.438×17.812 size=30 spacing=1 #e7e1d2ff "Recorded Evidence"
+rectangle 184,567.188 50.812×2 #cdb170ff
+line 167,544.188→159,549.188 #cdb170ff stroke=2
+line 159,549.188→167,554.188 #cdb170ff stroke=2
+line 167,544.188→175,549.188 #cdb170ff stroke=2
+line 175,549.188→167,554.188 #cdb170ff stroke=2
+text 184,531.188 50.812×30 ink=185.875,537.75 49.875×17.812 size=30 spacing=1 #ffe0a6ff focused "Back"
+
+150% · focus 0
+reuse clip 1
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,120.375 960×501.25 #131312f7
+rectangle 160,120.375 960×1 #9d8f66ff
+rectangle 160,120.375 52×3 #cdb170ff
+rectangle 160,620.625 960×1 #9d8f66ff
+rectangle 184,189.475 912×1 #9d8f66ff
+text 184,136.375 112.875×45 ink=181.188,146.219 114.281×32.344 size=45 spacing=1 #ffe0a6ff "Journal"
+text 184,204.625 276.75×36 ink=185.125,212.5 275.625×27 size=36 spacing=1 #cac6baff "Counting House Gate"
+text 184,249.625 118.25×36 ink=184,257.5 119.375×21.375 size=36 spacing=1 #cac6baff "The offer"
+text 184,294.625 224×36 ink=185.125,302.5 222.875×21.375 size=36 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 184,402.825 260.875×2 #cdb170ff
+line 167,376.225→159,381.225 #cdb170ff stroke=2
+line 159,381.225→167,386.225 #cdb170ff stroke=2
+line 167,376.225→175,381.225 #cdb170ff stroke=2
+line 175,381.225→167,386.225 #cdb170ff stroke=2
+text 184,359.625 260.875×36 ink=186.25,367.5 258.625×21.375 size=36 spacing=1 #ffe0a6ff focused "Retrieve loose limbs"
+text 184,424.625 263.125×36 ink=184,432.5 263.125×27 size=36 spacing=1 #e7e1d2ff "Tickets and Receipts"
+text 184,489.625 244.375×36 ink=186.25,497.5 242.125×21.375 size=36 spacing=1 #e7e1d2ff "Recorded Evidence"
+text 184,554.625 60.375×36 ink=186.25,562.5 59.25×21.375 size=36 spacing=1 #e7e1d2ff "Back"
+
+150% · focus 3
+reuse clip 1
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,120.375 960×501.25 #131312f7
+rectangle 160,120.375 960×1 #9d8f66ff
+rectangle 160,120.375 52×3 #cdb170ff
+rectangle 160,620.625 960×1 #9d8f66ff
+rectangle 184,189.475 912×1 #9d8f66ff
+text 184,136.375 112.875×45 ink=181.188,146.219 114.281×32.344 size=45 spacing=1 #ffe0a6ff "Journal"
+text 184,204.625 276.75×36 ink=185.125,212.5 275.625×27 size=36 spacing=1 #cac6baff "Counting House Gate"
+text 184,249.625 118.25×36 ink=184,257.5 119.375×21.375 size=36 spacing=1 #cac6baff "The offer"
+text 184,294.625 224×36 ink=185.125,302.5 222.875×21.375 size=36 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 184,359.625 260.875×36 ink=186.25,367.5 258.625×21.375 size=36 spacing=1 #e7e1d2ff "Retrieve loose limbs"
+text 184,424.625 263.125×36 ink=184,432.5 263.125×27 size=36 spacing=1 #e7e1d2ff "Tickets and Receipts"
+text 184,489.625 244.375×36 ink=186.25,497.5 242.125×21.375 size=36 spacing=1 #e7e1d2ff "Recorded Evidence"
+rectangle 184,597.825 60.375×2 #cdb170ff
+line 167,571.225→159,576.225 #cdb170ff stroke=2
+line 159,576.225→167,581.225 #cdb170ff stroke=2
+line 167,571.225→175,576.225 #cdb170ff stroke=2
+line 175,576.225→167,581.225 #cdb170ff stroke=2
+text 184,554.625 60.375×36 ink=186.25,562.5 59.25×21.375 size=36 spacing=1 #ffe0a6ff focused "Back"

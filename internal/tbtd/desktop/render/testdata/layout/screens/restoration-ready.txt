@@ -1,205 +1,127 @@
 viewport 0,0 1280×720
 
 100% · focus 0
-rectangle 0,0 1280×720 #101c2070
-rectangle 80,84 560×612 #122226f4
-outline 80,84 560×612 #9d8f66ff stroke=1
-rectangle 100,100 520×28.8 #101c20ff
-text 104,100 267.75×24 ink=105.5,105.25 266.25×18 size=24 spacing=1 #efebd7ff "Recovery complete. Continue?"
-rectangle 100,130 520×28.8 #101c20ff
-text 104,130 190.5×24 ink=104.75,135.25 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,160 520×28.8 #101c20ff
-text 104,160 81.5×24 ink=104,165.25 82.25×14.25 size=24 spacing=1 #efebd7ff "The offer"
-rectangle 100,190 520×28.8 #101c20ff
-text 104,190 155×24 ink=104.75,195.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,220 520×28.8 #21393eff
-outline 100,220 520×28.8 #cdb170ff stroke=2
-line 87,229.4→95,234.4 #cdb170ff stroke=2
-line 95,234.4→87,239.4 #cdb170ff stroke=2
-text 104,220 124.75×24 ink=105.5,226 123.25×17.25 size=24 spacing=1 #efebd7ff focused "Resume game"
-rectangle 100,250 520×28.8 #101c20ff
-text 104,250 61.25×24 ink=105.5,255.25 60.5×18 size=24 spacing=1 #efebd7ff "Ledger"
-rectangle 100,280 520×28.8 #101c20ff
-text 104,280 168.25×24 ink=105.5,285.25 166.75×14.25 size=24 spacing=1 #efebd7ff "Recorded evidence"
-rectangle 100,310 520×28.8 #101c20ff
-text 104,310 71.5×24 ink=104.75,315.25 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
-rectangle 100,340 520×28.8 #101c20ff
-text 104,340 74.5×24 ink=104.75,345.25 73.75×14.25 size=24 spacing=1 #efebd7ff "Controls"
-rectangle 100,370 520×28.8 #101c20ff
-text 104,370 186.25×24 ink=105.5,375.25 184.75×18 size=24 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 100,400 520×28.8 #101c20ff
-text 104,400 124.25×24 ink=105.5,405.25 122.75×14.25 size=24 spacing=1 #efebd7ff "Return to title"
-rectangle 100,430 254×28.8 #101c20ff
-text 104,430 76×24 ink=105.5,435.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 366,430 254×28.8 #101c20ff
-text 370,430 40.5×24 ink=371.5,436 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 0,0 608×720 #111110f2
+rectangle 607,0 1×720 #9d8f66ff
+rectangle 48,135.4 512×1 #9d8f66ff
+text 48,100 79.062×30 ink=49.875,106.562 76.25×17.812 size=30 spacing=1 #ffe0a6ff "Paused"
+text 48,149.5 267.75×24 ink=49.5,154.75 266.25×18 size=24 spacing=1 #cac6baff "Recovery complete. Continue?"
+text 48,179.5 190.5×24 ink=48.75,184.75 189.75×18 size=24 spacing=1 #cac6baff "Counting House Gate"
+text 48,209.5 81.5×24 ink=48,214.75 82.25×14.25 size=24 spacing=1 #cac6baff "The offer"
+text 48,239.5 155×24 ink=48.75,244.75 154.25×14.25 size=24 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 48,318.3 69.5×2 #cdb170ff
+line 31,298.9→23,303.9 #cdb170ff stroke=2
+line 23,303.9→31,308.9 #cdb170ff stroke=2
+line 31,298.9→39,303.9 #cdb170ff stroke=2
+line 39,303.9→31,308.9 #cdb170ff stroke=2
+text 48,289.5 69.5×24 ink=49.5,295.5 68×13.5 size=24 spacing=1 #ffe0a6ff focused "Resume"
+text 48,339.5 63×24 ink=46.5,344.75 63.75×17.25 size=24 spacing=1 #e7e1d2ff "Journal"
+text 48,389.5 71.5×24 ink=48.75,394.75 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
+text 48,439.5 168.5×24 ink=49.5,444.75 167×18 size=24 spacing=1 #e7e1d2ff "Restart Checkpoint"
+text 48,489.5 99.5×24 ink=49.5,494.75 97.25×14.25 size=24 spacing=1 #e7e1d2ff "Main Menu"
 
-100% · focus 6
-rectangle 0,0 1280×720 #101c2070
-rectangle 80,84 560×612 #122226f4
-outline 80,84 560×612 #9d8f66ff stroke=1
-rectangle 100,100 520×28.8 #101c20ff
-text 104,100 267.75×24 ink=105.5,105.25 266.25×18 size=24 spacing=1 #efebd7ff "Recovery complete. Continue?"
-rectangle 100,130 520×28.8 #101c20ff
-text 104,130 190.5×24 ink=104.75,135.25 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,160 520×28.8 #101c20ff
-text 104,160 81.5×24 ink=104,165.25 82.25×14.25 size=24 spacing=1 #efebd7ff "The offer"
-rectangle 100,190 520×28.8 #101c20ff
-text 104,190 155×24 ink=104.75,195.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,220 520×28.8 #101c20ff
-text 104,220 124.75×24 ink=105.5,226 123.25×17.25 size=24 spacing=1 #efebd7ff "Resume game"
-rectangle 100,250 520×28.8 #101c20ff
-text 104,250 61.25×24 ink=105.5,255.25 60.5×18 size=24 spacing=1 #efebd7ff "Ledger"
-rectangle 100,280 520×28.8 #101c20ff
-text 104,280 168.25×24 ink=105.5,285.25 166.75×14.25 size=24 spacing=1 #efebd7ff "Recorded evidence"
-rectangle 100,310 520×28.8 #101c20ff
-text 104,310 71.5×24 ink=104.75,315.25 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
-rectangle 100,340 520×28.8 #101c20ff
-text 104,340 74.5×24 ink=104.75,345.25 73.75×14.25 size=24 spacing=1 #efebd7ff "Controls"
-rectangle 100,370 520×28.8 #101c20ff
-text 104,370 186.25×24 ink=105.5,375.25 184.75×18 size=24 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 100,400 520×28.8 #21393eff
-outline 100,400 520×28.8 #cdb170ff stroke=2
-line 87,409.4→95,414.4 #cdb170ff stroke=2
-line 95,414.4→87,419.4 #cdb170ff stroke=2
-text 104,400 124.25×24 ink=105.5,405.25 122.75×14.25 size=24 spacing=1 #efebd7ff focused "Return to title"
-rectangle 100,430 254×28.8 #101c20ff
-text 104,430 76×24 ink=105.5,435.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 366,430 254×28.8 #101c20ff
-text 370,430 40.5×24 ink=371.5,436 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+100% · focus 4
+rectangle 0,0 1280×720 #101c2098
+rectangle 0,0 608×720 #111110f2
+rectangle 607,0 1×720 #9d8f66ff
+rectangle 48,135.4 512×1 #9d8f66ff
+text 48,100 79.062×30 ink=49.875,106.562 76.25×17.812 size=30 spacing=1 #ffe0a6ff "Paused"
+text 48,149.5 267.75×24 ink=49.5,154.75 266.25×18 size=24 spacing=1 #cac6baff "Recovery complete. Continue?"
+text 48,179.5 190.5×24 ink=48.75,184.75 189.75×18 size=24 spacing=1 #cac6baff "Counting House Gate"
+text 48,209.5 81.5×24 ink=48,214.75 82.25×14.25 size=24 spacing=1 #cac6baff "The offer"
+text 48,239.5 155×24 ink=48.75,244.75 154.25×14.25 size=24 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 48,289.5 69.5×24 ink=49.5,295.5 68×13.5 size=24 spacing=1 #e7e1d2ff "Resume"
+text 48,339.5 63×24 ink=46.5,344.75 63.75×17.25 size=24 spacing=1 #e7e1d2ff "Journal"
+text 48,389.5 71.5×24 ink=48.75,394.75 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
+text 48,439.5 168.5×24 ink=49.5,444.75 167×18 size=24 spacing=1 #e7e1d2ff "Restart Checkpoint"
+rectangle 48,518.3 99.5×2 #cdb170ff
+line 31,498.9→23,503.9 #cdb170ff stroke=2
+line 23,503.9→31,508.9 #cdb170ff stroke=2
+line 31,498.9→39,503.9 #cdb170ff stroke=2
+line 39,503.9→31,508.9 #cdb170ff stroke=2
+text 48,489.5 99.5×24 ink=49.5,494.75 97.25×14.25 size=24 spacing=1 #ffe0a6ff focused "Main Menu"
 
 125% · focus 0
-rectangle 0,0 1280×720 #101c2070
-rectangle 80,84 560×612 #122226f4
-outline 80,84 560×612 #9d8f66ff stroke=1
-rectangle 100,100 520×36 #101c20ff
-text 104,100 327.938×30 ink=105.875,106.562 326.062×22.5 size=30 spacing=1 #efebd7ff "Recovery complete. Continue?"
-rectangle 100,137.5 520×36 #101c20ff
-text 104,137.5 233.625×30 ink=104.938,144.062 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,175 520×36 #101c20ff
-text 104,175 99.875×30 ink=104,181.562 100.812×17.812 size=30 spacing=1 #efebd7ff "The offer"
-rectangle 100,212.5 520×36 #101c20ff
-text 104,212.5 189.5×30 ink=104.938,219.062 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,250 520×36 #21393eff
-outline 100,250 520×36 #cdb170ff stroke=2
-line 87,263→95,268 #cdb170ff stroke=2
-line 95,268→87,273 #cdb170ff stroke=2
-text 104,250 153.438×30 ink=105.875,257.5 151.562×21.562 size=30 spacing=1 #efebd7ff focused "Resume game"
-rectangle 100,287.5 520×36 #101c20ff
-text 104,287.5 75.312×30 ink=105.875,294.062 74.375×22.5 size=30 spacing=1 #efebd7ff "Ledger"
-rectangle 100,325 520×36 #101c20ff
-text 104,325 206.312×30 ink=105.875,331.562 204.438×17.812 size=30 spacing=1 #efebd7ff "Recorded evidence"
-rectangle 100,362.5 520×36 #101c20ff
-text 104,362.5 87.625×30 ink=104.938,369.062 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
-rectangle 100,400 520×36 #101c20ff
-text 104,400 91.375×30 ink=104.938,406.562 90.438×17.812 size=30 spacing=1 #efebd7ff "Controls"
-rectangle 100,437.5 520×36 #101c20ff
-text 104,437.5 228.062×30 ink=105.875,444.062 226.188×22.5 size=30 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 100,475 520×36 #101c20ff
-text 104,475 151.812×30 ink=105.875,481.562 149.938×17.812 size=30 spacing=1 #efebd7ff "Return to title"
-rectangle 100,512.5 254×36 #101c20ff
-text 104,512.5 93.25×30 ink=105.875,519.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 366,512.5 254×36 #101c20ff
-text 370,512.5 49.875×30 ink=371.875,520 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 0,0 608×720 #111110f2
+rectangle 607,0 1×720 #9d8f66ff
+rectangle 48,144.25 512×1 #9d8f66ff
+text 48,100 97.578×37.5 ink=50.344,108.203 94.062×22.266 size=37.5 spacing=1 #ffe0a6ff "Paused"
+text 48,158.875 327.938×30 ink=49.875,165.438 326.062×22.5 size=30 spacing=1 #cac6baff "Recovery complete. Continue?"
+text 48,196.375 233.625×30 ink=48.938,202.938 232.688×22.5 size=30 spacing=1 #cac6baff "Counting House Gate"
+text 48,233.875 99.875×30 ink=48,240.438 100.812×17.812 size=30 spacing=1 #cac6baff "The offer"
+text 48,271.375 189.5×30 ink=48.938,277.938 188.562×17.812 size=30 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 48,364.875 85.625×2 #cdb170ff
+line 31,341.875→23,346.875 #cdb170ff stroke=2
+line 23,346.875→31,351.875 #cdb170ff stroke=2
+line 31,341.875→39,346.875 #cdb170ff stroke=2
+line 39,346.875→31,351.875 #cdb170ff stroke=2
+text 48,328.875 85.625×30 ink=49.875,336.375 83.75×16.875 size=30 spacing=1 #ffe0a6ff focused "Resume"
+text 48,386.375 77.25×30 ink=46.125,392.938 78.188×21.562 size=30 spacing=1 #e7e1d2ff "Journal"
+text 48,443.875 87.625×30 ink=48.938,450.438 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
+text 48,501.375 206.375×30 ink=49.875,507.938 204.5×22.5 size=30 spacing=1 #e7e1d2ff "Restart Checkpoint"
+text 48,558.875 122.375×30 ink=49.875,565.438 119.562×17.812 size=30 spacing=1 #e7e1d2ff "Main Menu"
 
-125% · focus 6
-rectangle 0,0 1280×720 #101c2070
-rectangle 80,84 560×612 #122226f4
-outline 80,84 560×612 #9d8f66ff stroke=1
-rectangle 100,100 520×36 #101c20ff
-text 104,100 327.938×30 ink=105.875,106.562 326.062×22.5 size=30 spacing=1 #efebd7ff "Recovery complete. Continue?"
-rectangle 100,137.5 520×36 #101c20ff
-text 104,137.5 233.625×30 ink=104.938,144.062 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,175 520×36 #101c20ff
-text 104,175 99.875×30 ink=104,181.562 100.812×17.812 size=30 spacing=1 #efebd7ff "The offer"
-rectangle 100,212.5 520×36 #101c20ff
-text 104,212.5 189.5×30 ink=104.938,219.062 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,250 520×36 #101c20ff
-text 104,250 153.438×30 ink=105.875,257.5 151.562×21.562 size=30 spacing=1 #efebd7ff "Resume game"
-rectangle 100,287.5 520×36 #101c20ff
-text 104,287.5 75.312×30 ink=105.875,294.062 74.375×22.5 size=30 spacing=1 #efebd7ff "Ledger"
-rectangle 100,325 520×36 #101c20ff
-text 104,325 206.312×30 ink=105.875,331.562 204.438×17.812 size=30 spacing=1 #efebd7ff "Recorded evidence"
-rectangle 100,362.5 520×36 #101c20ff
-text 104,362.5 87.625×30 ink=104.938,369.062 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
-rectangle 100,400 520×36 #101c20ff
-text 104,400 91.375×30 ink=104.938,406.562 90.438×17.812 size=30 spacing=1 #efebd7ff "Controls"
-rectangle 100,437.5 520×36 #101c20ff
-text 104,437.5 228.062×30 ink=105.875,444.062 226.188×22.5 size=30 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 100,475 520×36 #21393eff
-outline 100,475 520×36 #cdb170ff stroke=2
-line 87,488→95,493 #cdb170ff stroke=2
-line 95,493→87,498 #cdb170ff stroke=2
-text 104,475 151.812×30 ink=105.875,481.562 149.938×17.812 size=30 spacing=1 #efebd7ff focused "Return to title"
-rectangle 100,512.5 254×36 #101c20ff
-text 104,512.5 93.25×30 ink=105.875,519.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 366,512.5 254×36 #101c20ff
-text 370,512.5 49.875×30 ink=371.875,520 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+125% · focus 4
+rectangle 0,0 1280×720 #101c2098
+rectangle 0,0 608×720 #111110f2
+rectangle 607,0 1×720 #9d8f66ff
+rectangle 48,144.25 512×1 #9d8f66ff
+text 48,100 97.578×37.5 ink=50.344,108.203 94.062×22.266 size=37.5 spacing=1 #ffe0a6ff "Paused"
+text 48,158.875 327.938×30 ink=49.875,165.438 326.062×22.5 size=30 spacing=1 #cac6baff "Recovery complete. Continue?"
+text 48,196.375 233.625×30 ink=48.938,202.938 232.688×22.5 size=30 spacing=1 #cac6baff "Counting House Gate"
+text 48,233.875 99.875×30 ink=48,240.438 100.812×17.812 size=30 spacing=1 #cac6baff "The offer"
+text 48,271.375 189.5×30 ink=48.938,277.938 188.562×17.812 size=30 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 48,328.875 85.625×30 ink=49.875,336.375 83.75×16.875 size=30 spacing=1 #e7e1d2ff "Resume"
+text 48,386.375 77.25×30 ink=46.125,392.938 78.188×21.562 size=30 spacing=1 #e7e1d2ff "Journal"
+text 48,443.875 87.625×30 ink=48.938,450.438 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
+text 48,501.375 206.375×30 ink=49.875,507.938 204.5×22.5 size=30 spacing=1 #e7e1d2ff "Restart Checkpoint"
+rectangle 48,594.875 122.375×2 #cdb170ff
+line 31,571.875→23,576.875 #cdb170ff stroke=2
+line 23,576.875→31,581.875 #cdb170ff stroke=2
+line 31,571.875→39,576.875 #cdb170ff stroke=2
+line 39,576.875→31,581.875 #cdb170ff stroke=2
+text 48,558.875 122.375×30 ink=49.875,565.438 119.562×17.812 size=30 spacing=1 #ffe0a6ff focused "Main Menu"
 
 150% · focus 0
-rectangle 0,0 1280×720 #101c2070
-rectangle 80,84 560×612 #122226f4
-outline 80,84 560×612 #9d8f66ff stroke=1
-rectangle 100,100 520×43.2 #101c20ff
-text 104,100 388.125×36 ink=106.25,107.875 385.875×27 size=36 spacing=1 #efebd7ff "Recovery complete. Continue?"
-rectangle 100,145 520×43.2 #101c20ff
-text 104,145 276.75×36 ink=105.125,152.875 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,190 520×43.2 #101c20ff
-text 104,190 118.25×36 ink=104,197.875 119.375×21.375 size=36 spacing=1 #efebd7ff "The offer"
-rectangle 100,235 520×43.2 #101c20ff
-text 104,235 224×36 ink=105.125,242.875 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,280 520×43.2 #21393eff
-outline 100,280 520×43.2 #cdb170ff stroke=2
-line 87,296.6→95,301.6 #cdb170ff stroke=2
-line 95,301.6→87,306.6 #cdb170ff stroke=2
-text 104,280 182.125×36 ink=106.25,289 179.875×25.875 size=36 spacing=1 #efebd7ff focused "Resume game"
-rectangle 100,325 520×43.2 #101c20ff
-text 104,325 89.375×36 ink=106.25,332.875 88.25×27 size=36 spacing=1 #efebd7ff "Ledger"
-rectangle 100,370 520×43.2 #101c20ff
-text 104,370 244.375×36 ink=106.25,377.875 242.125×21.375 size=36 spacing=1 #efebd7ff "Recorded evidence"
-rectangle 100,415 520×43.2 #101c20ff
-text 104,415 103.75×36 ink=105.125,422.875 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
-rectangle 100,460 520×43.2 #101c20ff
-text 104,460 108.25×36 ink=105.125,467.875 107.125×21.375 size=36 spacing=1 #efebd7ff "Controls"
-rectangle 100,505 520×43.2 #101c20ff
-text 104,505 269.875×36 ink=106.25,512.875 267.625×27 size=36 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 100,550 520×43.2 #101c20ff
-text 104,550 179.375×36 ink=106.25,557.875 177.125×21.375 size=36 spacing=1 #efebd7ff "Return to title"
-rectangle 100,595 254×43.2 #101c20ff
-text 104,595 110.5×36 ink=106.25,602.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 366,595 254×43.2 #101c20ff
-text 370,595 59.25×36 ink=372.25,604 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 0,0 608×720 #111110f2
+rectangle 607,0 1×720 #9d8f66ff
+rectangle 48,153.1 512×1 #9d8f66ff
+text 48,100 116.094×45 ink=50.812,109.844 111.875×26.719 size=45 spacing=1 #ffe0a6ff "Paused"
+text 48,168.25 388.125×36 ink=50.25,176.125 385.875×27 size=36 spacing=1 #cac6baff "Recovery complete. Continue?"
+text 48,213.25 276.75×36 ink=49.125,221.125 275.625×27 size=36 spacing=1 #cac6baff "Counting House Gate"
+text 48,258.25 118.25×36 ink=48,266.125 119.375×21.375 size=36 spacing=1 #cac6baff "The offer"
+text 48,303.25 224×36 ink=49.125,311.125 222.875×21.375 size=36 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 48,410.575 101.75×2 #cdb170ff
+line 31,383.975→23,388.975 #cdb170ff stroke=2
+line 23,388.975→31,393.975 #cdb170ff stroke=2
+line 31,383.975→39,388.975 #cdb170ff stroke=2
+line 39,388.975→31,393.975 #cdb170ff stroke=2
+text 48,367.375 101.75×36 ink=50.25,376.375 99.5×20.25 size=36 spacing=1 #ffe0a6ff focused "Resume"
+text 48,431.5 91.5×36 ink=45.75,439.375 92.625×25.875 size=36 spacing=1 #e7e1d2ff "Journal"
+text 48,495.625 103.75×36 ink=49.125,503.5 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
+text 48,559.75 244.25×36 ink=50.25,567.625 242×27 size=36 spacing=1 #e7e1d2ff "Restart Checkpoint"
+text 48,623.875 145.25×36 ink=50.25,631.75 141.875×21.375 size=36 spacing=1 #e7e1d2ff "Main Menu"
 
-150% · focus 6
-rectangle 0,0 1280×720 #101c2070
-rectangle 80,84 560×612 #122226f4
-outline 80,84 560×612 #9d8f66ff stroke=1
-rectangle 100,100 520×43.2 #101c20ff
-text 104,100 388.125×36 ink=106.25,107.875 385.875×27 size=36 spacing=1 #efebd7ff "Recovery complete. Continue?"
-rectangle 100,145 520×43.2 #101c20ff
-text 104,145 276.75×36 ink=105.125,152.875 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,190 520×43.2 #101c20ff
-text 104,190 118.25×36 ink=104,197.875 119.375×21.375 size=36 spacing=1 #efebd7ff "The offer"
-rectangle 100,235 520×43.2 #101c20ff
-text 104,235 224×36 ink=105.125,242.875 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 100,280 520×43.2 #101c20ff
-text 104,280 182.125×36 ink=106.25,289 179.875×25.875 size=36 spacing=1 #efebd7ff "Resume game"
-rectangle 100,325 520×43.2 #101c20ff
-text 104,325 89.375×36 ink=106.25,332.875 88.25×27 size=36 spacing=1 #efebd7ff "Ledger"
-rectangle 100,370 520×43.2 #101c20ff
-text 104,370 244.375×36 ink=106.25,377.875 242.125×21.375 size=36 spacing=1 #efebd7ff "Recorded evidence"
-rectangle 100,415 520×43.2 #101c20ff
-text 104,415 103.75×36 ink=105.125,422.875 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
-rectangle 100,460 520×43.2 #101c20ff
-text 104,460 108.25×36 ink=105.125,467.875 107.125×21.375 size=36 spacing=1 #efebd7ff "Controls"
-rectangle 100,505 520×43.2 #101c20ff
-text 104,505 269.875×36 ink=106.25,512.875 267.625×27 size=36 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 100,550 520×43.2 #21393eff
-outline 100,550 520×43.2 #cdb170ff stroke=2
-line 87,566.6→95,571.6 #cdb170ff stroke=2
-line 95,571.6→87,576.6 #cdb170ff stroke=2
-text 104,550 179.375×36 ink=106.25,557.875 177.125×21.375 size=36 spacing=1 #efebd7ff focused "Return to title"
-rectangle 100,595 254×43.2 #101c20ff
-text 104,595 110.5×36 ink=106.25,602.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 366,595 254×43.2 #101c20ff
-text 370,595 59.25×36 ink=372.25,604 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+150% · focus 4
+rectangle 0,0 1280×720 #101c2098
+rectangle 0,0 608×720 #111110f2
+rectangle 607,0 1×720 #9d8f66ff
+rectangle 48,153.1 512×1 #9d8f66ff
+text 48,100 116.094×45 ink=50.812,109.844 111.875×26.719 size=45 spacing=1 #ffe0a6ff "Paused"
+text 48,168.25 388.125×36 ink=50.25,176.125 385.875×27 size=36 spacing=1 #cac6baff "Recovery complete. Continue?"
+text 48,213.25 276.75×36 ink=49.125,221.125 275.625×27 size=36 spacing=1 #cac6baff "Counting House Gate"
+text 48,258.25 118.25×36 ink=48,266.125 119.375×21.375 size=36 spacing=1 #cac6baff "The offer"
+text 48,303.25 224×36 ink=49.125,311.125 222.875×21.375 size=36 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 48,367.375 101.75×36 ink=50.25,376.375 99.5×20.25 size=36 spacing=1 #e7e1d2ff "Resume"
+text 48,431.5 91.5×36 ink=45.75,439.375 92.625×25.875 size=36 spacing=1 #e7e1d2ff "Journal"
+text 48,495.625 103.75×36 ink=49.125,503.5 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
+text 48,559.75 244.25×36 ink=50.25,567.625 242×27 size=36 spacing=1 #e7e1d2ff "Restart Checkpoint"
+rectangle 48,667.075 145.25×2 #cdb170ff
+line 31,640.475→23,645.475 #cdb170ff stroke=2
+line 23,645.475→31,650.475 #cdb170ff stroke=2
+line 31,640.475→39,645.475 #cdb170ff stroke=2
+line 39,645.475→31,650.475 #cdb170ff stroke=2
+text 48,623.875 145.25×36 ink=50.25,631.75 141.875×21.375 size=36 spacing=1 #ffe0a6ff focused "Main Menu"

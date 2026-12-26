@@ -398,7 +398,7 @@ func (ui *Interface) hudExtras(ctx context.Context, data session.FrameViewData) 
 			return nil, nil, textErr
 		}
 		if item.Perceiver != "" {
-			text = characterName(item.Perceiver) + " perceives: " + text
+			text = perceivedText(item.Perceiver, text)
 		} else if item.Speaker != "" {
 			text = characterName(item.Speaker) + ": " + text
 		}
