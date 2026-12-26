@@ -6,17 +6,13 @@ rectangle 320,84 640×612 #122226f4
 outline 320,84 640×612 #9d8f66ff stroke=1
 rectangle 340,100 600×28.8 #101c20ff
 text 344,100 435×24 ink=345.5,105.25 433.5×18 size=24 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
-rectangle 340,130 600×28.8 #21393eff
-outline 340,130 600×28.8 #cdb170ff stroke=2
-line 327,139.4→335,144.4 #cdb170ff stroke=2
-line 335,144.4→327,149.4 #cdb170ff stroke=2
-text 344,130 58.25×24 ink=344.75,135.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
-rectangle 340,160 600×28.8 #101c20ff
-text 344,160 70.5×24 ink=344.75,165.25 69.75×14.25 size=24 spacing=1 #efebd7ff "Confirm"
-rectangle 340,190 294×28.8 #101c20ff
-text 344,190 76×24 ink=345.5,195.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,190 294×28.8 #101c20ff
-text 650,190 40.5×24 ink=651.5,196 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+rectangle 344,178.8 58.25×2 #cdb170ff
+line 327,159.4→319,164.4 #cdb170ff stroke=2
+line 319,164.4→327,169.4 #cdb170ff stroke=2
+line 327,159.4→335,164.4 #cdb170ff stroke=2
+line 335,164.4→327,169.4 #cdb170ff stroke=2
+text 344,150 58.25×24 ink=344.75,155.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
+text 344,200 131.5×24 ink=345.5,205.25 130×14.25 size=24 spacing=1 #efebd7ff "Load Last Save"
 
 100% · focus 1
 rectangle 0,0 1280×720 #101c2070
@@ -24,17 +20,13 @@ rectangle 320,84 640×612 #122226f4
 outline 320,84 640×612 #9d8f66ff stroke=1
 rectangle 340,100 600×28.8 #101c20ff
 text 344,100 435×24 ink=345.5,105.25 433.5×18 size=24 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
-rectangle 340,130 600×28.8 #101c20ff
-text 344,130 58.25×24 ink=344.75,135.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
-rectangle 340,160 600×28.8 #21393eff
-outline 340,160 600×28.8 #cdb170ff stroke=2
-line 327,169.4→335,174.4 #cdb170ff stroke=2
-line 335,174.4→327,179.4 #cdb170ff stroke=2
-text 344,160 70.5×24 ink=344.75,165.25 69.75×14.25 size=24 spacing=1 #efebd7ff focused "Confirm"
-rectangle 340,190 294×28.8 #101c20ff
-text 344,190 76×24 ink=345.5,195.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,190 294×28.8 #101c20ff
-text 650,190 40.5×24 ink=651.5,196 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+text 344,150 58.25×24 ink=344.75,155.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
+rectangle 344,228.8 131.5×2 #cdb170ff
+line 327,209.4→319,214.4 #cdb170ff stroke=2
+line 319,214.4→327,219.4 #cdb170ff stroke=2
+line 327,209.4→335,214.4 #cdb170ff stroke=2
+line 335,214.4→327,219.4 #cdb170ff stroke=2
+text 344,200 131.5×24 ink=345.5,205.25 130×14.25 size=24 spacing=1 #efebd7ff focused "Load Last Save"
 
 125% · focus 0
 rectangle 0,0 1280×720 #101c2070
@@ -42,17 +34,13 @@ rectangle 320,84 640×612 #122226f4
 outline 320,84 640×612 #9d8f66ff stroke=1
 rectangle 340,100 600×36 #101c20ff
 text 344,100 532.5×30 ink=345.875,106.562 530.625×22.5 size=30 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
-rectangle 340,137.5 600×36 #21393eff
-outline 340,137.5 600×36 #cdb170ff stroke=2
-line 327,150.5→335,155.5 #cdb170ff stroke=2
-line 335,155.5→327,160.5 #cdb170ff stroke=2
-text 344,137.5 71.562×30 ink=344.938,144.062 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
-rectangle 340,175 600×36 #101c20ff
-text 344,175 86.625×30 ink=344.938,181.562 85.688×17.812 size=30 spacing=1 #efebd7ff "Confirm"
-rectangle 340,212.5 294×36 #101c20ff
-text 344,212.5 93.25×30 ink=345.875,219.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,212.5 294×36 #101c20ff
-text 650,212.5 49.875×30 ink=651.875,220 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+rectangle 344,193.5 71.562×2 #cdb170ff
+line 327,170.5→319,175.5 #cdb170ff stroke=2
+line 319,175.5→327,180.5 #cdb170ff stroke=2
+line 327,170.5→335,175.5 #cdb170ff stroke=2
+line 335,175.5→327,180.5 #cdb170ff stroke=2
+text 344,157.5 71.562×30 ink=344.938,164.062 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
+text 344,215 161.125×30 ink=345.875,221.562 159.25×17.812 size=30 spacing=1 #efebd7ff "Load Last Save"
 
 125% · focus 1
 rectangle 0,0 1280×720 #101c2070
@@ -60,17 +48,13 @@ rectangle 320,84 640×612 #122226f4
 outline 320,84 640×612 #9d8f66ff stroke=1
 rectangle 340,100 600×36 #101c20ff
 text 344,100 532.5×30 ink=345.875,106.562 530.625×22.5 size=30 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern Quay?"
-rectangle 340,137.5 600×36 #101c20ff
-text 344,137.5 71.562×30 ink=344.938,144.062 69.688×17.812 size=30 spacing=1 #efebd7ff "Cancel"
-rectangle 340,175 600×36 #21393eff
-outline 340,175 600×36 #cdb170ff stroke=2
-line 327,188→335,193 #cdb170ff stroke=2
-line 335,193→327,198 #cdb170ff stroke=2
-text 344,175 86.625×30 ink=344.938,181.562 85.688×17.812 size=30 spacing=1 #efebd7ff focused "Confirm"
-rectangle 340,212.5 294×36 #101c20ff
-text 344,212.5 93.25×30 ink=345.875,219.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,212.5 294×36 #101c20ff
-text 650,212.5 49.875×30 ink=651.875,220 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+text 344,157.5 71.562×30 ink=344.938,164.062 69.688×17.812 size=30 spacing=1 #efebd7ff "Cancel"
+rectangle 344,251 161.125×2 #cdb170ff
+line 327,228→319,233 #cdb170ff stroke=2
+line 319,233→327,238 #cdb170ff stroke=2
+line 327,228→335,233 #cdb170ff stroke=2
+line 335,233→327,238 #cdb170ff stroke=2
+text 344,215 161.125×30 ink=345.875,221.562 159.25×17.812 size=30 spacing=1 #efebd7ff focused "Load Last Save"
 
 150% · focus 0
 rectangle 0,0 1280×720 #101c2070
@@ -80,17 +64,13 @@ rectangle 340,100 600×43.2 #101c20ff
 text 344,100 543×36 ink=346.25,107.875 539.625×27 size=36 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern"
 rectangle 340,145 600×43.2 #101c20ff
 text 344,145 78.25×36 ink=345.125,152.875 77.125×27 size=36 spacing=1 #efebd7ff "Quay?"
-rectangle 340,190 600×43.2 #21393eff
-outline 340,190 600×43.2 #cdb170ff stroke=2
-line 327,206.6→335,211.6 #cdb170ff stroke=2
-line 335,211.6→327,216.6 #cdb170ff stroke=2
-text 344,190 84.875×36 ink=345.125,197.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
-rectangle 340,235 600×43.2 #101c20ff
-text 344,235 102.75×36 ink=345.125,242.875 101.625×21.375 size=36 spacing=1 #efebd7ff "Confirm"
-rectangle 340,280 294×43.2 #101c20ff
-text 344,280 110.5×36 ink=346.25,287.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,280 294×43.2 #101c20ff
-text 650,280 59.25×36 ink=652.25,289 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+rectangle 344,253.2 84.875×2 #cdb170ff
+line 327,226.6→319,231.6 #cdb170ff stroke=2
+line 319,231.6→327,236.6 #cdb170ff stroke=2
+line 327,226.6→335,231.6 #cdb170ff stroke=2
+line 335,231.6→327,236.6 #cdb170ff stroke=2
+text 344,210 84.875×36 ink=345.125,217.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
+text 344,275 190.75×36 ink=346.25,282.875 188.5×21.375 size=36 spacing=1 #efebd7ff "Load Last Save"
 
 150% · focus 1
 rectangle 0,0 1280×720 #101c2070
@@ -100,14 +80,10 @@ rectangle 340,100 600×43.2 #101c20ff
 text 344,100 543×36 ink=346.25,107.875 539.625×27 size=36 spacing=1 #efebd7ff "Discard unsaved event: Freight — Lantern"
 rectangle 340,145 600×43.2 #101c20ff
 text 344,145 78.25×36 ink=345.125,152.875 77.125×27 size=36 spacing=1 #efebd7ff "Quay?"
-rectangle 340,190 600×43.2 #101c20ff
-text 344,190 84.875×36 ink=345.125,197.875 82.625×21.375 size=36 spacing=1 #efebd7ff "Cancel"
-rectangle 340,235 600×43.2 #21393eff
-outline 340,235 600×43.2 #cdb170ff stroke=2
-line 327,251.6→335,256.6 #cdb170ff stroke=2
-line 335,256.6→327,261.6 #cdb170ff stroke=2
-text 344,235 102.75×36 ink=345.125,242.875 101.625×21.375 size=36 spacing=1 #efebd7ff focused "Confirm"
-rectangle 340,280 294×43.2 #101c20ff
-text 344,280 110.5×36 ink=346.25,287.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,280 294×43.2 #101c20ff
-text 650,280 59.25×36 ink=652.25,289 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+text 344,210 84.875×36 ink=345.125,217.875 82.625×21.375 size=36 spacing=1 #efebd7ff "Cancel"
+rectangle 344,318.2 190.75×2 #cdb170ff
+line 327,291.6→319,296.6 #cdb170ff stroke=2
+line 319,296.6→327,301.6 #cdb170ff stroke=2
+line 327,291.6→335,296.6 #cdb170ff stroke=2
+line 335,296.6→327,301.6 #cdb170ff stroke=2
+text 344,275 190.75×36 ink=346.25,282.875 188.5×21.375 size=36 spacing=1 #efebd7ff focused "Load Last Save"

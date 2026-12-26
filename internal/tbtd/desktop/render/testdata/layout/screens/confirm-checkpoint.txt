@@ -8,17 +8,13 @@ rectangle 340,100 600×28.8 #101c20ff
 text 344,100 580.5×24 ink=345.5,105.25 578.25×18 size=24 spacing=1 #efebd7ff "Return to the saved checkpoint. Uncertified attempt work resets."
 rectangle 340,130 600×28.8 #101c20ff
 text 344,130 283.5×24 ink=345.5,135.25 281.25×18 size=24 spacing=1 #efebd7ff "Return to the saved checkpoint."
-rectangle 340,160 600×28.8 #21393eff
-outline 340,160 600×28.8 #cdb170ff stroke=2
-line 327,169.4→335,174.4 #cdb170ff stroke=2
-line 335,174.4→327,179.4 #cdb170ff stroke=2
-text 344,160 58.25×24 ink=344.75,165.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
-rectangle 340,190 600×28.8 #101c20ff
-text 344,190 70.5×24 ink=344.75,195.25 69.75×14.25 size=24 spacing=1 #efebd7ff "Confirm"
-rectangle 340,220 294×28.8 #101c20ff
-text 344,220 76×24 ink=345.5,225.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,220 294×28.8 #101c20ff
-text 650,220 40.5×24 ink=651.5,226 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+rectangle 344,208.8 58.25×2 #cdb170ff
+line 327,189.4→319,194.4 #cdb170ff stroke=2
+line 319,194.4→327,199.4 #cdb170ff stroke=2
+line 327,189.4→335,194.4 #cdb170ff stroke=2
+line 335,194.4→327,199.4 #cdb170ff stroke=2
+text 344,180 58.25×24 ink=344.75,185.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
+text 344,230 168.5×24 ink=345.5,235.25 167×18 size=24 spacing=1 #efebd7ff "Restart Checkpoint"
 
 100% · focus 1
 rectangle 0,0 1280×720 #101c2070
@@ -28,17 +24,13 @@ rectangle 340,100 600×28.8 #101c20ff
 text 344,100 580.5×24 ink=345.5,105.25 578.25×18 size=24 spacing=1 #efebd7ff "Return to the saved checkpoint. Uncertified attempt work resets."
 rectangle 340,130 600×28.8 #101c20ff
 text 344,130 283.5×24 ink=345.5,135.25 281.25×18 size=24 spacing=1 #efebd7ff "Return to the saved checkpoint."
-rectangle 340,160 600×28.8 #101c20ff
-text 344,160 58.25×24 ink=344.75,165.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
-rectangle 340,190 600×28.8 #21393eff
-outline 340,190 600×28.8 #cdb170ff stroke=2
-line 327,199.4→335,204.4 #cdb170ff stroke=2
-line 335,204.4→327,209.4 #cdb170ff stroke=2
-text 344,190 70.5×24 ink=344.75,195.25 69.75×14.25 size=24 spacing=1 #efebd7ff focused "Confirm"
-rectangle 340,220 294×28.8 #101c20ff
-text 344,220 76×24 ink=345.5,225.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,220 294×28.8 #101c20ff
-text 650,220 40.5×24 ink=651.5,226 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+text 344,180 58.25×24 ink=344.75,185.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
+rectangle 344,258.8 168.5×2 #cdb170ff
+line 327,239.4→319,244.4 #cdb170ff stroke=2
+line 319,244.4→327,249.4 #cdb170ff stroke=2
+line 327,239.4→335,244.4 #cdb170ff stroke=2
+line 335,244.4→327,249.4 #cdb170ff stroke=2
+text 344,230 168.5×24 ink=345.5,235.25 167×18 size=24 spacing=1 #efebd7ff focused "Restart Checkpoint"
 
 125% · focus 0
 rectangle 0,0 1280×720 #101c2070
@@ -50,17 +42,13 @@ rectangle 340,137.5 600×36 #101c20ff
 text 344,137.5 132.875×30 ink=344,144.062 131.938×17.812 size=30 spacing=1 #efebd7ff "work resets."
 rectangle 340,175 600×36 #101c20ff
 text 344,175 346.875×30 ink=345.875,181.562 344.062×22.5 size=30 spacing=1 #efebd7ff "Return to the saved checkpoint."
-rectangle 340,212.5 600×36 #21393eff
-outline 340,212.5 600×36 #cdb170ff stroke=2
-line 327,225.5→335,230.5 #cdb170ff stroke=2
-line 335,230.5→327,235.5 #cdb170ff stroke=2
-text 344,212.5 71.562×30 ink=344.938,219.062 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
-rectangle 340,250 600×36 #101c20ff
-text 344,250 86.625×30 ink=344.938,256.562 85.688×17.812 size=30 spacing=1 #efebd7ff "Confirm"
-rectangle 340,287.5 294×36 #101c20ff
-text 344,287.5 93.25×30 ink=345.875,294.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,287.5 294×36 #101c20ff
-text 650,287.5 49.875×30 ink=651.875,295 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+rectangle 344,268.5 71.562×2 #cdb170ff
+line 327,245.5→319,250.5 #cdb170ff stroke=2
+line 319,250.5→327,255.5 #cdb170ff stroke=2
+line 327,245.5→335,250.5 #cdb170ff stroke=2
+line 335,250.5→327,255.5 #cdb170ff stroke=2
+text 344,232.5 71.562×30 ink=344.938,239.062 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
+text 344,290 206.375×30 ink=345.875,296.562 204.5×22.5 size=30 spacing=1 #efebd7ff "Restart Checkpoint"
 
 125% · focus 1
 rectangle 0,0 1280×720 #101c2070
@@ -72,17 +60,13 @@ rectangle 340,137.5 600×36 #101c20ff
 text 344,137.5 132.875×30 ink=344,144.062 131.938×17.812 size=30 spacing=1 #efebd7ff "work resets."
 rectangle 340,175 600×36 #101c20ff
 text 344,175 346.875×30 ink=345.875,181.562 344.062×22.5 size=30 spacing=1 #efebd7ff "Return to the saved checkpoint."
-rectangle 340,212.5 600×36 #101c20ff
-text 344,212.5 71.562×30 ink=344.938,219.062 69.688×17.812 size=30 spacing=1 #efebd7ff "Cancel"
-rectangle 340,250 600×36 #21393eff
-outline 340,250 600×36 #cdb170ff stroke=2
-line 327,263→335,268 #cdb170ff stroke=2
-line 335,268→327,273 #cdb170ff stroke=2
-text 344,250 86.625×30 ink=344.938,256.562 85.688×17.812 size=30 spacing=1 #efebd7ff focused "Confirm"
-rectangle 340,287.5 294×36 #101c20ff
-text 344,287.5 93.25×30 ink=345.875,294.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,287.5 294×36 #101c20ff
-text 650,287.5 49.875×30 ink=651.875,295 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+text 344,232.5 71.562×30 ink=344.938,239.062 69.688×17.812 size=30 spacing=1 #efebd7ff "Cancel"
+rectangle 344,326 206.375×2 #cdb170ff
+line 327,303→319,308 #cdb170ff stroke=2
+line 319,308→327,313 #cdb170ff stroke=2
+line 327,303→335,308 #cdb170ff stroke=2
+line 335,308→327,313 #cdb170ff stroke=2
+text 344,290 206.375×30 ink=345.875,296.562 204.5×22.5 size=30 spacing=1 #efebd7ff focused "Restart Checkpoint"
 
 150% · focus 0
 rectangle 0,0 1280×720 #101c2070
@@ -94,17 +78,13 @@ rectangle 340,145 600×43.2 #101c20ff
 text 344,145 267.625×36 ink=345.125,152.875 265.375×27 size=36 spacing=1 #efebd7ff "attempt work resets."
 rectangle 340,190 600×43.2 #101c20ff
 text 344,190 410.25×36 ink=346.25,197.875 406.875×27 size=36 spacing=1 #efebd7ff "Return to the saved checkpoint."
-rectangle 340,235 600×43.2 #21393eff
-outline 340,235 600×43.2 #cdb170ff stroke=2
-line 327,251.6→335,256.6 #cdb170ff stroke=2
-line 335,256.6→327,261.6 #cdb170ff stroke=2
-text 344,235 84.875×36 ink=345.125,242.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
-rectangle 340,280 600×43.2 #101c20ff
-text 344,280 102.75×36 ink=345.125,287.875 101.625×21.375 size=36 spacing=1 #efebd7ff "Confirm"
-rectangle 340,325 294×43.2 #101c20ff
-text 344,325 110.5×36 ink=346.25,332.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,325 294×43.2 #101c20ff
-text 650,325 59.25×36 ink=652.25,334 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+rectangle 344,298.2 84.875×2 #cdb170ff
+line 327,271.6→319,276.6 #cdb170ff stroke=2
+line 319,276.6→327,281.6 #cdb170ff stroke=2
+line 327,271.6→335,276.6 #cdb170ff stroke=2
+line 335,276.6→327,281.6 #cdb170ff stroke=2
+text 344,255 84.875×36 ink=345.125,262.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
+text 344,320 244.25×36 ink=346.25,327.875 242×27 size=36 spacing=1 #efebd7ff "Restart Checkpoint"
 
 150% · focus 1
 rectangle 0,0 1280×720 #101c2070
@@ -116,14 +96,10 @@ rectangle 340,145 600×43.2 #101c20ff
 text 344,145 267.625×36 ink=345.125,152.875 265.375×27 size=36 spacing=1 #efebd7ff "attempt work resets."
 rectangle 340,190 600×43.2 #101c20ff
 text 344,190 410.25×36 ink=346.25,197.875 406.875×27 size=36 spacing=1 #efebd7ff "Return to the saved checkpoint."
-rectangle 340,235 600×43.2 #101c20ff
-text 344,235 84.875×36 ink=345.125,242.875 82.625×21.375 size=36 spacing=1 #efebd7ff "Cancel"
-rectangle 340,280 600×43.2 #21393eff
-outline 340,280 600×43.2 #cdb170ff stroke=2
-line 327,296.6→335,301.6 #cdb170ff stroke=2
-line 335,301.6→327,306.6 #cdb170ff stroke=2
-text 344,280 102.75×36 ink=345.125,287.875 101.625×21.375 size=36 spacing=1 #efebd7ff focused "Confirm"
-rectangle 340,325 294×43.2 #101c20ff
-text 344,325 110.5×36 ink=346.25,332.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,325 294×43.2 #101c20ff
-text 650,325 59.25×36 ink=652.25,334 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+text 344,255 84.875×36 ink=345.125,262.875 82.625×21.375 size=36 spacing=1 #efebd7ff "Cancel"
+rectangle 344,363.2 244.25×2 #cdb170ff
+line 327,336.6→319,341.6 #cdb170ff stroke=2
+line 319,341.6→327,346.6 #cdb170ff stroke=2
+line 327,336.6→335,341.6 #cdb170ff stroke=2
+line 335,341.6→327,346.6 #cdb170ff stroke=2
+text 344,320 244.25×36 ink=346.25,327.875 242×27 size=36 spacing=1 #efebd7ff focused "Restart Checkpoint"

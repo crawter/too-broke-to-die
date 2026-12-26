@@ -132,10 +132,6 @@ rectangle 260,148 760×28.8 #101c20ff
 text 264,148 93.25×24 ink=265.5,154 91.75×17.25 size=24 spacing=1 #efebd7ff "New game"
 rectangle 260,178 760×28.8 #101c20ff
 text 264,178 124.25×24 ink=265.5,183.25 122.75×14.25 size=24 spacing=1 #efebd7ff "Return to title"
-rectangle 260,208 374×28.8 #101c20ff
-text 264,208 76×24 ink=265.5,213.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,208 374×28.8 #101c20ff
-text 650,208 40.5×24 ink=651.5,214 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
 100% · focus 3
 reuse clip 1
@@ -155,10 +151,6 @@ outline 260,178 760×28.8 #cdb170ff stroke=2
 line 247,187.4→255,192.4 #cdb170ff stroke=2
 line 255,192.4→247,197.4 #cdb170ff stroke=2
 text 264,178 124.25×24 ink=265.5,183.25 122.75×14.25 size=24 spacing=1 #efebd7ff focused "Return to title"
-rectangle 260,208 374×28.8 #101c20ff
-text 264,208 76×24 ink=265.5,213.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,208 374×28.8 #101c20ff
-text 650,208 40.5×24 ink=651.5,214 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
 125% · focus 0
 reuse clip 1
@@ -178,10 +170,6 @@ rectangle 260,170.5 760×36 #101c20ff
 text 264,170.5 114.812×30 ink=265.875,178 112.938×21.562 size=30 spacing=1 #efebd7ff "New game"
 rectangle 260,208 760×36 #101c20ff
 text 264,208 151.812×30 ink=265.875,214.562 149.938×17.812 size=30 spacing=1 #efebd7ff "Return to title"
-rectangle 260,245.5 374×36 #101c20ff
-text 264,245.5 93.25×30 ink=265.875,252.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,245.5 374×36 #101c20ff
-text 650,245.5 49.875×30 ink=651.875,253 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
 125% · focus 3
 reuse clip 1
@@ -201,10 +189,6 @@ outline 260,208 760×36 #cdb170ff stroke=2
 line 247,221→255,226 #cdb170ff stroke=2
 line 255,226→247,231 #cdb170ff stroke=2
 text 264,208 151.812×30 ink=265.875,214.562 149.938×17.812 size=30 spacing=1 #efebd7ff focused "Return to title"
-rectangle 260,245.5 374×36 #101c20ff
-text 264,245.5 93.25×30 ink=265.875,252.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,245.5 374×36 #101c20ff
-text 650,245.5 49.875×30 ink=651.875,253 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
 150% · focus 0
 reuse clip 1
@@ -224,10 +208,6 @@ rectangle 260,193 760×43.2 #101c20ff
 text 264,193 136.375×36 ink=266.25,202 134.125×25.875 size=36 spacing=1 #efebd7ff "New game"
 rectangle 260,238 760×43.2 #101c20ff
 text 264,238 179.375×36 ink=266.25,245.875 177.125×21.375 size=36 spacing=1 #efebd7ff "Return to title"
-rectangle 260,283 374×43.2 #101c20ff
-text 264,283 110.5×36 ink=266.25,290.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,283 374×43.2 #101c20ff
-text 650,283 59.25×36 ink=652.25,292 57×20.25 size=36 spacing=1 #efebd7ff "Next"
 
 150% · focus 3
 reuse clip 1
@@ -247,7 +227,3 @@ outline 260,238 760×43.2 #cdb170ff stroke=2
 line 247,254.6→255,259.6 #cdb170ff stroke=2
 line 255,259.6→247,264.6 #cdb170ff stroke=2
 text 264,238 179.375×36 ink=266.25,245.875 177.125×21.375 size=36 spacing=1 #efebd7ff focused "Return to title"
-rectangle 260,283 374×43.2 #101c20ff
-text 264,283 110.5×36 ink=266.25,290.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,283 374×43.2 #101c20ff
-text 650,283 59.25×36 ink=652.25,292 57×20.25 size=36 spacing=1 #efebd7ff "Next"

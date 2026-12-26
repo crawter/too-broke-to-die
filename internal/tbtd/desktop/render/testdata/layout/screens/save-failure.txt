@@ -25,10 +25,6 @@ rectangle 276,280 728×28.8 #101c20ff
 text 280,280 126.25×24 ink=281.5,285.25 124.75×14.25 size=24 spacing=1 #efebd7ff "Load last save"
 rectangle 276,310 728×28.8 #101c20ff
 text 280,310 174.75×24 ink=280.75,315.25 173.25×18 size=24 spacing=1 #efebd7ff "Quit without saving"
-rectangle 276,340 358×28.8 #101c20ff
-text 280,340 76×24 ink=281.5,345.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,340 358×28.8 #101c20ff
-text 650,340 40.5×24 ink=651.5,346 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
 100% · focus 2
 rectangle 0,0 1280×720 #101c2070
@@ -55,10 +51,6 @@ outline 276,310 728×28.8 #cdb170ff stroke=2
 line 263,319.4→271,324.4 #cdb170ff stroke=2
 line 271,324.4→263,329.4 #cdb170ff stroke=2
 text 280,310 174.75×24 ink=280.75,315.25 173.25×18 size=24 spacing=1 #efebd7ff focused "Quit without saving"
-rectangle 276,340 358×28.8 #101c20ff
-text 280,340 76×24 ink=281.5,345.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,340 358×28.8 #101c20ff
-text 650,340 40.5×24 ink=651.5,346 39×13.5 size=24 spacing=1 #efebd7ff "Next"
 
 125% · focus 0
 rectangle 0,0 1280×720 #101c2070
@@ -85,10 +77,6 @@ rectangle 276,325 728×36 #101c20ff
 text 280,325 154.562×30 ink=281.875,331.562 152.688×17.812 size=30 spacing=1 #efebd7ff "Load last save"
 rectangle 276,362.5 728×36 #101c20ff
 text 280,362.5 213.938×30 ink=280.938,369.062 212.062×22.5 size=30 spacing=1 #efebd7ff "Quit without saving"
-rectangle 276,400 358×36 #101c20ff
-text 280,400 93.25×30 ink=281.875,406.562 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,400 358×36 #101c20ff
-text 650,400 49.875×30 ink=651.875,407.5 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
 125% · focus 2
 rectangle 0,0 1280×720 #101c2070
@@ -115,10 +103,6 @@ outline 276,362.5 728×36 #cdb170ff stroke=2
 line 263,375.5→271,380.5 #cdb170ff stroke=2
 line 271,380.5→263,385.5 #cdb170ff stroke=2
 text 280,362.5 213.938×30 ink=280.938,369.062 212.062×22.5 size=30 spacing=1 #efebd7ff focused "Quit without saving"
-rectangle 276,400 358×36 #101c20ff
-text 280,400 93.25×30 ink=281.875,406.562 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,400 358×36 #101c20ff
-text 650,400 49.875×30 ink=651.875,407.5 48×16.875 size=30 spacing=1 #efebd7ff "Next"
 
 150% · focus 0
 rectangle 0,0 1280×720 #101c2070
@@ -145,10 +129,6 @@ rectangle 276,370 728×43.2 #101c20ff
 text 280,370 182.875×36 ink=282.25,377.875 180.625×21.375 size=36 spacing=1 #efebd7ff "Load last save"
 rectangle 276,415 728×43.2 #101c20ff
 text 280,415 253.125×36 ink=281.125,422.875 250.875×27 size=36 spacing=1 #efebd7ff "Quit without saving"
-rectangle 276,460 358×43.2 #101c20ff
-text 280,460 110.5×36 ink=282.25,467.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,460 358×43.2 #101c20ff
-text 650,460 59.25×36 ink=652.25,469 57×20.25 size=36 spacing=1 #efebd7ff "Next"
 
 150% · focus 2
 rectangle 0,0 1280×720 #101c2070
@@ -175,7 +155,3 @@ outline 276,415 728×43.2 #cdb170ff stroke=2
 line 263,431.6→271,436.6 #cdb170ff stroke=2
 line 271,436.6→263,441.6 #cdb170ff stroke=2
 text 280,415 253.125×36 ink=281.125,422.875 250.875×27 size=36 spacing=1 #efebd7ff focused "Quit without saving"
-rectangle 276,460 358×43.2 #101c20ff
-text 280,460 110.5×36 ink=282.25,467.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,460 358×43.2 #101c20ff
-text 650,460 59.25×36 ink=652.25,469 57×20.25 size=36 spacing=1 #efebd7ff "Next"

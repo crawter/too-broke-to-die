@@ -78,39 +78,18 @@ rectangle 160,40 960×640 #122226f4
 outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×28.8 #101c20ff
 text 184,56 80×24 ink=184,61.25 80×14.25 size=24 spacing=1 #efebd7ff "Interface"
-rectangle 180,86 920×28.8 #21393eff
-outline 180,86 920×28.8 #cdb170ff stroke=2
-line 167,95.4→175,100.4 #cdb170ff stroke=2
-line 175,100.4→167,105.4 #cdb170ff stroke=2
-text 184,86 64.5×24 ink=185.5,91.25 63.75×18 size=24 spacing=1 #efebd7ff focused "Display"
-rectangle 180,116 920×28.8 #101c20ff
-text 184,116 51.25×24 ink=184,121.25 50.5×14.25 size=24 spacing=1 #efebd7ff "Audio"
-rectangle 180,146 920×28.8 #101c20ff
-text 184,146 80×24 ink=184,151.25 80×14.25 size=24 spacing=1 #efebd7ff "Interface"
-rectangle 180,176 920×28.8 #101c20ff
-text 184,176 108.75×24 ink=184,181.25 109.5×18 size=24 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,206 920×28.8 #101c20ff
-text 184,206 74.5×24 ink=184.75,211.25 73.75×14.25 size=24 spacing=1 #efebd7ff "Controls"
-rectangle 180,236 920×28.8 #101c20ff
-text 184,236 136.25×24 ink=184,241.25 136.25×14.25 size=24 spacing=1 #efebd7ff "Text size: 100%"
-rectangle 180,266 920×28.8 #101c20ff
-text 184,266 157×24 ink=185.5,271.25 154.75×18 size=24 spacing=1 #efebd7ff "Dialogue text: On"
-rectangle 180,296 920×28.8 #101c20ff
-text 184,296 280.75×24 ink=185.5,301.25 278.5×18 size=24 spacing=1 #efebd7ff "Meaningful sound captions: On"
-rectangle 180,326 920×28.8 #101c20ff
-text 184,326 298.5×24 ink=184.75,331.25 297.75×18 size=24 spacing=1 #efebd7ff "Caption background opacity: 90%"
-rectangle 180,356 920×28.8 #101c20ff
-text 184,356 183.5×24 ink=184,361.25 183.5×18 size=24 spacing=1 #aeb9b6ff "Apply — No changes"
-rectangle 180,386 920×28.8 #101c20ff
-text 184,386 130.75×24 ink=184.75,391.25 130×14.25 size=24 spacing=1 #efebd7ff "Content notice"
-rectangle 180,416 920×28.8 #101c20ff
-text 184,416 58.25×24 ink=184.75,421.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
-rectangle 180,446 454×28.8 #101c20ff
-text 184,446 76×24 ink=185.5,451.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,446 454×28.8 #101c20ff
-text 650,446 40.5×24 ink=651.5,452 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+rectangle 184,134.8 136.25×2 #cdb170ff
+line 167,115.4→159,120.4 #cdb170ff stroke=2
+line 159,120.4→167,125.4 #cdb170ff stroke=2
+line 167,115.4→175,120.4 #cdb170ff stroke=2
+line 175,120.4→167,125.4 #cdb170ff stroke=2
+text 184,106 136.25×24 ink=184,111.25 136.25×14.25 size=24 spacing=1 #efebd7ff focused "Text size: 100%"
+text 184,156 157×24 ink=185.5,161.25 154.75×18 size=24 spacing=1 #efebd7ff "Dialogue text: On"
+text 184,206 280.75×24 ink=185.5,211.25 278.5×18 size=24 spacing=1 #efebd7ff "Meaningful sound captions: On"
+text 184,256 298.5×24 ink=184.75,261.25 297.75×18 size=24 spacing=1 #efebd7ff "Caption background opacity: 90%"
+text 184,306 41.25×24 ink=185.5,311.25 40.5×14.25 size=24 spacing=1 #efebd7ff "Back"
 
-100% · focus 11
+100% · focus 4
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,540 1280×180 #101c20ff
 p2 0,540 921.742×180
@@ -181,37 +160,16 @@ rectangle 160,40 960×640 #122226f4
 outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×28.8 #101c20ff
 text 184,56 80×24 ink=184,61.25 80×14.25 size=24 spacing=1 #efebd7ff "Interface"
-rectangle 180,86 920×28.8 #101c20ff
-text 184,86 64.5×24 ink=185.5,91.25 63.75×18 size=24 spacing=1 #efebd7ff "Display"
-rectangle 180,116 920×28.8 #101c20ff
-text 184,116 51.25×24 ink=184,121.25 50.5×14.25 size=24 spacing=1 #efebd7ff "Audio"
-rectangle 180,146 920×28.8 #101c20ff
-text 184,146 80×24 ink=184,151.25 80×14.25 size=24 spacing=1 #efebd7ff "Interface"
-rectangle 180,176 920×28.8 #101c20ff
-text 184,176 108.75×24 ink=184,181.25 109.5×18 size=24 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,206 920×28.8 #101c20ff
-text 184,206 74.5×24 ink=184.75,211.25 73.75×14.25 size=24 spacing=1 #efebd7ff "Controls"
-rectangle 180,236 920×28.8 #101c20ff
-text 184,236 136.25×24 ink=184,241.25 136.25×14.25 size=24 spacing=1 #efebd7ff "Text size: 100%"
-rectangle 180,266 920×28.8 #101c20ff
-text 184,266 157×24 ink=185.5,271.25 154.75×18 size=24 spacing=1 #efebd7ff "Dialogue text: On"
-rectangle 180,296 920×28.8 #101c20ff
-text 184,296 280.75×24 ink=185.5,301.25 278.5×18 size=24 spacing=1 #efebd7ff "Meaningful sound captions: On"
-rectangle 180,326 920×28.8 #101c20ff
-text 184,326 298.5×24 ink=184.75,331.25 297.75×18 size=24 spacing=1 #efebd7ff "Caption background opacity: 90%"
-rectangle 180,356 920×28.8 #101c20ff
-text 184,356 183.5×24 ink=184,361.25 183.5×18 size=24 spacing=1 #aeb9b6ff "Apply — No changes"
-rectangle 180,386 920×28.8 #101c20ff
-text 184,386 130.75×24 ink=184.75,391.25 130×14.25 size=24 spacing=1 #efebd7ff "Content notice"
-rectangle 180,416 920×28.8 #21393eff
-outline 180,416 920×28.8 #cdb170ff stroke=2
-line 167,425.4→175,430.4 #cdb170ff stroke=2
-line 175,430.4→167,435.4 #cdb170ff stroke=2
-text 184,416 58.25×24 ink=184.75,421.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
-rectangle 180,446 454×28.8 #101c20ff
-text 184,446 76×24 ink=185.5,451.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,446 454×28.8 #101c20ff
-text 650,446 40.5×24 ink=651.5,452 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+text 184,106 136.25×24 ink=184,111.25 136.25×14.25 size=24 spacing=1 #efebd7ff "Text size: 100%"
+text 184,156 157×24 ink=185.5,161.25 154.75×18 size=24 spacing=1 #efebd7ff "Dialogue text: On"
+text 184,206 280.75×24 ink=185.5,211.25 278.5×18 size=24 spacing=1 #efebd7ff "Meaningful sound captions: On"
+text 184,256 298.5×24 ink=184.75,261.25 297.75×18 size=24 spacing=1 #efebd7ff "Caption background opacity: 90%"
+rectangle 184,334.8 41.25×2 #cdb170ff
+line 167,315.4→159,320.4 #cdb170ff stroke=2
+line 159,320.4→167,325.4 #cdb170ff stroke=2
+line 167,315.4→175,320.4 #cdb170ff stroke=2
+line 175,320.4→167,325.4 #cdb170ff stroke=2
+text 184,306 41.25×24 ink=185.5,311.25 40.5×14.25 size=24 spacing=1 #efebd7ff focused "Back"
 
 125% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -284,39 +242,18 @@ rectangle 160,40 960×640 #122226f4
 outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×36 #101c20ff
 text 184,56 98×30 ink=184,62.562 98×17.812 size=30 spacing=1 #efebd7ff "Interface"
-rectangle 180,93.5 920×36 #21393eff
-outline 180,93.5 920×36 #cdb170ff stroke=2
-line 167,106.5→175,111.5 #cdb170ff stroke=2
-line 175,111.5→167,116.5 #cdb170ff stroke=2
-text 184,93.5 79.125×30 ink=185.875,100.062 78.188×22.5 size=30 spacing=1 #efebd7ff focused "Display"
-rectangle 180,131 920×36 #101c20ff
-text 184,131 63.062×30 ink=184,137.562 62.125×17.812 size=30 spacing=1 #efebd7ff "Audio"
-rectangle 180,168.5 920×36 #101c20ff
-text 184,168.5 98×30 ink=184,175.062 98×17.812 size=30 spacing=1 #efebd7ff "Interface"
-rectangle 180,206 920×36 #101c20ff
-text 184,206 132.938×30 ink=184,212.562 133.875×22.5 size=30 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,243.5 920×36 #101c20ff
-text 184,243.5 91.375×30 ink=184.938,250.062 90.438×17.812 size=30 spacing=1 #efebd7ff "Controls"
-rectangle 180,281 920×36 #101c20ff
-text 184,281 166.812×30 ink=184,287.562 166.812×17.812 size=30 spacing=1 #efebd7ff "Text size: 125%"
-rectangle 180,318.5 920×36 #101c20ff
-text 184,318.5 192.25×30 ink=185.875,325.062 189.438×22.5 size=30 spacing=1 #efebd7ff "Dialogue text: On"
-rectangle 180,356 920×36 #101c20ff
-text 184,356 343.938×30 ink=185.875,362.562 341.125×22.5 size=30 spacing=1 #efebd7ff "Meaningful sound captions: On"
-rectangle 180,393.5 920×36 #101c20ff
-text 184,393.5 365.625×30 ink=184.938,400.062 364.688×22.5 size=30 spacing=1 #efebd7ff "Caption background opacity: 90%"
-rectangle 180,431 920×36 #101c20ff
-text 184,431 225.125×30 ink=184,437.562 225.125×22.5 size=30 spacing=1 #aeb9b6ff "Apply — No changes"
-rectangle 180,468.5 920×36 #101c20ff
-text 184,468.5 160.188×30 ink=184.938,475.062 159.25×17.812 size=30 spacing=1 #efebd7ff "Content notice"
-rectangle 180,506 920×36 #101c20ff
-text 184,506 71.562×30 ink=184.938,512.562 69.688×17.812 size=30 spacing=1 #efebd7ff "Cancel"
-rectangle 180,543.5 454×36 #101c20ff
-text 184,543.5 93.25×30 ink=185.875,550.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,543.5 454×36 #101c20ff
-text 650,543.5 49.875×30 ink=651.875,551 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+rectangle 184,149.5 166.812×2 #cdb170ff
+line 167,126.5→159,131.5 #cdb170ff stroke=2
+line 159,131.5→167,136.5 #cdb170ff stroke=2
+line 167,126.5→175,131.5 #cdb170ff stroke=2
+line 175,131.5→167,136.5 #cdb170ff stroke=2
+text 184,113.5 166.812×30 ink=184,120.062 166.812×17.812 size=30 spacing=1 #efebd7ff focused "Text size: 125%"
+text 184,171 192.25×30 ink=185.875,177.562 189.438×22.5 size=30 spacing=1 #efebd7ff "Dialogue text: On"
+text 184,228.5 343.938×30 ink=185.875,235.062 341.125×22.5 size=30 spacing=1 #efebd7ff "Meaningful sound captions: On"
+text 184,286 365.625×30 ink=184.938,292.562 364.688×22.5 size=30 spacing=1 #efebd7ff "Caption background opacity: 90%"
+text 184,343.5 50.812×30 ink=185.875,350.062 49.875×17.812 size=30 spacing=1 #efebd7ff "Back"
 
-125% · focus 11
+125% · focus 4
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,540 1280×180 #101c20ff
 p2 0,540 921.742×180
@@ -387,37 +324,16 @@ rectangle 160,40 960×640 #122226f4
 outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×36 #101c20ff
 text 184,56 98×30 ink=184,62.562 98×17.812 size=30 spacing=1 #efebd7ff "Interface"
-rectangle 180,93.5 920×36 #101c20ff
-text 184,93.5 79.125×30 ink=185.875,100.062 78.188×22.5 size=30 spacing=1 #efebd7ff "Display"
-rectangle 180,131 920×36 #101c20ff
-text 184,131 63.062×30 ink=184,137.562 62.125×17.812 size=30 spacing=1 #efebd7ff "Audio"
-rectangle 180,168.5 920×36 #101c20ff
-text 184,168.5 98×30 ink=184,175.062 98×17.812 size=30 spacing=1 #efebd7ff "Interface"
-rectangle 180,206 920×36 #101c20ff
-text 184,206 132.938×30 ink=184,212.562 133.875×22.5 size=30 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,243.5 920×36 #101c20ff
-text 184,243.5 91.375×30 ink=184.938,250.062 90.438×17.812 size=30 spacing=1 #efebd7ff "Controls"
-rectangle 180,281 920×36 #101c20ff
-text 184,281 166.812×30 ink=184,287.562 166.812×17.812 size=30 spacing=1 #efebd7ff "Text size: 125%"
-rectangle 180,318.5 920×36 #101c20ff
-text 184,318.5 192.25×30 ink=185.875,325.062 189.438×22.5 size=30 spacing=1 #efebd7ff "Dialogue text: On"
-rectangle 180,356 920×36 #101c20ff
-text 184,356 343.938×30 ink=185.875,362.562 341.125×22.5 size=30 spacing=1 #efebd7ff "Meaningful sound captions: On"
-rectangle 180,393.5 920×36 #101c20ff
-text 184,393.5 365.625×30 ink=184.938,400.062 364.688×22.5 size=30 spacing=1 #efebd7ff "Caption background opacity: 90%"
-rectangle 180,431 920×36 #101c20ff
-text 184,431 225.125×30 ink=184,437.562 225.125×22.5 size=30 spacing=1 #aeb9b6ff "Apply — No changes"
-rectangle 180,468.5 920×36 #101c20ff
-text 184,468.5 160.188×30 ink=184.938,475.062 159.25×17.812 size=30 spacing=1 #efebd7ff "Content notice"
-rectangle 180,506 920×36 #21393eff
-outline 180,506 920×36 #cdb170ff stroke=2
-line 167,519→175,524 #cdb170ff stroke=2
-line 175,524→167,529 #cdb170ff stroke=2
-text 184,506 71.562×30 ink=184.938,512.562 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
-rectangle 180,543.5 454×36 #101c20ff
-text 184,543.5 93.25×30 ink=185.875,550.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,543.5 454×36 #101c20ff
-text 650,543.5 49.875×30 ink=651.875,551 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+text 184,113.5 166.812×30 ink=184,120.062 166.812×17.812 size=30 spacing=1 #efebd7ff "Text size: 125%"
+text 184,171 192.25×30 ink=185.875,177.562 189.438×22.5 size=30 spacing=1 #efebd7ff "Dialogue text: On"
+text 184,228.5 343.938×30 ink=185.875,235.062 341.125×22.5 size=30 spacing=1 #efebd7ff "Meaningful sound captions: On"
+text 184,286 365.625×30 ink=184.938,292.562 364.688×22.5 size=30 spacing=1 #efebd7ff "Caption background opacity: 90%"
+rectangle 184,379.5 50.812×2 #cdb170ff
+line 167,356.5→159,361.5 #cdb170ff stroke=2
+line 159,361.5→167,366.5 #cdb170ff stroke=2
+line 167,356.5→175,361.5 #cdb170ff stroke=2
+line 175,361.5→167,366.5 #cdb170ff stroke=2
+text 184,343.5 50.812×30 ink=185.875,350.062 49.875×17.812 size=30 spacing=1 #efebd7ff focused "Back"
 
 150% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -490,35 +406,18 @@ rectangle 160,40 960×640 #122226f4
 outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×43.2 #101c20ff
 text 184,56 116×36 ink=184,63.875 116×21.375 size=36 spacing=1 #efebd7ff "Interface"
-rectangle 180,101 920×43.2 #21393eff
-outline 180,101 920×43.2 #cdb170ff stroke=2
-line 167,117.6→175,122.6 #cdb170ff stroke=2
-line 175,122.6→167,127.6 #cdb170ff stroke=2
-text 184,101 93.75×36 ink=186.25,108.875 92.625×27 size=36 spacing=1 #efebd7ff focused "Display"
-rectangle 180,146 920×43.2 #101c20ff
-text 184,146 74.875×36 ink=184,153.875 73.75×21.375 size=36 spacing=1 #efebd7ff "Audio"
-rectangle 180,191 920×43.2 #101c20ff
-text 184,191 116×36 ink=184,198.875 116×21.375 size=36 spacing=1 #efebd7ff "Interface"
-rectangle 180,236 920×43.2 #101c20ff
-text 184,236 157.125×36 ink=184,243.875 158.25×27 size=36 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,281 920×43.2 #101c20ff
-text 184,281 108.25×36 ink=185.125,288.875 107.125×21.375 size=36 spacing=1 #efebd7ff "Controls"
-rectangle 180,326 920×43.2 #101c20ff
-text 184,326 197.375×36 ink=184,333.875 197.375×21.375 size=36 spacing=1 #efebd7ff "Text size: 150%"
-rectangle 180,371 920×43.2 #101c20ff
-text 184,371 227.5×36 ink=186.25,378.875 224.125×27 size=36 spacing=1 #efebd7ff "Dialogue text: On"
-rectangle 180,416 920×43.2 #101c20ff
-text 184,416 407.125×36 ink=186.25,423.875 403.75×27 size=36 spacing=1 #efebd7ff "Meaningful sound captions: On"
-rectangle 180,461 920×43.2 #101c20ff
-text 184,461 432.75×36 ink=185.125,468.875 431.625×27 size=36 spacing=1 #efebd7ff "Caption background opacity: 90%"
-rectangle 180,506 920×43.2 #101c20ff
-text 184,506 266.75×36 ink=184,513.875 266.75×27 size=36 spacing=1 #aeb9b6ff "Apply — No changes"
-rectangle 180,551 454×43.2 #101c20ff
-text 184,551 110.5×36 ink=186.25,558.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,551 454×43.2 #101c20ff
-text 650,551 59.25×36 ink=652.25,560 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+rectangle 184,164.2 197.375×2 #cdb170ff
+line 167,137.6→159,142.6 #cdb170ff stroke=2
+line 159,142.6→167,147.6 #cdb170ff stroke=2
+line 167,137.6→175,142.6 #cdb170ff stroke=2
+line 175,142.6→167,147.6 #cdb170ff stroke=2
+text 184,121 197.375×36 ink=184,128.875 197.375×21.375 size=36 spacing=1 #efebd7ff focused "Text size: 150%"
+text 184,186 227.5×36 ink=186.25,193.875 224.125×27 size=36 spacing=1 #efebd7ff "Dialogue text: On"
+text 184,251 407.125×36 ink=186.25,258.875 403.75×27 size=36 spacing=1 #efebd7ff "Meaningful sound captions: On"
+text 184,316 432.75×36 ink=185.125,323.875 431.625×27 size=36 spacing=1 #efebd7ff "Caption background opacity: 90%"
+text 184,381 60.375×36 ink=186.25,388.875 59.25×21.375 size=36 spacing=1 #efebd7ff "Back"
 
-150% · focus 11
+150% · focus 4
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,540 1280×180 #101c20ff
 p2 0,540 921.742×180
@@ -589,30 +488,13 @@ rectangle 160,40 960×640 #122226f4
 outline 160,40 960×640 #9d8f66ff stroke=1
 rectangle 180,56 920×43.2 #101c20ff
 text 184,56 116×36 ink=184,63.875 116×21.375 size=36 spacing=1 #efebd7ff "Interface"
-rectangle 180,101 920×43.2 #101c20ff
-text 184,101 116×36 ink=184,108.875 116×21.375 size=36 spacing=1 #efebd7ff "Interface"
-rectangle 180,146 920×43.2 #101c20ff
-text 184,146 157.125×36 ink=184,153.875 158.25×27 size=36 spacing=1 #efebd7ff "Accessibility"
-rectangle 180,191 920×43.2 #101c20ff
-text 184,191 108.25×36 ink=185.125,198.875 107.125×21.375 size=36 spacing=1 #efebd7ff "Controls"
-rectangle 180,236 920×43.2 #101c20ff
-text 184,236 197.375×36 ink=184,243.875 197.375×21.375 size=36 spacing=1 #efebd7ff "Text size: 150%"
-rectangle 180,281 920×43.2 #101c20ff
-text 184,281 227.5×36 ink=186.25,288.875 224.125×27 size=36 spacing=1 #efebd7ff "Dialogue text: On"
-rectangle 180,326 920×43.2 #101c20ff
-text 184,326 407.125×36 ink=186.25,333.875 403.75×27 size=36 spacing=1 #efebd7ff "Meaningful sound captions: On"
-rectangle 180,371 920×43.2 #101c20ff
-text 184,371 432.75×36 ink=185.125,378.875 431.625×27 size=36 spacing=1 #efebd7ff "Caption background opacity: 90%"
-rectangle 180,416 920×43.2 #101c20ff
-text 184,416 266.75×36 ink=184,423.875 266.75×27 size=36 spacing=1 #aeb9b6ff "Apply — No changes"
-rectangle 180,461 920×43.2 #101c20ff
-text 184,461 189.625×36 ink=185.125,468.875 188.5×21.375 size=36 spacing=1 #efebd7ff "Content notice"
-rectangle 180,506 920×43.2 #21393eff
-outline 180,506 920×43.2 #cdb170ff stroke=2
-line 167,522.6→175,527.6 #cdb170ff stroke=2
-line 175,527.6→167,532.6 #cdb170ff stroke=2
-text 184,506 84.875×36 ink=185.125,513.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
-rectangle 180,551 454×43.2 #101c20ff
-text 184,551 110.5×36 ink=186.25,558.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,551 454×43.2 #101c20ff
-text 650,551 59.25×36 ink=652.25,560 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+text 184,121 197.375×36 ink=184,128.875 197.375×21.375 size=36 spacing=1 #efebd7ff "Text size: 150%"
+text 184,186 227.5×36 ink=186.25,193.875 224.125×27 size=36 spacing=1 #efebd7ff "Dialogue text: On"
+text 184,251 407.125×36 ink=186.25,258.875 403.75×27 size=36 spacing=1 #efebd7ff "Meaningful sound captions: On"
+text 184,316 432.75×36 ink=185.125,323.875 431.625×27 size=36 spacing=1 #efebd7ff "Caption background opacity: 90%"
+rectangle 184,424.2 60.375×2 #cdb170ff
+line 167,397.6→159,402.6 #cdb170ff stroke=2
+line 159,402.6→167,407.6 #cdb170ff stroke=2
+line 167,397.6→175,402.6 #cdb170ff stroke=2
+line 175,402.6→167,407.6 #cdb170ff stroke=2
+text 184,381 60.375×36 ink=186.25,388.875 59.25×21.375 size=36 spacing=1 #efebd7ff focused "Back"

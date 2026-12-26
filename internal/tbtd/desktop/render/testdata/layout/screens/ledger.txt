@@ -443,7 +443,7 @@ text 280,490 377×24 ink=281.5,495.25 374.75×18 size=24 spacing=1 #efebd7ff "Fr
 rectangle 276,520 728×28.8 #101c20ff
 text 280,520 468.75×24 ink=280,525.25 468×18 size=24 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
 rectangle 276,550 728×28.8 #101c20ff
-text 280,550 58.25×24 ink=280.75,555.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
+text 280,550 41.25×24 ink=281.5,555.25 40.5×14.25 size=24 spacing=1 #efebd7ff "Back"
 rectangle 276,580 358×28.8 #101c20ff
 text 280,580 76×24 ink=281.5,585.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
 rectangle 646,580 358×28.8 #101c20ff
@@ -496,7 +496,7 @@ rectangle 276,550 728×28.8 #21393eff
 outline 276,550 728×28.8 #cdb170ff stroke=2
 line 263,559.4→271,564.4 #cdb170ff stroke=2
 line 271,564.4→263,569.4 #cdb170ff stroke=2
-text 280,550 58.25×24 ink=280.75,555.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
+text 280,550 41.25×24 ink=281.5,555.25 40.5×14.25 size=24 spacing=1 #efebd7ff focused "Back"
 rectangle 276,580 358×28.8 #101c20ff
 text 280,580 76×24 ink=281.5,585.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
 rectangle 646,580 358×28.8 #101c20ff
@@ -543,7 +543,7 @@ text 280,490 377×24 ink=281.5,495.25 374.75×18 size=24 spacing=1 #efebd7ff "Fr
 rectangle 276,520 728×28.8 #101c20ff
 text 280,520 468.75×24 ink=280,525.25 468×18 size=24 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
 rectangle 276,550 728×28.8 #101c20ff
-text 280,550 58.25×24 ink=280.75,555.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
+text 280,550 41.25×24 ink=281.5,555.25 40.5×14.25 size=24 spacing=1 #efebd7ff "Back"
 rectangle 276,580 358×28.8 #101c20ff
 text 280,580 76×24 ink=281.5,585.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
 rectangle 646,580 358×28.8 #101c20ff
@@ -585,7 +585,7 @@ text 280,430 377×24 ink=281.5,435.25 374.75×18 size=24 spacing=1 #efebd7ff "Fr
 rectangle 276,460 728×28.8 #101c20ff
 text 280,460 468.75×24 ink=280,465.25 468×18 size=24 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
 rectangle 276,490 728×28.8 #101c20ff
-text 280,490 58.25×24 ink=280.75,495.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
+text 280,490 41.25×24 ink=281.5,495.25 40.5×14.25 size=24 spacing=1 #efebd7ff "Back"
 rectangle 276,520 358×28.8 #101c20ff
 text 280,520 76×24 ink=281.5,525.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
 rectangle 646,520 358×28.8 #101c20ff
@@ -669,7 +669,7 @@ rectangle 276,550 728×36 #21393eff
 outline 276,550 728×36 #cdb170ff stroke=2
 line 263,563→271,568 #cdb170ff stroke=2
 line 271,568→263,573 #cdb170ff stroke=2
-text 280,550 71.562×30 ink=280.938,556.562 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
+text 280,550 50.812×30 ink=281.875,556.562 49.875×17.812 size=30 spacing=1 #efebd7ff focused "Back"
 rectangle 276,587.5 358×36 #101c20ff
 text 280,587.5 93.25×30 ink=281.875,594.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
 rectangle 646,587.5 358×36 #101c20ff
@@ -870,7 +870,7 @@ rectangle 276,550 728×43.2 #21393eff
 outline 276,550 728×43.2 #cdb170ff stroke=2
 line 263,566.6→271,571.6 #cdb170ff stroke=2
 line 271,571.6→263,576.6 #cdb170ff stroke=2
-text 280,550 84.875×36 ink=281.125,557.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
+text 280,550 60.375×36 ink=282.25,557.875 59.25×21.375 size=36 spacing=1 #efebd7ff focused "Back"
 rectangle 276,595 358×43.2 #101c20ff
 text 280,595 110.5×36 ink=282.25,602.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
 rectangle 646,595 358×43.2 #101c20ff

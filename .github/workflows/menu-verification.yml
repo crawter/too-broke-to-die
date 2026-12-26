@@ -35,20 +35,9 @@ jobs:
           status=0
           gofmt -d internal/tbtd/desktop || status=1
           root=internal/tbtd/desktop/render/testdata/layout/screens
-          rm "$root"/*.txt
+          test -f "$root/journal.txt"
           go test -count=1 -timeout 8m ./internal/tbtd/desktop/render ./internal/tbtd/desktop ./internal/tbtd/desktop/input || status=$?
-          if test -f "$root/journal.txt"; then
-            echo "Layout fixtures"
-            tar -C "$root" -czf - . | base64
-            echo "End fixtures"
-          fi
           export MENU_PREVIEW_DIR="$RUNNER_TEMP/menu"
           mkdir -p "$MENU_PREVIEW_DIR"
           xvfb-run -a go test -count=1 -run '^TestNative(QuayFirstFrame|MenuFrames)$' ./internal/tbtd/desktop/render || status=$?
-          for f in "$MENU_PREVIEW_DIR"/*.png; do
-            test -f "$f" || break
-            echo "Preview $(basename "$f")"
-            convert "$f" -quality 83 jpg:- | base64
-            echo "End preview"
-          done
           exit "$status"

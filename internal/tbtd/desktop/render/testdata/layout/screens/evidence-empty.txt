@@ -10,7 +10,7 @@ rectangle 76,88 528×28.8 #21393eff
 outline 76,88 528×28.8 #cdb170ff stroke=2
 line 63,97.4→71,102.4 #cdb170ff stroke=2
 line 71,102.4→63,107.4 #cdb170ff stroke=2
-text 80,88 58.25×24 ink=80.75,93.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
+text 80,88 41.25×24 ink=81.5,93.25 40.5×14.25 size=24 spacing=1 #efebd7ff focused "Back"
 
 125% · focus 0
 rectangle 0,0 1280×720 #101c2070
@@ -22,7 +22,7 @@ rectangle 76,88 528×36 #21393eff
 outline 76,88 528×36 #cdb170ff stroke=2
 line 63,101→71,106 #cdb170ff stroke=2
 line 71,106→63,111 #cdb170ff stroke=2
-text 80,88 71.562×30 ink=80.938,94.562 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
+text 80,88 50.812×30 ink=81.875,94.562 49.875×17.812 size=30 spacing=1 #efebd7ff focused "Back"
 
 150% · focus 0
 rectangle 0,0 1280×720 #101c2070
@@ -34,4 +34,4 @@ rectangle 76,88 528×43.2 #21393eff
 outline 76,88 528×43.2 #cdb170ff stroke=2
 line 63,104.6→71,109.6 #cdb170ff stroke=2
 line 71,109.6→63,114.6 #cdb170ff stroke=2
-text 80,88 84.875×36 ink=81.125,95.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
+text 80,88 60.375×36 ink=82.25,95.875 59.25×21.375 size=36 spacing=1 #efebd7ff focused "Back"

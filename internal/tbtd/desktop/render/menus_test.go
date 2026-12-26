@@ -256,7 +256,7 @@ func TestMenuViewportFollowsNavigation(t *testing.T) {
 						if row.ItemIndex >= 0 {
 							seen[row.ItemIndex] = true
 						}
-						if row.ItemIndex == -4 || row.ItemIndex == (index+1)%len(screen.Items) {
+						if device.name == "pointer" && (row.ItemIndex == -4 || row.ItemIndex == (index+1)%len(screen.Items)) {
 							pointer = input.Point{X: row.X + 1, Y: row.Y + 1}
 						}
 					}

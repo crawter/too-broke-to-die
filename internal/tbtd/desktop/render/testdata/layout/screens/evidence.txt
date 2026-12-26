@@ -422,7 +422,7 @@ text 80,488 188×24 ink=81.5,493.25 186.5×18 size=24 spacing=1 #efebd7ff "K05, 
 rectangle 656,88 528×28.8 #101c20ff
 text 660,88 187.75×24 ink=661.5,93.25 186.25×16.5 size=24 spacing=1 #efebd7ff "K07, K08 — Pier Nine"
 rectangle 656,288 528×28.8 #101c20ff
-text 660,288 58.25×24 ink=660.75,293.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
+text 660,288 41.25×24 ink=661.5,293.25 40.5×14.25 size=24 spacing=1 #efebd7ff "Back"
 clip 2 0,0 1280×720
   ring 847,465.75 18×18 #000000ff
   ring 849,467.75 14×14 #ffffffff
@@ -449,7 +449,7 @@ rectangle 656,288 528×28.8 #21393eff
 outline 656,288 528×28.8 #cdb170ff stroke=2
 line 643,297.4→651,302.4 #cdb170ff stroke=2
 line 651,302.4→643,307.4 #cdb170ff stroke=2
-text 660,288 58.25×24 ink=660.75,293.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
+text 660,288 41.25×24 ink=661.5,293.25 40.5×14.25 size=24 spacing=1 #efebd7ff focused "Back"
 reuse clip 2
 
 125% · focus 0
@@ -471,7 +471,7 @@ text 80,488 230×30 ink=81.875,494.562 228.125×22.5 size=30 spacing=1 #efebd7ff
 rectangle 656,88 528×36 #101c20ff
 text 660,88 229.938×30 ink=661.875,94.562 228.062×20.625 size=30 spacing=1 #efebd7ff "K07, K08 — Pier Nine"
 rectangle 656,288 528×36 #101c20ff
-text 660,288 71.562×30 ink=660.938,294.562 69.688×17.812 size=30 spacing=1 #efebd7ff "Cancel"
+text 660,288 50.812×30 ink=661.875,294.562 49.875×17.812 size=30 spacing=1 #efebd7ff "Back"
 reuse clip 2
 
 125% · focus 4
@@ -493,7 +493,7 @@ rectangle 656,288 528×36 #21393eff
 outline 656,288 528×36 #cdb170ff stroke=2
 line 643,301→651,306 #cdb170ff stroke=2
 line 651,306→643,311 #cdb170ff stroke=2
-text 660,288 71.562×30 ink=660.938,294.562 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
+text 660,288 50.812×30 ink=661.875,294.562 49.875×17.812 size=30 spacing=1 #efebd7ff focused "Back"
 reuse clip 2
 
 150% · focus 0
@@ -515,7 +515,7 @@ text 80,488 272×36 ink=82.25,495.875 269.75×27 size=36 spacing=1 #efebd7ff "K0
 rectangle 656,88 528×43.2 #101c20ff
 text 660,88 272.125×36 ink=662.25,95.875 269.875×24.75 size=36 spacing=1 #efebd7ff "K07, K08 — Pier Nine"
 rectangle 656,288 528×43.2 #101c20ff
-text 660,288 84.875×36 ink=661.125,295.875 82.625×21.375 size=36 spacing=1 #efebd7ff "Cancel"
+text 660,288 60.375×36 ink=662.25,295.875 59.25×21.375 size=36 spacing=1 #efebd7ff "Back"
 reuse clip 2
 
 150% · focus 4
@@ -537,5 +537,5 @@ rectangle 656,288 528×43.2 #21393eff
 outline 656,288 528×43.2 #cdb170ff stroke=2
 line 643,304.6→651,309.6 #cdb170ff stroke=2
 line 651,309.6→643,314.6 #cdb170ff stroke=2
-text 660,288 84.875×36 ink=661.125,295.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
+text 660,288 60.375×36 ink=662.25,295.875 59.25×21.375 size=36 spacing=1 #efebd7ff focused "Back"
 reuse clip 2
