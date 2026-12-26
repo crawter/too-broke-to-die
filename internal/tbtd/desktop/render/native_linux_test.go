@@ -221,7 +221,7 @@ func TestNativeMenuFrames(t *testing.T) {
 	opening.Texts = []session.TextView{{Kind: content.UnitDialogue, Speaker: "CHR-WORKER", Text: "You need a hand?"}}
 	opening.NoticeKey = session.NoticeAttemptWorkReset
 	scenes = append(scenes, layoutScreenCase{name: "opening", view: frameView(t, opening)})
-	var level content.LocationID = content.LevelLanternQuay
+	level := content.LevelLanternQuay
 	for _, scene := range scenes {
 		if scene.name == "active-hud" {
 			continue
@@ -255,9 +255,10 @@ func TestNativeMenuFrames(t *testing.T) {
 			}
 			if dir := os.Getenv("MENU_PREVIEW_DIR"); dir != "" {
 				name := scene.name
-				if size == 125 {
+				switch size {
+				case 125:
 					name += "-medium"
-				} else if size == 150 {
+				case 150:
 					name += "-large"
 				}
 				if !rl.ExportImage(*image, filepath.Join(dir, name+".png")) {
