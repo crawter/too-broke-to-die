@@ -31,6 +31,9 @@ var mon = monkit.Package()
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	err := run(ctx, os.Args[1:])
+	if errors.Is(err, flag.ErrHelp) {
+		err = writeHelp(ctx, os.Stdout)
+	}
 	stop()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -38,11 +41,22 @@ func main() {
 	}
 }
 
+func writeHelp(ctx context.Context, output io.Writer) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	const description = "generate writes audio with FFmpeg. fonts downloads pinned Noto Sans. verify-fonts checks the local bundle without downloading it."
+	_, err = io.WriteString(output, usage+"\n"+description+"\n")
+	return err
+}
+
 func run(ctx context.Context, args []string) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	if len(args) == 0 {
 		return errors.New(usage)
+	}
+	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help") {
+		return flag.ErrHelp
 	}
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	flags.SetOutput(io.Discard)

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os"
 	"reflect"
 	"slices"
 	"time"
@@ -39,6 +40,15 @@ func (store *Store) active(ctx context.Context) (_ session.CampaignID, err error
 	}
 	slots := store.selectors(ctx)
 	best, err := newestSelector(slots)
+	if errors.Is(err, session.SaveCorrupt) && errors.Is(slots[0].err, os.ErrNotExist) && errors.Is(slots[1].err, os.ErrNotExist) {
+		empty, checkErr := store.noCampaignData(ctx, slots)
+		if checkErr != nil {
+			return "", checkErr
+		}
+		if empty {
+			return "", errEmptyProfile
+		}
+	}
 	if err != nil {
 		return "", err
 	}
@@ -100,7 +110,9 @@ func (store *Store) processProgress(ctx context.Context, input session.ProgressI
 		var id session.CampaignID
 		id, err = store.active(ctx)
 		if err != nil {
-			result.Candidates, err = store.discoverForSelector(ctx, err)
+			if !errors.Is(err, errEmptyProfile) {
+				result.Candidates, err = store.discoverForSelector(ctx, err)
+			}
 			break
 		}
 		result, err = store.inspectCampaign(ctx, id)
@@ -184,6 +196,8 @@ func (store *Store) processProgress(ctx context.Context, input session.ProgressI
 	result.ID = input.ID
 	if errors.Is(err, errSelectorUnresolved) {
 		result.Status, result.Code = session.StorageAmbiguous, session.StorageConflict
+	} else if errors.Is(err, errEmptyProfile) && (input.Kind == session.InspectActive || input.Kind == session.LoadActive) {
+		result.Status = session.StorageEmpty
 	} else if err != nil && result.Status == "" {
 		failure := resultForError(err)
 		result.Status, result.Code = failure.Status, failure.Code

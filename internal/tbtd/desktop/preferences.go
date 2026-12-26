@@ -6,6 +6,7 @@ package desktop
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"too-broke-to-die/internal/tbtd/session"
 	"too-broke-to-die/internal/tbtd/settings"
@@ -16,10 +17,9 @@ func (program *Program) beginSettings(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	program.values = settings.Defaults(ctx)
-	program.savedDisplay = program.values.Display
-	// Until preferences are acknowledged, recovery stays in the known-safe
-	// startup window. This display is never submitted as a settings default.
-	program.values.Display = settings.Display{Mode: settings.Windowed, Width: 1280, Height: 720, VSync: program.values.Display.VSync}
+	program.preferredDisplay = program.values.Display
+	// Until preferences are acknowledged, use the safe startup window.
+	program.values.Display = recoveryDisplay(program.values.Display.VSync)
 	program.settingsWork = &session.SettingsInput{Kind: session.LoadSettings}
 	if program.reset {
 		program.settingsWork.Kind = session.SaveSettings
@@ -28,60 +28,90 @@ func (program *Program) beginSettings(ctx context.Context) (err error) {
 	return program.submitSettings(ctx)
 }
 
-// updateSettings publishes preferences only after acknowledgment. The exact
-// failed load or save stays owned here until an explicit retry or shutdown.
+// updateSettings applies live edits first, then serializes full settings saves.
+// The queued snapshot coalesces edits made while a write is in flight.
 func (program *Program) updateSettings(ctx context.Context, view session.FrameViewData) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	if program.settingsWork == nil {
-		if draft, ok := program.ui.TakeSettingsDraft(ctx); ok {
-			if program.windowed {
-				draft.Display = program.savedDisplay
-			}
-			program.settingsDraft = &draft
+	if draft, ok := program.ui.TakeLiveSettings(ctx); ok {
+		values := program.values
+		switch {
+		case program.settingsDraft != nil:
+			values = *program.settingsDraft
+		case program.settingsFromMenu && program.settingsWork != nil:
+			values = program.settingsWork.Values
 		}
-	}
-	if program.settingsPending != "" {
-		result, pollErr := program.preferences.Poll(ctx, program.settingsPending)
-		if pollErr != nil {
-			if ctx.Err() != nil {
-				return ctx.Err()
-			}
-			program.settingsPending = ""
-			program.settingsFailure = PresentError(pollErr).Code
-			return nil
-		}
-		data := result.Data(ctx)
-		if data.ID != program.settingsPending {
-			program.settingsPending = ""
-			program.settingsFailure = session.StorageConflict
-			return nil
-		}
-		if data.Status == session.StoragePending {
-			return nil
-		}
-		program.settingsPending = ""
-		if data.Status != session.StorageSucceeded {
-			program.settingsFailure = data.Code
-			if program.settingsFailure == "" {
-				program.settingsFailure = session.Internal
-			}
-			return nil
-		}
-		if err = program.applySettings(ctx, result); err != nil {
+		values.Display, values.Bindings = draft.Display, draft.Bindings
+		live := program.values
+		live.Display, live.Bindings = draft.Display, draft.Bindings
+		if err = program.applyLiveSettings(ctx, live); err != nil {
 			return err
 		}
-		program.settingsWork, program.settingsFailure = nil, ""
+		if program.settingsDraft == nil {
+			program.draftLive = true
+		}
+		program.settingsDraft = &values
 	}
-	// A title lookup reads the active profile but does not mutate campaign
-	// progress. It must not block a settings save on the serialized writer.
+	if draft, ok := program.ui.TakeSettingsDraft(ctx); ok {
+		draft.Display, draft.Bindings = program.preferredDisplay, program.values.Bindings
+		program.settingsDraft, program.draftLive = &draft, false
+	}
+	if program.settingsPending != "" {
+		if err = program.pollSettings(ctx); err != nil {
+			return err
+		}
+	}
+	// Title lookup does not mutate campaign progress and need not delay a save.
 	campaignPending := view.Save == session.SavePending && view.State != session.StateTitle
 	if program.settingsWork != nil || program.settingsDraft == nil || campaignPending {
 		return nil
 	}
-	program.settingsWork = &session.SettingsInput{Kind: session.SaveSettings, Values: program.settingsDraft.Clone(ctx)}
-	program.settingsDraft = nil
+	program.queueSettings()
 	return program.submitSettings(ctx)
+}
+
+func (program *Program) queueSettings() {
+	program.settingsWork = &session.SettingsInput{Kind: session.SaveSettings, Values: *program.settingsDraft}
+	program.settingsFromMenu, program.settingsLiveSave = true, program.draftLive
+	program.settingsDraft, program.draftLive = nil, false
+}
+
+func (program *Program) pollSettings(ctx context.Context) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	result, pollErr := program.preferences.Poll(ctx, program.settingsPending)
+	if pollErr != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		program.settingsPending = ""
+		program.settingsFailure = PresentError(pollErr).Code
+		return nil
+	}
+	data := result.Data(ctx)
+	if data.ID == program.settingsPending && data.Status == session.StoragePending {
+		return nil
+	}
+	id := program.settingsPending
+	program.settingsPending = ""
+	switch {
+	case data.ID != id:
+		program.settingsFailure = session.StorageConflict
+	case data.Status != session.StorageSucceeded:
+		program.settingsFailure = data.Code
+		if program.settingsFailure == "" {
+			program.settingsFailure = session.Internal
+		}
+	case data.Values.Validate(ctx) != nil:
+		program.settingsFailure = session.StorageConflict
+	default:
+		if err = program.acknowledgeSettings(ctx, result); err != nil {
+			return err
+		}
+		program.settingsWork, program.settingsFailure = nil, ""
+		program.settingsFromMenu, program.settingsLiveSave, program.settingsRetrying = false, false, false
+	}
+	return nil
 }
 
 func (program *Program) submitSettings(ctx context.Context) (err error) {
@@ -109,32 +139,52 @@ func (program *Program) submitSettings(ctx context.Context) (err error) {
 	return nil
 }
 
-func (program *Program) applySettings(ctx context.Context, result session.SettingsResult) (err error) {
+func (program *Program) acknowledgeSettings(ctx context.Context, result session.SettingsResult) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	data := result.Data(ctx)
-	if err = data.Values.Validate(ctx); err != nil {
+	values := result.Data(ctx).Values
+	if program.settingsFromMenu {
+		// Only startup may install display and bindings from storage. A save
+		// acknowledgment can be older than the current window and sampler.
+		program.values.Audio, program.values.Interface, program.values.Accessibility = values.Audio, values.Interface, values.Accessibility
+		program.ui.ConfirmSettings(program.values)
+	} else {
+		if err = program.applyLiveSettings(ctx, values); err != nil {
+			return err
+		}
+		if err = program.ui.SetSettings(ctx, values); err != nil {
+			return err
+		}
+	}
+	return program.ui.NotifySettingsResult(ctx, result)
+}
+
+func (program *Program) applyLiveSettings(ctx context.Context, values settings.Values) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if err = values.Validate(ctx); err != nil {
 		return err
 	}
-	values := data.Values.Clone(ctx)
-	program.savedDisplay = values.Display
+	requested := values.Display
 	if program.windowed {
-		values.Display = settings.Display{Mode: settings.Windowed, Width: 1280, Height: 720, VSync: values.Display.VSync}
+		values.Display = recoveryDisplay(values.Display.VSync)
 	}
 	if values.Display != program.values.Display {
 		if err = program.window.Apply(ctx, values.Display); err != nil {
 			return err
 		}
 	}
-	if err = program.sampler.SetBindings(ctx, values); err != nil {
-		return err
+	if !slices.Equal(values.Bindings, program.values.Bindings) {
+		if err = program.sampler.SetBindings(ctx, values); err != nil {
+			return err
+		}
 	}
-	if err = program.ui.SetSettings(ctx, values); err != nil {
-		return err
-	}
-	if err = program.ui.NotifySettingsResult(ctx, result); err != nil {
-		return err
-	}
-	program.values = values
+	program.preferredDisplay = requested
+	program.values = values.Clone(ctx)
 	return nil
+}
+
+func recoveryDisplay(vsync bool) settings.Display {
+	const width, height = 1280, 720
+	return settings.Display{Mode: settings.Windowed, Width: width, Height: height, VSync: vsync}
 }

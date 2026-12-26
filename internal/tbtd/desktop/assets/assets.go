@@ -52,7 +52,7 @@ type Cache struct {
 	closed     bool
 }
 
-// New validates release delivery and acquires the shared set. filesystem
+// New validates release playback content and acquires the shared set. filesystem
 // must confine symlinks to its root (for example os.Root.FS). AdditionalText
 // contains any dynamically supplied player-facing strings, such as bindings.
 // Thread identity must come from the OS, not from a goroutine identity.
@@ -70,14 +70,22 @@ func NewWithMode(ctx context.Context, filesystem fs.FS, manifest *content.Manife
 	if filesystem == nil || manifest == nil || threadID == nil || threadID() == 0 {
 		return nil, content.ErrInvalid.New("missing asset filesystem, manifest or thread identity")
 	}
-	if err = content.ValidateManifest(ctx, filesystem, manifest, mode); err != nil {
+	absent, err := content.ValidateRuntimeManifest(ctx, filesystem, manifest, mode)
+	if err != nil {
 		return nil, content.ErrInvalid.Wrap(err)
 	}
 	glyphs, err := glyphInventory(ctx, filesystem, manifest, additionalText)
 	if err != nil {
 		return nil, err
 	}
-	return newCache(ctx, filesystem, manifest.Records, threadID, glyphs, raylibResources{}, mode)
+	records := make([]content.ManifestRecord, 0, len(manifest.Records))
+	for _, record := range manifest.Records {
+		if !absent[record.ID] {
+			records = append(records, record)
+		}
+	}
+
+	return newCache(ctx, filesystem, records, threadID, glyphs, raylibResources{}, mode)
 }
 
 func newCache(ctx context.Context, filesystem fs.FS, records []content.ManifestRecord, threadID ThreadID, glyphs []rune, native nativeResources, mode content.VerifyMode) (_ *Cache, err error) {

@@ -168,22 +168,58 @@
       ],
       "load_group": "shared",
       "format": "ttf",
-      "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "source_path": "content/fonts/NotoSans-Bold.ttf",
+      "source_file": {
+        "path": "content/fonts/NotoSans-Bold.ttf",
+        "size": 575740,
+        "sha256": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a"
+      },
+      "export_path": "content/fonts/NotoSans-Bold.ttf",
+      "file": {
+        "path": "content/fonts/NotoSans-Bold.ttf",
+        "size": 575740,
+        "sha256": "c976e4b1b99edc88775377fcc21692ca4bfa46b6d6ca6522bfda505b28ff9d6a"
+      },
+      "additional_exports": [
+        "content/fonts/OFL.txt",
+        "content/fonts/provenance.json"
+      ],
+      "additional_files": [
+        {
+          "path": "content/fonts/OFL.txt",
+          "size": 4377,
+          "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+        },
+        {
+          "path": "content/fonts/provenance.json",
+          "size": 1186,
+          "sha256": "bbc9098c561eeb42a89013f0bf26f7e8875c8146ddfb7260c8dbfeb7659fbaf0"
+        }
+      ],
+      "status": "accepted",
+      "final": true,
       "provenance": {
-        "authorship": "",
-        "source_material": "",
-        "license": "",
-        "permission": "",
-        "performer_consent": "",
-        "attribution": "",
-        "evidence": [],
-        "notices": null,
-        "notice_files": null,
-        "review": "",
-        "review_status": ""
+        "authorship": "Noto Sans contributors",
+        "source_material": "Pinned Noto Sans primary distribution; https://notofonts.github.io/noto-docs/website/use/",
+        "license": "OFL-1.1",
+        "permission": "SIL Open Font License 1.1",
+        "performer_consent": "Not applicable: typeface",
+        "attribution": "Noto Sans contributors; see OFL.txt",
+        "evidence": [
+          "content/fonts/provenance.json"
+        ],
+        "notices": [
+          "content/fonts/OFL.txt"
+        ],
+        "notice_files": [
+          {
+            "path": "content/fonts/OFL.txt",
+            "size": 4377,
+            "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+          }
+        ],
+        "review": "Pinned files, notice, provenance and both font decoders verified offline.",
+        "review_status": "reviewed"
       },
       "font": {
         "family": "Noto Sans",
@@ -206,22 +242,58 @@
       ],
       "load_group": "shared",
       "format": "ttf",
-      "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "source_path": "content/fonts/NotoSans-Regular.ttf",
+      "source_file": {
+        "path": "content/fonts/NotoSans-Regular.ttf",
+        "size": 569208,
+        "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+      },
+      "export_path": "content/fonts/NotoSans-Regular.ttf",
+      "file": {
+        "path": "content/fonts/NotoSans-Regular.ttf",
+        "size": 569208,
+        "sha256": "b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5"
+      },
+      "additional_exports": [
+        "content/fonts/OFL.txt",
+        "content/fonts/provenance.json"
+      ],
+      "additional_files": [
+        {
+          "path": "content/fonts/OFL.txt",
+          "size": 4377,
+          "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+        },
+        {
+          "path": "content/fonts/provenance.json",
+          "size": 1186,
+          "sha256": "bbc9098c561eeb42a89013f0bf26f7e8875c8146ddfb7260c8dbfeb7659fbaf0"
+        }
+      ],
+      "status": "accepted",
+      "final": true,
       "provenance": {
-        "authorship": "",
-        "source_material": "",
-        "license": "",
-        "permission": "",
-        "performer_consent": "",
-        "attribution": "",
-        "evidence": [],
-        "notices": null,
-        "notice_files": null,
-        "review": "",
-        "review_status": ""
+        "authorship": "Noto Sans contributors",
+        "source_material": "Pinned Noto Sans primary distribution; https://notofonts.github.io/noto-docs/website/use/",
+        "license": "OFL-1.1",
+        "permission": "SIL Open Font License 1.1",
+        "performer_consent": "Not applicable: typeface",
+        "attribution": "Noto Sans contributors; see OFL.txt",
+        "evidence": [
+          "content/fonts/provenance.json"
+        ],
+        "notices": [
+          "content/fonts/OFL.txt"
+        ],
+        "notice_files": [
+          {
+            "path": "content/fonts/OFL.txt",
+            "size": 4377,
+            "sha256": "0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb"
+          }
+        ],
+        "review": "Pinned files, notice, provenance and both font decoders verified offline.",
+        "review_status": "reviewed"
       },
       "font": {
         "family": "Noto Sans",
@@ -369,9 +441,14 @@
       "load_group": "level-suture-annex",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/bg-annex-ward-back.png",
+      "file": {
+        "path": "content/art/bg-annex-ward-back.png",
+        "size": 2681374,
+        "sha256": "cc97b383ccc58ee427eb4f1491455157edafcb3c683439ab4fdb61296baa7de6"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -388,34 +465,159 @@
       "visual": {
         "ID": "bg-annex-ward-back",
         "Kind": "backdrop",
-        "Direction": "Pale evenly lit clinic ward with records alcove; no medical explanation of regeneration or baked-in documents.",
+        "Direction": "Quiet ward and records alcove.",
         "Bindings": [
           "suture-annex"
         ],
         "Keys": [
           "ART-WORLD-BACKDROP"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 1920,
+        "logical_height": 720,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1672,
+        "height": 941
+      }
+    },
+    {
+      "id": "bg-closing-seal-back",
+      "kind": "visual",
+      "bindings": [
+        "closing-seal"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "content/art/bg-closing-seal-back.png",
+      "file": {
+        "path": "content/art/bg-closing-seal-back.png",
+        "size": 2315682,
+        "sha256": "ed11704b9bbf53bf64a486ad63b32f51962f052e6e5f04929b91fccafff4f852"
+      },
+      "status": "accepted",
+      "final": true,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "bg-closing-seal-back",
+        "Kind": "backdrop",
+        "Direction": "Security lane and witness desk.",
+        "Bindings": [
+          "closing-seal"
+        ],
+        "Keys": [
+          "ART-WORLD-BACKDROP",
+          "ART-UI-ENDING-BACKDROP"
+        ],
+        "Status": "accepted",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      },
+      "visual_handoff": {
+        "logical_width": 1920,
+        "logical_height": 720,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1670,
+        "height": 941
+      }
+    },
+    {
+      "id": "bg-counting-house-gate-back",
+      "kind": "visual",
+      "bindings": [
+        "counting-house-gate"
+      ],
+      "load_group": "level-counting-house-gate",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "content/art/bg-counting-house-gate-back.png",
+      "file": {
+        "path": "content/art/bg-counting-house-gate-back.png",
+        "size": 2493054,
+        "sha256": "eb5ec7bad434f255c33b04070c52b133e629c5de236284e1e6098c838fd16c07"
+      },
+      "status": "accepted",
+      "final": true,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "bg-counting-house-gate-back",
+        "Kind": "backdrop",
+        "Direction": "Facade and sheltered forecourt.",
+        "Bindings": [
+          "counting-house-gate"
+        ],
+        "Keys": [
+          "ART-WORLD-BACKDROP"
+        ],
+        "Status": "accepted",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      },
+      "visual_handoff": {
+        "logical_width": 1920,
+        "logical_height": 720,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1670,
+        "height": 942
       }
     },
     {
       "id": "bg-hall-back",
       "kind": "visual",
       "bindings": [
-        "brass-stairs",
-        "counting-house-gate",
-        "counting-house-hall",
-        "closing-seal"
+        "counting-house-hall"
       ],
-      "load_group": "shared",
+      "load_group": "level-counting-house-hall",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/bg-hall-back.png",
+      "file": {
+        "path": "content/art/bg-hall-back.png",
+        "size": 2189706,
+        "sha256": "4ff968b32062c237722413c6263dec202be7a4c22b2776bdf25e2f0f5a02ecb7"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -432,26 +634,27 @@
       "visual": {
         "ID": "bg-hall-back",
         "Kind": "backdrop",
-        "Direction": "Ordinary rectangular registry hall, repeated counters, off-white paper; no extraordinary depiction of Hale.",
+        "Direction": "Registry hall and dispatch stair.",
         "Bindings": [
-          "brass-stairs",
-          "counting-house-gate",
-          "counting-house-hall",
-          "closing-seal"
+          "counting-house-hall"
         ],
         "Keys": [
-          "ART-WORLD-HALL-BACKDROP"
+          "ART-WORLD-BACKDROP"
         ],
-        "ScopedKeys": [
-          {
-            "scope": "counting-house-hall",
-            "key": "ART-WORLD-BACKDROP"
-          }
-        ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 1920,
+        "logical_height": 720,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1670,
+        "height": 942
       }
     },
     {
@@ -463,9 +666,14 @@
       "load_group": "level-tally-loft",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/bg-loft-back.png",
+      "file": {
+        "path": "content/art/bg-loft-back.png",
+        "size": 2107729,
+        "sha256": "40f91ec6b84e6bf377d0df9580da305c61ec2cb21ea4aceffd298752e0257d06"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -482,17 +690,27 @@
       "visual": {
         "ID": "bg-loft-back",
         "Kind": "backdrop",
-        "Direction": "Irregular loft composition with readable cellar route; no actors, account book text or interactive props baked in.",
+        "Direction": "Timber roof and cellar depth.",
         "Bindings": [
           "tally-loft"
         ],
         "Keys": [
           "ART-WORLD-BACKDROP"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 1920,
+        "logical_height": 720,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1670,
+        "height": 942
       }
     },
     {
@@ -504,9 +722,14 @@
       "load_group": "level-pier-nine",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/bg-pier-back.png",
+      "file": {
+        "path": "content/art/bg-pier-back.png",
+        "size": 2380754,
+        "sha256": "8e097a47e858b1a92c1a7c1089d60f64a22754e96f06089e92bf15d5d91216ca"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -523,17 +746,27 @@
       "visual": {
         "ID": "bg-pier-back",
         "Kind": "backdrop",
-        "Direction": "Cold estuary pier, dry ledges; historical gate and maintenance grille are independent props, no source for the subjective knock.",
+        "Direction": "Clinic ruin and estuary depth.",
         "Bindings": [
           "pier-nine"
         ],
         "Keys": [
           "ART-WORLD-BACKDROP"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 1920,
+        "logical_height": 720,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1670,
+        "height": 941
       }
     },
     {
@@ -545,9 +778,14 @@
       "load_group": "level-drowned-pumps",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/bg-pumps-back.png",
+      "file": {
+        "path": "content/art/bg-pumps-back.png",
+        "size": 2561256,
+        "sha256": "093dabe413f3a4b4d6cbb1d75f401a4a7bb454b8287d5e0c1479cabb694d8224"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -564,17 +802,27 @@
       "visual": {
         "ID": "bg-pumps-back",
         "Kind": "backdrop",
-        "Direction": "Industrial pumps and dry landing, four value bands; flood windows and warnings are runtime overlays.",
+        "Direction": "Dry brick hall and fixed pipework.",
         "Bindings": [
           "drowned-pumps"
         ],
         "Keys": [
           "ART-WORLD-BACKDROP"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 1920,
+        "logical_height": 720,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1670,
+        "height": 942
       }
     },
     {
@@ -583,12 +831,17 @@
       "bindings": [
         "lantern-quay"
       ],
-      "load_group": "level-lantern-quay",
+      "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/bg-quay-back.png",
+      "file": {
+        "path": "content/art/bg-quay-back.png",
+        "size": 1906540,
+        "sha256": "37be94c9f14969acf13c2ad54ec4dd598588d374c71efd2f7d0b7e1d6509b2b5"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -605,33 +858,47 @@
       "visual": {
         "ID": "bg-quay-back",
         "Kind": "backdrop",
-        "Direction": "Irregular industrial quay, four value bands, blue-green slate and amber lamps; no actors, interaction props or text baked in.",
+        "Direction": "Quay gantries and estuary.",
         "Bindings": [
           "lantern-quay"
         ],
         "Keys": [
-          "ART-WORLD-BACKDROP"
+          "ART-WORLD-BACKDROP",
+          "ART-UI-QUAY-BACKDROP"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 1920,
+        "logical_height": 720,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1670,
+        "height": 941
       }
     },
     {
       "id": "bg-stairs-back",
       "kind": "visual",
       "bindings": [
-        "brass-stairs",
-        "counting-house-gate",
-        "closing-seal"
+        "brass-stairs"
       ],
-      "load_group": "shared",
+      "load_group": "level-brass-stairs",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/bg-stairs-back.png",
+      "file": {
+        "path": "content/art/bg-stairs-back.png",
+        "size": 2284593,
+        "sha256": "e18bee4f6f7bf4b08ff1c43757f7dd9fdbd1360a746ac7c9ef4d8a61b9fe71c2"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -648,19 +915,27 @@
       "visual": {
         "ID": "bg-stairs-back",
         "Kind": "backdrop",
-        "Direction": "Rectangular repeated stair offices, cold slate, muted brass, four value bands; independent actors and machinery.",
+        "Direction": "Terraces and dry hoists.",
         "Bindings": [
-          "brass-stairs",
-          "counting-house-gate",
-          "closing-seal"
+          "brass-stairs"
         ],
         "Keys": [
           "ART-WORLD-BACKDROP"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 1920,
+        "logical_height": 720,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1670,
+        "height": 942
       }
     },
     {
@@ -672,9 +947,14 @@
       "load_group": "level-vault",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/bg-vault-back.png",
+      "file": {
+        "path": "content/art/bg-vault-back.png",
+        "size": 2312796,
+        "sha256": "e9214b5aa6e4d74febfa02839445f08d70e7872ed1afbd8612135248cca1ad52"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -691,17 +971,84 @@
       "visual": {
         "ID": "bg-vault-back",
         "Kind": "backdrop",
-        "Direction": "Rectangular archive vault; documents use runtime receipt cards and the subjective knock has no visible source.",
+        "Direction": "Archive stacks and reading lamp.",
         "Bindings": [
           "vault"
         ],
         "Keys": [
           "ART-WORLD-BACKDROP"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 1920,
+        "logical_height": 720,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1670,
+        "height": 941
+      }
+    },
+    {
+      "id": "char-annex-nurse",
+      "kind": "visual",
+      "bindings": [
+        "suture-annex"
+      ],
+      "load_group": "level-suture-annex",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "content/art/char-annex-nurse.png",
+      "file": {
+        "path": "content/art/char-annex-nurse.png",
+        "size": 961814,
+        "sha256": "940c0b2ca588856359a278d7be55fc129ca1a683bd711bc8dbf2f5886a5bb0e5"
+      },
+      "status": "accepted",
+      "final": true,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "char-annex-nurse",
+        "Kind": "character",
+        "Direction": "Kneeling attendant in pale smock.",
+        "Bindings": [
+          "suture-annex"
+        ],
+        "Keys": [
+          "ART-OBJECT-NURSE",
+          "TXT-SUTURE-ANNEX-NURSE"
+        ],
+        "Status": "accepted",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      },
+      "visual_handoff": {
+        "logical_width": 78,
+        "logical_height": 99,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 641,
+        "height": 1182
       }
     },
     {
@@ -713,16 +1060,20 @@
         "counting-house-gate",
         "suture-annex",
         "drowned-pumps",
-        "counting-house-hall",
         "vault",
         "closing-seal"
       ],
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-ansel-core.png",
+      "file": {
+        "path": "content/art/char-ansel-core.png",
+        "size": 1183555,
+        "sha256": "047c6d98d9dd48cbe76b2c3b68f84c3326bcaba001f8ac7590b7fccb670203b9"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -739,21 +1090,26 @@
       "visual": {
         "ID": "char-ansel-core",
         "Kind": "character",
-        "Direction": "Oversized coat and hearing horn; compose torso and two legs. Following is a service state only in the two Passage attempts.",
+        "Direction": "Coat, hearing horn and head; following is a Passage state, not a sprite.",
         "Bindings": [
           "tally-loft",
           "pier-nine",
           "counting-house-gate",
           "suture-annex",
           "drowned-pumps",
-          "counting-house-hall",
           "vault",
           "closing-seal"
         ],
         "Keys": [
           "ART-OBJECT-ANSEL-CORE",
-          "TXT-STATE-WAITING",
-          "TXT-STATE-DEPARTING"
+          "TXT-TALLY-LOFT-ANSEL",
+          "TXT-PIER-NINE-ANSEL",
+          "TXT-COUNTING-HOUSE-GATE-ANSEL",
+          "TXT-SUTURE-ANNEX-ANSEL",
+          "TXT-DROWNED-PUMPS-ANSEL",
+          "TXT-VAULT-ANSEL",
+          "TXT-CLOSING-SEAL-ANSEL",
+          "ART-UI-ENDING-ANSEL"
         ],
         "ScopedKeys": [
           {
@@ -763,20 +1119,22 @@
           {
             "scope": "counting-house-gate",
             "key": "TXT-STATE-FOLLOWING"
-          },
-          {
-            "scope": "pier-nine",
-            "key": "TXT-PIER-NINE-ANSEL"
-          },
-          {
-            "scope": "counting-house-gate",
-            "key": "TXT-COUNTING-HOUSE-GATE-ANSEL"
           }
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 61,
+        "logical_height": 80,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 580,
+        "height": 1371
       }
     },
     {
@@ -789,9 +1147,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-ansel-down.png",
+      "file": {
+        "path": "content/art/char-ansel-down.png",
+        "size": 1131160,
+        "sha256": "2fcdf57f9694e259f4814e8b889c55e224a0bc0532c6e2b36c3876362efb2809"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -808,7 +1171,7 @@
       "visual": {
         "ID": "char-ansel-down",
         "Kind": "character",
-        "Direction": "Ansel incapacitated pose for retained Passage recovery, not a death or extra story event.",
+        "Direction": "Incapacitated Passage recovery pose, not a death.",
         "Bindings": [
           "pier-nine",
           "counting-house-gate"
@@ -816,10 +1179,20 @@
         "Keys": [
           "ART-OBJECT-ANSEL-DOWN"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 126,
+        "logical_height": 40,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1644,
+        "height": 528
       }
     },
     {
@@ -831,16 +1204,20 @@
         "counting-house-gate",
         "suture-annex",
         "drowned-pumps",
-        "counting-house-hall",
         "vault",
         "closing-seal"
       ],
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-ansel-leg.png",
+      "file": {
+        "path": "content/art/char-ansel-leg.png",
+        "size": 485531,
+        "sha256": "7f1c4578242e2e3be93bf9822e6ad23903915dcfb8df70f093dda2f2f1849761"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -857,24 +1234,33 @@
       "visual": {
         "ID": "char-ansel-leg",
         "Kind": "character-part",
-        "Direction": "Ansel leg part, two placements under the torso; authored arrivals and departures do not imply following.",
+        "Direction": "Worn boot and leg reused beneath the coat.",
         "Bindings": [
           "tally-loft",
           "pier-nine",
           "counting-house-gate",
           "suture-annex",
           "drowned-pumps",
-          "counting-house-hall",
           "vault",
           "closing-seal"
         ],
         "Keys": [
           "ART-OBJECT-ANSEL-LEG"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 24,
+        "logical_height": 52,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 391,
+        "height": 1214
       }
     },
     {
@@ -903,7 +1289,7 @@
       "visual": {
         "ID": "char-ansel-sheet",
         "Kind": "reference",
-        "Direction": "Ansel anchor: oversized coat, hearing horn, upright and incapacitated states. No image delivered or inspected.",
+        "Direction": "Ansel's silhouette, coat and hearing horn.",
         "Bindings": [],
         "Status": "reference-only",
         "Technical": {
@@ -925,9 +1311,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-bailiff-arm.png",
+      "file": {
+        "path": "content/art/char-bailiff-arm.png",
+        "size": 592790,
+        "sha256": "c0a7ab9d900732deaafc0eca519314bdbf16200e892ed1edcb9b649470abfa0e"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -944,7 +1335,7 @@
       "visual": {
         "ID": "char-bailiff-arm",
         "Kind": "character-part",
-        "Direction": "Ordinary guard arm part aligned with its modular torso.",
+        "Direction": "Separate slate-uniform arm.",
         "Bindings": [
           "lantern-quay",
           "brass-stairs",
@@ -956,10 +1347,20 @@
         "Keys": [
           "ART-OBJECT-BAILIFF-ARM"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 25,
+        "logical_height": 55,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 466,
+        "height": 1337
       }
     },
     {
@@ -976,9 +1377,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-bailiff-core.png",
+      "file": {
+        "path": "content/art/char-bailiff-core.png",
+        "size": 1168958,
+        "sha256": "f30570fbf0e20011094cfcfc0dd8c679eab322a71d91a2b7da7db78856030cfc"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -995,7 +1401,7 @@
       "visual": {
         "ID": "char-bailiff-core",
         "Kind": "character",
-        "Direction": "Ordinary guard articulated torso for sixteen socket masks; distraction immunity is a runtime hollow marker.",
+        "Direction": "Ordinary guard head and torso with empty joins.",
         "Bindings": [
           "lantern-quay",
           "brass-stairs",
@@ -1005,42 +1411,28 @@
           "closing-seal"
         ],
         "Keys": [
-          "ART-OBJECT-BAILIFF-CORE"
+          "ART-OBJECT-BAILIFF-CORE",
+          "TXT-LANTERN-QUAY-GUARD",
+          "TXT-BRASS-STAIRS-BAILIFF",
+          "TXT-TALLY-LOFT-GUARD",
+          "TXT-TALLY-LOFT-DOOR-GUARD",
+          "TXT-HALL-PATROL",
+          "TXT-HALL-GUARD"
         ],
-        "ScopedKeys": [
-          {
-            "scope": "lantern-quay",
-            "key": "TXT-LANTERN-QUAY-GUARD"
-          },
-          {
-            "scope": "lantern-quay",
-            "key": "TXT-STATE-TELEGRAPH"
-          },
-          {
-            "scope": "lantern-quay",
-            "key": "TXT-STATE-ACTIVE"
-          },
-          {
-            "scope": "brass-stairs",
-            "key": "TXT-STATE-TELEGRAPH"
-          },
-          {
-            "scope": "brass-stairs",
-            "key": "TXT-STATE-ACTIVE"
-          },
-          {
-            "scope": "tally-loft",
-            "key": "TXT-STATE-TELEGRAPH"
-          },
-          {
-            "scope": "tally-loft",
-            "key": "TXT-STATE-ACTIVE"
-          }
-        ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 67,
+        "logical_height": 96,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 595,
+        "height": 1462
       }
     },
     {
@@ -1057,9 +1449,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-bailiff-leg.png",
+      "file": {
+        "path": "content/art/char-bailiff-leg.png",
+        "size": 653142,
+        "sha256": "6f7a8e03e89e10a9f59b35303d57f62a70c8648eed7e15e1f70c05502ff0560b"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1076,7 +1473,7 @@
       "visual": {
         "ID": "char-bailiff-leg",
         "Kind": "character-part",
-        "Direction": "Ordinary guard leg part aligned with its modular torso.",
+        "Direction": "Separate uniform leg and boot.",
         "Bindings": [
           "lantern-quay",
           "brass-stairs",
@@ -1088,10 +1485,20 @@
         "Keys": [
           "ART-OBJECT-BAILIFF-LEG"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 27,
+        "logical_height": 58,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 413,
+        "height": 1344
       }
     },
     {
@@ -1120,7 +1527,7 @@
       "visual": {
         "ID": "char-bailiff-set",
         "Kind": "reference",
-        "Direction": "Ordinary articulated bailiff anchor; not an additional named character. No image delivered or inspected.",
+        "Direction": "Ordinary bailiff uniform and joints.",
         "Bindings": [],
         "Status": "reference-only",
         "Technical": {
@@ -1138,9 +1545,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-hale-sheet.png",
+      "file": {
+        "path": "content/art/char-hale-sheet.png",
+        "size": 673423,
+        "sha256": "69a1aace5afb9beb74472378a614a3a1c6e828c53bd801fc629b5e6b6a1eef89"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1157,18 +1569,31 @@
       "visual": {
         "ID": "char-hale-sheet",
         "Kind": "character",
-        "Direction": "Ordinary man in dark coat, off-white cuffs and brass ring; no boss anatomy or extraordinary effect.",
+        "Direction": "Ordinary standing figure, never part of the interlock.",
         "Bindings": [
           "counting-house-hall",
           "closing-seal"
         ],
         "Keys": [
-          "ART-OBJECT-HALE"
+          "ART-OBJECT-HALE",
+          "TXT-HALL-HALE",
+          "TXT-CLOSING-SEAL-HALE",
+          "ART-UI-ENDING-HALE"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 65,
+        "logical_height": 149,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 383,
+        "height": 1447
       }
     },
     {
@@ -1176,7 +1601,6 @@
       "kind": "visual",
       "bindings": [
         "lantern-quay",
-        "brass-stairs",
         "counting-house-gate",
         "counting-house-hall",
         "vault",
@@ -1185,9 +1609,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-hall-clerk.png",
+      "file": {
+        "path": "content/art/char-hall-clerk.png",
+        "size": 595981,
+        "sha256": "d8d80a8b75a6c7babef96d1e5b724c1c36bd0046e5fc80cfacbc6e0be1ab2a42"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1204,42 +1633,58 @@
       "visual": {
         "ID": "char-hall-clerk",
         "Kind": "character",
-        "Direction": "Ordinary clerk fixed poses, reused across public counters; localizable dialogue is runtime text.",
+        "Direction": "Resting pose at public counters.",
         "Bindings": [
           "lantern-quay",
-          "brass-stairs",
           "counting-house-gate",
           "counting-house-hall",
           "vault",
           "closing-seal"
         ],
         "Keys": [
-          "ART-OBJECT-CLERK"
+          "ART-OBJECT-CLERK",
+          "TXT-LANTERN-QUAY-CLERK",
+          "TXT-COUNTING-HOUSE-GATE-CLERK",
+          "TXT-HALL-CLERK",
+          "TXT-VAULT-CLERK",
+          "TXT-CLOSING-SEAL-CLERK",
+          "ART-UI-ENDING-CLERK"
         ],
-        "ScopedKeys": [
-          {
-            "scope": "lantern-quay",
-            "key": "TXT-LANTERN-QUAY-CLERK"
-          }
-        ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 71,
+        "logical_height": 140,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 342,
+        "height": 1308
       }
     },
     {
       "id": "char-quay-worker",
       "kind": "visual",
       "bindings": [
-        "lantern-quay"
+        "lantern-quay",
+        "drowned-pumps",
+        "counting-house-hall"
       ],
-      "load_group": "level-lantern-quay",
+      "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-quay-worker.png",
+      "file": {
+        "path": "content/art/char-quay-worker.png",
+        "size": 641587,
+        "sha256": "f069c2aa57d00a919ca312d14aa0185557a77797bca7f05b35c8798a07560ee2"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1256,18 +1701,32 @@
       "visual": {
         "ID": "char-quay-worker",
         "Kind": "character",
-        "Direction": "Fixed worker poses, steadying the tutorial crate; no additional named character or mechanic.",
+        "Direction": "Canvas work clothes and cap; reused as operator and customer.",
         "Bindings": [
-          "lantern-quay"
+          "lantern-quay",
+          "drowned-pumps",
+          "counting-house-hall"
         ],
         "Keys": [
           "ART-OBJECT-WORKER",
-          "TXT-LANTERN-QUAY-WORKER"
+          "TXT-LANTERN-QUAY-WORKER",
+          "TXT-DROWNED-PUMPS-OPERATOR",
+          "TXT-HALL-CUSTOMER"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 80,
+        "logical_height": 149,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 490,
+        "height": 1354
       }
     },
     {
@@ -1283,9 +1742,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-rook-arm.png",
+      "file": {
+        "path": "content/art/char-rook-arm.png",
+        "size": 615590,
+        "sha256": "58cbd2a1388b96441b15182d425357b686fb2ef139c49cec95eb1fc95b153a4b"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1302,7 +1766,7 @@
       "visual": {
         "ID": "char-rook-arm",
         "Kind": "character-part",
-        "Direction": "Rook arm part, independent of hook; maintain rig alignment across socket masks.",
+        "Direction": "Oilskin arm independent of hook and writ.",
         "Bindings": [
           "lantern-quay",
           "brass-stairs",
@@ -1313,10 +1777,20 @@
         "Keys": [
           "ART-OBJECT-ROOK-ARM"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 28,
+        "logical_height": 61,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 351,
+        "height": 1322
       }
     },
     {
@@ -1332,9 +1806,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-rook-core.png",
+      "file": {
+        "path": "content/art/char-rook-core.png",
+        "size": 939877,
+        "sha256": "876225f875e49b07e0490553a4f8edaaf766af3cbf9893e505ffcfb5be3ee0a4"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1351,7 +1830,7 @@
       "visual": {
         "ID": "char-rook-core",
         "Kind": "character",
-        "Direction": "Rook's black oilskin and cap; articulate socket masks, distant nonattacking quay pose and winded seated aftermath use the same rig. The winded pose keeps the writ in her hand; the resting hook is a separate prop out of reach.",
+        "Direction": "Cap and torso; winded composition keeps the writ in her hand and places the hook separately.",
         "Bindings": [
           "lantern-quay",
           "brass-stairs",
@@ -1361,46 +1840,34 @@
         ],
         "Keys": [
           "ART-OBJECT-ROOK-CORE",
-          "ART-OBJECT-ROOK-WINDED"
+          "ART-OBJECT-ROOK-WINDED",
+          "TXT-LANTERN-QUAY-ROOK",
+          "TXT-BRASS-STAIRS-ROOK",
+          "TXT-COUNTING-HOUSE-GATE-ROOK",
+          "TXT-HALL-ROOK",
+          "TXT-CLOSING-SEAL-ROOK",
+          "ART-UI-ENDING-ROOK"
         ],
         "ScopedKeys": [
           {
             "scope": "counting-house-gate",
             "key": "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"
-          },
-          {
-            "scope": "lantern-quay",
-            "key": "TXT-LANTERN-QUAY-ROOK"
-          },
-          {
-            "scope": "counting-house-gate",
-            "key": "TXT-STATE-PROTECTED"
-          },
-          {
-            "scope": "counting-house-gate",
-            "key": "TXT-STATE-EXPOSED"
-          },
-          {
-            "scope": "counting-house-gate",
-            "key": "TXT-STATE-RECOVERY"
-          },
-          {
-            "scope": "counting-house-gate",
-            "key": "TXT-STATE-DEFEATED"
-          },
-          {
-            "scope": "counting-house-gate",
-            "key": "TXT-STATE-TELEGRAPH"
-          },
-          {
-            "scope": "counting-house-gate",
-            "key": "TXT-STATE-ACTIVE"
           }
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 78,
+        "logical_height": 99,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 513,
+        "height": 1419
       }
     },
     {
@@ -1416,9 +1883,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-rook-leg-dark.png",
+      "file": {
+        "path": "content/art/char-rook-leg-dark.png",
+        "size": 584718,
+        "sha256": "a24dfc05f0556e3e59f88bcda6a01578ea2e9fa1338e9f656a33b8b26960a6a4"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1435,7 +1907,7 @@
       "visual": {
         "ID": "char-rook-leg-dark",
         "Kind": "character-part",
-        "Direction": "Dark right leg; preserve asymmetry against the pale left graft.",
+        "Direction": "Dark right graft and boot.",
         "Bindings": [
           "lantern-quay",
           "brass-stairs",
@@ -1446,10 +1918,20 @@
         "Keys": [
           "ART-OBJECT-ROOK-LEG-RIGHT"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 28,
+        "logical_height": 65,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 471,
+        "height": 1236
       }
     },
     {
@@ -1465,9 +1947,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-rook-leg-pale.png",
+      "file": {
+        "path": "content/art/char-rook-leg-pale.png",
+        "size": 697630,
+        "sha256": "809c3a61b102e17ce76fc3b40c8fee36eb972af970222a21bf88385976bcd4e3"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1484,7 +1971,7 @@
       "visual": {
         "ID": "char-rook-leg-pale",
         "Kind": "character-part",
-        "Direction": "Pale left graft leg, never swap with the dark right leg when facing changes.",
+        "Direction": "Pale enamel left graft and boot.",
         "Bindings": [
           "lantern-quay",
           "brass-stairs",
@@ -1495,10 +1982,20 @@
         "Keys": [
           "ART-OBJECT-ROOK-LEG-LEFT"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 28,
+        "logical_height": 65,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 423,
+        "height": 1314
       }
     },
     {
@@ -1527,7 +2024,7 @@
       "visual": {
         "ID": "char-rook-sheet",
         "Kind": "reference",
-        "Direction": "Rook anchor: oilskin, cap, pale left graft leg, dark right leg, separate hook. No image delivered or inspected.",
+        "Direction": "Rook's scale, asymmetric grafts and hook.",
         "Bindings": [],
         "Status": "reference-only",
         "Technical": {
@@ -1544,9 +2041,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-sol-arm-tarnished.png",
+      "file": {
+        "path": "content/art/char-sol-arm-tarnished.png",
+        "size": 490702,
+        "sha256": "9ce0fe8d46dca2a864ee53fd500f9121f610d6836d7f88d0516c5cc6ca3a84bf"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1563,19 +2065,30 @@
       "visual": {
         "ID": "char-sol-arm-tarnished",
         "Kind": "character-part",
-        "Direction": "Matching removable arm with dull older brass; regrown state reuses the image with brighter tint, not a new image job.",
+        "Direction": "Detachable brass arm; game tints regrowth.",
         "Bindings": [
           "shared"
         ],
         "Keys": [
           "ART-OBJECT-SOL-ARM",
           "ART-OBJECT-SOL-ARM-REGROWN",
-          "ART-OBJECT-SOL-ARM-LOOSE"
+          "ART-OBJECT-SOL-ARM-LOOSE",
+          "ART-UI-SOL-ARM"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 24,
+        "logical_height": 54,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 299,
+        "height": 1348
       }
     },
     {
@@ -1587,9 +2100,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-sol-core.png",
+      "file": {
+        "path": "content/art/char-sol-core.png",
+        "size": 1000492,
+        "sha256": "e4110f1d1ddd1f63ee5a846b4dd344f5835a44b2487c51cb04497953d1d29436"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1606,17 +2124,28 @@
       "visual": {
         "ID": "char-sol-core",
         "Kind": "character",
-        "Direction": "Short dark work coat, cropped dark hair, four collars; compose all sixteen socket masks from parts, preserve socket sides on turning.",
+        "Direction": "Head, coat and four separate graft sockets.",
         "Bindings": [
           "shared"
         ],
         "Keys": [
-          "ART-OBJECT-SOL-CORE"
+          "ART-OBJECT-SOL-CORE",
+          "ART-UI-SOL-CORE"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 68,
+        "logical_height": 92,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 541,
+        "height": 1335
       }
     },
     {
@@ -1628,9 +2157,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-sol-leg-tarnished.png",
+      "file": {
+        "path": "content/art/char-sol-leg-tarnished.png",
+        "size": 596978,
+        "sha256": "bb3334dedeb9c9f79438c7af5d8531791fa3645751bb6a696270c5e5d445a5c0"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1647,19 +2181,30 @@
       "visual": {
         "ID": "char-sol-leg-tarnished",
         "Kind": "character-part",
-        "Direction": "Matching removable leg with dull brass; translation and rotation for loose limbs, brighter tint for regrowth.",
+        "Direction": "Detachable leg and boot; game tints regrowth.",
         "Bindings": [
           "shared"
         ],
         "Keys": [
           "ART-OBJECT-SOL-LEG",
           "ART-OBJECT-SOL-LEG-REGROWN",
-          "ART-OBJECT-SOL-LEG-LOOSE"
+          "ART-OBJECT-SOL-LEG-LOOSE",
+          "ART-UI-SOL-LEG"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 25,
+        "logical_height": 58,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 401,
+        "height": 1312
       }
     },
     {
@@ -1688,7 +2233,7 @@
       "visual": {
         "ID": "char-sol-sheet",
         "Kind": "reference",
-        "Direction": "Sol anchor: short dark work coat, cropped dark hair, four open collars; preserve left and right sockets. No image delivered or inspected.",
+        "Direction": "Sol's scale and four graft joins.",
         "Bindings": [],
         "Status": "reference-only",
         "Technical": {
@@ -1706,9 +2251,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-thessaly-sheet.png",
+      "file": {
+        "path": "content/art/char-thessaly-sheet.png",
+        "size": 817703,
+        "sha256": "e1c82a6f514b0e425621037619c850e1df0e6273f9e2be5468292b1b462bd50f"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1725,18 +2275,30 @@
       "visual": {
         "ID": "char-thessaly-sheet",
         "Kind": "character",
-        "Direction": "Grey coat, cream apron and round spectacles, fixed poses for clinic and procedural archive appearance.",
+        "Direction": "Grey coat, cream apron and round spectacles.",
         "Bindings": [
           "suture-annex",
           "vault"
         ],
         "Keys": [
-          "ART-OBJECT-THESSALY"
+          "ART-OBJECT-THESSALY",
+          "TXT-SUTURE-ANNEX-THESSALY",
+          "TXT-VAULT-THESSALY"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 74,
+        "logical_height": 144,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 418,
+        "height": 1433
       }
     },
     {
@@ -1746,16 +2308,20 @@
         "tally-loft",
         "counting-house-gate",
         "drowned-pumps",
-        "counting-house-hall",
         "vault",
         "closing-seal"
       ],
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/char-wren-sheet.png",
+      "file": {
+        "path": "content/art/char-wren-sheet.png",
+        "size": 693532,
+        "sha256": "410e4ba7b135400449965a142c7545f19c9338098b83c42c9f08fea504218214"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1772,22 +2338,37 @@
       "visual": {
         "ID": "char-wren-sheet",
         "Kind": "character",
-        "Direction": "Fixed poses, left sleeve pinned empty; never mirror Wren.",
+        "Direction": "Resting pose with pinned left sleeve; never mirrored.",
         "Bindings": [
           "tally-loft",
           "counting-house-gate",
           "drowned-pumps",
-          "counting-house-hall",
           "vault",
           "closing-seal"
         ],
         "Keys": [
-          "ART-OBJECT-WREN"
+          "ART-OBJECT-WREN",
+          "TXT-TALLY-LOFT-WREN",
+          "TXT-COUNTING-HOUSE-GATE-WREN",
+          "TXT-DROWNED-PUMPS-WREN",
+          "TXT-VAULT-WREN",
+          "TXT-CLOSING-SEAL-WREN",
+          "ART-UI-ENDING-WREN"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 76,
+        "logical_height": 140,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 403,
+        "height": 1296
       }
     },
     {
@@ -1799,9 +2380,14 @@
       "load_group": "level-pier-nine",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/clue-lock-plate-insert.png",
+      "file": {
+        "path": "content/art/clue-lock-plate-insert.png",
+        "size": 1916818,
+        "sha256": "8e401d23e822c23d9b663ba64a3301a4b4dcd908dd33756ba5d04c9747aea39a"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1818,17 +2404,28 @@
       "visual": {
         "ID": "clue-lock-plate-insert",
         "Kind": "insert",
-        "Direction": "Brass log plate base; timestamp and inscription are runtime text over paused safe inspection, never generated lettering.",
+        "Direction": "Blank brass log plate; inscription is game-set text.",
         "Bindings": [
           "pier-nine"
         ],
         "Keys": [
-          "ART-OBJECT-LOG-PLATE"
+          "ART-OBJECT-LOG-PLATE",
+          "TXT-PIER-NINE-PLATE"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 72,
+        "logical_height": 42,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1676,
+        "height": 684
       }
     },
     {
@@ -1857,12 +2454,69 @@
       "visual": {
         "ID": "concept-quay-l1",
         "Kind": "reference",
-        "Direction": "First gameplay composition, rig scale and interface approval reference; not runtime art. No image delivered or inspected.",
+        "Direction": "Opening composition and scale anchor.",
         "Bindings": [],
         "Status": "reference-only",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      }
+    },
+    {
+      "id": "item-archive-reader",
+      "kind": "visual",
+      "bindings": [
+        "vault"
+      ],
+      "load_group": "level-vault",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "content/art/item-archive-reader.png",
+      "file": {
+        "path": "content/art/item-archive-reader.png",
+        "size": 1083783,
+        "sha256": "25c8655d4e623af1f24f483612fb447426e7cbbdd0fd351b52fecfb3522d1e62"
+      },
+      "status": "accepted",
+      "final": true,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "item-archive-reader",
+        "Kind": "prop",
+        "Direction": "Archive reader with a blank dial.",
+        "Bindings": [
+          "vault"
+        ],
+        "Keys": [
+          "ART-OBJECT-ARCHIVE-READER",
+          "TXT-VAULT-RECORDER"
+        ],
+        "Status": "accepted",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      },
+      "visual_handoff": {
+        "logical_width": 92,
+        "logical_height": 127,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 785,
+        "height": 947
       }
     },
     {
@@ -1874,17 +2528,20 @@
         "tally-loft",
         "pier-nine",
         "counting-house-gate",
-        "suture-annex",
         "drowned-pumps",
-        "counting-house-hall",
         "vault"
       ],
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-console-registry.png",
+      "file": {
+        "path": "content/art/item-console-registry.png",
+        "size": 844984,
+        "sha256": "cb22864f5836841fa24f4af8967adc51e12a6101aaf33ad246c55d1f086fda7b"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1901,40 +2558,36 @@
       "visual": {
         "ID": "item-console-registry",
         "Kind": "prop",
-        "Direction": "Public receiver and registry terminal base. Ring, hold arc, pending, failed, saved and refusal are distinct runtime overlays; documents use receipt cards.",
+        "Direction": "Acceptance console beside the certification terminal.",
         "Bindings": [
           "lantern-quay",
           "brass-stairs",
           "tally-loft",
           "pier-nine",
           "counting-house-gate",
-          "suture-annex",
           "drowned-pumps",
-          "counting-house-hall",
           "vault"
         ],
         "Keys": [
           "ART-OBJECT-CONSOLE",
           "ART-OBJECT-CONSOLE-IDLE",
           "ART-OBJECT-CONSOLE-HOLD",
-          "TXT-STATE-PENDING",
-          "TXT-STATE-FAILED",
-          "TXT-STATE-SAVED",
-          "TXT-STATE-EVIDENCE-READY",
-          "TXT-REASON-REGEN-EVIDENCE",
-          "TXT-REASON-PREREQUISITE",
-          "TXT-REASON-ACTIVE-TICKET"
+          "ART-UI-TITLE-CONSOLE"
         ],
-        "ScopedKeys": [
-          {
-            "scope": "lantern-quay",
-            "key": "TXT-LANTERN-QUAY-TERMINAL"
-          }
-        ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 57,
+        "logical_height": 90,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 596,
+        "height": 1179
       }
     },
     {
@@ -1943,12 +2596,17 @@
       "bindings": [
         "lantern-quay"
       ],
-      "load_group": "level-lantern-quay",
+      "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-crate-sealed.png",
+      "file": {
+        "path": "content/art/item-crate-sealed.png",
+        "size": 930893,
+        "sha256": "a23ac67aff28182260365f1d2e58126290531007963ae4d2a97e0240a9692b12"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -1965,7 +2623,7 @@
       "visual": {
         "ID": "item-crate-sealed",
         "Kind": "prop",
-        "Direction": "Sealed Freight crate, translated when pushed. Tutorial collar strap is a code-drawn line, never baked into actor art.",
+        "Direction": "Sealed freight crate; tether and delivery zone are drawn.",
         "Bindings": [
           "lantern-quay"
         ],
@@ -1973,12 +2631,23 @@
           "ART-OBJECT-CRATE",
           "ART-OBJECT-CRATE-DELIVERED",
           "TXT-LANTERN-QUAY-STEADY-CRATE",
-          "TXT-LANTERN-QUAY-CRATE"
+          "TXT-LANTERN-QUAY-CRATE",
+          "ART-UI-TITLE-CRATE"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 90,
+        "logical_height": 90,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 861,
+        "height": 607
       }
     },
     {
@@ -1990,9 +2659,14 @@
       "load_group": "level-pier-nine",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-gate-pier.png",
+      "file": {
+        "path": "content/art/item-gate-pier.png",
+        "size": 2154967,
+        "sha256": "a4ba812ebdb25bd6669f728e8d184e90be63dc8813161f6b87b935d683546fdb"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2009,33 +2683,54 @@
       "visual": {
         "ID": "item-gate-pier",
         "Kind": "prop",
-        "Direction": "Boarded historical Pier Nine gate, shut in every frame; no open binding or transformed open state.",
+        "Direction": "Boarded freight gate, shut in every state.",
         "Bindings": [
           "pier-nine"
         ],
         "Keys": [
-          "ART-OBJECT-HISTORICAL-GATE-CLOSED"
+          "ART-OBJECT-HISTORICAL-GATE-CLOSED",
+          "TXT-PIER-NINE-BOARDED"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 230,
+        "logical_height": 500,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 829,
+        "height": 1596
       }
     },
     {
       "id": "item-gate-service-pier",
       "kind": "visual",
       "bindings": [
+        "brass-stairs",
         "tally-loft",
         "pier-nine",
-        "counting-house-gate"
+        "counting-house-gate",
+        "suture-annex",
+        "drowned-pumps",
+        "vault",
+        "closing-seal"
       ],
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-gate-service-pier.png",
+      "file": {
+        "path": "content/art/item-gate-service-pier.png",
+        "size": 1295989,
+        "sha256": "e59a22be50532a906079ce5c6fa754d6a2f860db607328fdfb33ae63dfb1716e"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2052,20 +2747,48 @@
       "visual": {
         "ID": "item-gate-service-pier",
         "Kind": "prop",
-        "Direction": "Maintenance or refuge grille, separate from the boarded historical gate. Translation shows latched open state; dotted refuge boundary is runtime.",
+        "Direction": "Tileable lifting service grille, separate from the historical gate.",
         "Bindings": [
+          "brass-stairs",
           "tally-loft",
           "pier-nine",
-          "counting-house-gate"
+          "counting-house-gate",
+          "suture-annex",
+          "drowned-pumps",
+          "vault",
+          "closing-seal"
         ],
         "Keys": [
           "ART-OBJECT-SERVICE-GATE-CLOSED",
-          "ART-OBJECT-SERVICE-GATE-OPEN"
+          "ART-OBJECT-SERVICE-GATE-OPEN",
+          "TXT-BRASS-STAIRS-CART-RELEASE",
+          "TXT-TALLY-LOFT-GRILLE",
+          "TXT-PIER-NINE-MAINTENANCE",
+          "TXT-COUNTING-HOUSE-GATE-ARENA-EXIT",
+          "TXT-COUNTING-HOUSE-GATE-GRILLE",
+          "TXT-COUNTING-HOUSE-GATE-ACT-EXIT",
+          "TXT-SUTURE-ANNEX-GATE",
+          "TXT-DROWNED-PUMPS-GATE",
+          "TXT-VAULT-GRILLE",
+          "TXT-VAULT-COPY-DOOR",
+          "TXT-VAULT-FINAL-DOOR",
+          "TXT-CLOSING-SEAL-SAFE-DOOR",
+          "TXT-CLOSING-SEAL-LOCK"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 81,
+        "logical_height": 225,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 647,
+        "height": 1979
       }
     },
     {
@@ -2077,9 +2800,14 @@
       "load_group": "level-lantern-quay",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-gate-toll.png",
+      "file": {
+        "path": "content/art/item-gate-toll.png",
+        "size": 1228624,
+        "sha256": "a1727b6a9753785c03c259c56ce3988327d9aeb22643e8b771dd26a883b8c725"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2096,7 +2824,7 @@
       "visual": {
         "ID": "item-gate-toll",
         "Kind": "prop",
-        "Direction": "Quay toll bar, translated open only on the saved Freight receipt.",
+        "Direction": "Quay toll barrier; lifts on the saved Freight receipt.",
         "Bindings": [
           "lantern-quay"
         ],
@@ -2105,10 +2833,20 @@
           "ART-OBJECT-TOLL-OPEN",
           "TXT-LANTERN-QUAY-TOLL"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 110,
+        "logical_height": 225,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 759,
+        "height": 1490
       }
     },
     {
@@ -2120,9 +2858,14 @@
       "load_group": "level-closing-seal",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-interlock-arm.png",
+      "file": {
+        "path": "content/art/item-interlock-arm.png",
+        "size": 1068316,
+        "sha256": "a04bbb2cf68e1fa0e41d75b4007fe715434a857a176d834c13ccd17090705a65"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2139,20 +2882,28 @@
       "visual": {
         "ID": "item-interlock-arm",
         "Kind": "prop",
-        "Direction": "Powered restraint arm; rotate for marked attacks, stop at zero health. Telegraph dashed outline and active hatched region are runtime warnings.",
+        "Direction": "Hinged restraint arm with runtime motion and warnings.",
         "Bindings": [
           "closing-seal"
         ],
         "Keys": [
           "ART-OBJECT-INTERLOCK-ARM",
-          "ART-OBJECT-INTERLOCK-ARM-STOPPED",
-          "TXT-STATE-TELEGRAPH",
-          "TXT-STATE-ACTIVE"
+          "ART-OBJECT-INTERLOCK-ARM-STOPPED"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 180,
+        "logical_height": 40,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 2048,
+        "height": 433
       }
     },
     {
@@ -2164,9 +2915,14 @@
       "load_group": "level-brass-stairs",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-offering-niche.png",
+      "file": {
+        "path": "content/art/item-offering-niche.png",
+        "size": 934553,
+        "sha256": "f3b12304149321565cac5c269c4a25a94ca4389c2bcd327c2aa4adfbf2d2e3be"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2183,18 +2939,29 @@
       "visual": {
         "ID": "item-offering-niche",
         "Kind": "prop",
-        "Direction": "Temporary receiving cradle, contact closes only on a graft collar; ordinary hoist-office equipment, not a sale or shrine.",
+        "Direction": "Hoist-office test cradle with a shaped graft contact.",
         "Bindings": [
           "brass-stairs"
         ],
         "Keys": [
           "ART-OBJECT-RECEIVER",
-          "ART-OBJECT-RECEIVER-HELD"
+          "ART-OBJECT-RECEIVER-HELD",
+          "TXT-BRASS-STAIRS-RECEIVER"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 130,
+        "logical_height": 90,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 946,
+        "height": 659
       }
     },
     {
@@ -2208,9 +2975,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-pickup-medical.png",
+      "file": {
+        "path": "content/art/item-pickup-medical.png",
+        "size": 1284031,
+        "sha256": "3d28c1d3f1b21474b3e81249887a34a49c3e2f7e38a834242aac33e748dfda3a"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2227,7 +2999,7 @@
       "visual": {
         "ID": "item-pickup-medical",
         "Kind": "prop",
-        "Direction": "Medical pickup before arenas and optional clinic healing; consumed state hides the same prop.",
+        "Direction": "Hand-carried medical case.",
         "Bindings": [
           "counting-house-gate",
           "suture-annex",
@@ -2236,10 +3008,20 @@
         "Keys": [
           "ART-OBJECT-MEDICAL"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 57,
+        "logical_height": 45,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 981,
+        "height": 822
       }
     },
     {
@@ -2251,9 +3033,14 @@
       "load_group": "level-brass-stairs",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-rail-cart.png",
+      "file": {
+        "path": "content/art/item-rail-cart.png",
+        "size": 1191833,
+        "sha256": "dcdef8c15c29c356bb41c1dc7848a0417c6093c04f0051c9d93d749a80ca730d"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2270,18 +3057,29 @@
       "visual": {
         "ID": "item-rail-cart",
         "Kind": "prop",
-        "Direction": "Ordinary rail cart; release shown by switch or translation. Static representation is valid where movement is unsupported.",
+        "Direction": "Low hoist-office cart with visible wheels.",
         "Bindings": [
           "brass-stairs"
         ],
         "Keys": [
           "ART-OBJECT-CART",
-          "ART-OBJECT-CART-RELEASED"
+          "ART-OBJECT-CART-RELEASED",
+          "TXT-BRASS-STAIRS-CART"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 225,
+        "logical_height": 113,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1980,
+        "height": 624
       }
     },
     {
@@ -2294,9 +3092,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-relay.png",
+      "file": {
+        "path": "content/art/item-relay.png",
+        "size": 922116,
+        "sha256": "bfae75f2160353857b510ea598feeeb601d85fc0d7d9eae7cfb398cf4bd9d727"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2313,19 +3116,31 @@
       "visual": {
         "ID": "item-relay",
         "Kind": "prop",
-        "Direction": "Required relay, square with ring overlay; disabled state reuses the prop. Distraction alone never disables it.",
+        "Direction": "Relay face for the separate square-and-ring mark.",
         "Bindings": [
           "counting-house-gate",
           "closing-seal"
         ],
         "Keys": [
           "ART-OBJECT-RELAY",
-          "ART-OBJECT-RELAY-DISABLED"
+          "ART-OBJECT-RELAY-DISABLED",
+          "TXT-COUNTING-HOUSE-GATE-RELAY",
+          "TXT-CLOSING-SEAL-RELAY"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 52,
+        "logical_height": 90,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 704,
+        "height": 950
       }
     },
     {
@@ -2337,9 +3152,14 @@
       "load_group": "level-closing-seal",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-seal-panel.png",
+      "file": {
+        "path": "content/art/item-seal-panel.png",
+        "size": 1578406,
+        "sha256": "ba7ff195108d09721e33ce83d47fe57261f184243b4076cb773f02d66505ff60"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2356,21 +3176,28 @@
       "visual": {
         "ID": "item-seal-panel",
         "Kind": "prop",
-        "Direction": "Custody interlock maintenance housing, protected closed bracket and exposed open bracket are runtime overlays; never depicts Hale as the machine.",
+        "Direction": "Interlock housing independent of Hale and the filing terminal.",
         "Bindings": [
           "closing-seal"
         ],
         "Keys": [
           "ART-OBJECT-INTERLOCK-HOUSING",
-          "TXT-STATE-PROTECTED",
-          "TXT-STATE-EXPOSED",
-          "TXT-STATE-RECOVERY",
-          "TXT-STATE-DEFEATED"
+          "TXT-CLOSING-SEAL-HOUSING"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 110,
+        "logical_height": 180,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1121,
+        "height": 870
       }
     },
     {
@@ -2388,9 +3215,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-switch.png",
+      "file": {
+        "path": "content/art/item-switch.png",
+        "size": 822379,
+        "sha256": "ce60136386a34d8b56c9c00893bbd2df7a13fc38d5d153507a829b1c1346f430"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2407,7 +3239,7 @@
       "visual": {
         "ID": "item-switch",
         "Kind": "prop",
-        "Direction": "Marked switch, rotation shows activation; keep action readable independently of colour.",
+        "Direction": "Wall lever, latch and timer control; game draws the dial.",
         "Bindings": [
           "brass-stairs",
           "tally-loft",
@@ -2419,12 +3251,28 @@
         ],
         "Keys": [
           "ART-OBJECT-SWITCH",
-          "ART-OBJECT-SWITCH-ON"
+          "ART-OBJECT-SWITCH-ON",
+          "TXT-BRASS-STAIRS-SWITCH",
+          "TXT-TALLY-LOFT-RECORDER",
+          "TXT-TALLY-LOFT-LATCH",
+          "TXT-PIER-NINE-LATCH",
+          "TXT-COUNTING-HOUSE-GATE-LATCH",
+          "TXT-SUTURE-ANNEX-LATCH"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 45,
+        "logical_height": 72,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 604,
+        "height": 962
       }
     },
     {
@@ -2439,9 +3287,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-tally-chest.png",
+      "file": {
+        "path": "content/art/item-tally-chest.png",
+        "size": 986068,
+        "sha256": "a72b0b360e20b2770d670403ce75304df4a2290106dd85f415386814d16ac75c"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2458,7 +3311,7 @@
       "visual": {
         "ID": "item-tally-chest",
         "Kind": "prop",
-        "Direction": "Five-weight refill chest, hold arc drawn at runtime; no invented resource mechanic.",
+        "Direction": "Five-weight refill chest.",
         "Bindings": [
           "tally-loft",
           "counting-house-gate",
@@ -2467,12 +3320,26 @@
         ],
         "Keys": [
           "ART-OBJECT-TALLY-CHEST",
-          "ART-OBJECT-TALLY-CHEST-REFILL"
+          "ART-OBJECT-TALLY-CHEST-REFILL",
+          "TXT-TALLY-LOFT-REFILL",
+          "TXT-COUNTING-HOUSE-GATE-REFILL",
+          "TXT-VAULT-REFILL",
+          "TXT-CLOSING-SEAL-REFILL"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 72,
+        "logical_height": 72,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 795,
+        "height": 694
       }
     },
     {
@@ -2484,9 +3351,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-tally-projectile.png",
+      "file": {
+        "path": "content/art/item-tally-projectile.png",
+        "size": 688460,
+        "sha256": "e7ffee613feffa69e930ef10bdddf529870b17fb00363a5d317ba4945acfea45"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2503,17 +3375,28 @@
       "visual": {
         "ID": "item-tally-projectile",
         "Kind": "prop",
-        "Direction": "Tally weight projectile, rotated along trajectory; boss thrown tally uses the same physical prop.",
+        "Direction": "Tally weight for throws and filled HUD pips.",
         "Bindings": [
           "shared"
         ],
         "Keys": [
-          "ART-OBJECT-TALLY-PROJECTILE"
+          "ART-OBJECT-TALLY-PROJECTILE",
+          "ART-UI-TALLY-PIP"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 18,
+        "logical_height": 18,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 680,
+        "height": 754
       }
     },
     {
@@ -2526,9 +3409,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-target-marked.png",
+      "file": {
+        "path": "content/art/item-target-marked.png",
+        "size": 658506,
+        "sha256": "038c09da7cbd31be7187f2279b06b9c8e049ba8e82ebd184f754b017f035ab41"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2545,33 +3433,57 @@
       "visual": {
         "ID": "item-target-marked",
         "Kind": "prop",
-        "Direction": "Marked equipment-test target; timed act certifies equipment only, never historical truth.",
+        "Direction": "Equipment-test target with marked plate.",
         "Bindings": [
           "tally-loft",
           "vault"
         ],
         "Keys": [
           "ART-OBJECT-TARGET",
-          "ART-OBJECT-TARGET-HIT"
+          "ART-OBJECT-TARGET-HIT",
+          "TXT-TALLY-LOFT-TARGET",
+          "TXT-VAULT-TARGET"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 51,
+        "logical_height": 153,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 525,
+        "height": 955
       }
     },
     {
       "id": "item-terminal-seal",
       "kind": "visual",
       "bindings": [
+        "lantern-quay",
+        "brass-stairs",
+        "tally-loft",
+        "pier-nine",
+        "counting-house-gate",
+        "drowned-pumps",
+        "vault",
         "closing-seal"
       ],
-      "load_group": "level-closing-seal",
+      "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-terminal-seal.png",
+      "file": {
+        "path": "content/art/item-terminal-seal.png",
+        "size": 758166,
+        "sha256": "2897c8dafd2b0a1b26f01ee4f362853ad92ef05afb0767e341af373d47334c58"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2588,27 +3500,43 @@
       "visual": {
         "ID": "item-terminal-seal",
         "Kind": "prop",
-        "Direction": "Separate public closing terminal remains intact after interlock fight; hold and saved receipt are runtime overlays.",
+        "Direction": "Separate certification terminal with receipt slot.",
         "Bindings": [
+          "lantern-quay",
+          "brass-stairs",
+          "tally-loft",
+          "pier-nine",
+          "counting-house-gate",
+          "drowned-pumps",
+          "vault",
           "closing-seal"
         ],
         "Keys": [
-          "ART-OBJECT-CONSOLE",
-          "ART-OBJECT-CONSOLE-IDLE",
-          "ART-OBJECT-CONSOLE-HOLD",
-          "TXT-STATE-PENDING",
-          "TXT-STATE-FAILED",
-          "TXT-STATE-SAVED",
-          "TXT-STATE-EVIDENCE-READY",
-          "TXT-STATE-SEALED",
-          "TXT-REASON-SEALED",
-          "TXT-REASON-PREREQUISITE",
-          "TXT-REASON-ACTIVE-TICKET"
+          "ART-OBJECT-CERTIFICATION-TERMINAL",
+          "TXT-LANTERN-QUAY-TERMINAL",
+          "TXT-BRASS-STAIRS-TERMINAL",
+          "TXT-TALLY-LOFT-TERMINAL",
+          "TXT-PIER-NINE-TERMINAL",
+          "TXT-COUNTING-HOUSE-GATE-TERMINAL",
+          "TXT-DROWNED-PUMPS-TERMINAL",
+          "TXT-VAULT-TERMINAL",
+          "TXT-CLOSING-SEAL-TERMINAL",
+          "ART-UI-ENDING-TERMINAL"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 59,
+        "logical_height": 94,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 544,
+        "height": 1145
       }
     },
     {
@@ -2616,7 +3544,6 @@
       "kind": "visual",
       "bindings": [
         "tally-loft",
-        "pier-nine",
         "counting-house-gate",
         "suture-annex",
         "drowned-pumps",
@@ -2625,9 +3552,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-weight-block.png",
+      "file": {
+        "path": "content/art/item-weight-block.png",
+        "size": 905165,
+        "sha256": "2cd9014a15c9b5de4ba0ff0bb71613d55cca78870d6a04e8766e51b2846a0b17"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2644,10 +3576,9 @@
       "visual": {
         "ID": "item-weight-block",
         "Kind": "prop",
-        "Direction": "Movable spare block, also the pump valve load; translate or rotate the same asset for settled states.",
+        "Direction": "Moveable metal spare weight and pump valve load.",
         "Bindings": [
           "tally-loft",
-          "pier-nine",
           "counting-house-gate",
           "suture-annex",
           "drowned-pumps",
@@ -2655,12 +3586,27 @@
         ],
         "Keys": [
           "ART-OBJECT-BLOCK",
-          "ART-OBJECT-BLOCK-SETTLED"
+          "ART-OBJECT-BLOCK-SETTLED",
+          "TXT-TALLY-LOFT-BLOCK",
+          "TXT-COUNTING-HOUSE-GATE-BLOCK",
+          "TXT-SUTURE-ANNEX-WEIGHT",
+          "TXT-DROWNED-PUMPS-WEIGHT",
+          "TXT-VAULT-BLOCK"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 90,
+        "logical_height": 90,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 767,
+        "height": 725
       }
     },
     {
@@ -2676,9 +3622,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/item-weight-plate.png",
+      "file": {
+        "path": "content/art/item-weight-plate.png",
+        "size": 755479,
+        "sha256": "db2297f9b3fb6ad0b5bc537e68c6fee0be298608972752fbb146eb5f42a542fe"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2695,7 +3646,7 @@
       "visual": {
         "ID": "item-weight-plate",
         "Kind": "prop",
-        "Direction": "Pressure plate; depressed and evidence-held states use translation or overlay without another image.",
+        "Direction": "Tileable pressure plate; held state translates.",
         "Bindings": [
           "tally-loft",
           "pier-nine",
@@ -2705,12 +3656,27 @@
         ],
         "Keys": [
           "ART-OBJECT-PLATE",
-          "ART-OBJECT-PLATE-HELD"
+          "ART-OBJECT-PLATE-HELD",
+          "TXT-TALLY-LOFT-PLATE",
+          "TXT-PIER-NINE-WEIGHT-PLATE",
+          "TXT-COUNTING-HOUSE-GATE-PLATE",
+          "TXT-SUTURE-ANNEX-PLATE",
+          "TXT-VAULT-PLATE"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 135,
+        "logical_height": 18,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1928,
+        "height": 242
       }
     },
     {
@@ -2759,7 +3725,6 @@
       "kind": "visual",
       "bindings": [
         "lantern-quay",
-        "brass-stairs",
         "counting-house-gate",
         "suture-annex",
         "counting-house-hall",
@@ -2769,9 +3734,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/prop-counter.png",
+      "file": {
+        "path": "content/art/prop-counter.png",
+        "size": 1244046,
+        "sha256": "5b624af74c19bba75751f8926603ae96a9e5108614d057a98f3f2bca48e35206"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2788,10 +3758,9 @@
       "visual": {
         "ID": "prop-counter",
         "Kind": "prop",
-        "Direction": "Repeated ordinary counter; all writs, offers, chart, register, annex, log, declaration and receipts use one code-drawn receipt card, not image jobs.",
+        "Direction": "Ordinary counter; sheets and stamps are drawn.",
         "Bindings": [
           "lantern-quay",
-          "brass-stairs",
           "counting-house-gate",
           "suture-annex",
           "counting-house-hall",
@@ -2799,12 +3768,29 @@
           "closing-seal"
         ],
         "Keys": [
-          "ART-OBJECT-COUNTER"
+          "ART-OBJECT-COUNTER",
+          "TXT-HALL-COUNTER",
+          "TXT-HALL-SETTLEMENT",
+          "TXT-HALL-PAPERS",
+          "TXT-VAULT-TRAY",
+          "TXT-VAULT-ATTACH",
+          "TXT-VAULT-CHECKPOINT-DESK",
+          "ART-UI-ENDING-COUNTER"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 164,
+        "logical_height": 90,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1330,
+        "height": 662
       }
     },
     {
@@ -2816,9 +3802,14 @@
       "load_group": "level-pier-nine",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/prop-emergency-release.png",
+      "file": {
+        "path": "content/art/prop-emergency-release.png",
+        "size": 1295522,
+        "sha256": "6ecdd0c38e9eb1ebd0a49d87365369eb082cace32af004e4c7cb055aa1781ecf"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2835,17 +3826,28 @@
       "visual": {
         "ID": "prop-emergency-release",
         "Kind": "prop",
-        "Direction": "Empty historical emergency-release housing, permanently empty, distinct from the maintenance grille control.",
+        "Direction": "Permanently empty emergency-release housing.",
         "Bindings": [
           "pier-nine"
         ],
         "Keys": [
-          "ART-OBJECT-EMERGENCY-HOUSING-EMPTY"
+          "ART-OBJECT-EMERGENCY-HOUSING-EMPTY",
+          "TXT-PIER-NINE-HOUSING"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 63,
+        "logical_height": 108,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 751,
+        "height": 1004
       }
     },
     {
@@ -2861,9 +3863,14 @@
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/prop-rook-hook.png",
+      "file": {
+        "path": "content/art/prop-rook-hook.png",
+        "size": 441198,
+        "sha256": "4dcd3fd5f7981dbc389f3b263838767742130b66e88961a6062d2c9af4907a27"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -2880,7 +3887,7 @@
       "visual": {
         "ID": "prop-rook-hook",
         "Kind": "prop",
-        "Direction": "Separate hook, rotate for sweep and place out of reach after defeat; no separate transformed image.",
+        "Direction": "Separate hook; resting placement is out of reach.",
         "Bindings": [
           "lantern-quay",
           "brass-stairs",
@@ -2898,10 +3905,20 @@
             "key": "TXT-COUNTING-HOUSE-GATE-HOOK-RESTING"
           }
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 29,
+        "logical_height": 66,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 668,
+        "height": 867
       }
     },
     {
@@ -3811,23 +4828,19 @@
       "id": "terrain-dropthrough",
       "kind": "visual",
       "bindings": [
-        "lantern-quay",
-        "brass-stairs",
-        "tally-loft",
-        "pier-nine",
-        "counting-house-gate",
-        "suture-annex",
-        "drowned-pumps",
-        "counting-house-hall",
-        "vault",
-        "closing-seal"
+        "shared"
       ],
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/terrain-dropthrough.png",
+      "file": {
+        "path": "content/art/terrain-dropthrough.png",
+        "size": 402283,
+        "sha256": "eb0f7eb6459856c6b2b0fa35b274492230e684eea4f1d4d93e4eb5a2a993c0ff"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -3844,46 +4857,50 @@
       "visual": {
         "ID": "terrain-dropthrough",
         "Kind": "terrain",
-        "Direction": "Distinct one-way platform edge for the safe drop-through tutorial and later routes.",
+        "Direction": "Walkable lip over open iron grate.",
         "Bindings": [
-          "lantern-quay",
-          "brass-stairs",
-          "tally-loft",
-          "pier-nine",
-          "counting-house-gate",
-          "suture-annex",
-          "drowned-pumps",
-          "counting-house-hall",
-          "vault",
-          "closing-seal"
+          "shared"
         ],
         "Keys": [
           "ART-WORLD-DROPTHROUGH"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 216,
+        "logical_height": 18,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 2016,
+        "height": 155
       }
     },
     {
       "id": "terrain-hall",
       "kind": "visual",
       "bindings": [
-        "brass-stairs",
         "counting-house-gate",
-        "closing-seal",
         "suture-annex",
-        "drowned-pumps",
         "counting-house-hall",
-        "vault"
+        "vault",
+        "closing-seal"
       ],
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/terrain-hall.png",
+      "file": {
+        "path": "content/art/terrain-hall.png",
+        "size": 1233530,
+        "sha256": "042da2143b47a171e4109384f87effdb5429e5196f11a54be1c1d800ae9ef609"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -3900,41 +4917,32 @@
       "visual": {
         "ID": "terrain-hall",
         "Kind": "terrain",
-        "Direction": "Rectangular floor and wall kit for registry, clinic and pump service routes, reused for hall portions of stair levels.",
+        "Direction": "Tileable registry floor.",
         "Bindings": [
-          "brass-stairs",
           "counting-house-gate",
-          "closing-seal",
           "suture-annex",
-          "drowned-pumps",
           "counting-house-hall",
-          "vault"
+          "vault",
+          "closing-seal"
         ],
         "Keys": [
-          "ART-WORLD-HALL-TERRAIN"
+          "ART-WORLD-HALL-TERRAIN",
+          "ART-UI-ENDING-FLOOR"
         ],
-        "ScopedKeys": [
-          {
-            "scope": "suture-annex",
-            "key": "ART-WORLD-TERRAIN"
-          },
-          {
-            "scope": "drowned-pumps",
-            "key": "ART-WORLD-TERRAIN"
-          },
-          {
-            "scope": "counting-house-hall",
-            "key": "ART-WORLD-TERRAIN"
-          },
-          {
-            "scope": "vault",
-            "key": "ART-WORLD-TERRAIN"
-          }
-        ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 288,
+        "logical_height": 54,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 2048,
+        "height": 404
       }
     },
     {
@@ -3946,9 +4954,14 @@
       "load_group": "level-tally-loft",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/terrain-loft.png",
+      "file": {
+        "path": "content/art/terrain-loft.png",
+        "size": 1224421,
+        "sha256": "ed7dc17479aabd53a2a86f06d8e448c3747a8179f841a736c05545f56a2638c0"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -3965,31 +4978,47 @@
       "visual": {
         "ID": "terrain-loft",
         "Kind": "terrain",
-        "Direction": "Irregular loft platforms and cellar lip with clear walkable silhouettes.",
+        "Direction": "Timber floor and partition tile.",
         "Bindings": [
           "tally-loft"
         ],
         "Keys": [
           "ART-WORLD-TERRAIN"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 288,
+        "logical_height": 54,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 2048,
+        "height": 363
       }
     },
     {
       "id": "terrain-pier",
       "kind": "visual",
       "bindings": [
-        "pier-nine"
+        "pier-nine",
+        "drowned-pumps"
       ],
-      "load_group": "level-pier-nine",
+      "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/terrain-pier.png",
+      "file": {
+        "path": "content/art/terrain-pier.png",
+        "size": 1503127,
+        "sha256": "54da5667c16ee39b8c2d2b51ee82e1f215788c292253e25d1600fbd442327f03"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -4006,17 +5035,28 @@
       "visual": {
         "ID": "terrain-pier",
         "Kind": "terrain",
-        "Direction": "Pier ledges with dry route readable above the lethal tide's hatched edge.",
+        "Direction": "Pier masonry and dry refuge steps.",
         "Bindings": [
-          "pier-nine"
+          "pier-nine",
+          "drowned-pumps"
         ],
         "Keys": [
           "ART-WORLD-TERRAIN"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 288,
+        "logical_height": 63,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1799,
+        "height": 476
       }
     },
     {
@@ -4025,12 +5065,17 @@
       "bindings": [
         "lantern-quay"
       ],
-      "load_group": "level-lantern-quay",
+      "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/terrain-quay.png",
+      "file": {
+        "path": "content/art/terrain-quay.png",
+        "size": 1079369,
+        "sha256": "d2f74e8ab48c90243b50eabeff7fd7383d12c2adef1d776076998d37c93cb5d7"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -4047,18 +5092,28 @@
       "visual": {
         "ID": "terrain-quay",
         "Kind": "terrain",
-        "Direction": "Quay solid platforms, readable silhouettes and collision alignment; no filters.",
+        "Direction": "Tileable quay deck lip.",
         "Bindings": [
           "lantern-quay"
         ],
         "Keys": [
           "ART-WORLD-TERRAIN",
-          "TXT-LANTERN-QUAY-PAD"
+          "ART-UI-TITLE-DECK"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 288,
+        "logical_height": 63,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1823,
+        "height": 356
       }
     },
     {
@@ -4066,15 +5121,19 @@
       "kind": "visual",
       "bindings": [
         "brass-stairs",
-        "counting-house-gate",
-        "closing-seal"
+        "counting-house-gate"
       ],
       "load_group": "shared",
       "format": "RGBA PNG",
       "source_path": "",
-      "export_path": "",
-      "status": "proxy",
-      "final": false,
+      "export_path": "content/art/terrain-stairs.png",
+      "file": {
+        "path": "content/art/terrain-stairs.png",
+        "size": 1097435,
+        "sha256": "54bff3e213c059946ed84bcd66d33d5e2647e9f7cd81044023fad04f24529cd8"
+      },
+      "status": "accepted",
+      "final": true,
       "provenance": {
         "authorship": "",
         "source_material": "",
@@ -4091,20 +5150,85 @@
       "visual": {
         "ID": "terrain-stairs",
         "Kind": "terrain",
-        "Direction": "Repeated stair and hall solid platform kit, reusable without changing collision or movement.",
+        "Direction": "Stair and forecourt stone.",
         "Bindings": [
           "brass-stairs",
-          "counting-house-gate",
-          "closing-seal"
+          "counting-house-gate"
         ],
         "Keys": [
           "ART-WORLD-TERRAIN",
           "ART-WORLD-STAIRS"
         ],
-        "Status": "proxy",
+        "Status": "accepted",
         "Technical": {
           "ExportFormat": "RGBA PNG"
         }
+      },
+      "visual_handoff": {
+        "logical_width": 288,
+        "logical_height": 54,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 2048,
+        "height": 312
+      }
+    },
+    {
+      "id": "ui-card-paper",
+      "kind": "visual",
+      "bindings": [
+        "shared"
+      ],
+      "load_group": "shared",
+      "format": "RGBA PNG",
+      "source_path": "",
+      "export_path": "content/art/ui-card-paper.png",
+      "file": {
+        "path": "content/art/ui-card-paper.png",
+        "size": 2536540,
+        "sha256": "c0a45122cfbbc863725ab7dd253f680c8878ff6e4383cbc5318a788dfd1608ce"
+      },
+      "status": "accepted",
+      "final": true,
+      "provenance": {
+        "authorship": "",
+        "source_material": "",
+        "license": "",
+        "permission": "",
+        "performer_consent": "",
+        "attribution": "",
+        "evidence": [],
+        "notices": null,
+        "notice_files": null,
+        "review": "",
+        "review_status": ""
+      },
+      "visual": {
+        "ID": "ui-card-paper",
+        "Kind": "interface",
+        "Direction": "Blank paper material behind document and ledger prose.",
+        "Bindings": [
+          "shared"
+        ],
+        "Keys": [
+          "ART-UI-CARD-PAPER"
+        ],
+        "Status": "accepted",
+        "Technical": {
+          "ExportFormat": "RGBA PNG"
+        }
+      },
+      "visual_handoff": {
+        "logical_width": 800,
+        "logical_height": 520,
+        "pivot": "renderer-defined",
+        "sockets": null
+      },
+      "measurements": {
+        "width": 1671,
+        "height": 941
       }
     }
   ]

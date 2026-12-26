@@ -166,6 +166,37 @@ func TestLevelLedgerShowsTicketsAndCommittedReceipts(t *testing.T) {
 	}
 }
 
+func TestLedgerUsesPaperOnlyForVisibleSavedReceipt(t *testing.T) {
+	ui := englishInterface(t)
+	data := session.FrameViewData{State: session.StateLedger, Progress: session.ProgressView{
+		Receipts: []session.ReceiptView{{Deed: content.TaskFreightQuay, Text: "FREIGHT DELIVERED. Fee approved."}},
+	}}
+	screen := Screen{state: session.StateLedger}
+	if err := ui.ledger(t.Context(), &screen, data); err != nil {
+		t.Fatal(err)
+	}
+	_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+	renderer, surface, draws := interfaceDrawingFixture(t, ui, bindings, resources)
+	viewport := Camera{}.Viewport(1280, 720)
+	ui.values.Interface.TextSize = 150
+	ui.ScrollDetails(20)
+
+	if err := renderer.drawScreen(t.Context(), viewport, screen, data); err != nil {
+		t.Fatal(err)
+	}
+
+	if len(draws[resources.pictures["ui-card-paper"].ID]) != 1 || !strings.Contains(strings.Join(surface.texts, " "), "FREIGHT DELIVERED") {
+		t.Fatalf("saved receipt missing its prose or paper: %v %v", surface.texts, draws)
+	}
+	clear(draws)
+	if err := renderer.drawInterface(t.Context(), frameView(t, session.FrameViewData{State: session.StateLedger}), viewport); err != nil {
+		t.Fatal(err)
+	}
+	if len(draws) != 0 {
+		t.Fatalf("ledger without saved receipts drew a picture: %v", draws)
+	}
+}
+
 func TestLevelInterfaceRequiresControlCatalogue(t *testing.T) {
 	ui := englishInterface(t)
 

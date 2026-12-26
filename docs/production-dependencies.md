@@ -1,4 +1,11 @@
-# Production dependencies and risks
+# Production dependencies and risks — historical
+
+> This guide describes the retired predecessor game, not The Last Receipt. Its
+> art, localization and rights handoff statuses below are historical, not current
+> launch blockers. See the [README](../README.md) for default play with delivered
+> pictures, automatic Noto Sans acquisition and silence for absent audio cues.
+> See [Verification](verification.md) for strict release and packaging checks,
+> including the separate font license notice requirement.
 
 PDD §§9.10, 10.2.3, 11.4 and 14 define the handoff and risk authority. No final binary media or rights evidence accompanies the supplied material. Availability, funding, schedule, providers and named owners are unknown; PDD role IDs describe responsibilities, not assignments. Implementation can proceed without this handoff, but final presentation and full-game qualification cannot be accepted without it. Publication, release, signing, storefront submission and spending on external providers are outside this task.
 

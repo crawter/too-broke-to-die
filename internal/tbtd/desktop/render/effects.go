@@ -19,6 +19,15 @@ const (
 	maxStains    = 48
 )
 
+type closingLightState uint8
+
+const (
+	closingLightUnseen closingLightState = iota
+	closingLightPlum
+	closingLightFading
+	closingLightAmber
+)
+
 // effectPool holds only decorative effects, never hazards or evidence.
 type effectPool struct {
 	particles          int
@@ -28,6 +37,10 @@ type effectPool struct {
 	lastTick           uint64
 	skipNextMonolithic bool
 	shake              *activeEffect
+	health             int
+	hasHealth          bool
+	closingLightState  closingLightState
+	closingChangedAt   uint64
 }
 
 type effectKey struct {
@@ -215,7 +228,20 @@ func (pool *effectPool) plan(ctx context.Context, access settings.Accessibility)
 	return items, nil
 }
 
-// shakeOffset is applied to world drawing only, never to the reticle viewport.
+// observeHealth uses published damage for rooms without authored effect events.
+// The first view of a room or restoration establishes a fresh baseline.
+func (pool *effectPool) observeHealth(tick uint64, health int) {
+	const normalShakeTicks = 10 // 80 ms rounded up at 120 Hz.
+	if tick < pool.lastTick {
+		pool.hasHealth, pool.shake = false, nil
+	}
+	if pool.hasHealth && health < pool.health && tick <= math.MaxUint64-normalShakeTicks {
+		pool.shake = &activeEffect{event: session.EffectEvent{Tick: tick}, expires: tick + normalShakeTicks}
+	}
+	pool.health, pool.hasHealth, pool.lastTick = health, true, tick
+}
+
+// shakeOffset is a horizontal displacement in logical pixels for world drawing.
 func (pool *effectPool) shakeOffset(tick uint64, access settings.Accessibility) float64 {
 	if pool.shake == nil || tick >= pool.shake.expires || tick < pool.shake.event.Tick {
 		return 0
@@ -225,6 +251,31 @@ func (pool *effectPool) shakeOffset(tick uint64, access settings.Accessibility) 
 		return -magnitude
 	}
 	return magnitude
+}
+
+// closingLight fades only a newly observed committed victory. Restored views
+// already have the destination grade, and a reduced-motion frame settles it.
+func (pool *effectPool) closingLight(ctx context.Context, tick uint64, confirmed bool, access settings.Accessibility) float64 {
+	defer mon.Task()(&ctx)(nil)
+
+	if !confirmed {
+		pool.closingLightState = closingLightPlum
+		return 0
+	}
+	switch pool.closingLightState {
+	case closingLightUnseen, closingLightAmber:
+		pool.closingLightState = closingLightAmber
+		return 1
+	case closingLightPlum:
+		pool.closingLightState, pool.closingChangedAt = closingLightFading, tick
+	case closingLightFading:
+	}
+	if access.ReducedMotion || tick < pool.closingChangedAt || tick-pool.closingChangedAt >= closingGradeTicks {
+		pool.closingLightState = closingLightAmber
+		return 1
+	}
+	progress := float64(tick-pool.closingChangedAt) / closingGradeTicks
+	return progress * progress * (3 - 2*progress)
 }
 
 // reset clears decorations on a room transition. Essential state is separate.

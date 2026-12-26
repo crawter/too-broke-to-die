@@ -56,6 +56,7 @@ type Mixer struct {
 	streamState map[string]*streamState
 	needsResume bool
 	mode        content.VerifyMode
+	absent      map[string]bool
 	quietUntil  time.Duration
 }
 
@@ -73,7 +74,7 @@ type Frame struct {
 	Cues []session.SemanticEvent
 }
 
-// New validates release delivery and creates a device-owned mixer.
+// New validates release playback content and creates a device-owned mixer.
 // The filesystem must confine symlinks (for example, os.Root.FS). On device
 // failure a non-nil mixer and AudioUnavailable are returned so the caller can
 // offer explicit silent play or retry. Content failure never permits a fallback.
@@ -82,14 +83,15 @@ func New(ctx context.Context, filesystem fs.FS, manifest *content.Manifest, thre
 	return NewWithMode(ctx, filesystem, manifest, thread, group, content.VerifyRelease)
 }
 
-// NewWithMode permits silent proxy audio only with explicit development opt-in.
+// NewWithMode selects the playback delivery policy. Absent release cues are silent.
 func NewWithMode(ctx context.Context, filesystem fs.FS, manifest *content.Manifest, thread assets.ThreadID, group string, mode content.VerifyMode) (_ *Mixer, err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	if filesystem == nil || manifest == nil || thread == nil || thread() == 0 || !validGroup(group) {
 		return nil, fmt.Errorf("%w: invalid audio dependencies", session.ContentInvalid)
 	}
-	if err = content.ValidateManifest(ctx, filesystem, manifest, mode); err != nil {
+	absent, err := content.ValidateRuntimeManifest(ctx, filesystem, manifest, mode)
+	if err != nil {
 		return nil, fmt.Errorf("%w: %w", session.ContentInvalid, err)
 	}
 	var records []content.ManifestRecord
@@ -98,14 +100,10 @@ func NewWithMode(ctx context.Context, filesystem fs.FS, manifest *content.Manife
 			records = append(records, record)
 		}
 	}
-	mixer, err := newMixer(ctx, filesystem, records, thread, group, &raylibDevice{})
-	if mixer != nil {
-		mixer.mode = mode
-	}
-	return mixer, err
+	return openMixer(ctx, filesystem, records, thread, group, &raylibDevice{}, mode, absent)
 }
 
-func newMixer(ctx context.Context, filesystem fs.FS, records []content.ManifestRecord, thread assets.ThreadID, group string, native device) (_ *Mixer, err error) {
+func openMixer(ctx context.Context, filesystem fs.FS, records []content.ManifestRecord, thread assets.ThreadID, group string, native device, mode content.VerifyMode, absent map[string]bool) (_ *Mixer, err error) {
 	defer mon.Task()(&ctx)(&err)
 	if filesystem == nil || thread == nil || thread() == 0 || native == nil || !validGroup(group) {
 		return nil, fmt.Errorf("%w: invalid audio dependencies", session.ContentInvalid)
@@ -140,16 +138,16 @@ func newMixer(ctx context.Context, filesystem fs.FS, records []content.ManifestR
 		}
 	}
 	mixer := &Mixer{filesystem: filesystem, records: owned, thread: thread, owner: thread(), native: native, group: group, transient: make(map[transientID]bool), durable: make(map[durableID]bool), musicDuck: 1, ambientDuck: 1, processor: newMixProcessor(ctx), desired: make(map[string]string), streamState: make(map[string]*streamState)}
-	mixer.mode = content.VerifyDevelopmentProxy
+	mixer.mode, mixer.absent = mode, absent
 	data, err := mixer.readGroup(ctx, group)
 	if err != nil {
 		return nil, err
 	}
-	allProxy := len(records) > 0
+	allSilent := len(records) > 0
 	for _, record := range records {
-		allProxy = allProxy && record.Status == content.AssetProxy
+		allSilent = allSilent && (record.Status == content.AssetProxy || absent[record.ID])
 	}
-	if allProxy {
+	if allSilent {
 		mixer.silent = true
 		return mixer, nil
 	}
@@ -244,7 +242,7 @@ func (mixer *Mixer) Update(ctx context.Context, view session.FrameView, frame Fr
 		}
 	}
 	for _, event := range events {
-		if !mixer.acceptEvent(event, data) {
+		if !mixer.acceptEvent(event, data) || mixer.absent[eventAsset(event)] {
 			continue
 		}
 		if event.Kind == "stream_transition" {

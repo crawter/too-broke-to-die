@@ -8,11 +8,23 @@ import (
 	"strconv"
 	"strings"
 
+	rl "github.com/gen2brain/raylib-go/raylib"
+
 	"too-broke-to-die/internal/tbtd/content"
+	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
 )
 
-const bossBarSegments = 20
+const (
+	bossBarSegments = 20
+	healthSegments  = 10
+	tallyPips       = 5
+	hudTop          = 24
+	hudLeft         = 28
+	hudPictureBand  = 76
+	hudRigInset     = 4
+	hudTallyOffset  = 56
+)
 
 // hudText contains only live combat values and acknowledged progression.
 func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (left, right []string, err error) {
@@ -27,15 +39,6 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 	if err = add(&left, "TXT-HUD-HEALTH", map[string]string{"count": strconv.Itoa(data.Player.Health)}); err != nil {
 		return nil, nil, err
 	}
-	bar := "["
-	for i := 0; i < 10; i++ {
-		if data.Player.Health > i*10 {
-			bar += "#"
-		} else {
-			bar += "-"
-		}
-	}
-	left = append(left, bar+"]")
 	for i, id := range []string{"TXT-CTRL-LARM", "TXT-CTRL-RARM", "TXT-CTRL-LLEG", "TXT-CTRL-RLEG"} {
 		name, nameErr := ui.text(ctx, id, nil)
 		if nameErr != nil {
@@ -62,11 +65,10 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 			return nil, nil, err
 		}
 	}
-	if data.Player.SelectedPayload == "feces" {
-		if err = add(&left, "TXT-HUD-FECES", map[string]string{"count": strconv.Itoa(data.Player.Feces)}); err != nil {
-			return nil, nil, err
-		}
-	} else {
+	if err = add(&left, "TXT-HUD-FECES", map[string]string{"count": strconv.Itoa(data.Player.Feces)}); err != nil {
+		return nil, nil, err
+	}
+	if data.Player.SelectedPayload != "feces" {
 		id := map[string]string{"LIM-LA": "TXT-CTRL-LARM", "LIM-RA": "TXT-CTRL-RARM", "LIM-LL": "TXT-CTRL-LLEG", "LIM-RL": "TXT-CTRL-RLEG"}[data.Player.SelectedPayload]
 		if id != "" {
 			if err = add(&left, id, nil); err != nil {
@@ -88,15 +90,6 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 		}
 		left = append(left, strconv.Itoa(int(data.Player.ChannelProgress*100))+"%")
 	}
-	pips := ""
-	for i := 0; i < 5; i++ {
-		if i < data.Player.Feces {
-			pips += "[o]"
-		} else {
-			pips += "[ ]"
-		}
-	}
-	left = append(left, pips)
 	if id := map[string]string{"LIM-LA": "TXT-CTRL-LARM", "LIM-RA": "TXT-CTRL-RARM", "LIM-LL": "TXT-CTRL-LLEG", "LIM-RL": "TXT-CTRL-RLEG"}[data.Player.SelectedSocket]; id != "" {
 		selected, textErr := ui.text(ctx, id, nil)
 		if textErr != nil {
@@ -156,6 +149,196 @@ func (ui *Interface) hudText(ctx context.Context, data session.FrameViewData) (l
 	return left, right, nil
 }
 
+func (renderer *Renderer) drawHUDPictures(ctx context.Context, view input.Viewport, player session.PlayerView, barY, size float32) (_ rl.Rectangle, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	graphics := renderer.graphics
+	scale := float32(view.Width / LogicalWidth)
+	step := size * 1.25
+	panel := interfaceRect(view, rl.Rectangle{X: hudLeft - 4, Y: barY, Width: 278, Height: step + hudPictureBand})
+	graphics.rectangle(panel, ink)
+	for i := range healthSegments {
+		segment := interfaceRect(view, rl.Rectangle{X: hudLeft + float32(i)*23, Y: barY + 8, Width: 20, Height: 12})
+		if player.Health > i*10 {
+			color := lamp
+			if player.Health < 25 {
+				color = danger
+			}
+			graphics.rectangle(segment, color)
+		} else {
+			graphics.outline(segment, scale, brass)
+		}
+	}
+
+	bodyY := barY + step + 6
+	if err = renderer.drawInterfaceSol(ctx, view, hudLeft+hudRigInset, bodyY, 1, player, true); err != nil {
+		return rl.Rectangle{}, err
+	}
+	var tally rl.Texture2D
+	if player.Feces > 0 {
+		tally, err = renderer.interfacePicture(ctx, uiTallyPip)
+		if err != nil {
+			return rl.Rectangle{}, err
+		}
+	}
+	for i := range tallyPips {
+		pip := interfaceRect(view, rl.Rectangle{X: hudLeft + hudTallyOffset + float32(i)*26, Y: bodyY + 24, Width: 18, Height: 18})
+		if i < player.Feces && tally.ID != 0 {
+			drawPicture(graphics, view, tally, pip, pictureCentered, false, 0, rl.White)
+		} else if i < player.Feces {
+			graphics.circle(rl.Vector2{X: pip.X + pip.Width/2, Y: pip.Y + pip.Height/2}, pip.Width/3, lamp)
+		} else {
+			graphics.outline(pip, scale, brass)
+		}
+	}
+	if player.SelectedPayload == "feces" {
+		graphics.rectangle(interfaceRect(view, rl.Rectangle{X: hudLeft + hudTallyOffset, Y: bodyY + 47, Width: 122, Height: 2}), lamp)
+	}
+	return panel, nil
+}
+
+// drawInterfaceSol uses the same cut-outs and anatomical mask as the world.
+// The small rig has a 36×64 envelope; title and HUD differ only by placement,
+// scale and whether they expose interactive socket states.
+func (renderer *Renderer) drawInterfaceSol(ctx context.Context, view input.Viewport, x, y, factor float32, player session.PlayerView, sockets bool) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	core, err := renderer.interfacePicture(ctx, uiSolCore)
+	if err != nil {
+		return err
+	}
+	var arm, leg rl.Texture2D
+	if player.Limbs[0] || player.Limbs[1] {
+		arm, err = renderer.interfacePicture(ctx, uiSolArm)
+		if err != nil {
+			return err
+		}
+	}
+	if player.Limbs[2] || player.Limbs[3] {
+		leg, err = renderer.interfacePicture(ctx, uiSolLeg)
+		if err != nil {
+			return err
+		}
+	}
+
+	const bodyWidth = 36
+	rig := actorPictureRig(actorSol)
+	textures := map[string]rl.Texture2D{string(uiSolCore): core, string(uiSolArm): arm, string(uiSolLeg): leg}
+	actor := directedItem{actor: actorSol, facing: player.Facing, mask: player.Limbs, bounds: session.WorldRect{Width: bodyWidth}}
+	parts, _ := rig.appendBody(nil, actor, rigPose{}, resolvedArt{id: string(uiSolCore)}, func(i int, _ rigPicture) (resolvedArt, rl.Color) {
+		key := uiSolArm
+		if i >= 2 {
+			key = uiSolLeg
+		}
+		color := brass
+		if textures[string(key)].ID != 0 {
+			color = solLimbTint(false)
+		}
+		if player.RegrownLimbs[i] {
+			color = solLimbTint(true)
+		}
+		return resolvedArt{id: string(key)}, color
+	})
+	fitPictureRigs(ctx, parts, textures)
+
+	graphics := renderer.graphics
+	place := func(rect rl.Rectangle) rl.Rectangle {
+		return interfaceRect(view, rl.Rectangle{X: x + rect.X*factor, Y: y + rect.Y*factor, Width: rect.Width * factor, Height: rect.Height * factor})
+	}
+	const center = bodyWidth / 2
+	rigScale := 1.0
+	if sockets {
+		// Fit the assembled silhouette, not individual cut-outs, so wider
+		// exports cannot spill past the HUD margin or into tally pips.
+		const leftRoom = center + hudRigInset
+		const rightRoom = hudTallyOffset - hudRigInset - center
+		overflow := 1.0
+		for _, part := range parts {
+			bounds := part.bounds
+			overflow = max(overflow, (center-bounds.X)/leftRoom, (bounds.X+bounds.Width-center)/rightRoom)
+		}
+		rigScale = 1 / overflow
+	}
+	for _, part := range parts {
+		bounds := part.bounds
+		dest := place(rl.Rectangle{
+			X:      float32(center + (bounds.X-center)*rigScale),
+			Y:      playerHeight - float32((bounds.Y+bounds.Height)*rigScale),
+			Width:  float32(bounds.Width * rigScale),
+			Height: float32(bounds.Height * rigScale),
+		})
+		texture := textures[part.art.id]
+		if texture.ID == 0 {
+			graphics.rectangle(dest, part.tint)
+			continue
+		}
+		drawPlacedPicture(graphics, view, texture, dest, part)
+	}
+	if sockets {
+		// Spread the schematic marks so neighbours stay legible even when
+		// the painted sockets overlap in depth.
+		for i, id := range [...]string{"LIM-LA", "LIM-RA", "LIM-LL", "LIM-RL"} {
+			point := place(rl.Rectangle{X: float32(8 + 20*(i%2)), Y: float32(18 + 23*(i/2))})
+			renderer.drawHUDSocket(view, rl.Vector2{X: point.X, Y: point.Y}, player.Limbs[i], player.RegrownLimbs[i], player.SelectedSocket == id)
+		}
+	}
+	return nil
+}
+
+// Socket marks are hot-loop primitives measured by drawInterfaceSol.
+func (renderer *Renderer) drawHUDSocket(view input.Viewport, center rl.Vector2, fitted, regrown, selected bool) {
+	graphics := renderer.graphics
+	scale := float32(view.Width / LogicalWidth)
+	stroke := scale
+	if renderer.interfaceUI.values.Accessibility.HighContrast {
+		stroke = 2 * scale
+	}
+	line := func(x1, y1, x2, y2 float32, color rl.Color) {
+		graphics.line(rl.Vector2{X: center.X + x1*scale, Y: center.Y + y1*scale}, rl.Vector2{X: center.X + x2*scale, Y: center.Y + y2*scale}, stroke, color)
+	}
+	if !fitted {
+		line(-4, -5, 4, -5, paper)
+		line(-4, 5, 4, 5, paper)
+		line(-3, -3, 3, 3, paper)
+		line(-3, 3, 3, -3, paper)
+	} else if regrown {
+		line(-2, -5, 2, -5, paper)
+	}
+	if selected {
+		graphics.ring(center, 7*scale, lamp)
+		line(-13, -2, -10, 0, lamp)
+		line(-10, 0, -13, 2, lamp)
+	}
+}
+
+// drawBossMeter draws the bar in the slot reserved by the active HUD layout
+// and returns its occupied area.
+func drawBossMeter(ctx context.Context, graphics graphicsAPI, view input.Viewport, boss session.BossView, y float32) rl.Rectangle {
+	defer mon.Task()(&ctx)(nil)
+
+	if boss.MaximumHealth <= 0 {
+		return rl.Rectangle{}
+	}
+	const x, width, segmentHeight = 360, 560, 12
+	const step = width / bossBarSegments
+	scale := float32(view.Width / LogicalWidth)
+	panel := interfaceRect(view, rl.Rectangle{X: x - 4, Y: y, Width: width + 8, Height: 24})
+	graphics.rectangle(panel, ink)
+	for i := range bossBarSegments {
+		segment := interfaceRect(view, rl.Rectangle{X: x + float32(i*step), Y: y + 6, Width: step - 2, Height: segmentHeight})
+		if float64(boss.Health)/float64(boss.MaximumHealth) > float64(i)/bossBarSegments {
+			graphics.rectangle(segment, lamp)
+		} else {
+			graphics.outline(segment, scale, brass)
+		}
+	}
+	for _, threshold := range boss.Thresholds {
+		offset := width * float32(threshold) / float32(boss.MaximumHealth)
+		graphics.rectangle(interfaceRect(view, rl.Rectangle{X: x + offset - 1, Y: y + 3, Width: 2, Height: 18}), paper)
+	}
+	return panel
+}
+
 // hudExtras resolves boss and sound-caption identities without relying on color.
 func (ui *Interface) hudExtras(ctx context.Context, data session.FrameViewData) (boss, captions []string, err error) {
 	defer mon.Task()(&ctx)(&err)
@@ -194,21 +377,7 @@ func (ui *Interface) hudExtras(ctx context.Context, data session.FrameViewData) 
 			thresholds = append(thresholds, strconv.Itoa(threshold))
 			previous = threshold
 		}
-		bar := "["
-		for i := 0; i < bossBarSegments; i++ {
-			mark := "-"
-			if float64(data.Boss.Health)/float64(data.Boss.MaximumHealth) > float64(i)/bossBarSegments {
-				mark = "#"
-			}
-			for _, threshold := range data.Boss.Thresholds {
-				position := float64(threshold) / float64(data.Boss.MaximumHealth) * bossBarSegments
-				if position >= float64(i) && position < float64(i+1) {
-					mark = "|"
-				}
-			}
-			bar += mark
-		}
-		boss = append(boss, name+" — "+phase+" — "+status, bar+"] "+strconv.Itoa(data.Boss.Health)+" / "+strconv.Itoa(data.Boss.MaximumHealth))
+		boss = append(boss, name+" — "+phase+" — "+status, strconv.Itoa(data.Boss.Health)+" / "+strconv.Itoa(data.Boss.MaximumHealth))
 		if len(thresholds) > 0 {
 			text, textErr := ui.text(ctx, "TXT-HUD-BOSS-THRESHOLDS", map[string]string{"values": strings.Join(thresholds, ", "), "maximum": strconv.Itoa(data.Boss.MaximumHealth)})
 			if textErr != nil {

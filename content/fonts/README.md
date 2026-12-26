@@ -1,7 +1,9 @@
 # The Last Receipt — Noto Sans handoff
 
-No font, licence notice or provenance file is delivered here by the code-only generator
-change. The person offered to acquire the fonts manually. From the repository root:
+The empty `FETCH` marker tells `scripts/fast.sh` to acquire the pinned bundle when
+`provenance.json` is absent. The check retains both faces, `OFL.txt`, provenance and
+the regenerated `content/manifest.json` in the checkout for subsequent runs.
+For standalone acquisition the fast check uses this command:
 
 ```sh
 go run ./cmd/tbtdaudio fonts
@@ -44,7 +46,7 @@ changed notice or corrupted face fails verification. It also fails when the enti
 bundle is absent; it is not a release-mode bypass.
 
 `TestBundledNotoSans` temporarily skips **only when all four generated artifacts are
-absent**, explaining the manual command. A partial or corrupt bundle fails, rather
+absent**, explaining the standalone acquisition command. A partial or corrupt bundle fails, rather
 than skipping. Once the bundle exists the test verifies it, decodes both faces and
 checks corruption rejection with isolated copies. Ordinary tests never acquire fonts
 or change the checkout. Run the focused tests with:
@@ -64,12 +66,10 @@ emphasis slot explicitly uses Bold when no separate face is registered; no third
 is claimed. Missing fonts use raylib's built-in font only in explicit development-proxy
 mode. Present invalid fonts and release proxies fail closed.
 
-After acquisition, run `go run ./cmd/tbtdcontent generate`, then the read-only
-`go run ./cmd/tbtdcontent verify -mode development-proxy`. Release verification is the
-default and remains blocked by undelivered artwork and other required assets. Runtime
-wiring and tests do not establish font delivery, human readability approval or native
-display qualification.
+After acquisition the fast check generates the manifest and verifies it read-only in
+`development-proxy` mode. The default release verification still requires all other
+release assets. The font checks do not establish readability or native display
+qualification.
 
-Original cue production remains a separate outstanding step with no assigned executor;
-its FFmpeg prerequisite and command are documented in `../audio/README.md`. The manual
-font offer does not assign audio generation or Ogg production to the person.
+Cue production is separate; its FFmpeg prerequisite and command are documented in
+`../audio/README.md`.

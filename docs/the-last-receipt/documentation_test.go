@@ -4,9 +4,18 @@
 package receipt
 
 import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"fmt"
+	"image/png"
+	"io/fs"
 	"os"
+	"path/filepath"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -24,73 +33,12 @@ func TestProductionDocuments(t *testing.T) {
 	for _, file := range files {
 		text := readDocument(t, file)
 
-		for _, required := range []string{
-			"The Last Receipt",
-			"no generated or inspected images",
-			"unexecuted",
-		} {
-			if !strings.Contains(text, required) {
-				t.Errorf("%s lacks delivery boundary %q", file, required)
-			}
+		if !strings.HasPrefix(text, "# The Last Receipt — ") {
+			t.Errorf("%s does not use The Last Receipt as its title", file)
 		}
-	}
-}
-
-func TestImageInventory(t *testing.T) {
-	text := readDocument(t, "asset-schedule.md")
-
-	err := validateInventory(text)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	for _, required := range []string{
-		"first gameplay screen and body rig must be approved",
-		"separately model-generated using actual accepted reference images",
-		"not sliced mockups or procedural proxies",
-		"verified available OpenAI image model",
-		"never for runtime packing",
-		"Generate Game Assets production and integration remain outstanding",
-		"Documents use the runtime receipt-card template",
-		"translation, rotation, tint or overlay",
-		"SHA-256",
-	} {
-		if !strings.Contains(text, required) {
-			t.Errorf("schedule lacks production contract %q", required)
+		if file == "asset-schedule.md" && !strings.Contains(text, "SHA-256 of the processed PNG") {
+			t.Error("asset schedule must specify SHA-256 of the processed PNG")
 		}
-	}
-}
-
-func TestInventoryRejectsIncompleteOrInvalidJobs(t *testing.T) {
-	text := readDocument(t, "asset-schedule.md")
-	cases := []struct {
-		name string
-		old  string
-		new  string
-	}{
-		{name: "missing identity", old: "| bg-quay-back | runtime |", new: "| bg-quay-missing | runtime |"},
-		{name: "duplicate identity", old: "| terrain-quay | runtime |", new: "| bg-quay-back | runtime |"},
-		{name: "reference packed as runtime", old: "| char-sol-sheet | reference-only |", new: "| char-sol-sheet | runtime |"},
-		{name: "unknown level", old: "| lantern-quay | none |", new: "| unknown-quay | none |"},
-		{name: "forward dependency", old: "| none | none; written direction", new: "| bg-quay-back | none; written direction"},
-		{name: "forward reference", old: "| none | none; written direction", new: "| none | bg-quay-back: style"},
-		{name: "missing reference", old: "| char-sol-sheet: identity, socket geometry |", new: "| none |"},
-		{name: "wrong valid level", old: "| lantern-quay | none |", new: "| vault | none |"},
-	}
-
-	for _, test := range cases {
-		t.Run(test.name, func(t *testing.T) {
-			if !strings.Contains(text, test.old) {
-				t.Fatal("mutation does not match the schedule")
-			}
-			mutated := strings.Replace(text, test.old, test.new, 1)
-
-			err := validateInventory(mutated)
-
-			if err == nil {
-				t.Fatal("invalid inventory accepted")
-			}
-		})
 	}
 }
 
@@ -147,9 +95,10 @@ func TestCampaignScenesAndDisclosure(t *testing.T) {
 		"K5 before K6", "K7 then K8", "K10 then K11", "K12 then K13", "K15 then K16", "K17",
 		"Ansel does not react", "never Hale", "no reverb implying an entity",
 		"audio muted", "colour alone", "two-to-three-line dialogue", "seven-ticket ledger",
-		"four value bands", "all 16 socket masks", "never mirrored", "1280x720",
+		"Lamplit gouache", "all 16 socket masks", "never mirrored", "1280x720",
 		"Master, music and SFX", "one knock, pause, two knocks, dry, identical in L4 and L9",
-		"Audio production remains outstanding, with no assigned executor",
+		"Only the world is magnified, by a factor of 2.25", "All atmosphere belongs to the game",
+		"No pure green appears in the subject", "The background is never magenta", "Noto Sans",
 	} {
 		if !strings.Contains(direction, required) {
 			t.Errorf("direction lacks %q", required)
@@ -249,114 +198,574 @@ func campaignLevels() []string {
 	}
 }
 
-func validateInventory(text string) error {
-	seen := make(map[string]bool)
-	bindings := make(map[string][]string)
-	counts := make(map[imageClass]int)
-	for _, line := range strings.Split(text, "\n") {
-		if !strings.HasPrefix(line, "| ") || strings.HasPrefix(line, "| ID ") || strings.HasPrefix(line, "| ---") {
+const (
+	styleAnchor     = "concept-quay-l1"
+	paintBatchLimit = 24
+	inventoryHeader = "| ID | Path | Logical px | Place | Binding keys | Role | Background | References | Batch | Subject and treatment |"
+)
+
+var (
+	pictureIDPattern  = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+	bindingKeyPattern = regexp.MustCompile(`^(ART-(WORLD|OBJECT|UI)|TXT|REF)-[A-Z0-9]+(-[A-Z0-9]+)*$`)
+)
+
+type picture struct {
+	class      imageClass
+	places     []string
+	keys       []string
+	references map[string]string
+	batch      int
+}
+
+type pictureBinding struct {
+	place string
+	key   string
+}
+
+func TestImageInventory(t *testing.T) {
+	text := readDocument(t, "asset-schedule.md")
+	classes := catalogueImageClasses(t)
+
+	bindings, err := validateInventory(text, classes)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, required := range []struct {
+		place string
+		key   string
+		id    string
+	}{
+		{place: "ui:title", key: "ART-UI-QUAY-BACKDROP", id: "bg-quay-back"},
+		{place: "ui:title", key: "ART-UI-TITLE-DECK", id: "terrain-quay"},
+		{place: "ui:title", key: "ART-UI-TITLE-CRATE", id: "item-crate-sealed"},
+		{place: "ui:title", key: "ART-UI-TITLE-CONSOLE", id: "item-console-registry"},
+		{place: "ui:content-notice", key: "ART-UI-QUAY-BACKDROP", id: "bg-quay-back"},
+		{place: "ui:document-card", key: "ART-UI-CARD-PAPER", id: "ui-card-paper"},
+		{place: "ui:ledger", key: "ART-UI-CARD-PAPER", id: "ui-card-paper"},
+		{place: "ui:hud", key: "ART-UI-SOL-CORE", id: "char-sol-core"},
+		{place: "ui:hud", key: "ART-UI-SOL-ARM", id: "char-sol-arm-tarnished"},
+		{place: "ui:hud", key: "ART-UI-SOL-LEG", id: "char-sol-leg-tarnished"},
+		{place: "ui:hud", key: "ART-UI-TALLY-PIP", id: "item-tally-projectile"},
+		{place: "ui:ending", key: "ART-UI-ENDING-BACKDROP", id: "bg-closing-seal-back"},
+		{place: "ui:ending", key: "ART-UI-ENDING-TERMINAL", id: "item-terminal-seal"},
+		{place: "suture-annex", key: "ART-OBJECT-NURSE", id: "char-annex-nurse"},
+		{place: "vault", key: "ART-OBJECT-ARCHIVE-READER", id: "item-archive-reader"},
+		{place: "closing-seal", key: "ART-OBJECT-CERTIFICATION-TERMINAL", id: "item-terminal-seal"},
+		{place: "tally-loft", key: "ART-OBJECT-CERTIFICATION-TERMINAL", id: "item-terminal-seal"},
+		{place: "pier-nine", key: "ART-OBJECT-HISTORICAL-GATE-CLOSED", id: "item-gate-pier"},
+		{place: "pier-nine", key: "ART-OBJECT-SERVICE-GATE-OPEN", id: "item-gate-service-pier"},
+		{place: "counting-house-gate", key: "ART-OBJECT-SERVICE-GATE-OPEN", id: "item-gate-service-pier"},
+	} {
+		if got := bindings[pictureBinding{place: required.place, key: required.key}]; got != required.id {
+			t.Errorf("%s/%s selects %q, want %q", required.place, required.key, got, required.id)
+		}
+	}
+}
+
+func TestScheduledStyleAnchorPreservesSourcePixels(t *testing.T) {
+	lines := strings.Split(readDocument(t, "asset-schedule.md"), "\n")
+	header := slices.Index(lines, inventoryHeader)
+	if header < 0 || header+2 >= len(lines) {
+		t.Fatal("missing first picture inventory row")
+	}
+	fields := strings.Split(lines[header+2], "|")
+	if len(fields) < 3 || strings.TrimSpace(fields[1]) != styleAnchor {
+		t.Fatal("first picture inventory row must describe the style anchor")
+	}
+	name := strings.TrimSpace(fields[2])
+	root, err := os.OpenRoot(filepath.Join("..", ".."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+
+	source, err := os.ReadFile(filepath.Join("testdata", "quay-style-anchor-source.png"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Digest of the original PNG in the Lantern Quay painting receipt.
+	const wantSourceSHA256 = "cf6754b53095ce9c72954cfe7cb18ddfb9e50d0dfbc127c1e0d4014251a3ae74"
+	digest := sha256.Sum256(source)
+	if got := hex.EncodeToString(digest[:]); got != wantSourceSHA256 {
+		t.Fatalf("original style anchor SHA-256 = %s; want %s", got, wantSourceSHA256)
+	}
+
+	original, err := png.Decode(bytes.NewReader(source))
+	if err != nil {
+		t.Fatalf("decode original style anchor: %v", err)
+	}
+
+	data, err := root.ReadFile(filepath.FromSlash(name))
+	if err != nil {
+		t.Fatalf("read scheduled picture %q: %v", name, err)
+	}
+	processed, err := png.Decode(bytes.NewReader(data))
+	if err != nil {
+		t.Fatalf("decode scheduled picture %q as PNG: %v", name, err)
+	}
+
+	// This opaque source is below the export cap; re-encoding may change the
+	// PNG bytes but must not move, resize, or alter any pixel of the frame.
+	bounds := original.Bounds()
+	if processed.Bounds() != bounds {
+		t.Fatalf("processed style anchor bounds = %v; want %v", processed.Bounds(), bounds)
+	}
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			sr, sg, sb, sa := original.At(x, y).RGBA()
+			pr, pg, pb, pa := processed.At(x, y).RGBA()
+			if pr != sr || pg != sg || pb != sb || pa != sa {
+				t.Fatalf("processed style anchor differs from the original at (%d, %d)", x, y)
+			}
+		}
+	}
+}
+
+func TestScheduledPictureDelivery(t *testing.T) {
+	text := readDocument(t, "asset-schedule.md")
+	if _, err := validateInventory(text, catalogueImageClasses(t)); err != nil {
+		t.Fatal(err)
+	}
+	root, err := os.OpenRoot(filepath.Join("..", "..", "content", "art"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := root.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+
+	entries, err := fs.ReadDir(root.FS(), ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	files := make(map[string]fs.DirEntry, len(entries))
+	for _, entry := range entries {
+		files[entry.Name()] = entry
+	}
+	lines := strings.Split(text, "\n")
+	start := slices.Index(lines, inventoryHeader)
+	count := 0
+	for _, line := range lines[start+2:] {
+		if !strings.HasPrefix(line, "|") {
+			break
+		}
+		count++
+		fields := strings.Split(line, "|")
+		pictureName := filepath.Base(filepath.FromSlash(strings.TrimSpace(fields[2])))
+		sidecarName := strings.TrimSuffix(pictureName, ".png") + ".json"
+		pngEntry, sidecarEntry := files[pictureName], files[sidecarName]
+		delete(files, pictureName)
+		delete(files, sidecarName)
+		if pngEntry == nil || !pngEntry.Type().IsRegular() {
+			t.Errorf("expected regular file content/art/%s", pictureName)
+		}
+		if sidecarEntry == nil || !sidecarEntry.Type().IsRegular() {
+			t.Errorf("expected regular file content/art/%s", sidecarName)
 			continue
 		}
+		width, height, _ := strings.Cut(strings.TrimSpace(fields[3]), "×")
+		logicalWidth, _ := strconv.Atoi(width)
+		logicalHeight, _ := strconv.Atoi(height)
+		background, cutout := strings.CutPrefix(strings.TrimSpace(fields[7]), "cut-out ")
+		if !cutout {
+			background = ""
+		}
+		checkScheduledSidecar(t, root, sidecarName, logicalWidth, logicalHeight, cutout, background)
+	}
+	const scheduledPictureCount = 64
+	if count != scheduledPictureCount {
+		t.Errorf("schedule lists %d pictures; want %d", count, scheduledPictureCount)
+	}
+	for _, entry := range entries {
+		if _, stray := files[entry.Name()]; stray {
+			t.Errorf("unexpected entry content/art/%s", entry.Name())
+		}
+	}
+}
+
+func checkScheduledSidecar(t *testing.T, root *os.Root, name string, width, height int, cutout bool, background string) {
+	t.Helper()
+	var metadata struct {
+		Cutout        *bool  `json:"cutout"`
+		Background    string `json:"background"`
+		LogicalWidth  int    `json:"logical_width"`
+		LogicalHeight int    `json:"logical_height"`
+	}
+
+	data, err := root.ReadFile(name)
+	if err != nil {
+		t.Errorf("read sidecar %s: %v", name, err)
+		return
+	}
+	if err := json.Unmarshal(data, &metadata); err != nil {
+		t.Errorf("decode sidecar %s: %v", name, err)
+		return
+	}
+
+	if metadata.Cutout == nil || *metadata.Cutout != cutout {
+		t.Errorf("%s: expected explicit cutout=%t", name, cutout)
+	}
+	if metadata.Background != background || metadata.LogicalWidth != width || metadata.LogicalHeight != height {
+		t.Errorf("%s: got background %q and %dx%d; want %q and %dx%d", name,
+			metadata.Background, metadata.LogicalWidth, metadata.LogicalHeight, background, width, height)
+	}
+}
+
+func TestAuthoredObjectsHaveScheduledPresentation(t *testing.T) {
+	text := readDocument(t, "asset-schedule.md")
+	classes := catalogueImageClasses(t)
+	drawn := map[string]bool{
+		"TXT-LANTERN-QUAY-STRAP": true, "TXT-LANTERN-QUAY-PAD": true,
+		"TXT-DROWNED-PUMPS-PAD": true, "TXT-PIER-NINE-REFUGE": true,
+		"TXT-COUNTING-HOUSE-GATE-REFUGE": true,
+	}
+
+	bindings, err := validateInventory(text, classes)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, level := range campaignLevels() {
+		var source struct {
+			Level struct {
+				Objects []struct {
+					Presentation string `json:"presentation"`
+				} `json:"objects"`
+			} `json:"level"`
+		}
+		readJSONDocument(t, filepath.Join("..", "..", "content", "data", "levels", level+".json"), &source)
+		if len(source.Level.Objects) == 0 {
+			t.Fatalf("%s has no authored objects to check", level)
+		}
+		for _, object := range source.Level.Objects {
+			bound := bindings[pictureBinding{place: level, key: object.Presentation}] != ""
+			if drawn[object.Presentation] {
+				if bound || !strings.Contains(text, "`"+object.Presentation+"`") {
+					t.Errorf("%s/%s must be documented as game-drawn, not bound to a picture", level, object.Presentation)
+				}
+			} else if !bound {
+				t.Errorf("%s/%s has no picture binding", level, object.Presentation)
+			}
+		}
+	}
+}
+
+func TestInventoryRejectsIncompleteOrInvalidJobs(t *testing.T) {
+	text := readDocument(t, "asset-schedule.md")
+	classes := catalogueImageClasses(t)
+	cases := []struct {
+		name   string
+		id     string
+		old    string
+		new    string
+		remove bool
+		want   string
+	}{
+		{name: "missing identity", id: "item-pickup-medical", remove: true, want: "missing picture item-pickup-medical"},
+		{name: "empty identity", id: "bg-quay-back", old: "| bg-quay-back |", new: "|  |", want: "invalid or duplicate picture identity"},
+		{name: "duplicate identity", id: "terrain-quay", old: "| terrain-quay |", new: "| bg-quay-back |", want: "invalid or duplicate picture identity"},
+		{name: "reference packed as runtime", id: "char-sol-sheet", old: "| reference-only |", new: "| runtime |", want: "misclassified picture"},
+		{name: "wrong path", id: "bg-quay-back", old: "content/art/bg-quay-back.png", new: "content/art/another.png", want: "invalid path"},
+		{name: "invalid size", id: "bg-quay-back", old: "1920×720", new: "1920×0", want: "invalid logical size"},
+		{name: "missing binding", id: "bg-quay-back", old: "ART-WORLD-BACKDROP, ART-UI-QUAY-BACKDROP", new: "", want: "invalid binding key"},
+		{name: "magenta key", id: "terrain-quay", old: "#00FF00", new: "#FF00FF", want: "invalid background"},
+		{name: "unknown level", id: "bg-quay-back", old: "lantern-quay, ui:title", new: "unknown-quay, ui:title", want: "unknown place"},
+		{name: "wrong valid level", id: "concept-quay-l1", old: "| lantern-quay |", new: "| vault |", want: "first picture must be the Lantern Quay style anchor"},
+		{name: "forward reference", id: "char-sol-core", old: "char-sol-sheet: identity and collar geometry", new: "char-sol-arm-tarnished: collar fit", want: "missing or non-earlier reference"},
+		{name: "same-batch dependency", id: "char-sol-core", old: "char-sol-sheet: identity and collar geometry", new: "terrain-quay: ground scale", want: "missing or non-earlier reference"},
+		{name: "missing dependency", id: "char-sol-core", old: "; char-sol-sheet: identity and collar geometry", new: "", want: "requires reference char-sol-sheet"},
+		{name: "unknown reference", id: "char-sol-core", old: "char-sol-sheet: identity and collar geometry", new: "missing-anchor: identity", want: "missing or non-earlier reference"},
+		{name: "missing style reference", id: "char-sol-core", old: "concept-quay-l1: style; ", new: "", want: "lacks its style reference"},
+		{name: "invalid batch", id: "char-sol-core", old: "| 3 |", new: "| 0 |", want: "invalid batch"},
+		{name: "not alone in first batch", id: "char-sol-sheet", old: "| 2 |", new: "| 1 |", want: "invalid batch"},
+	}
+
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			line, ok := inventoryLine(text, test.id)
+			if !ok || (!test.remove && (test.old == "" || !strings.Contains(line, test.old))) {
+				t.Fatal("mutation does not match the schedule row")
+			}
+			var mutated string
+			if test.remove {
+				mutated = strings.Replace(text, line+"\n", "", 1)
+			} else {
+				mutated = strings.Replace(text, line, strings.Replace(line, test.old, test.new, 1), 1)
+			}
+
+			_, err := validateInventory(mutated, classes)
+
+			if err == nil || !strings.Contains(err.Error(), test.want) {
+				t.Errorf("invalid inventory: got %v, want %q", err, test.want)
+			}
+		})
+	}
+}
+
+func TestInventoryCapsPaintBatches(t *testing.T) {
+	text := readDocument(t, "asset-schedule.md")
+	classes := catalogueImageClasses(t)
+	anchor, ok := inventoryLine(text, styleAnchor)
+	if !ok {
+		t.Fatal("style anchor row not found")
+	}
+	var rows []byte
+	for i := range 25 {
+		rows = fmt.Appendf(rows, "\n| fixture-%d | content/art/fixture-%d.png | 1×1 | vault | REF-FIXTURE-%d | reference-only | cut-out #00FF00 | concept-quay-l1: style | 2 | Reference fixture |", i, i, i)
+	}
+	mutated := strings.Replace(text, anchor, anchor+string(rows), 1)
+
+	_, err := validateInventory(mutated, classes)
+
+	if err == nil || !strings.Contains(err.Error(), "batch 2 exceeds 24 pictures") {
+		t.Errorf("oversized batch: got %v", err)
+	}
+}
+
+func inventoryLine(text, id string) (string, bool) {
+	for _, line := range strings.Split(text, "\n") {
+		if strings.HasPrefix(line, "| "+id+" |") {
+			return line, true
+		}
+	}
+	return "", false
+}
+
+func catalogueImageClasses(t *testing.T) map[string]imageClass {
+	t.Helper()
+	var catalogue struct {
+		Records []struct {
+			ID     string
+			Kind   string
+			Status string
+		} `json:"records"`
+	}
+	readJSONDocument(t, filepath.Join("..", "..", "content", "catalogue", "visuals.json"), &catalogue)
+	classes := make(map[string]imageClass)
+	for _, record := range catalogue.Records {
+		class := runtimeImage
+		if record.Kind == "reference" || record.Status == string(referenceImage) {
+			class = referenceImage
+		}
+		classes[record.ID] = class
+	}
+	return classes
+}
+
+func readJSONDocument(t *testing.T, path string, result any) {
+	t.Helper()
+	if err := json.Unmarshal([]byte(readDocument(t, path)), result); err != nil {
+		t.Fatalf("%s: %v", path, err)
+	}
+}
+
+func validateInventory(text string, classes map[string]imageClass) (map[pictureBinding]string, error) {
+	lines := strings.Split(text, "\n")
+	start := slices.Index(lines, inventoryHeader)
+	if start < 0 || start+2 >= len(lines) || !strings.HasPrefix(lines[start+1], "| --- |") {
+		return nil, fmt.Errorf("missing picture inventory table")
+	}
+	levels := campaignLevels()
+	screens := []string{"ui:title", "ui:content-notice", "ui:document-card", "ui:ledger", "ui:hud", "ui:ending"}
+	seen := make(map[string]picture)
+	bindings := make(map[pictureBinding]string)
+	batches := make(map[int]int)
+	lastBatch := 0
+	for _, line := range lines[start+2:] {
+		if !strings.HasPrefix(line, "|") {
+			break
+		}
 		fields := strings.Split(line, "|")
-		if len(fields) != 8 {
-			return fmt.Errorf("job must have six columns: %s", line)
+		if len(fields) != 12 || fields[0] != "" || fields[11] != "" {
+			return nil, fmt.Errorf("picture must have ten columns: %s", line)
 		}
 		for i := range fields {
 			fields[i] = strings.TrimSpace(fields[i])
 		}
 		id := fields[1]
-		class := imageClass(fields[2])
-		expectedClass := runtimeImage
-		if slices.Contains(strings.Fields(referenceIDs), id) {
-			expectedClass = referenceImage
-		} else if !slices.Contains(strings.Fields(runtimeIDs), id) {
-			return fmt.Errorf("unknown job %s", id)
+		if _, exists := seen[id]; !pictureIDPattern.MatchString(id) || exists {
+			return nil, fmt.Errorf("invalid or duplicate picture identity %q", id)
 		}
-		if seen[id] || class != expectedClass {
-			return fmt.Errorf("duplicate or misclassified job %s", id)
+		row := picture{class: imageClass(fields[6]), keys: strings.Split(fields[5], ", "), references: make(map[string]string)}
+		if (row.class != runtimeImage && row.class != referenceImage) || (classes[id] != "" && classes[id] != row.class) {
+			return nil, fmt.Errorf("misclassified picture %s", id)
 		}
-		if fields[3] == "" || fields[4] == "" || fields[5] == "" || fields[6] == "" {
-			return fmt.Errorf("job %s lacks purpose, levels, dependencies or references", id)
+		if fields[2] != "content/art/"+id+".png" {
+			return nil, fmt.Errorf("%s has invalid path %q", id, fields[2])
 		}
-		for _, level := range strings.Split(fields[4], ", ") {
-			if !slices.Contains(campaignLevels(), level) {
-				return fmt.Errorf("job %s has unknown level %s", id, level)
+		width, height, ok := strings.Cut(fields[3], "×")
+		if !ok || !positiveDecimal(width) || !positiveDecimal(height) {
+			return nil, fmt.Errorf("%s has invalid logical size %q", id, fields[3])
+		}
+		for i, key := range row.keys {
+			if !bindingKeyPattern.MatchString(key) || strings.HasPrefix(key, "REF-") != (row.class == referenceImage) || slices.Contains(row.keys[:i], key) {
+				return nil, fmt.Errorf("%s has invalid binding key %q", id, key)
 			}
 		}
-		if fields[5] != "none" {
-			for _, dependency := range strings.Split(fields[5], ", ") {
-				if !seen[dependency] {
-					return fmt.Errorf("job %s depends on non-earlier job %s", id, dependency)
+		opaque := id == styleAnchor || id == "ui-card-paper" || slices.Contains(row.keys, "ART-WORLD-BACKDROP")
+		cutout := slices.Contains([]string{"cut-out #00FF00", "cut-out #FFFFFF", "cut-out #000000"}, fields[7])
+		if (opaque && fields[7] != "opaque") || (!opaque && !cutout) {
+			return nil, fmt.Errorf("%s has invalid background %q", id, fields[7])
+		}
+		if fields[10] == "" {
+			return nil, fmt.Errorf("%s lacks a picture subject", id)
+		}
+		for _, place := range strings.Split(fields[4], ", ") {
+			places := []string{place}
+			if place == "campaign" {
+				places = levels
+			} else if !slices.Contains(levels, place) && !slices.Contains(screens, place) {
+				return nil, fmt.Errorf("%s has unknown place %q", id, place)
+			}
+			for _, scope := range places {
+				if slices.Contains(row.places, scope) {
+					return nil, fmt.Errorf("%s repeats place %q", id, scope)
 				}
+				row.places = append(row.places, scope)
 			}
-		} else if id != "concept-quay-l1" {
-			return fmt.Errorf("job %s lacks its anchor dependency", id)
 		}
-		if strings.HasPrefix(fields[6], "none;") {
-			if id != "concept-quay-l1" {
-				return fmt.Errorf("job %s lacks actual reference needs", id)
+		batch, err := strconv.Atoi(fields[9])
+		if err != nil || !positiveDecimal(fields[9]) || batch < lastBatch || batch > lastBatch+1 || (id != styleAnchor && batch == 1) {
+			return nil, fmt.Errorf("%s has invalid batch %q", id, fields[9])
+		}
+		row.batch, lastBatch = batch, batch
+		batches[batch]++
+		if batches[batch] > paintBatchLimit {
+			return nil, fmt.Errorf("batch %d exceeds %d pictures", batch, paintBatchLimit)
+		}
+		if len(seen) == 0 {
+			if id != styleAnchor || row.class != referenceImage || !slices.Equal(row.places, []string{"lantern-quay"}) || fields[8] != "none" {
+				return nil, fmt.Errorf("first picture must be the Lantern Quay style anchor with no dependencies")
 			}
-		} else {
-			for _, reference := range strings.Split(fields[6], "; ") {
-				name, role, ok := strings.Cut(reference, ": ")
-				if !ok || role == "" || !seen[name] {
-					return fmt.Errorf("job %s has missing or non-earlier reference %s", id, reference)
+		} else if err := checkPictureReferences(id, fields[8], row, seen); err != nil {
+			return nil, err
+		}
+		seen[id] = row
+		if row.class == referenceImage {
+			continue
+		}
+		for _, place := range row.places {
+			for _, key := range row.keys {
+				if strings.HasPrefix(key, "ART-UI-") && !strings.HasPrefix(place, "ui:") {
+					continue
 				}
-			}
-		}
-		seen[id] = true
-		bindings[id] = strings.Split(fields[4], ", ")
-		counts[class]++
-	}
-	if counts[runtimeImage] != 54 || counts[referenceImage] != 5 {
-		return fmt.Errorf("got %d runtime and %d reference-only jobs, want 54 and 5", counts[runtimeImage], counts[referenceImage])
-	}
-	for _, required := range []struct {
-		id     string
-		levels string
-	}{
-		{id: "concept-quay-l1", levels: "lantern-quay"},
-		{id: "bg-quay-back", levels: "lantern-quay"},
-		{id: "terrain-quay", levels: "lantern-quay"},
-		{id: "terrain-dropthrough", levels: "lantern-quay"},
-		{id: "char-sol-core", levels: strings.Join(campaignLevels(), " ")},
-		{id: "char-quay-worker", levels: "lantern-quay"},
-		{id: "char-hall-clerk", levels: "lantern-quay counting-house-gate counting-house-hall vault closing-seal"},
-		{id: "char-bailiff-core", levels: "lantern-quay brass-stairs"},
-		{id: "char-rook-core", levels: "lantern-quay brass-stairs counting-house-gate closing-seal"},
-		{id: "bg-stairs-back", levels: "brass-stairs counting-house-gate closing-seal"},
-		{id: "terrain-stairs", levels: "brass-stairs counting-house-gate closing-seal"},
-		{id: "bg-hall-back", levels: "brass-stairs counting-house-gate counting-house-hall closing-seal"},
-		{id: "bg-loft-back", levels: "tally-loft"},
-		{id: "terrain-loft", levels: "tally-loft"},
-		{id: "bg-pier-back", levels: "pier-nine"},
-		{id: "terrain-pier", levels: "pier-nine"},
-		{id: "item-gate-pier", levels: "pier-nine"},
-		{id: "item-gate-service-pier", levels: "pier-nine counting-house-gate"},
-		{id: "clue-lock-plate-insert", levels: "pier-nine"},
-		{id: "prop-emergency-release", levels: "pier-nine"},
-		{id: "bg-annex-ward-back", levels: "suture-annex"},
-		{id: "terrain-hall", levels: "suture-annex counting-house-hall vault"},
-		{id: "bg-pumps-back", levels: "drowned-pumps"},
-		{id: "bg-vault-back", levels: "vault"},
-	} {
-		for _, level := range strings.Fields(required.levels) {
-			if !slices.Contains(bindings[required.id], level) {
-				return fmt.Errorf("job %s lacks required level binding %s", required.id, level)
+				binding := pictureBinding{place: place, key: key}
+				if previous := bindings[binding]; previous != "" {
+					return nil, fmt.Errorf("%s and %s both supply %s/%s", previous, id, place, key)
+				}
+				bindings[binding] = id
 			}
 		}
 	}
+	if batches[1] != 1 {
+		return nil, fmt.Errorf("batch 1 must contain only the style anchor")
+	}
+	for id := range classes {
+		if _, ok := seen[id]; !ok {
+			return nil, fmt.Errorf("missing picture %s", id)
+		}
+	}
+	if err := checkCampaignPictures(bindings); err != nil {
+		return nil, err
+	}
+	return bindings, nil
+}
 
+func positiveDecimal(text string) bool {
+	number, err := strconv.Atoi(text)
+	return err == nil && number > 0 && strconv.Itoa(number) == text
+}
+
+func checkPictureReferences(id, field string, row picture, seen map[string]picture) error {
+	for _, reference := range strings.Split(field, "; ") {
+		name, role, ok := strings.Cut(reference, ": ")
+		anchor, exists := seen[name]
+		if !ok || role == "" || !exists || anchor.batch >= row.batch || row.references[name] != "" {
+			return fmt.Errorf("%s has missing or non-earlier reference %q", id, reference)
+		}
+		row.references[name] = role
+	}
+	if !strings.HasPrefix(row.references[styleAnchor], "style") {
+		return fmt.Errorf("%s lacks its style reference", id)
+	}
+	for _, required := range rigReferences(id) {
+		if row.references[required] == "" {
+			return fmt.Errorf("%s requires reference %s", id, required)
+		}
+	}
 	return nil
 }
 
-const referenceIDs = `concept-quay-l1 char-sol-sheet char-rook-sheet char-bailiff-set char-ansel-sheet`
+func rigReferences(id string) []string {
+	switch id {
+	case "char-sol-core":
+		return []string{"char-sol-sheet"}
+	case "char-sol-arm-tarnished", "char-sol-leg-tarnished":
+		return []string{"char-sol-sheet", "char-sol-core"}
+	case "char-rook-core", "prop-rook-hook":
+		return []string{"char-rook-sheet"}
+	case "char-rook-arm", "char-rook-leg-pale", "char-rook-leg-dark":
+		return []string{"char-rook-sheet", "char-rook-core"}
+	case "char-bailiff-core":
+		return []string{"char-bailiff-set"}
+	case "char-bailiff-arm", "char-bailiff-leg":
+		return []string{"char-bailiff-set", "char-bailiff-core"}
+	case "char-ansel-core", "char-ansel-down":
+		return []string{"char-ansel-sheet"}
+	case "char-ansel-leg":
+		return []string{"char-ansel-sheet", "char-ansel-core"}
+	case "item-interlock-arm":
+		return []string{"item-seal-panel"}
+	default:
+		return nil
+	}
+}
 
-const runtimeIDs = `bg-quay-back bg-stairs-back bg-loft-back bg-pier-back bg-annex-ward-back bg-pumps-back bg-hall-back bg-vault-back
-terrain-quay terrain-stairs terrain-loft terrain-pier terrain-hall terrain-dropthrough
-char-sol-core char-sol-arm-tarnished char-sol-leg-tarnished char-rook-core char-rook-arm char-rook-leg-pale char-rook-leg-dark prop-rook-hook
-char-bailiff-core char-bailiff-arm char-bailiff-leg char-ansel-core char-ansel-leg char-ansel-down char-wren-sheet char-hale-sheet char-thessaly-sheet char-quay-worker char-hall-clerk
-item-console-registry item-terminal-seal item-crate-sealed item-weight-block item-weight-plate item-offering-niche item-switch item-tally-chest item-tally-projectile item-target-marked item-gate-toll item-gate-service-pier item-gate-pier clue-lock-plate-insert prop-emergency-release item-relay item-pickup-medical item-rail-cart prop-counter item-seal-panel item-interlock-arm`
+func checkCampaignPictures(bindings map[pictureBinding]string) error {
+	for _, expected := range []struct {
+		level    string
+		backdrop string
+		floor    string
+	}{
+		{level: "lantern-quay", backdrop: "bg-quay-back", floor: "terrain-quay"},
+		{level: "brass-stairs", backdrop: "bg-stairs-back", floor: "terrain-stairs"},
+		{level: "tally-loft", backdrop: "bg-loft-back", floor: "terrain-loft"},
+		{level: "pier-nine", backdrop: "bg-pier-back", floor: "terrain-pier"},
+		{level: "counting-house-gate", backdrop: "bg-counting-house-gate-back", floor: "terrain-stairs"},
+		{level: "suture-annex", backdrop: "bg-annex-ward-back", floor: "terrain-hall"},
+		{level: "drowned-pumps", backdrop: "bg-pumps-back", floor: "terrain-pier"},
+		{level: "counting-house-hall", backdrop: "bg-hall-back", floor: "terrain-hall"},
+		{level: "vault", backdrop: "bg-vault-back", floor: "terrain-hall"},
+		{level: "closing-seal", backdrop: "bg-closing-seal-back", floor: "terrain-hall"},
+	} {
+		floorKey := "ART-WORLD-TERRAIN"
+		if expected.floor == "terrain-hall" {
+			floorKey = "ART-WORLD-HALL-TERRAIN"
+		}
+		for _, required := range []struct{ key, id string }{
+			{key: "ART-WORLD-BACKDROP", id: expected.backdrop},
+			{key: floorKey, id: expected.floor},
+			{key: "ART-WORLD-DROPTHROUGH", id: "terrain-dropthrough"},
+			{key: "ART-OBJECT-SOL-CORE", id: "char-sol-core"},
+			{key: "ART-OBJECT-SOL-ARM", id: "char-sol-arm-tarnished"},
+			{key: "ART-OBJECT-SOL-LEG", id: "char-sol-leg-tarnished"},
+		} {
+			if got := bindings[pictureBinding{place: expected.level, key: required.key}]; got != required.id {
+				return fmt.Errorf("%s/%s selects %q, want %q", expected.level, required.key, got, required.id)
+			}
+		}
+	}
+	return nil
+}
 
 const bindingDialogue = `WORKER: You need a hand?
 SOL: Hold the crate. Thanks.

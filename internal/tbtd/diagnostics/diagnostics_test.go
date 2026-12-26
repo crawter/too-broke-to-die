@@ -5,12 +5,14 @@ package diagnostics
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -42,6 +44,44 @@ func newTestRecorder(t *testing.T, size int64, files int, diagnostic bool) (*Rec
 		}
 	})
 	return recorder, registry, path
+}
+
+func TestCollectRegistryBoundsAndOrdersSample(t *testing.T) {
+	const sampleLimit = 512
+	registry := monkit.NewRegistry()
+	scope := registry.ScopeNamed("sample")
+	fields := [...]string{"high", "low", "value"}
+	want := make([]registryStat, 0, 2*sampleLimit*len(fields))
+	for i := range 2 * sampleLimit {
+		name := fmt.Sprintf("counter_%d", i)
+		scope.Counter(name).Inc(int64(i + 1))
+		key := monkit.NewSeriesKey(name).WithTag("scope", "sample")
+		for _, field := range fields {
+			digest := sha256.Sum256([]byte(key.String() + "\x00" + field))
+			want = append(want, registryStat{ID: fmt.Sprintf("%x", digest), Value: float64(i + 1)})
+		}
+	}
+	slices.SortFunc(want, func(a, b registryStat) int { return strings.Compare(a.ID, b.ID) })
+	want = want[:sampleLimit]
+
+	got := collectRegistry(t.Context(), registry)
+
+	if !slices.Equal(got, want) {
+		t.Fatalf("registry sample did not retain the %d smallest unique IDs and their values: got %d entries", sampleLimit, len(got))
+	}
+}
+
+func BenchmarkCollectRegistry(b *testing.B) {
+	registry := monkit.NewRegistry()
+	scope := registry.ScopeNamed("sample")
+	for i := range 4096 {
+		scope.Counter(fmt.Sprintf("counter_%d", i)).Inc(1)
+	}
+
+	ctx := b.Context()
+	for b.Loop() {
+		collectRegistry(ctx, registry)
+	}
 }
 
 func TestCollectionExportAndPrivacy(t *testing.T) {

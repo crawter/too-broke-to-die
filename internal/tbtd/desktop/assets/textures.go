@@ -109,13 +109,15 @@ func (cache *Cache) replaceGroup(ctx context.Context, group string) (err error) 
 			if readErr != nil {
 				return readErr
 			}
-			if err = validatePNG(data); err != nil {
-				return assetFailure(record.ID, err)
-			}
 			key := path + "\x00" + files[i].SHA256
 			if _, exists := next[key]; !exists {
 				texture, exists := cache.textures[key]
 				if !exists {
+					// A retained texture already decoded the bytes that readExport
+					// just re-fingerprinted; only new textures need a full PNG check.
+					if err = validatePNG(data); err != nil {
+						return assetFailure(record.ID, err)
+					}
 					texture, err = cache.native.texture(data)
 					if err != nil {
 						return assetFailure(record.ID, err)

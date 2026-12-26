@@ -1,0 +1,351 @@
+viewport 0,0 1280×720
+p1 bg-quay-back 1670×941
+p2 terrain-quay 1823×356
+p3 terrain-dropthrough 2016×155
+p4 item-crate-sealed 861×607
+p5 char-quay-worker 490×1354
+p6 char-sol-leg-tarnished 401×1312
+p7 char-sol-arm-tarnished 299×1348
+p8 char-sol-core 541×1335
+p9 item-tally-projectile 680×754
+
+hazard telegraph and interaction · 100%
+clip 1 0,0 1280×720
+  p1 0,0 1280×720 src=0,0.813 1670×939.375
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -766.742,540 921.742×180
+  p2 155,540 921.742×180
+  p2 1076.742,540 203.258×180 src=0,0 402×356
+  p3 740,297 234.116×18
+  p3 974.116,297 234.116×18
+  p3 1208.232,297 26.768×18 src=0,0 230.5×155
+  soft-oval 447.5,535.5 90×9 #13101644
+  soft-oval 551,535.5 63×9 #13101644
+  soft-oval 303.5,535.5 63×9 #13101644
+  p4 447.5,476.551 90×63.449
+  p5 555.539,391 53.922×149
+  p6 350.264,479.369 21.895×71.636 pivot=8.758,8.596 rot=18 bounds=322.455,468.487 42.96×74.896 #d8d3c8ff
+  p7 320.907,435.209 11.978×54 pivot=5.39,5.94 rot=-42 bounds=312.927,426.386 45.034×48.145 #d8d3c8ff
+  p8 316.359,398.409 37.282×92
+  p6 328.35,482.589 20.777×67.977 pivot=8.311,8.157 rot=-28 bounds=317.182,469.534 50.258×69.774 #d8d3c8ff
+  p7 329.452,439.809 11.978×54 pivot=5.39,5.94 rot=-25 bounds=322.057,431.641 33.677×54.003 #d8d3c8ff
+  rectangle 0,0 1280×720 #163e453a
+  soft-oval 254,123.75 567×567 #f9b55835
+  line 4.301,0→4.301,0 #b9d5dc35 stroke=1
+  line 567.061,289.389→572.386,308.109 #b9d5dc35 stroke=1
+  line 1133.211,596.902→1139.559,619.222 #b9d5dc35 stroke=1
+  line 426.85,169.584→431.151,184.704 #b9d5dc35 stroke=1
+  line 993.568,474.997→998.893,493.717 #b9d5dc35 stroke=1
+  line 285.724,41.094→292.073,63.414 #b9d5dc35 stroke=1
+  line 853.7,354.287→858.001,369.407 #b9d5dc35 stroke=1
+  line 145.4,660.605→150.725,679.325 #b9d5dc35 stroke=1
+  line 711.889,227.607→718.237,249.927 #b9d5dc35 stroke=1
+  line 4.851,538.991→9.151,554.111 #b9d5dc35 stroke=1
+  line 571.907,107.493→577.232,126.213 #b9d5dc35 stroke=1
+  line 1138.053,414.119→1144.402,436.439 #b9d5dc35 stroke=1
+  line 434.951,0→436.001,3.694 #b9d5dc35 stroke=1
+  line 998.415,293.102→1003.74,311.822 #b9d5dc35 stroke=1
+  line 290.567,600.632→296.916,622.952 #b9d5dc35 stroke=1
+  line 858.55,173.278→862.851,188.398 #b9d5dc35 stroke=1
+  line 150.247,478.71→155.572,497.43 #b9d5dc35 stroke=1
+  line 716.732,44.825→723.08,67.145 #b9d5dc35 stroke=1
+  line 9.701,357.981→14.002,373.101 #b9d5dc35 stroke=1
+  line 576.754,664.318→582.079,683.038 #b9d5dc35 stroke=1
+  line 1142.896,231.337→1149.245,253.657 #b9d5dc35 stroke=1
+  line 436.551,542.685→440.852,557.805 #b9d5dc35 stroke=1
+  line 1003.261,111.206→1008.586,129.926 #b9d5dc35 stroke=1
+  line 295.41,417.85→301.758,440.17 #b9d5dc35 stroke=1
+  line 865.6,0→867.702,7.388 #b9d5dc35 stroke=1
+  line 155.094,296.814→160.418,315.534 #b9d5dc35 stroke=1
+  line 721.574,604.362→727.923,626.682 #b9d5dc35 stroke=1
+  line 14.552,176.972→18.853,192.092 #b9d5dc35 stroke=1
+  line 581.601,482.422→586.926,501.142 #b9d5dc35 stroke=1
+  line 1147.739,48.555→1154.088,70.875 #b9d5dc35 stroke=1
+  line 441.402,361.675→445.702,376.795 #b9d5dc35 stroke=1
+  line 1008.108,668.03→1013.433,686.75 #b9d5dc35 stroke=1
+  line 300.252,235.067→306.601,257.387 #b9d5dc35 stroke=1
+  line 868.252,546.379→872.552,561.499 #b9d5dc35 stroke=1
+  line 159.94,114.918→165.265,133.638 #b9d5dc35 stroke=1
+  line 726.417,421.58→732.766,443.9 #b9d5dc35 stroke=1
+  line 20.551,0→23.703,11.082 #b9d5dc35 stroke=1
+  line 586.448,300.526→591.772,319.246 #b9d5dc35 stroke=1
+  line 1152.582,608.092→1158.931,630.412 #b9d5dc35 stroke=1
+  line 446.252,180.666→450.553,195.786 #b9d5dc35 stroke=1
+  line 1012.955,486.134→1018.28,504.854 #b9d5dc35 stroke=1
+  line 305.095,52.285→311.444,74.605 #b9d5dc35 stroke=1
+  line 873.102,365.369→877.403,380.489 #b9d5dc35 stroke=1
+  line 164.787,671.742→170.112,690.462 #b9d5dc35 stroke=1
+  line 731.26,238.798→737.609,261.118 #b9d5dc35 stroke=1
+  line 24.253,550.073→28.554,565.193 #b9d5dc35 stroke=1
+  line 591.294,118.63→596.619,137.35 #b9d5dc35 stroke=1
+  line 1157.424,425.31→1163.773,447.63 #b9d5dc35 stroke=1
+  line 451.201,0→455.404,14.776 #b9d5dc35 stroke=1
+  line 1017.802,304.238→1023.126,322.958 #b9d5dc35 stroke=1
+  line 309.938,611.823→316.287,634.143 #b9d5dc35 stroke=1
+  line 877.953,184.36→882.253,199.48 #b9d5dc35 stroke=1
+  line 169.634,489.846→174.958,508.566 #b9d5dc35 stroke=1
+  line 736.103,56.015→742.451,78.335 #b9d5dc35 stroke=1
+  soft-oval 595.533,534.641 11.619×3.6 #b9d5dc2d
+  line 447.5,450→366.5,436.5 #101c20ff stroke=9
+  line 447.5,450→366.5,436.5 #efebd7ff stroke=4.5
+  line 27,110→60.75,110 #101c20ff stroke=9
+  line 27,110→60.75,110 #efebd7ff stroke=4.5
+  line 27,155→60.75,155 #101c20ff stroke=9
+  line 27,155→60.75,155 #efebd7ff stroke=4.5
+  line 27,110→27,132.5 #101c20ff stroke=9
+  line 27,110→27,132.5 #efebd7ff stroke=4.5
+  line 94.5,110→94.5,132.5 #101c20ff stroke=9
+  line 94.5,110→94.5,132.5 #efebd7ff stroke=4.5
+  line 40.5,155→40.5,143.75 #101c20ff stroke=9
+  line 40.5,155→40.5,143.75 #eb4e2aff stroke=4.5
+  line 54,155→54,132.5 #101c20ff stroke=9
+  line 54,155→54,132.5 #eb4e2aff stroke=4.5
+  line 67.5,155→67.5,121.25 #101c20ff stroke=9
+  line 67.5,155→67.5,121.25 #eb4e2aff stroke=4.5
+  line 81,155→81,110 #101c20ff stroke=9
+  line 81,155→81,110 #eb4e2aff stroke=4.5
+  line 27,164→94.5,164 #101c20ff stroke=9
+  line 27,164→94.5,164 #eb4e2aff stroke=4.5
+  ring 22.5,94.25 76.5×76.5 #101c20ff
+  ring 27,98.75 67.5×67.5 #efebd7ff
+  line 60.75,89.75→60.75,107.75 #101c20ff stroke=9
+  line 60.75,89.75→60.75,107.75 #efebd7ff stroke=4.5
+  line 60.75,89.75→64.94,89.956 #101c20ff stroke=9
+  line 60.75,89.75→64.94,89.956 #efebd7ff stroke=4.5
+  line 64.94,89.956→69.09,90.571 #101c20ff stroke=9
+  line 64.94,89.956→69.09,90.571 #efebd7ff stroke=4.5
+  line 69.09,90.571→73.16,91.591 #101c20ff stroke=9
+  line 69.09,90.571→73.16,91.591 #efebd7ff stroke=4.5
+  line 73.16,91.591→77.11,93.004 #101c20ff stroke=9
+  line 73.16,91.591→77.11,93.004 #efebd7ff stroke=4.5
+  line 77.11,93.004→80.902,94.798 #101c20ff stroke=9
+  line 77.11,93.004→80.902,94.798 #efebd7ff stroke=4.5
+  line 80.902,94.798→84.501,96.955 #101c20ff stroke=9
+  line 80.902,94.798→84.501,96.955 #efebd7ff stroke=4.5
+  line 84.501,96.955→87.87,99.454 #101c20ff stroke=9
+  line 84.501,96.955→87.87,99.454 #efebd7ff stroke=4.5
+  line 87.87,99.454→90.979,102.271 #101c20ff stroke=9
+  line 87.87,99.454→90.979,102.271 #efebd7ff stroke=4.5
+  line 90.979,102.271→93.796,105.38 #101c20ff stroke=9
+  line 90.979,102.271→93.796,105.38 #efebd7ff stroke=4.5
+  line 93.796,105.38→96.295,108.749 #101c20ff stroke=9
+  line 93.796,105.38→96.295,108.749 #efebd7ff stroke=4.5
+  line 96.295,108.749→98.452,112.348 #101c20ff stroke=9
+  line 96.295,108.749→98.452,112.348 #efebd7ff stroke=4.5
+  line 98.452,112.348→100.246,116.14 #101c20ff stroke=9
+  line 98.452,112.348→100.246,116.14 #efebd7ff stroke=4.5
+  line 100.246,116.14→101.659,120.09 #101c20ff stroke=9
+  line 100.246,116.14→101.659,120.09 #efebd7ff stroke=4.5
+  line 101.659,120.09→102.679,124.16 #101c20ff stroke=9
+  line 101.659,120.09→102.679,124.16 #efebd7ff stroke=4.5
+  line 102.679,124.16→103.294,128.31 #101c20ff stroke=9
+  line 102.679,124.16→103.294,128.31 #efebd7ff stroke=4.5
+  line 103.294,128.31→103.5,132.5 #101c20ff stroke=9
+  line 103.294,128.31→103.5,132.5 #efebd7ff stroke=4.5
+  line 103.5,132.5→103.294,136.69 #101c20ff stroke=9
+  line 103.5,132.5→103.294,136.69 #efebd7ff stroke=4.5
+  line 103.294,136.69→102.679,140.84 #101c20ff stroke=9
+  line 103.294,136.69→102.679,140.84 #efebd7ff stroke=4.5
+  line 102.679,140.84→101.659,144.91 #101c20ff stroke=9
+  line 102.679,140.84→101.659,144.91 #efebd7ff stroke=4.5
+  line 101.659,144.91→100.246,148.86 #101c20ff stroke=9
+  line 101.659,144.91→100.246,148.86 #efebd7ff stroke=4.5
+  line 100.246,148.86→98.452,152.652 #101c20ff stroke=9
+  line 100.246,148.86→98.452,152.652 #efebd7ff stroke=4.5
+  line 98.452,152.652→96.295,156.251 #101c20ff stroke=9
+  line 98.452,152.652→96.295,156.251 #efebd7ff stroke=4.5
+  line 96.295,156.251→93.796,159.62 #101c20ff stroke=9
+  line 96.295,156.251→93.796,159.62 #efebd7ff stroke=4.5
+  line 93.796,159.62→90.979,162.729 #101c20ff stroke=9
+  line 93.796,159.62→90.979,162.729 #efebd7ff stroke=4.5
+  line 90.979,162.729→87.87,165.546 #101c20ff stroke=9
+  line 90.979,162.729→87.87,165.546 #efebd7ff stroke=4.5
+  line 87.87,165.546→84.501,168.045 #101c20ff stroke=9
+  line 87.87,165.546→84.501,168.045 #efebd7ff stroke=4.5
+  line 84.501,168.045→80.902,170.202 #101c20ff stroke=9
+  line 84.501,168.045→80.902,170.202 #efebd7ff stroke=4.5
+  line 80.902,170.202→77.11,171.996 #101c20ff stroke=9
+  line 80.902,170.202→77.11,171.996 #efebd7ff stroke=4.5
+  line 77.11,171.996→73.16,173.409 #101c20ff stroke=9
+  line 77.11,171.996→73.16,173.409 #efebd7ff stroke=4.5
+  line 73.16,173.409→69.09,174.429 #101c20ff stroke=9
+  line 73.16,173.409→69.09,174.429 #efebd7ff stroke=4.5
+  line 69.09,174.429→64.94,175.044 #101c20ff stroke=9
+  line 69.09,174.429→64.94,175.044 #efebd7ff stroke=4.5
+  line 64.94,175.044→60.75,175.25 #101c20ff stroke=9
+  line 64.94,175.044→60.75,175.25 #efebd7ff stroke=4.5
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p6 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p7 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p8 41.715,90 16.57×40.889
+p6 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p7 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p9 84.883,114 16.233×18
+p9 110.883,114 16.233×18
+p9 136.883,114 16.233×18
+p9 162.883,114 16.233×18
+p9 188.883,114 16.233×18
+rectangle 25,0 130.875×20 #000000ff
+text 27,0 126.875×20 ink=27,4.375 126.25×15 size=20 spacing=1 #eb4e2aff "Attack preparing"
+rectangle 159.875,0 49×20 #000000ff
+text 161.875,0 45×20 ink=161.875,4.375 45×11.875 size=20 spacing=1 #efebd7ff "Active"
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 270.75×24 ink=949.5,59.25 269.25×14.25 size=24 spacing=1 #efebd7ff "Deliver the sealed crate to the"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 284×24 ink=948.75,89.25 282.5×14.25 size=24 spacing=1 #efebd7ff "marked zone. Hold the terminal"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 275.75×24 ink=948,119.25 276.5×18 size=24 spacing=1 #efebd7ff "to certify Freight, then wait for"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 289.25×24 ink=948,149.25 288.5×18 size=24 spacing=1 #efebd7ff "the save before crossing the toll"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 34.5×24 ink=948.75,179.25 33×14.25 size=24 spacing=1 #efebd7ff "bar."
+
+hazard telegraph and interaction · 125%
+reuse clip 1
+rectangle 24,61.5 278×113.5 #101c20ff
+rectangle 28,69.5 20×12 #cdb170ff
+rectangle 51,69.5 20×12 #cdb170ff
+rectangle 74,69.5 20×12 #cdb170ff
+rectangle 97,69.5 20×12 #cdb170ff
+rectangle 120,69.5 20×12 #cdb170ff
+rectangle 143,69.5 20×12 #cdb170ff
+rectangle 166,69.5 20×12 #cdb170ff
+rectangle 189,69.5 20×12 #cdb170ff
+rectangle 212,69.5 20×12 #cdb170ff
+rectangle 235,69.5 20×12 #cdb170ff
+p6 56.784,140.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,137.162 9.731×31.838 #d8d3c8ff
+p7 43.736,121.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,118.716 5.323×24 #d8d3c8ff
+p8 41.715,105 16.57×40.889
+p6 47.044,142.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,138.788 9.234×30.212 #d8d3c8ff
+p7 47.534,123.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,120.76 5.323×24 #d8d3c8ff
+ring 33,116 14×14 #cdb170ff
+line 27,121→30,123 #cdb170ff stroke=1
+line 30,123→27,125 #cdb170ff stroke=1
+p9 84.883,129 16.233×18
+p9 110.883,129 16.233×18
+p9 136.883,129 16.233×18
+p9 162.883,129 16.233×18
+p9 188.883,129 16.233×18
+rectangle 25,0 130.875×20 #000000ff
+text 27,0 126.875×20 ink=27,4.375 126.25×15 size=20 spacing=1 #eb4e2aff "Attack preparing"
+rectangle 159.875,0 49×20 #000000ff
+text 161.875,0 45×20 ink=161.875,4.375 45×11.875 size=20 spacing=1 #efebd7ff "Active"
+rectangle 24,24 278×36 #101c20ff
+text 28,24 172.438×30 ink=29.875,30.562 170.562×17.812 size=30 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,175 278×36 #101c20ff
+text 28,175 126.312×30 ink=28.938,181.562 125.375×20.625 size=30 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,212.5 278×36 #101c20ff
+text 28,212.5 141.375×30 ink=28.938,219.062 140.438×22.5 size=30 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,250 278×36 #101c20ff
+text 28,250 116.938×30 ink=28.938,256.562 115.062×22.5 size=30 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,287.5 278×36 #101c20ff
+text 28,287.5 132×30 ink=28.938,294.062 130.125×22.5 size=30 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,325 278×36 #101c20ff
+text 28,325 190.438×30 ink=28,331.562 190.438×22.5 size=30 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,362.5 278×36 #101c20ff
+text 28,362.5 111.188×30 ink=28.938,369.062 110.25×17.812 size=30 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×36 #101c20ff
+text 948,24 189.5×30 ink=948.938,30.562 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,61.5 308×36 #101c20ff
+text 948,61.5 288.5×30 ink=949.875,68.062 285.688×17.812 size=30 spacing=1 #efebd7ff "Deliver the sealed crate to"
+rectangle 944,99 308×36 #101c20ff
+text 948,99 291.188×30 ink=948,105.562 291.188×17.812 size=30 spacing=1 #efebd7ff "the marked zone. Hold the"
+rectangle 944,136.5 308×36 #101c20ff
+text 948,136.5 287.625×30 ink=948,143.062 286.688×22.5 size=30 spacing=1 #efebd7ff "terminal to certify Freight,"
+rectangle 944,174 308×36 #101c20ff
+text 948,174 238.5×30 ink=948,180.562 238.5×17.812 size=30 spacing=1 #efebd7ff "then wait for the save"
+rectangle 944,211.5 308×36 #101c20ff
+text 948,211.5 255.5×30 ink=948.938,218.062 253.625×22.5 size=30 spacing=1 #efebd7ff "before crossing the toll"
+rectangle 944,249 308×36 #101c20ff
+text 948,249 42.375×30 ink=948.938,255.562 40.5×17.812 size=30 spacing=1 #efebd7ff "bar."
+
+hazard telegraph and interaction · 150%
+reuse clip 1
+rectangle 24,69 278×121 #101c20ff
+rectangle 28,77 20×12 #cdb170ff
+rectangle 51,77 20×12 #cdb170ff
+rectangle 74,77 20×12 #cdb170ff
+rectangle 97,77 20×12 #cdb170ff
+rectangle 120,77 20×12 #cdb170ff
+rectangle 143,77 20×12 #cdb170ff
+rectangle 166,77 20×12 #cdb170ff
+rectangle 189,77 20×12 #cdb170ff
+rectangle 212,77 20×12 #cdb170ff
+rectangle 235,77 20×12 #cdb170ff
+p6 56.784,155.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,152.162 9.731×31.838 #d8d3c8ff
+p7 43.736,136.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,133.716 5.323×24 #d8d3c8ff
+p8 41.715,120 16.57×40.889
+p6 47.044,157.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,153.788 9.234×30.212 #d8d3c8ff
+p7 47.534,138.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,135.76 5.323×24 #d8d3c8ff
+ring 33,131 14×14 #cdb170ff
+line 27,136→30,138 #cdb170ff stroke=1
+line 30,138→27,140 #cdb170ff stroke=1
+p9 84.883,144 16.233×18
+p9 110.883,144 16.233×18
+p9 136.883,144 16.233×18
+p9 162.883,144 16.233×18
+p9 188.883,144 16.233×18
+rectangle 25,0 130.875×20 #000000ff
+text 27,0 126.875×20 ink=27,4.375 126.25×15 size=20 spacing=1 #eb4e2aff "Attack preparing"
+rectangle 159.875,0 49×20 #000000ff
+text 161.875,0 45×20 ink=161.875,4.375 45×11.875 size=20 spacing=1 #efebd7ff "Active"
+rectangle 24,24 278×43.2 #101c20ff
+text 28,24 204.125×36 ink=30.25,31.875 201.875×21.375 size=36 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,190 278×43.2 #101c20ff
+text 28,190 149.375×36 ink=29.125,197.875 148.25×24.75 size=36 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,235 278×43.2 #101c20ff
+text 28,235 167.25×36 ink=29.125,242.875 166.125×27 size=36 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,280 278×43.2 #101c20ff
+text 28,280 138.125×36 ink=29.125,287.875 135.875×27 size=36 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,325 278×43.2 #101c20ff
+text 28,325 156×36 ink=29.125,332.875 153.75×27 size=36 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,370 278×43.2 #101c20ff
+text 28,370 225.125×36 ink=28,377.875 225.125×27 size=36 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,415 278×43.2 #101c20ff
+text 28,415 131.625×36 ink=29.125,422.875 130.5×21.375 size=36 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×43.2 #101c20ff
+text 948,24 224×36 ink=949.125,31.875 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,69 308×43.2 #101c20ff
+text 948,69 233×36 ink=950.25,76.875 229.625×21.375 size=36 spacing=1 #efebd7ff "Deliver the sealed"
+rectangle 944,114 308×43.2 #101c20ff
+text 948,114 255.375×36 ink=949.125,121.875 253.125×21.375 size=36 spacing=1 #efebd7ff "crate to the marked"
+rectangle 944,159 308×43.2 #101c20ff
+text 948,159 188.5×36 ink=948,166.875 188.5×21.375 size=36 spacing=1 #efebd7ff "zone. Hold the"
+rectangle 944,204 308×43.2 #101c20ff
+text 948,204 231.75×36 ink=948,211.875 232.875×27 size=36 spacing=1 #efebd7ff "terminal to certify"
+rectangle 944,249 308×43.2 #101c20ff
+text 948,249 274.125×36 ink=950.25,256.875 273×27 size=36 spacing=1 #efebd7ff "Freight, then wait for"
+rectangle 944,294 308×43.2 #101c20ff
+text 948,294 200.75×36 ink=948,301.875 200.75×21.375 size=36 spacing=1 #efebd7ff "the save before"
+rectangle 944,339 308×43.2 #101c20ff
+text 948,339 267.375×36 ink=949.125,346.875 265.125×27 size=36 spacing=1 #efebd7ff "crossing the toll bar."

@@ -1,0 +1,37 @@
+viewport 0,0 1280×720
+
+100% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+rectangle 276,100 728×28.8 #101c20ff
+text 280,100 72×24 ink=280.75,105.25 70.5×18 size=24 spacing=1 #efebd7ff "Saving…"
+rectangle 276,130 728×28.8 #21393eff
+outline 276,130 728×28.8 #cdb170ff stroke=2
+line 263,139.4→271,144.4 #cdb170ff stroke=2
+line 271,144.4→263,149.4 #cdb170ff stroke=2
+text 280,130 37.5×24 ink=280.75,135.25 36.75×16.5 size=24 spacing=1 #efebd7ff focused "Quit"
+
+125% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+rectangle 276,100 728×36 #101c20ff
+text 280,100 88.5×30 ink=280.938,106.562 86.625×22.5 size=30 spacing=1 #efebd7ff "Saving…"
+rectangle 276,137.5 728×36 #21393eff
+outline 276,137.5 728×36 #cdb170ff stroke=2
+line 263,150.5→271,155.5 #cdb170ff stroke=2
+line 271,155.5→263,160.5 #cdb170ff stroke=2
+text 280,137.5 46.125×30 ink=280.938,144.062 45.188×20.625 size=30 spacing=1 #efebd7ff focused "Quit"
+
+150% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+rectangle 276,100 728×43.2 #101c20ff
+text 280,100 105×36 ink=281.125,107.875 102.75×27 size=36 spacing=1 #efebd7ff "Saving…"
+rectangle 276,145 728×43.2 #21393eff
+outline 276,145 728×43.2 #cdb170ff stroke=2
+line 263,161.6→271,166.6 #cdb170ff stroke=2
+line 271,166.6→263,171.6 #cdb170ff stroke=2
+text 280,145 54.75×36 ink=281.125,152.875 53.625×24.75 size=36 spacing=1 #efebd7ff focused "Quit"

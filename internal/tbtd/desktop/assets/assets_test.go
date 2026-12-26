@@ -275,6 +275,34 @@ func TestSharedExportReuseAndMetadataIsolation(t *testing.T) {
 	}
 }
 
+func TestRetainedSharedTextureStillChecksCurrentBytes(t *testing.T) {
+	cache, files, _, _ := newFixture(t)
+	ctx := t.Context()
+	const path = "content/art/UI-TEST.png"
+	original := files[path]
+	shared, err := cache.Texture(ctx, "UI-TEST")
+	if err != nil || len(shared) != 1 {
+		t.Fatalf("shared texture setup: %v, %d textures", err, len(shared))
+	}
+	changed := bytes.Clone(original.Data)
+	changed[len(changed)-1] ^= 1
+	files[path] = &fstest.MapFile{Data: changed}
+
+	err = cache.LoadLevel(ctx, "lantern-quay")
+	if err == nil || !strings.Contains(err.Error(), "UI-TEST") {
+		t.Fatalf("retained texture accepted changed bytes: %v", err)
+	}
+
+	files[path] = original
+	if err := cache.LoadLevel(ctx, "lantern-quay"); err != nil {
+		t.Fatal(err)
+	}
+	retained, err := cache.Texture(ctx, "UI-TEST")
+	if err != nil || len(retained) != 1 || retained[0].ID != shared[0].ID {
+		t.Fatalf("restoring the original bytes did not preserve the shared texture: %v", err)
+	}
+}
+
 func TestGroupFailuresRetainOldResources(t *testing.T) {
 	for _, change := range []string{"missing", "size", "digest", "format", "corrupt", "native"} {
 		t.Run(change, func(t *testing.T) {
@@ -1032,9 +1060,14 @@ func TestCampaignInventoryLoadsOnlyRuntimeGroups(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	absent, err := content.ValidateRuntimeManifest(t.Context(), root.FS(), manifest, content.VerifyRelease)
+	if err != nil {
+		t.Fatal(err)
+	}
+	records := slices.DeleteFunc(slices.Clone(manifest.Records), func(record content.ManifestRecord) bool { return absent[record.ID] })
 	native := &fakeNative{}
 
-	cache, err := newCache(t.Context(), root.FS(), manifest.Records, func() uint64 { return 1 }, []rune{'A'}, native, content.VerifyDevelopmentProxy)
+	cache, err := newCache(t.Context(), root.FS(), records, func() uint64 { return 1 }, []rune{'A'}, native, content.VerifyRelease)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1053,19 +1086,30 @@ func TestCampaignInventoryLoadsOnlyRuntimeGroups(t *testing.T) {
 			graphicsResource := record.Kind == "visual" || record.Kind == "font"
 			wantLoaded := graphicsResource && record.Status.Runtime() && (record.LoadGroup == "shared" || record.LoadGroup == "level-"+string(level))
 			if wantLoaded {
-				if err != nil || status != content.AssetProxy {
-					t.Errorf("proxy %s not loaded in %s: %s, %v", record.ID, level, status, err)
+				if err != nil || status != record.Status {
+					t.Errorf("%s %s not loaded in %s: %s, %v", record.Status, record.ID, level, status, err)
 				}
-				if _, err := cache.Texture(t.Context(), record.ID); err == nil {
-					t.Errorf("proxy %s fabricated texture media", record.ID)
+				if record.Kind == "visual" {
+					textures, textureErr := cache.Texture(t.Context(), record.ID)
+					if status != content.AssetAccepted || textureErr != nil || len(textures) != 1 || textures[0].ID == 0 {
+						t.Errorf("%s has no delivered texture in %s: %v", record.ID, level, textureErr)
+					}
+				} else if _, fontErr := cache.Font(t.Context(), record.ID); fontErr != nil {
+					t.Errorf("font %s is unavailable in %s: %v", record.ID, level, fontErr)
 				}
 			} else if err == nil {
 				t.Errorf("reference or other level's asset %s was loaded in %s", record.ID, level)
 			}
 		}
 	}
-	if len(native.loads) != 0 || native.fontLoads != 0 {
-		t.Fatal("proxy inventory opened native media")
+	hasAcceptedVisual := slices.ContainsFunc(manifest.Records, func(record content.ManifestRecord) bool {
+		return record.Kind == "visual" && record.Status == content.AssetAccepted
+	})
+	hasAcceptedFont := slices.ContainsFunc(manifest.Records, func(record content.ManifestRecord) bool {
+		return record.Kind == "font" && record.Status == content.AssetAccepted
+	})
+	if (len(native.loads) != 0) != hasAcceptedVisual || (native.fontLoads != 0) != hasAcceptedFont {
+		t.Fatal("native media acquisition did not match accepted graphics delivery")
 	}
 }
 
@@ -1080,8 +1124,16 @@ func TestProductionDefaultsToRelease(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// A proxy in the place of a delivered picture must fail before native acquisition.
+	index := slices.IndexFunc(manifest.Records, func(record content.ManifestRecord) bool { return record.ID == "bg-quay-back" })
+	if index < 0 || manifest.Records[index].Status != content.AssetAccepted {
+		t.Fatal("missing accepted quay backdrop for the default-mode boundary")
+	}
+	manifest.Records[index] = content.ManifestRecord{ID: "bg-quay-back", Kind: "visual", Status: content.AssetProxy}
+
 	_, err = New(t.Context(), filesystem, manifest, func() uint64 { return 1 }, nil)
+
 	if !errors.Is(err, content.ErrFinalMediaMissing) || !content.ErrInvalid.Has(err) {
-		t.Fatalf("default loader did not report proxy delivery as invalid content before native acquisition: %v", err)
+		t.Fatalf("default loader accepted a substituted proxy before native acquisition: %v", err)
 	}
 }

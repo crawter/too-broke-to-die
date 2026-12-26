@@ -628,6 +628,11 @@ func TestLevelSessionProtectedProofSurvivesFailedMismatchedAndRetriedSave(t *tes
 
 	view = choose(t, service, "certify_request", "")
 
+	if !slices.ContainsFunc(view.Entities, func(entity EntityView) bool {
+		return entity.Kind == "limb" && entity.State == string(LimbSeated)
+	}) {
+		t.Fatal("protected graft was not seated in its receiver")
+	}
 	if text != "Save the proof before regenerating." || view.Player.RejectionID != "TXT-REASON-REGEN-EVIDENCE" || view.Player.RejectionKey != content.RejectionRegenEvidence || view.Player.RejectionCode != "regen_evidence_unsaved" || !slices.Contains(view.StateKeys, content.StateProtected) || service.pending.evidenceProposal == "" {
 		t.Fatal("RF-12 reason or proposal binding lost")
 	}
@@ -764,8 +769,14 @@ func TestLevelSessionTriggersUseCompletedWorldEventsInOrder(t *testing.T) {
 		levelSessionTick(t, service, simulation.PlayerCommand{})
 	}
 
-	if evidenceView(t, service).Scene.ID != "quay-removal" {
+	removed := evidenceView(t, service)
+	if removed.Scene.ID != "quay-removal" {
 		t.Fatal("removal trigger missing")
+	}
+	if !slices.ContainsFunc(removed.Entities, func(entity EntityView) bool {
+		return entity.Kind == "limb" && entity.Variant == "LIM-LA" && entity.State == string(LimbCarried)
+	}) {
+		t.Fatal("held graft was not published as carried")
 	}
 	choose(t, service, "scene_advance", "")
 	levelSessionTick(t, service, simulation.PlayerCommand{Edges: []simulation.PlayerEdge{{Action: settings.Interact, Pressed: true}}})

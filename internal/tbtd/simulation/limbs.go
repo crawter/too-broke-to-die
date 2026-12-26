@@ -45,6 +45,17 @@ type LimbObject struct {
 	ignored    string
 }
 
+// SeatedOn reports physical contact with a plate or receiver, independent of
+// whether the limb is protected as evidence.
+func (limb LimbObject) SeatedOn(holder PuzzleObject) bool {
+	if limb.Carried || limb.Airborne || (holder.Kind != ObjectPlate && holder.Kind != ObjectPaddle) {
+		return false
+	}
+	box := holder.Bounds
+	return limb.Position.X >= box.X && limb.Position.X <= box.X+box.Width &&
+		limb.Position.Y >= box.Y && limb.Position.Y <= box.Y+box.Height
+}
+
 // LimbEvent records a completed transition or a swept projectile impact.
 // An interaction_requested event delegates a non-limb interaction to the
 // service executor; Target names a nearby civilian when one has priority.

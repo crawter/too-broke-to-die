@@ -3,6 +3,12 @@
 set -u
 umask 077
 
+case ${1-} in
+    -h|--help)
+        printf '%s\n' 'Usage: sh scripts/release-verify.sh --output EXISTING_EXTERNAL_DIRECTORY' \
+            'Collect release evidence and command logs in a fresh directory outside the checkout.'
+        exit 0 ;;
+esac
 if [ "$#" -ne 2 ] || [ "$1" != '--output' ]; then
     printf '%s\n' 'Usage: sh scripts/release-verify.sh --output EXISTING_EXTERNAL_DIRECTORY' >&2
     exit 2

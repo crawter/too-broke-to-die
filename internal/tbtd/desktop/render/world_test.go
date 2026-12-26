@@ -7,6 +7,7 @@ import (
 	"context"
 	"math"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -112,7 +113,7 @@ func TestCameraAndViewport(t *testing.T) {
 	var camera Camera
 	camera.Follow(ctx, session.Point{X: 500}, 0, 0, false, 0, nil)
 	camera.Follow(ctx, session.Point{X: 600}, 0, time.Second, false, 0, nil)
-	if camera.X != 500 || camera.Y != 160 {
+	if camera.X != 500 || camera.Y != 80 {
 		t.Fatalf("dead zone: %+v", camera)
 	}
 	camera.Follow(ctx, session.Point{X: 600}, 1, 100*time.Millisecond, false, 0, nil)
@@ -124,7 +125,7 @@ func TestCameraAndViewport(t *testing.T) {
 		t.Fatalf("look-ahead limit: %+v", camera)
 	}
 	camera.Follow(ctx, session.Point{X: 700}, -1, 10*time.Millisecond, true, 200, nil)
-	if camera.X != 840 || camera.Y != 160 {
+	if math.Abs(camera.X-484.44444444444446) > .0001 || camera.Y != 80 {
 		t.Fatalf("boss framing: %+v", camera)
 	}
 	viewport := camera.Viewport(1600, 1200)
@@ -135,18 +136,20 @@ func TestCameraAndViewport(t *testing.T) {
 		t.Fatal("letterbox bar accepted")
 	}
 	point, ok := viewport.WorldPoint(ctx, input.Point{X: 800, Y: 600})
-	if !ok || point.X != 840 || point.Y != 160 {
+	if !ok || point.X != camera.X || point.Y != 80 || viewport.Zoom != 2.25 {
 		t.Fatalf("viewport inverse: %+v %v", point, ok)
 	}
-	camera.Follow(ctx, session.Point{X: 500}, 0, 0, false, 0, []session.Point{{X: 1300, Y: 300}})
-	if math.Abs(1300-camera.X) > 620 || math.Abs(300-camera.Y) > 340 {
+	camera.Follow(ctx, session.Point{X: 500}, 0, 0, false, 0, []session.Point{{X: 950, Y: 280}})
+	view := camera.Viewport(1280, 720)
+	landing := screenPoint(view, session.Point{X: 950, Y: 280})
+	if landing.X < 0 || landing.X >= 1280 || landing.Y < 0 || landing.Y >= 720 {
 		t.Fatal("mandatory landing not visible")
 	}
 }
 
 func TestCameraFramesAllLandingBounds(t *testing.T) {
 	ctx := context.Background()
-	bounds := []session.WorldRect{{X: 0, Y: 0, Width: 100, Height: 80}, {X: 1150, Y: 200, Width: 100, Height: 80}}
+	bounds := []session.WorldRect{{X: 350, Y: 0, Width: 100, Height: 80}, {X: 810, Y: 200, Width: 100, Height: 80}}
 	var first, second Camera
 	if err := first.FollowBounds(ctx, session.Point{X: 600}, 1, time.Second, false, 0, bounds); err != nil {
 		t.Fatal(err)
@@ -157,17 +160,109 @@ func TestCameraFramesAllLandingBounds(t *testing.T) {
 	if first.X != second.X || first.Y != second.Y {
 		t.Fatalf("order-dependent framing: %+v %+v", first, second)
 	}
-	for _, area := range bounds {
-		if area.X < first.X-640 || area.X+area.Width > first.X+640 || area.Y < first.Y-360 || area.Y+area.Height > first.Y+360 {
-			t.Fatalf("landing clipped: %+v %+v", first, area)
+	view := first.Viewport(1280, 720)
+	for _, area := range append(bounds, session.WorldRect{X: 586, Width: 28, Height: 64}) {
+		top := screenPoint(view, session.Point{X: area.X, Y: area.Y + area.Height})
+		bottom := screenPoint(view, session.Point{X: area.X + area.Width, Y: area.Y})
+		if top.X < 0 || top.Y < 0 || bottom.X > 1280 || bottom.Y > 720 {
+			t.Fatalf("player or landing clipped: %+v %+v", first, area)
 		}
 	}
 	before := first
-	if err := first.FollowBounds(ctx, session.Point{X: 600}, 0, 0, false, 0, []session.WorldRect{{Width: 1281, Height: 1}}); err == nil || first != before {
+	if err := first.FollowBounds(ctx, session.Point{X: 600}, 0, 0, false, 0, []session.WorldRect{{Width: 570, Height: 1}}); err == nil || first != before {
 		t.Fatal("impossible framing must fail without moving the camera")
 	}
-	if err := first.FollowBounds(ctx, session.Point{X: 600}, 0, 0, true, 0, []session.WorldRect{{X: 1300, Width: 50, Height: 10}}); err == nil || first != before {
+	if err := first.FollowBounds(ctx, session.Point{X: 500}, 0, 0, true, 0, []session.WorldRect{{X: 620, Width: 50, Height: 10}}); !content.ErrInvalid.Has(err) || first != before {
 		t.Fatal("off-arena landing accepted by locked camera")
+	}
+	for _, invalid := range []session.WorldRect{{X: math.NaN()}, {Width: -1}, {Height: math.Inf(1)}} {
+		if err := first.FollowBounds(ctx, session.Point{X: 600}, 0, 0, false, 0, []session.WorldRect{invalid}); !content.ErrInvalid.Has(err) || first != before {
+			t.Fatalf("invalid landing changed the camera: %+v, %v", invalid, err)
+		}
+	}
+}
+
+func TestHighLandingFitsWithPlayerAtFixedZoom(t *testing.T) {
+	ui := englishInterface(t)
+	doc := ui.levels.Levels[0]
+	index := slices.IndexFunc(doc.Level.Sections, func(section content.LevelSection) bool { return section.ID == "quay-exit" })
+	if doc.Level.ID != content.LevelLanternQuay || index < 0 {
+		t.Fatal("missing Quay lookout")
+	}
+	section := doc.Level.Sections[index]
+	data := sectionPictureView(doc, section)
+	player := session.Point{X: 80}
+	var camera Camera
+	frame, err := directedPlan(t.Context(), data, ui.levels, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err = camera.frameSection(t.Context(), player, data, frame, 0, settings.Accessibility{}); err != nil {
+		t.Fatal(err)
+	}
+
+	view := camera.Viewport(1280, 720)
+	if floor := screenPoint(view, player); floor.Y < 610 || floor.Y > 625 {
+		t.Fatalf("floor did not lower to frame the high landing: %+v", floor)
+	}
+	for _, point := range []session.Point{{X: 360, Y: 180}, {X: 580, Y: 192}, {X: 470, Y: 262}} {
+		pixel := screenPoint(view, point)
+		if _, ok := view.WorldPoint(t.Context(), input.Point{X: float64(pixel.X), Y: float64(pixel.Y)}); !ok {
+			t.Fatalf("lookout clipped at %+v", point)
+		}
+	}
+}
+
+func TestCameraFramesTimedCrossingFromDryApproach(t *testing.T) {
+	ui := englishInterface(t)
+	index := slices.IndexFunc(ui.levels.Levels, func(doc content.LevelDocument) bool { return doc.Level.ID == content.LevelPierNine })
+	if index < 0 {
+		t.Fatal("missing Pier Nine")
+	}
+	doc := ui.levels.Levels[index]
+	section := doc.Level.Sections[0]
+	if len(section.Geometry.Hazards) == 0 {
+		t.Fatal("missing timed crossing")
+	}
+	hazard := section.Geometry.Hazards[0]
+	player := session.Point{X: hazard.Waiting.X + hazard.Waiting.Width/2, Y: hazard.Waiting.Y}
+	data := sectionPictureView(doc, section)
+	data.Entities[0].X = player.X
+	var camera Camera
+	camera.Follow(t.Context(), session.Point{X: 20}, 0, 0, false, 0, nil)
+	frame, err := directedPlan(t.Context(), data, ui.levels, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err = camera.frameSection(t.Context(), player, data, frame, 0, settings.Accessibility{}); err != nil {
+		t.Fatal(err)
+	}
+
+	view := camera.Viewport(1280, 720)
+	far := screenPoint(view, session.Point{X: hazard.Bounds.X + hazard.Bounds.Width + 32, Y: 0})
+	if far.X < 0 || far.X >= 1280 || far.Y < 0 || far.Y >= 720 {
+		t.Fatalf("player cannot see the far dry edge from the waiting area: %+v", far)
+	}
+}
+
+func TestCameraReframesPlayerAfterVerticalTravel(t *testing.T) {
+	ctx := t.Context()
+	var camera Camera
+	camera.Follow(ctx, session.Point{}, 0, 0, false, 0, nil)
+
+	for _, y := range []float64{250, 550, -120, 0} {
+		if err := camera.FollowBounds(ctx, session.Point{Y: y}, 0, time.Second/60, false, 0, nil); err != nil {
+			t.Fatal(err)
+		}
+
+		view := camera.Viewport(1280, 720)
+		head := screenPoint(view, session.Point{Y: y + 64})
+		feet := screenPoint(view, session.Point{Y: y})
+		if head.Y < 0 || feet.Y >= 720 || feet.Y-head.Y != 144 {
+			t.Fatalf("vertical follow clipped or rescaled the player: head %+v, feet %+v", head, feet)
+		}
 	}
 }
 
@@ -266,22 +361,22 @@ func TestSceneryExportsAndCameraAlignment(t *testing.T) {
 	first := screenPoint(view, session.Point{X: layers[1].Bounds.X, Y: layers[1].Bounds.Y})
 	view.Target.X += 100
 	second := screenPoint(view, session.Point{X: layers[1].Bounds.X, Y: layers[1].Bounds.Y})
-	if first.X-second.X != 100 || first.Y != second.Y {
+	if first.X-second.X != 225 || first.Y != second.Y {
 		t.Fatalf("scenery did not move with world camera: %+v %+v", first, second)
 	}
 }
 
 func TestSpriteFacingMirrorsLayersAroundEntityAnchor(t *testing.T) {
-	view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 160}}
+	view := Camera{X: 400, Y: 160}.Viewport(1280, 720)
 	part := session.VisualPart{Source: session.WorldRect{X: 10, Y: 20, Width: 30, Height: 40}, Offset: session.Point{X: 5, Y: 2}, Size: session.Point{X: 30, Y: 40}}
 	right := sprite{part: part, point: session.Point{X: 400}, facing: 1}
 	source, destination := spriteGeometry(view, right)
-	if source.Width != 30 || destination.X != 405 {
+	if source.Width != 30 || destination.X != 651.25 || destination.Width != 67.5 || destination.Height != 90 {
 		t.Fatalf("right-facing geometry: %+v %+v", source, destination)
 	}
 	right.facing = -1
 	source, destination = spriteGeometry(view, right)
-	if source.Width != -30 || destination.X != 365 {
+	if source.Width != -30 || destination.X != 561.25 || destination.Width != 67.5 || destination.Height != 90 {
 		t.Fatalf("left-facing geometry: %+v %+v", source, destination)
 	}
 	if part.Offset.X != 5 || part.Source.Width != 30 {
@@ -290,15 +385,15 @@ func TestSpriteFacingMirrorsLayersAroundEntityAnchor(t *testing.T) {
 }
 
 func TestTerrainEdgeUsesWorldTransform(t *testing.T) {
-	view := input.Viewport{Width: 1280, Height: 720, Target: input.Point{X: 640, Y: 160}}
+	view := Camera{X: 100, Y: 160}.Viewport(1280, 720)
 	bounds := session.WorldRect{X: 100, Y: 20, Width: 80, Height: 12}
 	left, right := terrainEdge(view, bounds)
-	if left.X != 100 || right.X != 180 || left.Y != right.Y {
+	if left.X != 640 || right.X != 820 || left.Y != right.Y {
 		t.Fatalf("terrain edge: %+v %+v", left, right)
 	}
 	view.Target.X += 50
 	moved, _ := terrainEdge(view, bounds)
-	if left.X-moved.X != 50 || left.Y != moved.Y {
+	if left.X-moved.X != 112.5 || left.Y != moved.Y {
 		t.Fatalf("terrain edge did not follow camera: %+v", moved)
 	}
 }
@@ -446,6 +541,87 @@ func TestReticleUsesUnshakenLetterboxedScreen(t *testing.T) {
 	aim.Direction = session.Point{X: 1}
 	if _, ok = reticlePoint(viewport, aim, session.Point{X: 600}); !ok {
 		t.Fatal("controller aim has no reticle")
+	}
+}
+
+func TestWarningLabelRemainsLegibleOnClippedWorldGeometry(t *testing.T) {
+	view := Camera{X: 400, Y: 80}.Viewport(1600, 1200)
+	surface := &worldSurface{}
+	graphics := surface.api()
+	var textAt rl.Vector2
+	var textSize float32
+	graphics.text = func(_ rl.Font, _ string, position rl.Vector2, size, _ float32, _ rl.Color) {
+		textAt, textSize = position, size
+	}
+	warning := drawItem{shape: shapeActive, bounds: session.WorldRect{X: 80, Y: 0, Width: 100, Height: 50}, label: "Active"}
+
+	drawMarkerOn(graphics, view, rl.Font{}, warning, false)
+
+	if textSize != 25 || textAt.X < 0 || textAt.Y < 150 || textAt.Y+textSize > 1050 {
+		t.Fatalf("warning label zoomed or clipped at the canvas edge: %+v size %g", textAt, textSize)
+	}
+}
+
+func TestDisplayedShakeKeepsAimAndInterfaceAligned(t *testing.T) {
+	ctx := t.Context()
+	renderer, ui, surface := worldDrawingFixture(t, nil)
+	data := quayFirstFrame(t, ui)
+	data.World.Tick = 10
+	data.Player.Health = 90
+	data.Aim = session.AimView{Visible: true, Direction: session.Point{X: 1}}
+	access := settings.Accessibility{Shake: settings.ShakeFull}
+	type textPlacement struct {
+		position rl.Vector2
+		size     float32
+	}
+	var rows []textPlacement
+	renderer.graphics.text = func(_ rl.Font, _ string, position rl.Vector2, size, _ float32, _ rl.Color) {
+		rows = append(rows, textPlacement{position: position, size: size})
+	}
+	baseline, err := renderer.Draw(ctx, frameView(t, data), 1600, 1200, 0, access)
+	if err != nil {
+		t.Fatal(err)
+	}
+	normalRows := slices.Clone(rows)
+	rows = nil
+	surface.paints = nil
+	data.World.Tick++
+	data.Player.Health = 89
+
+	shaken, err := renderer.Draw(ctx, frameView(t, data), 1600, 1200, 0, access)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	target := session.Point{X: 176, Y: 29}
+	plainPixel, shakenPixel := screenPoint(baseline, target), screenPoint(shaken, target)
+	if shakenPixel.X-plainPixel.X != 2.5 || shakenPixel.Y != plainPixel.Y || !slices.Equal(rows, normalRows) || len(rows) == 0 {
+		t.Fatal("damage did not shift only the world by two logical pixels")
+	}
+	if surface.colorAt(float64(shakenPixel.X), float64(shakenPixel.Y)) != rl.White {
+		t.Fatal("controller reticle did not follow the shaken projection")
+	}
+	pointer := input.Point{X: float64(shakenPixel.X), Y: float64(shakenPixel.Y)}
+	sampler, err := input.New(ctx, settings.Defaults(ctx), func() uint64 { return 1 })
+	if err != nil {
+		t.Fatal(err)
+	}
+	frame := input.Frame{View: shaken, ThrowOrigin: input.Point{X: 80, Y: 29}, Facing: 1}
+	if _, err = sampler.SampleSnapshot(ctx, frame, input.Snapshot{Focused: true}); err != nil {
+		t.Fatal(err)
+	}
+
+	command, err := sampler.SampleSnapshot(ctx, frame, input.Snapshot{Focused: true, Pointer: pointer})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	inputData := command.Data(ctx)
+	aim, ok := reticlePoint(baseline, session.AimView{Visible: true, Reticle: inputData.Reticle}, session.Point{})
+	if !ok || aim != shakenPixel || !slices.ContainsFunc(inputData.Values, func(value session.ActionValue) bool {
+		return value.Action == settings.Aim && value.X == 1 && math.Abs(value.Y) < .0001
+	}) {
+		t.Fatalf("mouse reticle or world aim missed the displayed target: %+v %+v", aim, inputData.Values)
 	}
 }
 

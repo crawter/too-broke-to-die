@@ -4,12 +4,14 @@
 package desktop
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"io/fs"
+	"log/slog"
 	"os"
 	"slices"
 	"strconv"
@@ -39,9 +41,15 @@ var errFramesComplete = errors.New("scripted native input exhausted")
 // nativePacket represents events made visible by one native presentation.
 // Digital events pass through the real sampler and interface navigation.
 type nativePacket struct {
-	buttons    map[input.Control]bool
-	selections []session.MenuSelection
-	close      bool
+	buttons           map[input.Control]bool
+	width, height     int
+	worldOffset       float64
+	selections        []session.MenuSelection
+	pointer           input.Point
+	close             bool
+	failPointerLayout bool
+	failDrawLayout    bool
+	drawError         error
 }
 
 type queuedFrames struct {
@@ -58,12 +66,17 @@ func (device *queuedFrames) Screen(context.Context) (frameScreen, error) {
 	if device.index >= len(device.packets) {
 		return frameScreen{}, errFramesComplete
 	}
-	return frameScreen{width: 1280, height: 720, focused: true, close: device.packets[device.index].close}, nil
+	packet := device.packets[device.index]
+	width, height := packet.width, packet.height
+	if width == 0 || height == 0 {
+		width, height = 1280, 720
+	}
+	return frameScreen{width: width, height: height, focused: true, close: packet.close}, nil
 }
 
 func (device *queuedFrames) Sample(ctx context.Context, frame input.Frame) (session.FrameCommand, error) {
 	packet := device.packets[device.index]
-	command, err := device.program.sampler.SampleSnapshot(ctx, frame, input.Snapshot{Focused: true, Buttons: packet.buttons})
+	command, err := device.program.sampler.SampleSnapshot(ctx, frame, input.Snapshot{Focused: true, Buttons: packet.buttons, Pointer: packet.pointer})
 	if err != nil {
 		return session.FrameCommand{}, err
 	}
@@ -79,6 +92,9 @@ func (device *queuedFrames) LoadLevel(_ context.Context, location content.Locati
 }
 
 func (device *queuedFrames) Measure(text string, size float64) float64 {
+	if device.index < len(device.packets) && device.packets[device.index].failPointerLayout {
+		return 2000
+	}
 	return float64(len(text)) * size / 2
 }
 
@@ -92,11 +108,53 @@ func (device *queuedFrames) Draw(ctx context.Context, view session.FrameView, wi
 	}
 	device.views = append(device.views, view.Data(ctx))
 	device.screens = append(device.screens, screen)
+	packet := device.packets[device.index]
 	device.index++
-	return (render.Camera{}).Viewport(width, height), nil
+	viewport := (render.Camera{}).Viewport(width, height)
+	viewport.Offset.X += packet.worldOffset
+	if packet.failDrawLayout {
+		_, err := device.program.ui.MenuLayout(ctx, screen, func(string, float64) float64 { return 2000 })
+		return viewport, err
+	}
+	return viewport, packet.drawError
 }
 
 func (device *queuedFrames) SetFPS(int32) {}
+
+func TestFrameLoopAimsThroughLastDrawnTransformAfterResize(t *testing.T) {
+	config := testConfig(t)
+	first := composedProgram(t, config)
+	drainProgress(t, first, session.ProgressInput{ID: "create", Kind: session.CreateCampaign, Campaign: "00000000-0000-4000-8000-000000000001"})
+
+	synctest.Test(t, func(t *testing.T) {
+		route := newDesktopRoute(t, config)
+		route.start()
+		route.choose("resume", "")
+		device := &queuedFrames{program: route.program, packets: []nativePacket{
+			{worldOffset: 4},
+			{width: 1600, height: 1200, pointer: input.Point{X: 1142.5, Y: 405.9375}},
+		}}
+
+		err := route.program.runFramesWith(t.Context(), device)
+		if !errors.Is(err, errFramesComplete) {
+			t.Fatal(err)
+		}
+
+		if len(device.samples) != len(device.packets) {
+			t.Fatalf("sampled %d frames, want %d", len(device.samples), len(device.packets))
+		}
+		last := device.samples[1]
+		// Sol's launch origin is (80, 29) and the cursor is over (120, 69).
+		if !slices.ContainsFunc(last.Values, func(value session.ActionValue) bool {
+			return value.Action == settings.Aim && value.X > .707 && value.X < .7072 && value.Y > .707 && value.Y < .7072
+		}) {
+			t.Fatalf("resized pointer did not aim through the drawn world from the projectile origin: %+v", last.Values)
+		}
+		if last.Reticle != (session.ReticleInput{Pointer: true, Visible: true, X: 914, Y: 204.75}) {
+			t.Fatalf("resized mouse reticle did not stay at the logical cursor: %+v", last.Reticle)
+		}
+	})
+}
 
 func TestFrameLoopKeepsSoundCaptionsWhenMuted(t *testing.T) {
 	program := recoveryProgram(t)
@@ -131,6 +189,15 @@ func TestFrameLoopKeepsSoundCaptionsWhenMuted(t *testing.T) {
 	}
 	// The same device-independent path remains usable with no mixer at all.
 	data := session.FrameViewData{State: session.StateActive, World: session.WorldView{Location: content.LevelLanternQuay, Generation: 900, Tick: 1}}
+	previous, err := session.NewFrameView(t.Context(), data, campaign.Snapshot{}, "campaign", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = program.sound.Advance(t.Context(), previous, 0, true); err != nil {
+		t.Fatal(err)
+	}
+	data.World.Tick++
+	data.Events = []session.SemanticEvent{{Kind: string(content.SoundImpact), Tick: data.World.Tick, Entity: "player"}}
 	view, err := session.NewFrameView(t.Context(), data, campaign.Snapshot{}, "campaign", 0)
 	if err != nil {
 		t.Fatal(err)
@@ -149,7 +216,7 @@ func TestFrameLoopKeepsSoundCaptionsWhenMuted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Contains(screen.Captions, "Water and quay machinery.") {
+	if !slices.Contains(screen.Captions, "Tally weight strikes") {
 		t.Fatalf("muted captions did not reach runtime UI: %v", screen.Captions)
 	}
 	rows, err := program.ui.ActiveLayout(t.Context(), screen, nil, nil, device.Measure)
@@ -175,17 +242,17 @@ func TestSoundCaptionsVisibleInMutedScenesAndErrors(t *testing.T) {
 	}
 
 	for _, test := range []struct {
-		name  string
-		state session.AppState
-		scene session.SceneView
-		text  session.TextView
-		prime bool
-		want  string
+		name     string
+		state    session.AppState
+		scene    session.SceneView
+		text     session.TextView
+		failSave bool
+		want     string
 	}{
-		{name: "opening caption", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-strap-caption", Kind: content.UnitCaption, Paused: true}, text: session.TextView{ID: "CAP-LANTERN-QUAY-STRAP", Kind: content.UnitCaption, Perceiver: "CHR-SOL"}, want: "Water and quay machinery."},
-		{name: "dialogue", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-worker-offer", Kind: content.UnitDialogue, Paused: true}, text: session.TextView{ID: "DLG-LANTERN-QUAY-WORKER-01", Kind: content.UnitDialogue, Speaker: "CHR-WORKER"}, want: "Water and quay machinery."},
-		{name: "document", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-remove-tutorial", Kind: content.UnitDocument, Paused: true}, text: session.TextView{ID: "TUT-LANTERN-QUAY-REMOVE", Kind: content.UnitDocument}, want: "Water and quay machinery."},
-		{name: "failed save", state: session.StateError, prime: true, want: "Save failed"},
+		{name: "opening caption", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-strap-caption", Kind: content.UnitCaption, Paused: true}, text: session.TextView{ID: "CAP-LANTERN-QUAY-STRAP", Kind: content.UnitCaption, Perceiver: "CHR-SOL"}, want: "Tally weight strikes"},
+		{name: "dialogue", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-worker-offer", Kind: content.UnitDialogue, Paused: true}, text: session.TextView{ID: "DLG-LANTERN-QUAY-WORKER-01", Kind: content.UnitDialogue, Speaker: "CHR-WORKER"}, want: "Tally weight strikes"},
+		{name: "document", state: session.StateScene, scene: session.SceneView{ID: "quay-caught-strap", Unit: "quay-remove-tutorial", Kind: content.UnitDocument, Paused: true}, text: session.TextView{ID: "TUT-LANTERN-QUAY-REMOVE", Kind: content.UnitDocument}, want: "Tally weight strikes"},
+		{name: "failed save", state: session.StateError, failSave: true, want: "Save failed"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			for _, size := range []int{100, 125, 150} {
@@ -201,16 +268,19 @@ func TestSoundCaptionsVisibleInMutedScenesAndErrors(t *testing.T) {
 						t.Fatal(err)
 					}
 					data := session.FrameViewData{State: session.StateActive, World: session.WorldView{Location: content.LevelLanternQuay, Generation: 1, Tick: 1}}
-					if test.prime {
-						previous, viewErr := session.NewFrameView(t.Context(), data, committed, "campaign", 0)
-						if viewErr != nil {
-							t.Fatal(viewErr)
-						}
-						if _, _, err = director.Advance(t.Context(), previous, 0, true); err != nil {
-							t.Fatal(err)
-						}
+					previous, err := session.NewFrameView(t.Context(), data, committed, "campaign", 0)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if _, _, err = director.Advance(t.Context(), previous, 0, true); err != nil {
+						t.Fatal(err)
+					}
+					data.World.Tick++
+					if test.failSave {
 						data.Save, data.Error = session.SaveError, session.StorageFull
 						data.Choices = []session.RecoveryChoice{session.RetrySave, session.ReloadSaved, session.ExitUnsaved}
+					} else {
+						data.Events = []session.SemanticEvent{{Kind: string(content.SoundImpact), Tick: data.World.Tick, Entity: "player"}}
 					}
 					data.State, data.Scene = test.state, test.scene
 					if test.text.ID != "" {
@@ -311,6 +381,52 @@ func TestFrameLoopDeliversEachSampledEdgeOnce(t *testing.T) {
 	}
 }
 
+func TestFrameLoopSignalsReadinessAfterRecoveringFromLayoutFailures(t *testing.T) {
+	program := recoveryProgram(t)
+	var log bytes.Buffer
+	program.log = slog.New(slog.NewTextHandler(&log, nil))
+	device := &queuedFrames{program: program, packets: []nativePacket{
+		{failDrawLayout: true},
+		{failPointerLayout: true, pointer: input.Point{X: 300, Y: 200}, buttons: map[input.Control]bool{{Device: settings.Mouse, Name: "Left"}: true}},
+		{},
+		{buttons: map[input.Control]bool{{Device: settings.Keyboard, Name: "Enter"}: true}},
+		{},
+	}}
+
+	err := program.runFramesWith(t.Context(), device)
+	if !errors.Is(err, errFramesComplete) {
+		t.Fatal(err)
+	}
+
+	output := log.String()
+	if !strings.Contains(output, "screen layout failed") || !strings.Contains(output, "phase=drawing") || !strings.Contains(output, "phase=navigation") {
+		t.Fatalf("layout failure was not logged on both paths: %s", output)
+	}
+	const ready = "event=desktop_first_frame"
+	if strings.Count(output, ready) != 1 || strings.Index(output, ready) < strings.Index(output, "phase=navigation") {
+		t.Fatalf("expected one readiness event after the first successful draw: %s", output)
+	}
+	if len(device.screens) != len(device.packets) || device.screens[2].Items[0].Action != "ui_adult_continue" || device.screens[4].Items[0].Action != "continue" {
+		t.Fatal("layout failure consumed a menu action or prevented subsequent input")
+	}
+}
+
+func TestFrameLoopReturnsOtherDrawErrors(t *testing.T) {
+	program := recoveryProgram(t)
+	var log bytes.Buffer
+	program.log = slog.New(slog.NewTextHandler(&log, nil))
+	device := &queuedFrames{program: program, packets: []nativePacket{{drawError: session.GraphicsUnavailable}, {}}}
+
+	err := program.runFramesWith(t.Context(), device)
+	if !errors.Is(err, session.GraphicsUnavailable) {
+		t.Fatal(err)
+	}
+
+	if len(device.screens) != 1 || log.Len() != 0 {
+		t.Fatal("a graphics error was handled as a retryable layout failure")
+	}
+}
+
 func TestFrameLoopConsecutiveCloseRequestsAfterCancel(t *testing.T) {
 	config := testConfig(t)
 	first := composedProgram(t, config)
@@ -397,6 +513,57 @@ func TestFrameLoopRemainsResponsiveDuringPendingSettings(t *testing.T) {
 		if !strings.Contains(strings.Join(screen.Lines, " "), "Saving") || len(screen.Items) != 1 || screen.Items[0].Action != render.ExitDesktop {
 			t.Fatalf("pending settings were not presented safely: %+v", screen)
 		}
+	}
+}
+
+func TestSettingsSaveKeepsOriginatingMenuUntilAcknowledged(t *testing.T) {
+	ctx := t.Context()
+	program := recoveryProgram(t)
+	store := &recoverableSettings{status: session.StoragePending}
+	program.preferences = store
+	view := nativeCommand(t, program, session.FrameInput{})
+	activate := func(action session.MenuAction, target string) render.Screen {
+		t.Helper()
+		screen := recoveryScreen(t, program, view)
+		for index, item := range screen.Items {
+			if item.Action == action && item.Target == target && program.ui.SetFocus(screen, index) {
+				program.ui.Activate(screen)
+				return recoveryScreen(t, program, view)
+			}
+		}
+		t.Fatalf("missing menu action %s/%s", action, target)
+		return render.Screen{}
+	}
+	activate("ui_settings", "1")
+	activate("ui_setting", "TXT-SET-MASTER")
+	before := activate("ui_settings_apply", "")
+	liveVolume := program.values.Audio.Master
+
+	view = nativeCommand(t, program, session.FrameInput{})
+	pending := recoveryScreen(t, program, view)
+	if len(store.requests) != 1 || pending.Saving != "Saving…" {
+		t.Fatalf("settings save not visibly pending: %+v", pending)
+	}
+	for _, kind := range []session.EdgeKind{session.Pressed, session.Released} {
+		command, err := session.NewFrameCommand(ctx, session.FrameInput{Edges: []session.ActionEdge{{Action: settings.MenuConfirm, Kind: kind}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		command, err = program.ui.Navigate(ctx, view, command, input.Point{}, (&queuedFrames{}).Measure)
+		if err != nil || len(command.Data(ctx).Selections) != 0 {
+			t.Fatalf("pending settings accepted input: %v", err)
+		}
+		view = nativeCommand(t, program, command.Data(ctx))
+	}
+
+	if !slices.Equal(pending.Items, before.Items) || pending.Focus != before.Focus || program.values.Audio.Master != liveVolume || len(store.requests) != 1 {
+		t.Fatal("pending settings displaced focus, applied early, or submitted twice")
+	}
+	store.status, store.values = session.StorageSucceeded, store.requests[0].Values
+	view = nativeCommand(t, program, session.FrameInput{})
+	finished := recoveryScreen(t, program, view)
+	if finished.Saving != "" || finished.Focus != before.Focus || finished.Items[finished.Focus].Action != "ui_settings_apply" || program.values.Audio.Master == liveVolume {
+		t.Fatalf("settings menu not restored after acknowledgment: %+v", finished)
 	}
 }
 

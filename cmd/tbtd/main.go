@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"os/signal"
 	"os/user"
@@ -116,18 +117,15 @@ func run(ctx context.Context, args []string) (err error) {
 	if err != nil {
 		return err
 	}
-	program, err := desktop.New(ctx, config)
+	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
+	program, err := desktop.New(ctx, config, log)
 	if err != nil {
 		return err
 	}
 	observer = watch.observeShutdown(program.ShutdownStarted())
 	runErr := program.Run(ctx)
 	watch.begin()
-	closeErr := program.Close()
-	if runErr == context.Canceled && errors.Is(ctx.Err(), context.Canceled) {
-		runErr = nil
-	}
-	return errs.Combine(runErr, closeErr)
+	return errs.Combine(runErr, program.Close())
 }
 
 // launchConfig selects only the product profile, without inspecting or importing

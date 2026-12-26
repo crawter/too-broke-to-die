@@ -119,6 +119,30 @@ func TestBossPresentationPublishesAuthoredWarningsRelaysAndThresholds(t *testing
 	}
 }
 
+func TestUncollectedMedicalPickupPublishesSemanticMarker(t *testing.T) {
+	service, store, set := levelSessionFixture(t, func(set *content.LevelSet) {
+		for i := range set.Levels {
+			level := &set.Levels[i].Level
+			if level.ID == content.LevelCountingHouseGate {
+				level.Sections[0].Pickups = []content.PickupPlacement{{
+					ID: "gate-medical", Kind: content.PickupMedical, Bounds: content.Rect{X: 450, Width: 24, Height: 32},
+				}}
+			}
+		}
+	})
+	snapshot := levelProgressBefore(t, service, set, content.LevelCountingHouseGate)
+
+	loadFixture(t, service, store, snapshot)
+	view := evidenceView(t, service)
+
+	if !slices.ContainsFunc(view.World.Markers, func(marker WorldMarker) bool {
+		return marker.ID == "gate-medical" && marker.Kind == "pickup" && marker.Key == content.StateActive &&
+			marker.Label != "" && marker.Bounds == (WorldRect{X: 450, Width: 24, Height: 32})
+	}) {
+		t.Fatal("uncollected medical supply has no valid world marker at its authored position")
+	}
+}
+
 func TestPostFightActorPublishesItsAuthoredPresentationIdentity(t *testing.T) {
 	service, store, set := levelSessionFixture(t, func(set *content.LevelSet) {
 		for i := range set.Levels {

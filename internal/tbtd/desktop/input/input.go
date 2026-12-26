@@ -315,6 +315,20 @@ func (sampler *Sampler) Pointer() (Point, bool) {
 	return sampler.pointer, sampler.pointerInView
 }
 
+// MenuWheel reports the latest wheel pulse as a focus step while the pointer
+// is inside the focused canvas. A positive step moves down the menu.
+func (sampler *Sampler) MenuWheel() int {
+	if sampler.pointerInView {
+		switch {
+		case sampler.previous.Wheel > 0:
+			return -1
+		case sampler.previous.Wheel < 0:
+			return 1
+		}
+	}
+	return 0
+}
+
 // chooseDevice gives simultaneous new controller input priority, then mouse,
 // then keyboard. Continuing held controls and sub-dead-zone noise never steal
 // prompts. Meaningful stick changes must exceed a small jitter threshold.

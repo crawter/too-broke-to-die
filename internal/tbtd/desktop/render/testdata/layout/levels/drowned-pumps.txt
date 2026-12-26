@@ -1,0 +1,870 @@
+viewport 0,0 1280×720
+p1 bg-pumps-back 1670×942
+p2 terrain-pier 1799×476
+p3 item-weight-block 767×725
+p4 item-terminal-seal 544×1145
+p5 item-console-registry 596×1179
+p6 item-gate-service-pier 647×1979
+p7 char-ansel-leg 391×1214
+p8 char-ansel-core 580×1371
+p9 char-wren-sheet 403×1296
+p10 char-quay-worker 490×1354
+p11 char-sol-leg-tarnished 401×1312
+p12 char-sol-arm-tarnished 299×1348
+p13 char-sol-core 541×1335
+p14 item-tally-projectile 680×754
+
+pumps-work · 100%
+clip 1 0,0 1280×720
+  p1 0,0 1280×720 src=0,1.313 1670×939.375
+  soft-oval -294.982,468 614.4×108 #95b3b718
+  soft-oval 93.667,401.04 742.4×126.72 #95b3b718
+  soft-oval 246.32,334.08 614.4×145.44 #95b3b718
+  soft-oval 488.265,439.92 742.4×164.16 #95b3b718
+  soft-oval 1110.817,372.96 614.4×182.88 #95b3b718
+  soft-oval 224.48,85.68 83.52×108 #f7a95048
+  soft-oval 617.44,85.68 83.52×108 #f7a95048
+  soft-oval 978.4,85.68 83.52×108 #f7a95048
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -220.294,540 680.294×180
+  p2 460,540 680.294×180
+  p2 1140.294,540 139.706×180 src=0,0 369.445×476
+  soft-oval 1360,535.5 90×9 #13101644
+  soft-oval 1247.5,535.5 45×9 #13101644
+  soft-oval 1184.5,535.5 45×9 #13101644
+  soft-oval 2462.5,535.5 45×9 #13101644
+  soft-oval 743.5,535.5 63×9 #13101644
+  soft-oval 833.5,535.5 63×9 #13101644
+  soft-oval 1013.5,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p3 1360,454.928 90×85.072
+  p4 1247.67,446 44.66×94
+  p5 1184.252,450 45.496×90
+  p6 2444.5,-67.243 81×247.757
+  p6 2444.5,180.515 81×247.757
+  p6 2444.5,428.272 81×111.728 src=0,0 647×892.445
+  p7 783.19,496.72 15.488×48.089 pivot=10.532,4.809 rot=0 bounds=772.658,491.911 15.488×48.089
+  p8 756.386,414 37.228×88
+  p7 771.277,501.12 12.778×39.673 pivot=8.689,0.793 rot=0 bounds=762.588,500.327 12.778×39.673
+  p9 843.233,400 43.534×140
+  p10 1018.039,391 53.922×149 src=0,0 -490×1354
+  p11 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p12 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p13 621.359,396 37.282×92
+  p11 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p12 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #10353a37
+  soft-oval 590.5,135 526.5×526.5 #f9b55831
+  soft-oval 1094.5,168.75 463.5×463.5 #f9b5582d
+  soft-oval -187.462,517.5 399.36×22.5 #95b3b708
+  soft-oval 223.587,513 482.56×22.5 #95b3b708
+  soft-oval 353.84,508.5 399.36×22.5 #95b3b708
+  soft-oval 618.185,517.5 482.56×22.5 #95b3b708
+  soft-oval 1218.337,513 399.36×22.5 #95b3b708
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p11 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p12 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p13 41.715,90 16.57×40.889
+p11 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p12 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p14 84.883,114 16.233×18
+p14 110.883,114 16.233×18
+p14 136.883,114 16.233×18
+p14 162.883,114 16.233×18
+p14 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 273.75×24 ink=949.5,59.25 271.5×18 size=24 spacing=1 #efebd7ff "Deliver the loose valve weight,"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 297.75×24 ink=948.75,89.25 297×18 size=24 spacing=1 #efebd7ff "save the Freight receipt, read the"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 262.5×24 ink=948.75,119.25 261×16.5 size=24 spacing=1 #efebd7ff "sale notice with the roll, then"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 222.25×24 ink=948.75,149.25 220.75×14.25 size=24 spacing=1 #efebd7ff "cross the final safe flood"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 73.5×24 ink=948,179.25 72.75×14.25 size=24 spacing=1 #efebd7ff "window."
+
+pumps-work · camera at 630
+clip 2 0,0 1280×720
+  p1 0,0 1280×720 src=0,1.313 1670×939.375
+  soft-oval -294.982,468 614.4×108 #95b3b718
+  soft-oval 93.667,401.04 742.4×126.72 #95b3b718
+  soft-oval 246.32,334.08 614.4×145.44 #95b3b718
+  soft-oval 488.265,439.92 742.4×164.16 #95b3b718
+  soft-oval 1110.817,372.96 614.4×182.88 #95b3b718
+  soft-oval 224.48,85.68 83.52×108 #f7a95048
+  soft-oval 617.44,85.68 83.52×108 #f7a95048
+  soft-oval 978.4,85.68 83.52×108 #f7a95048
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -97.206,540 680.294×180
+  p2 583.088,540 680.294×180
+  p2 1263.382,540 16.618×180 src=0,0 43.945×476
+  soft-oval 122.5,535.5 90×9 #13101644
+  soft-oval 10,535.5 45×9 #13101644
+  soft-oval -53,535.5 45×9 #13101644
+  soft-oval 1225,535.5 45×9 #13101644
+  soft-oval -494,535.5 63×9 #13101644
+  soft-oval -404,535.5 63×9 #13101644
+  soft-oval -224,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p3 122.5,454.928 90×85.072
+  p4 10.17,446 44.66×94
+  p5 -53.248,450 45.496×90
+  p6 1207,-67.243 81×247.757
+  p6 1207,180.515 81×247.757
+  p6 1207,428.272 81×111.728 src=0,0 647×892.445
+  p7 -454.31,496.72 15.488×48.089 pivot=10.532,4.809 rot=0 bounds=-464.842,491.911 15.488×48.089
+  p8 -481.114,414 37.228×88
+  p7 -466.223,501.12 12.778×39.673 pivot=8.689,0.793 rot=0 bounds=-474.912,500.327 12.778×39.673
+  p9 -394.267,400 43.534×140
+  p10 -219.461,391 53.922×149 src=0,0 -490×1354
+  p11 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p12 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p13 621.359,396 37.282×92
+  p11 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p12 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #10353a37
+  soft-oval -143,168.75 463.5×463.5 #f9b5582d
+  soft-oval -187.462,517.5 399.36×22.5 #95b3b708
+  soft-oval 223.587,513 482.56×22.5 #95b3b708
+  soft-oval 353.84,508.5 399.36×22.5 #95b3b708
+  soft-oval 618.185,517.5 482.56×22.5 #95b3b708
+  soft-oval 1218.337,513 399.36×22.5 #95b3b708
+  circle 678.25,510.75 13.5×13.5 #101c20ff
+  circle 678.25,533.25 13.5×13.5 #101c20ff
+  circle 680.5,513 9×9 #efebd7ff
+  circle 680.5,535.5 9×9 #efebd7ff
+  circle 695.558,510.75 13.5×13.5 #101c20ff
+  circle 695.558,533.25 13.5×13.5 #101c20ff
+  circle 697.808,513 9×9 #efebd7ff
+  circle 697.808,535.5 9×9 #efebd7ff
+  circle 712.865,510.75 13.5×13.5 #101c20ff
+  circle 712.865,533.25 13.5×13.5 #101c20ff
+  circle 715.115,513 9×9 #efebd7ff
+  circle 715.115,535.5 9×9 #efebd7ff
+  circle 730.173,510.75 13.5×13.5 #101c20ff
+  circle 730.173,533.25 13.5×13.5 #101c20ff
+  circle 732.423,513 9×9 #efebd7ff
+  circle 732.423,535.5 9×9 #efebd7ff
+  circle 747.481,510.75 13.5×13.5 #101c20ff
+  circle 747.481,533.25 13.5×13.5 #101c20ff
+  circle 749.731,513 9×9 #efebd7ff
+  circle 749.731,535.5 9×9 #efebd7ff
+  circle 764.788,510.75 13.5×13.5 #101c20ff
+  circle 764.788,533.25 13.5×13.5 #101c20ff
+  circle 767.038,513 9×9 #efebd7ff
+  circle 767.038,535.5 9×9 #efebd7ff
+  circle 782.096,510.75 13.5×13.5 #101c20ff
+  circle 782.096,533.25 13.5×13.5 #101c20ff
+  circle 784.346,513 9×9 #efebd7ff
+  circle 784.346,535.5 9×9 #efebd7ff
+  circle 799.404,510.75 13.5×13.5 #101c20ff
+  circle 799.404,533.25 13.5×13.5 #101c20ff
+  circle 801.654,513 9×9 #efebd7ff
+  circle 801.654,535.5 9×9 #efebd7ff
+  circle 816.712,510.75 13.5×13.5 #101c20ff
+  circle 816.712,533.25 13.5×13.5 #101c20ff
+  circle 818.962,513 9×9 #efebd7ff
+  circle 818.962,535.5 9×9 #efebd7ff
+  circle 834.019,510.75 13.5×13.5 #101c20ff
+  circle 834.019,533.25 13.5×13.5 #101c20ff
+  circle 836.269,513 9×9 #efebd7ff
+  circle 836.269,535.5 9×9 #efebd7ff
+  circle 851.327,510.75 13.5×13.5 #101c20ff
+  circle 851.327,533.25 13.5×13.5 #101c20ff
+  circle 853.577,513 9×9 #efebd7ff
+  circle 853.577,535.5 9×9 #efebd7ff
+  circle 868.635,510.75 13.5×13.5 #101c20ff
+  circle 868.635,533.25 13.5×13.5 #101c20ff
+  circle 870.885,513 9×9 #efebd7ff
+  circle 870.885,535.5 9×9 #efebd7ff
+  circle 885.942,510.75 13.5×13.5 #101c20ff
+  circle 885.942,533.25 13.5×13.5 #101c20ff
+  circle 888.192,513 9×9 #efebd7ff
+  circle 888.192,535.5 9×9 #efebd7ff
+  circle 903.25,510.75 13.5×13.5 #101c20ff
+  circle 903.25,533.25 13.5×13.5 #101c20ff
+  circle 905.5,513 9×9 #efebd7ff
+  circle 905.5,535.5 9×9 #efebd7ff
+  circle 678.25,510.75 13.5×13.5 #101c20ff
+  circle 903.25,510.75 13.5×13.5 #101c20ff
+  circle 680.5,513 9×9 #efebd7ff
+  circle 905.5,513 9×9 #efebd7ff
+  circle 678.25,522 13.5×13.5 #101c20ff
+  circle 903.25,522 13.5×13.5 #101c20ff
+  circle 680.5,524.25 9×9 #efebd7ff
+  circle 905.5,524.25 9×9 #efebd7ff
+  circle 678.25,533.25 13.5×13.5 #101c20ff
+  circle 903.25,533.25 13.5×13.5 #101c20ff
+  circle 680.5,535.5 9×9 #efebd7ff
+  circle 905.5,535.5 9×9 #efebd7ff
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p11 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p12 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p13 41.715,90 16.57×40.889
+p11 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p12 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p14 84.883,114 16.233×18
+p14 110.883,114 16.233×18
+p14 136.883,114 16.233×18
+p14 162.883,114 16.233×18
+p14 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 273.75×24 ink=949.5,59.25 271.5×18 size=24 spacing=1 #efebd7ff "Deliver the loose valve weight,"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 297.75×24 ink=948.75,89.25 297×18 size=24 spacing=1 #efebd7ff "save the Freight receipt, read the"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 262.5×24 ink=948.75,119.25 261×16.5 size=24 spacing=1 #efebd7ff "sale notice with the roll, then"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 222.25×24 ink=948.75,149.25 220.75×14.25 size=24 spacing=1 #efebd7ff "cross the final safe flood"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 73.5×24 ink=948,179.25 72.75×14.25 size=24 spacing=1 #efebd7ff "window."
+
+pumps-work · camera at 1180
+clip 3 0,0 1280×720
+  p1 0,0 1280×720 src=0,1.313 1670×939.375
+  soft-oval -294.982,468 614.4×108 #95b3b718
+  soft-oval 93.667,401.04 742.4×126.72 #95b3b718
+  soft-oval 246.32,334.08 614.4×145.44 #95b3b718
+  soft-oval 488.265,439.92 742.4×164.16 #95b3b718
+  soft-oval 1110.817,372.96 614.4×182.88 #95b3b718
+  soft-oval 224.48,85.68 83.52×108 #f7a95048
+  soft-oval 617.44,85.68 83.52×108 #f7a95048
+  soft-oval 978.4,85.68 83.52×108 #f7a95048
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -654.412,540 680.294×180
+  p2 25.882,540 680.294×180
+  p2 706.177,540 573.823×180 src=0,0 1517.444×476
+  soft-oval -1115,535.5 90×9 #13101644
+  soft-oval -1227.5,535.5 45×9 #13101644
+  soft-oval -1290.5,535.5 45×9 #13101644
+  soft-oval -12.5,535.5 45×9 #13101644
+  soft-oval -1731.5,535.5 63×9 #13101644
+  soft-oval -1641.5,535.5 63×9 #13101644
+  soft-oval -1461.5,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p3 -1115,454.928 90×85.072
+  p4 -1227.33,446 44.66×94
+  p5 -1290.748,450 45.496×90
+  p6 -30.5,-67.243 81×247.757
+  p6 -30.5,180.515 81×247.757
+  p6 -30.5,428.272 81×111.728 src=0,0 647×892.445
+  p7 -1691.81,496.72 15.488×48.089 pivot=10.532,4.809 rot=0 bounds=-1702.342,491.911 15.488×48.089
+  p8 -1718.614,414 37.228×88
+  p7 -1703.723,501.12 12.778×39.673 pivot=8.689,0.793 rot=0 bounds=-1712.412,500.327 12.778×39.673
+  p9 -1631.767,400 43.534×140
+  p10 -1456.961,391 53.922×149 src=0,0 -490×1354
+  p11 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p12 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p13 621.359,396 37.282×92
+  p11 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p12 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #10353a37
+  soft-oval -187.462,517.5 399.36×22.5 #95b3b708
+  soft-oval 223.587,513 482.56×22.5 #95b3b708
+  soft-oval 353.84,508.5 399.36×22.5 #95b3b708
+  soft-oval 618.185,517.5 482.56×22.5 #95b3b708
+  soft-oval 1218.337,513 399.36×22.5 #95b3b708
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p11 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p12 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p13 41.715,90 16.57×40.889
+p11 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p12 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p14 84.883,114 16.233×18
+p14 110.883,114 16.233×18
+p14 136.883,114 16.233×18
+p14 162.883,114 16.233×18
+p14 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 273.75×24 ink=949.5,59.25 271.5×18 size=24 spacing=1 #efebd7ff "Deliver the loose valve weight,"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 297.75×24 ink=948.75,89.25 297×18 size=24 spacing=1 #efebd7ff "save the Freight receipt, read the"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 262.5×24 ink=948.75,119.25 261×16.5 size=24 spacing=1 #efebd7ff "sale notice with the roll, then"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 222.25×24 ink=948.75,149.25 220.75×14.25 size=24 spacing=1 #efebd7ff "cross the final safe flood"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 73.5×24 ink=948,179.25 72.75×14.25 size=24 spacing=1 #efebd7ff "window."
+
+pumps-notice · 100%
+clip 4 0,0 1280×720
+  p1 0,0 1280×720 src=0,1.313 1670×939.375
+  soft-oval -294.982,468 614.4×108 #95b3b718
+  soft-oval 93.667,401.04 742.4×126.72 #95b3b718
+  soft-oval 246.32,334.08 614.4×145.44 #95b3b718
+  soft-oval 488.265,439.92 742.4×164.16 #95b3b718
+  soft-oval 1110.817,372.96 614.4×182.88 #95b3b718
+  soft-oval 224.48,85.68 83.52×108 #f7a95048
+  soft-oval 617.44,85.68 83.52×108 #f7a95048
+  soft-oval 978.4,85.68 83.52×108 #f7a95048
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -220.294,540 680.294×180
+  p2 460,540 680.294×180
+  p2 1140.294,540 139.706×180 src=0,0 369.445×476
+  soft-oval 833.5,535.5 63×9 #13101644
+  soft-oval 923.5,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p9 843.233,400 43.534×140
+  p7 963.19,496.72 15.488×48.089 pivot=10.532,4.809 rot=0 bounds=952.658,491.911 15.488×48.089
+  p8 936.386,414 37.228×88
+  p7 951.277,501.12 12.778×39.673 pivot=8.689,0.793 rot=0 bounds=942.588,500.327 12.778×39.673
+  p11 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p12 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p13 621.359,396 37.282×92
+  p11 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p12 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #10353a37
+  soft-oval 583.75,126 562.5×562.5 #f9b55833
+  soft-oval -187.462,517.5 399.36×22.5 #95b3b708
+  soft-oval 223.587,513 482.56×22.5 #95b3b708
+  soft-oval 353.84,508.5 399.36×22.5 #95b3b708
+  soft-oval 618.185,517.5 482.56×22.5 #95b3b708
+  soft-oval 1218.337,513 399.36×22.5 #95b3b708
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p11 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p12 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p13 41.715,90 16.57×40.889
+p11 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p12 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p14 84.883,114 16.233×18
+p14 110.883,114 16.233×18
+p14 136.883,114 16.233×18
+p14 162.883,114 16.233×18
+p14 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 273.75×24 ink=949.5,59.25 271.5×18 size=24 spacing=1 #efebd7ff "Deliver the loose valve weight,"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 297.75×24 ink=948.75,89.25 297×18 size=24 spacing=1 #efebd7ff "save the Freight receipt, read the"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 262.5×24 ink=948.75,119.25 261×16.5 size=24 spacing=1 #efebd7ff "sale notice with the roll, then"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 222.25×24 ink=948.75,149.25 220.75×14.25 size=24 spacing=1 #efebd7ff "cross the final safe flood"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 73.5×24 ink=948,179.25 72.75×14.25 size=24 spacing=1 #efebd7ff "window."
+
+pumps-notice · camera at 630
+clip 5 0,0 1280×720
+  p1 0,0 1280×720 src=0,1.313 1670×939.375
+  soft-oval -294.982,468 614.4×108 #95b3b718
+  soft-oval 93.667,401.04 742.4×126.72 #95b3b718
+  soft-oval 246.32,334.08 614.4×145.44 #95b3b718
+  soft-oval 488.265,439.92 742.4×164.16 #95b3b718
+  soft-oval 1110.817,372.96 614.4×182.88 #95b3b718
+  soft-oval 224.48,85.68 83.52×108 #f7a95048
+  soft-oval 617.44,85.68 83.52×108 #f7a95048
+  soft-oval 978.4,85.68 83.52×108 #f7a95048
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -97.206,540 680.294×180
+  p2 583.088,540 680.294×180
+  p2 1263.382,540 16.618×180 src=0,0 43.945×476
+  soft-oval -404,535.5 63×9 #13101644
+  soft-oval -314,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p9 -394.267,400 43.534×140
+  p7 -274.31,496.72 15.488×48.089 pivot=10.532,4.809 rot=0 bounds=-284.842,491.911 15.488×48.089
+  p8 -301.114,414 37.228×88
+  p7 -286.223,501.12 12.778×39.673 pivot=8.689,0.793 rot=0 bounds=-294.912,500.327 12.778×39.673
+  p11 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p12 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p13 621.359,396 37.282×92
+  p11 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p12 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #10353a37
+  soft-oval -187.462,517.5 399.36×22.5 #95b3b708
+  soft-oval 223.587,513 482.56×22.5 #95b3b708
+  soft-oval 353.84,508.5 399.36×22.5 #95b3b708
+  soft-oval 618.185,517.5 482.56×22.5 #95b3b708
+  soft-oval 1218.337,513 399.36×22.5 #95b3b708
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p11 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p12 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p13 41.715,90 16.57×40.889
+p11 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p12 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p14 84.883,114 16.233×18
+p14 110.883,114 16.233×18
+p14 136.883,114 16.233×18
+p14 162.883,114 16.233×18
+p14 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 273.75×24 ink=949.5,59.25 271.5×18 size=24 spacing=1 #efebd7ff "Deliver the loose valve weight,"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 297.75×24 ink=948.75,89.25 297×18 size=24 spacing=1 #efebd7ff "save the Freight receipt, read the"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 262.5×24 ink=948.75,119.25 261×16.5 size=24 spacing=1 #efebd7ff "sale notice with the roll, then"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 222.25×24 ink=948.75,149.25 220.75×14.25 size=24 spacing=1 #efebd7ff "cross the final safe flood"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 73.5×24 ink=948,179.25 72.75×14.25 size=24 spacing=1 #efebd7ff "window."
+
+pumps-notice · camera at 1180
+clip 6 0,0 1280×720
+  p1 0,0 1280×720 src=0,1.313 1670×939.375
+  soft-oval -294.982,468 614.4×108 #95b3b718
+  soft-oval 93.667,401.04 742.4×126.72 #95b3b718
+  soft-oval 246.32,334.08 614.4×145.44 #95b3b718
+  soft-oval 488.265,439.92 742.4×164.16 #95b3b718
+  soft-oval 1110.817,372.96 614.4×182.88 #95b3b718
+  soft-oval 224.48,85.68 83.52×108 #f7a95048
+  soft-oval 617.44,85.68 83.52×108 #f7a95048
+  soft-oval 978.4,85.68 83.52×108 #f7a95048
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -654.412,540 680.294×180
+  p2 25.882,540 680.294×180
+  p2 706.177,540 573.823×180 src=0,0 1517.444×476
+  soft-oval -1641.5,535.5 63×9 #13101644
+  soft-oval -1551.5,535.5 63×9 #13101644
+  p9 -1631.767,400 43.534×140
+  p7 -1511.81,496.72 15.488×48.089 pivot=10.532,4.809 rot=0 bounds=-1522.342,491.911 15.488×48.089
+  p8 -1538.614,414 37.228×88
+  p7 -1523.723,501.12 12.778×39.673 pivot=8.689,0.793 rot=0 bounds=-1532.412,500.327 12.778×39.673
+  p11 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p12 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p13 621.359,396 37.282×92
+  p11 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p12 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #10353a37
+  soft-oval -187.462,517.5 399.36×22.5 #95b3b708
+  soft-oval 223.587,513 482.56×22.5 #95b3b708
+  soft-oval 353.84,508.5 399.36×22.5 #95b3b708
+  soft-oval 618.185,517.5 482.56×22.5 #95b3b708
+  soft-oval 1218.337,513 399.36×22.5 #95b3b708
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p11 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p12 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p13 41.715,90 16.57×40.889
+p11 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p12 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p14 84.883,114 16.233×18
+p14 110.883,114 16.233×18
+p14 136.883,114 16.233×18
+p14 162.883,114 16.233×18
+p14 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 273.75×24 ink=949.5,59.25 271.5×18 size=24 spacing=1 #efebd7ff "Deliver the loose valve weight,"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 297.75×24 ink=948.75,89.25 297×18 size=24 spacing=1 #efebd7ff "save the Freight receipt, read the"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 262.5×24 ink=948.75,119.25 261×16.5 size=24 spacing=1 #efebd7ff "sale notice with the roll, then"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 222.25×24 ink=948.75,149.25 220.75×14.25 size=24 spacing=1 #efebd7ff "cross the final safe flood"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 73.5×24 ink=948,179.25 72.75×14.25 size=24 spacing=1 #efebd7ff "window."
+
+pumps-crossing · 100%
+clip 7 0,0 1280×720
+  p1 0,0 1280×720 src=0,1.313 1670×939.375
+  soft-oval -294.982,468 614.4×108 #95b3b718
+  soft-oval 93.667,401.04 742.4×126.72 #95b3b718
+  soft-oval 246.32,334.08 614.4×145.44 #95b3b718
+  soft-oval 488.265,439.92 742.4×164.16 #95b3b718
+  soft-oval 1110.817,372.96 614.4×182.88 #95b3b718
+  soft-oval 224.48,85.68 83.52×108 #f7a95048
+  soft-oval 617.44,85.68 83.52×108 #f7a95048
+  soft-oval 978.4,85.68 83.52×108 #f7a95048
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -220.294,540 680.294×180
+  p2 460,540 680.294×180
+  p2 1140.294,540 139.706×180 src=0,0 369.445×476
+  soft-oval 608.5,535.5 63×9 #13101644
+  p11 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p12 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p13 621.359,396 37.282×92
+  p11 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p12 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #10353a37
+  soft-oval 550,186.75 450×450 #f9b5582b
+  soft-oval -187.462,517.5 399.36×22.5 #95b3b708
+  soft-oval 223.587,513 482.56×22.5 #95b3b708
+  soft-oval 353.84,508.5 399.36×22.5 #95b3b708
+  soft-oval 618.185,517.5 482.56×22.5 #95b3b708
+  soft-oval 1218.337,513 399.36×22.5 #95b3b708
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p11 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p12 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p13 41.715,90 16.57×40.889
+p11 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p12 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p14 84.883,114 16.233×18
+p14 110.883,114 16.233×18
+p14 136.883,114 16.233×18
+p14 162.883,114 16.233×18
+p14 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 273.75×24 ink=949.5,59.25 271.5×18 size=24 spacing=1 #efebd7ff "Deliver the loose valve weight,"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 297.75×24 ink=948.75,89.25 297×18 size=24 spacing=1 #efebd7ff "save the Freight receipt, read the"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 262.5×24 ink=948.75,119.25 261×16.5 size=24 spacing=1 #efebd7ff "sale notice with the roll, then"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 222.25×24 ink=948.75,149.25 220.75×14.25 size=24 spacing=1 #efebd7ff "cross the final safe flood"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 73.5×24 ink=948,179.25 72.75×14.25 size=24 spacing=1 #efebd7ff "window."
+
+pumps-crossing · camera at 630
+clip 8 0,0 1280×720
+  p1 0,0 1280×720 src=0,1.313 1670×939.375
+  soft-oval -294.982,468 614.4×108 #95b3b718
+  soft-oval 93.667,401.04 742.4×126.72 #95b3b718
+  soft-oval 246.32,334.08 614.4×145.44 #95b3b718
+  soft-oval 488.265,439.92 742.4×164.16 #95b3b718
+  soft-oval 1110.817,372.96 614.4×182.88 #95b3b718
+  soft-oval 224.48,85.68 83.52×108 #f7a95048
+  soft-oval 617.44,85.68 83.52×108 #f7a95048
+  soft-oval 978.4,85.68 83.52×108 #f7a95048
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -97.206,540 680.294×180
+  p2 583.088,540 680.294×180
+  p2 1263.382,540 16.618×180 src=0,0 43.945×476
+  soft-oval 608.5,535.5 63×9 #13101644
+  p11 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p12 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p13 621.359,396 37.282×92
+  p11 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p12 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #10353a37
+  soft-oval 421.75,166.5 481.5×481.5 #f9b5582c
+  soft-oval -187.462,517.5 399.36×22.5 #95b3b708
+  soft-oval 223.587,513 482.56×22.5 #95b3b708
+  soft-oval 353.84,508.5 399.36×22.5 #95b3b708
+  soft-oval 618.185,517.5 482.56×22.5 #95b3b708
+  soft-oval 1218.337,513 399.36×22.5 #95b3b708
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p11 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p12 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p13 41.715,90 16.57×40.889
+p11 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p12 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p14 84.883,114 16.233×18
+p14 110.883,114 16.233×18
+p14 136.883,114 16.233×18
+p14 162.883,114 16.233×18
+p14 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 273.75×24 ink=949.5,59.25 271.5×18 size=24 spacing=1 #efebd7ff "Deliver the loose valve weight,"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 297.75×24 ink=948.75,89.25 297×18 size=24 spacing=1 #efebd7ff "save the Freight receipt, read the"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 262.5×24 ink=948.75,119.25 261×16.5 size=24 spacing=1 #efebd7ff "sale notice with the roll, then"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 222.25×24 ink=948.75,149.25 220.75×14.25 size=24 spacing=1 #efebd7ff "cross the final safe flood"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 73.5×24 ink=948,179.25 72.75×14.25 size=24 spacing=1 #efebd7ff "window."
+
+pumps-crossing · camera at 1180
+clip 9 0,0 1280×720
+  p1 0,0 1280×720 src=0,1.313 1670×939.375
+  soft-oval -294.982,468 614.4×108 #95b3b718
+  soft-oval 93.667,401.04 742.4×126.72 #95b3b718
+  soft-oval 246.32,334.08 614.4×145.44 #95b3b718
+  soft-oval 488.265,439.92 742.4×164.16 #95b3b718
+  soft-oval 1110.817,372.96 614.4×182.88 #95b3b718
+  soft-oval 224.48,85.68 83.52×108 #f7a95048
+  soft-oval 617.44,85.68 83.52×108 #f7a95048
+  soft-oval 978.4,85.68 83.52×108 #f7a95048
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -654.412,540 680.294×180
+  p2 25.882,540 680.294×180
+  p2 706.177,540 573.823×180 src=0,0 1517.444×476
+  p11 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p12 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p13 621.359,396 37.282×92
+  p11 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p12 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #10353a37
+  soft-oval -187.462,517.5 399.36×22.5 #95b3b708
+  soft-oval 223.587,513 482.56×22.5 #95b3b708
+  soft-oval 353.84,508.5 399.36×22.5 #95b3b708
+  soft-oval 618.185,517.5 482.56×22.5 #95b3b708
+  soft-oval 1218.337,513 399.36×22.5 #95b3b708
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p11 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p12 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p13 41.715,90 16.57×40.889
+p11 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p12 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p14 84.883,114 16.233×18
+p14 110.883,114 16.233×18
+p14 136.883,114 16.233×18
+p14 162.883,114 16.233×18
+p14 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 273.75×24 ink=949.5,59.25 271.5×18 size=24 spacing=1 #efebd7ff "Deliver the loose valve weight,"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 297.75×24 ink=948.75,89.25 297×18 size=24 spacing=1 #efebd7ff "save the Freight receipt, read the"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 262.5×24 ink=948.75,119.25 261×16.5 size=24 spacing=1 #efebd7ff "sale notice with the roll, then"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 222.25×24 ink=948.75,149.25 220.75×14.25 size=24 spacing=1 #efebd7ff "cross the final safe flood"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 73.5×24 ink=948,179.25 72.75×14.25 size=24 spacing=1 #efebd7ff "window."

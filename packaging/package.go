@@ -112,8 +112,8 @@ func New(ctx context.Context, filesystem fs.FS, options Options) (_ *Bundle, err
 	if err = bundle.scan(ctx); err != nil {
 		return nil, err
 	}
-	// Runtime files must come from the selected installation. Editable visual
-	// sources remain in the source tree and are fingerprinted through the overlay.
+	// Runtime files must come from the selected installation. Canvases and
+	// processing sidecars remain in the source tree for canonical verification.
 	installed := &bundleFS{files: bundle.files}
 	verification := &sourceCanvasFS{installed: installed, source: filesystem, canvases: omittedVisualSources(ctx, manifest)}
 	if err = content.VerifyManifest(ctx, verification, committed, options.Mode); err != nil {

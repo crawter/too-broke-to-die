@@ -167,6 +167,9 @@ const (
 	// the original worker can no longer install its proposal. The owner can
 	// now retry the original request or confirm its discard.
 	StorageNotInstalled StorageStatus = "not_installed"
+
+	// StorageEmpty means an active-profile read verified there is no campaign save.
+	StorageEmpty StorageStatus = "empty"
 )
 
 // RecoveryCandidate describes one independently validated complete revision.
@@ -329,8 +332,9 @@ var (
 // Results retain request, campaign, operation, revision and digest identities.
 // On conflict, Revision is the actual selected revision when known, not the
 // expected revision. Success identifies the installed revision and exact
-// payload digest. The store persists and compares the complete OperationID as
-// well as the proposal digest; Event alone never identifies an aggregate
+// payload digest. An active read of a verified empty profile returns
+// StorageEmpty without revision metadata. The store persists and compares the
+// complete OperationID as well as the proposal digest; Event alone never identifies an aggregate
 // transition containing multiple simultaneous events. Repeated identical
 // requests must not produce another event; changed payloads or stale revisions
 // conflict. ResolveProgress inspects the original proposal and identity. It

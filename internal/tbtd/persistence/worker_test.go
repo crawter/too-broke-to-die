@@ -118,6 +118,29 @@ func TestWriterQueueDrainAndCancellation(t *testing.T) {
 	}
 }
 
+func TestCloseDrainsEmptyProfileInspection(t *testing.T) {
+	store, _, _ := profileFixture(t)
+	request, err := session.NewProgressRequest(t.Context(), session.ProgressInput{ID: "inspect", Kind: session.InspectActive})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = store.Submit(t.Context(), request); err != nil {
+		t.Fatal(err)
+	}
+
+	if err = store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	result, err := store.Poll(t.Context(), "inspect")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if data := result.Data(t.Context()); data.Status != session.StorageEmpty || data.Code != "" {
+		t.Fatalf("drained empty profile inspection: %+v", data)
+	}
+}
+
 func TestCloseBeforeRunDrainsAcceptedRequests(t *testing.T) {
 	store, _, _ := profileFixture(t)
 	view := store.Settings()

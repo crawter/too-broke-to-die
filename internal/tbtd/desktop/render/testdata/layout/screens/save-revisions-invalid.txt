@@ -1,0 +1,149 @@
+viewport 0,0 1280×720
+
+100% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×28.8 #101c20ff
+text 280,100 550.75×24 ink=280.75,105.25 549.25×18 size=24 spacing=1 #efebd7ff "Could not read the save. Damaged files have been preserved."
+rectangle 276,130 728×28.8 #101c20ff
+text 280,130 713.25×24 ink=281.5,135.25 712.5×18 size=24 spacing=1 #efebd7ff "Both campaign copies are damaged. The files have been preserved. Start a new"
+rectangle 276,160 728×28.8 #101c20ff
+text 280,160 160.75×24 ink=280.75,165.25 160×18 size=24 spacing=1 #efebd7ff "campaign or quit?"
+rectangle 276,190 728×28.8 #21393eff
+outline 276,190 728×28.8 #cdb170ff stroke=2
+line 263,199.4→271,204.4 #cdb170ff stroke=2
+line 271,204.4→263,209.4 #cdb170ff stroke=2
+text 280,190 93.25×24 ink=281.5,196 91.75×17.25 size=24 spacing=1 #efebd7ff focused "New game"
+rectangle 276,220 728×28.8 #101c20ff
+text 280,220 37.5×24 ink=280.75,225.25 36.75×16.5 size=24 spacing=1 #efebd7ff "Quit"
+rectangle 276,250 358×28.8 #101c20ff
+text 280,250 76×24 ink=281.5,255.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
+rectangle 646,250 358×28.8 #101c20ff
+text 650,250 40.5×24 ink=651.5,256 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+
+100% · focus 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×28.8 #101c20ff
+text 280,100 550.75×24 ink=280.75,105.25 549.25×18 size=24 spacing=1 #efebd7ff "Could not read the save. Damaged files have been preserved."
+rectangle 276,130 728×28.8 #101c20ff
+text 280,130 713.25×24 ink=281.5,135.25 712.5×18 size=24 spacing=1 #efebd7ff "Both campaign copies are damaged. The files have been preserved. Start a new"
+rectangle 276,160 728×28.8 #101c20ff
+text 280,160 160.75×24 ink=280.75,165.25 160×18 size=24 spacing=1 #efebd7ff "campaign or quit?"
+rectangle 276,190 728×28.8 #101c20ff
+text 280,190 93.25×24 ink=281.5,196 91.75×17.25 size=24 spacing=1 #efebd7ff "New game"
+rectangle 276,220 728×28.8 #21393eff
+outline 276,220 728×28.8 #cdb170ff stroke=2
+line 263,229.4→271,234.4 #cdb170ff stroke=2
+line 271,234.4→263,239.4 #cdb170ff stroke=2
+text 280,220 37.5×24 ink=280.75,225.25 36.75×16.5 size=24 spacing=1 #efebd7ff focused "Quit"
+rectangle 276,250 358×28.8 #101c20ff
+text 280,250 76×24 ink=281.5,255.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
+rectangle 646,250 358×28.8 #101c20ff
+text 650,250 40.5×24 ink=651.5,256 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+
+125% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×36 #101c20ff
+text 280,100 673.938×30 ink=280.938,106.562 672.062×22.5 size=30 spacing=1 #efebd7ff "Could not read the save. Damaged files have been preserved."
+rectangle 276,137.5 728×36 #101c20ff
+text 280,137.5 620.125×30 ink=281.875,144.062 617.312×22.5 size=30 spacing=1 #efebd7ff "Both campaign copies are damaged. The files have been"
+rectangle 276,175 728×36 #101c20ff
+text 280,175 449.625×30 ink=280.938,181.562 448.688×22.5 size=30 spacing=1 #efebd7ff "preserved. Start a new campaign or quit?"
+rectangle 276,212.5 728×36 #21393eff
+outline 276,212.5 728×36 #cdb170ff stroke=2
+line 263,225.5→271,230.5 #cdb170ff stroke=2
+line 271,230.5→263,235.5 #cdb170ff stroke=2
+text 280,212.5 114.812×30 ink=281.875,220 112.938×21.562 size=30 spacing=1 #efebd7ff focused "New game"
+rectangle 276,250 728×36 #101c20ff
+text 280,250 46.125×30 ink=280.938,256.562 45.188×20.625 size=30 spacing=1 #efebd7ff "Quit"
+rectangle 276,287.5 358×36 #101c20ff
+text 280,287.5 93.25×30 ink=281.875,294.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
+rectangle 646,287.5 358×36 #101c20ff
+text 650,287.5 49.875×30 ink=651.875,295 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+
+125% · focus 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×36 #101c20ff
+text 280,100 673.938×30 ink=280.938,106.562 672.062×22.5 size=30 spacing=1 #efebd7ff "Could not read the save. Damaged files have been preserved."
+rectangle 276,137.5 728×36 #101c20ff
+text 280,137.5 620.125×30 ink=281.875,144.062 617.312×22.5 size=30 spacing=1 #efebd7ff "Both campaign copies are damaged. The files have been"
+rectangle 276,175 728×36 #101c20ff
+text 280,175 449.625×30 ink=280.938,181.562 448.688×22.5 size=30 spacing=1 #efebd7ff "preserved. Start a new campaign or quit?"
+rectangle 276,212.5 728×36 #101c20ff
+text 280,212.5 114.812×30 ink=281.875,220 112.938×21.562 size=30 spacing=1 #efebd7ff "New game"
+rectangle 276,250 728×36 #21393eff
+outline 276,250 728×36 #cdb170ff stroke=2
+line 263,263→271,268 #cdb170ff stroke=2
+line 271,268→263,273 #cdb170ff stroke=2
+text 280,250 46.125×30 ink=280.938,256.562 45.188×20.625 size=30 spacing=1 #efebd7ff focused "Quit"
+rectangle 276,287.5 358×36 #101c20ff
+text 280,287.5 93.25×30 ink=281.875,294.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
+rectangle 646,287.5 358×36 #101c20ff
+text 650,287.5 49.875×30 ink=651.875,295 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+
+150% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×43.2 #101c20ff
+text 280,100 652.25×36 ink=281.125,107.875 650×27 size=36 spacing=1 #efebd7ff "Could not read the save. Damaged files have been"
+rectangle 276,145 728×43.2 #101c20ff
+text 280,145 136.125×36 ink=281.125,152.875 133.875×27 size=36 spacing=1 #efebd7ff "preserved."
+rectangle 276,190 728×43.2 #101c20ff
+text 280,190 661.25×36 ink=282.25,197.875 659×27 size=36 spacing=1 #efebd7ff "Both campaign copies are damaged. The files have"
+rectangle 276,235 728×43.2 #101c20ff
+text 280,235 604.25×36 ink=281.125,242.875 603.125×27 size=36 spacing=1 #efebd7ff "been preserved. Start a new campaign or quit?"
+rectangle 276,280 728×43.2 #21393eff
+outline 276,280 728×43.2 #cdb170ff stroke=2
+line 263,296.6→271,301.6 #cdb170ff stroke=2
+line 271,301.6→263,306.6 #cdb170ff stroke=2
+text 280,280 136.375×36 ink=282.25,289 134.125×25.875 size=36 spacing=1 #efebd7ff focused "New game"
+rectangle 276,325 728×43.2 #101c20ff
+text 280,325 54.75×36 ink=281.125,332.875 53.625×24.75 size=36 spacing=1 #efebd7ff "Quit"
+rectangle 276,370 358×43.2 #101c20ff
+text 280,370 110.5×36 ink=282.25,377.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
+rectangle 646,370 358×43.2 #101c20ff
+text 650,370 59.25×36 ink=652.25,379 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+
+150% · focus 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+line 264,92→272,100 #cdb170ff stroke=2
+line 264,100→272,92 #cdb170ff stroke=2
+rectangle 276,100 728×43.2 #101c20ff
+text 280,100 652.25×36 ink=281.125,107.875 650×27 size=36 spacing=1 #efebd7ff "Could not read the save. Damaged files have been"
+rectangle 276,145 728×43.2 #101c20ff
+text 280,145 136.125×36 ink=281.125,152.875 133.875×27 size=36 spacing=1 #efebd7ff "preserved."
+rectangle 276,190 728×43.2 #101c20ff
+text 280,190 661.25×36 ink=282.25,197.875 659×27 size=36 spacing=1 #efebd7ff "Both campaign copies are damaged. The files have"
+rectangle 276,235 728×43.2 #101c20ff
+text 280,235 604.25×36 ink=281.125,242.875 603.125×27 size=36 spacing=1 #efebd7ff "been preserved. Start a new campaign or quit?"
+rectangle 276,280 728×43.2 #101c20ff
+text 280,280 136.375×36 ink=282.25,289 134.125×25.875 size=36 spacing=1 #efebd7ff "New game"
+rectangle 276,325 728×43.2 #21393eff
+outline 276,325 728×43.2 #cdb170ff stroke=2
+line 263,341.6→271,346.6 #cdb170ff stroke=2
+line 271,346.6→263,351.6 #cdb170ff stroke=2
+text 280,325 54.75×36 ink=281.125,332.875 53.625×24.75 size=36 spacing=1 #efebd7ff focused "Quit"
+rectangle 276,370 358×43.2 #101c20ff
+text 280,370 110.5×36 ink=282.25,377.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
+rectangle 646,370 358×43.2 #101c20ff
+text 650,370 59.25×36 ink=652.25,379 57×20.25 size=36 spacing=1 #efebd7ff "Next"

@@ -4,6 +4,7 @@
 package diagnostics
 
 import (
+	"container/heap"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -15,6 +16,8 @@ import (
 	monkit "github.com/spacemonkeygo/monkit/v3"
 	"github.com/zeebo/errs"
 )
+
+var _ heap.Interface = (*registryIDs)(nil)
 
 // Measurements are fixed-name, fixed-bucket observations. They never produce
 // a disk write per tick or actor. Duration values are nonnegative nanoseconds.
@@ -112,6 +115,21 @@ type registryStat struct {
 	Value float64 `json:"value"`
 }
 
+// registryIDs orders the retained IDs with the eviction candidate first.
+type registryIDs []string
+
+func (ids registryIDs) Len() int           { return len(ids) }
+func (ids registryIDs) Less(i, j int) bool { return ids[i] > ids[j] }
+func (ids registryIDs) Swap(i, j int)      { ids[i], ids[j] = ids[j], ids[i] }
+func (ids *registryIDs) Push(value any)    { *ids = append(*ids, value.(string)) }
+func (ids *registryIDs) Pop() any {
+	last := len(*ids) - 1
+	id := (*ids)[last]
+	(*ids)[last] = ""
+	*ids = (*ids)[:last]
+	return id
+}
+
 func opaqueID(text string) string {
 	sum := sha256.Sum256([]byte(text))
 	return hex.EncodeToString(sum[:])
@@ -122,40 +140,34 @@ func opaqueID(text string) string {
 // monkit's aggregate error counts remain. No span arguments or annotations are read.
 func collectRegistry(ctx context.Context, registry *monkit.Registry) []registryStat {
 	defer mon.Task()(&ctx)(nil)
-	stats := make(map[string]float64)
+	stats := make(map[string]float64, maxRegistry)
+	ids := make(registryIDs, 0, maxRegistry)
 	registry.Stats(func(key monkit.SeriesKey, field string, value float64) {
 		if math.IsNaN(value) || math.IsInf(value, 0) || (key.Tags != nil && key.Tags.Get("error_name") != "") {
 			return
 		}
 		id := opaqueID(key.String() + "\x00" + field)
-		// Keep the lexically smallest IDs so source iteration order cannot affect
-		// the bounded sample. Never retain the original arbitrary string.
-		if len(stats) < maxRegistry {
-			stats[id] = value
-			return
-		}
 		if _, ok := stats[id]; ok {
 			stats[id] = value
 			return
 		}
-		largest := ""
-		for existing := range stats {
-			if existing > largest {
-				largest = existing
+		// Keep the lexically smallest IDs without scanning the retained sample
+		// for each incoming metric. Never retain the original arbitrary string.
+		if len(ids) < maxRegistry {
+			heap.Push(&ids, id)
+		} else {
+			if id >= ids[0] {
+				return
 			}
+			delete(stats, ids[0])
+			ids[0] = id
+			heap.Fix(&ids, 0)
 		}
-		if id < largest {
-			delete(stats, largest)
-			stats[id] = value
-		}
+		stats[id] = value
 	})
-	keys := make([]string, 0, len(stats))
-	for key := range stats {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	out := make([]registryStat, 0, len(keys))
-	for _, key := range keys {
+	sort.Strings(ids)
+	out := make([]registryStat, 0, len(ids))
+	for _, key := range ids {
 		out = append(out, registryStat{ID: key, Value: stats[key]})
 	}
 	return out

@@ -131,6 +131,9 @@ type ProgressView struct {
 
 	Checkpoints []campaign.CheckpointRecord
 
+	// Defeated contains only encounters whose victory save was acknowledged.
+	Defeated []content.EncounterID
+
 	SealedEnding content.EndingID
 }
 
@@ -153,6 +156,16 @@ type VisualPart struct {
 
 	Size Point
 }
+
+// LooseLimbState describes how a detached graft sits or moves at presentation time.
+type LooseLimbState string
+
+const (
+	LimbResting  LooseLimbState = "resting"
+	LimbInFlight LooseLimbState = "airborne"
+	LimbSeated   LooseLimbState = "seated"
+	LimbCarried  LooseLimbState = "carried"
+)
 
 // EntityView provides permitted transient drawing data. Interpolation is visual
 // only; neither its positions nor its parts are the authoritative world.
@@ -499,8 +512,9 @@ type FrameViewData struct {
 
 	Save SaveIndicator
 
-	// TitleLoading and TitleUnavailable describe the read-only profile lookup.
+	// TitleLoading, TitleEmpty and TitleUnavailable describe the read-only profile lookup.
 	TitleLoading     bool
+	TitleEmpty       bool
 	TitleUnavailable bool
 
 	Progress ProgressView
@@ -598,6 +612,7 @@ func NewFrameView(ctx context.Context, data FrameViewData, committed campaign.Sn
 	progress.Level = state.Level
 	progress.Observations = state.Observations
 	progress.Checkpoints = state.Checkpoints
+	progress.Defeated = state.Defeated
 	progress.SealedEnding = state.SealedEnding
 	data.Progress = progress
 	return FrameView{data: cloneFrameView(data)}, nil
@@ -616,6 +631,7 @@ func cloneFrameView(data FrameViewData) FrameViewData {
 	data.StateKeys = slices.Clone(data.StateKeys)
 	data.Player.StateKeys = slices.Clone(data.Player.StateKeys)
 	data.Progress.Checkpoints = slices.Clone(data.Progress.Checkpoints)
+	data.Progress.Defeated = slices.Clone(data.Progress.Defeated)
 	data.Progress.Observations = slices.Clone(data.Progress.Observations)
 	for i := range data.Progress.Observations {
 		data.Progress.Observations[i].Evidence = slices.Clone(data.Progress.Observations[i].Evidence)

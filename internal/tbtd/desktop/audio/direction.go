@@ -27,14 +27,12 @@ type sceneUnit struct {
 // device. Its captions therefore survive muted, absent and failed audio output.
 // The frame-loop owner calls it once per frame; it starts no goroutines.
 type Director struct {
-	bindings             *content.SoundBindings
-	knocks               map[sceneUnit]bool
-	previous             session.FrameViewData
-	haveView             bool
-	distance             float64
-	sequence             uint32
-	backgroundLevel      content.LocationID
-	backgroundGeneration uint64
+	bindings *content.SoundBindings
+	knocks   map[sceneUnit]bool
+	previous session.FrameViewData
+	haveView bool
+	distance float64
+	sequence uint32
 }
 
 // NewDirector borrows the campaign's authored scene identities, not its rules.
@@ -70,8 +68,7 @@ func NewDirector(ctx context.Context, filesystem fs.FS, campaign *content.Campai
 }
 
 // Advance emits cues only at visible state edges and keeps live warnings in
-// its caption packet. Background selections are explicit and can be restored
-// without replaying historical action or save cues.
+// its caption packet. Idle frames and level entry have no music or ambience.
 func (director *Director) Advance(ctx context.Context, view session.FrameView, elapsed time.Duration, focused bool) (_ []session.SemanticEvent, _ []session.TextView, err error) {
 	defer mon.Task()(&ctx)(&err)
 
@@ -99,13 +96,6 @@ func (director *Director) Advance(ctx context.Context, view session.FrameView, e
 	if focused && (data.State == session.StateActive || data.State == session.StateScene) {
 		if data.Boss.ID != "" && data.Boss.Telegraph && (fresh || old.Boss.ID != data.Boss.ID || !old.Boss.Telegraph) {
 			emit(content.SoundLethal)
-		}
-		if director.backgroundLevel != data.World.Location || director.backgroundGeneration != data.World.Generation {
-			if ambience, _, ok := levelSound(data.World.Location); ok {
-				emit(ambience)
-				emit(content.SoundMusic)
-				director.backgroundLevel, director.backgroundGeneration = data.World.Location, data.World.Generation
-			}
 		}
 		unit := sceneUnit{level: data.World.Location, scene: data.Scene.ID, unit: data.Scene.Unit}
 		if director.knocks[unit] && (fresh || old.Scene.ID != data.Scene.ID || old.Scene.Unit != data.Scene.Unit || old.State != session.StateScene) {
@@ -233,7 +223,7 @@ func (director *Director) actionCues(ctx context.Context, old, data session.Fram
 		}
 		if director.distance >= stepDistance {
 			director.distance = math.Mod(director.distance, stepDistance)
-			_, surface, ok := levelSound(data.World.Location)
+			surface, ok := footstepSound(data.World.Location)
 			if ok {
 				emit(surface)
 			}
@@ -291,18 +281,13 @@ func markerState(markers []session.WorldMarker, id, kind string) (content.StateK
 	return "", false
 }
 
-// levelSound is explicit material and acoustic direction, not an asset-name rule.
-func levelSound(level content.LocationID) (content.SoundEvent, content.SoundEvent, bool) {
+func footstepSound(level content.LocationID) (content.SoundEvent, bool) {
 	switch level {
-	case content.LevelLanternQuay, content.LevelPierNine:
-		return content.SoundQuay, content.SoundStepWood, true
-	case content.LevelTallyLoft:
-		return content.SoundInterior, content.SoundStepWood, true
-	case content.LevelDrownedPumps:
-		return content.SoundPumps, content.SoundStepMetal, true
-	case content.LevelBrassStairs, content.LevelCountingHouseGate, content.LevelSutureAnnex, content.LevelCountingHouseHall, content.LevelVault, content.LevelClosingSeal:
-		return content.SoundInterior, content.SoundStepMetal, true
+	case content.LevelLanternQuay, content.LevelTallyLoft, content.LevelPierNine:
+		return content.SoundStepWood, true
+	case content.LevelBrassStairs, content.LevelCountingHouseGate, content.LevelSutureAnnex, content.LevelCountingHouseHall, content.LevelDrownedPumps, content.LevelVault, content.LevelClosingSeal:
+		return content.SoundStepMetal, true
 	default:
-		return "", "", false
+		return "", false
 	}
 }

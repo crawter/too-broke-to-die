@@ -1,0 +1,40 @@
+viewport 0,0 1280×720
+
+100% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+rectangle 276,100 728×28.8 #101c20ff
+text 280,100 190.5×24 ink=280.75,105.25 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
+rectangle 276,130 728×28.8 #101c20ff
+text 280,130 81.5×24 ink=280,135.25 82.25×14.25 size=24 spacing=1 #efebd7ff "The offer"
+rectangle 276,160 728×28.8 #101c20ff
+text 280,160 155×24 ink=280.75,165.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 4/7"
+rectangle 276,190 728×28.8 #101c20ff
+text 280,190 252.25×24 ink=281.5,195.25 250.75×18 size=24 spacing=1 #efebd7ff "Unsaved attempt work reset"
+
+125% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+rectangle 276,100 728×36 #101c20ff
+text 280,100 233.625×30 ink=280.938,106.562 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
+rectangle 276,137.5 728×36 #101c20ff
+text 280,137.5 99.875×30 ink=280,144.062 100.812×17.812 size=30 spacing=1 #efebd7ff "The offer"
+rectangle 276,175 728×36 #101c20ff
+text 280,175 189.5×30 ink=280.938,181.562 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 4/7"
+rectangle 276,212.5 728×36 #101c20ff
+text 280,212.5 309.062×30 ink=281.875,219.062 307.188×22.5 size=30 spacing=1 #efebd7ff "Unsaved attempt work reset"
+
+150% · focus 0
+rectangle 0,0 1280×720 #101c2070
+rectangle 256,84 768×612 #122226f4
+outline 256,84 768×612 #9d8f66ff stroke=1
+rectangle 276,100 728×43.2 #101c20ff
+text 280,100 276.75×36 ink=281.125,107.875 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
+rectangle 276,145 728×43.2 #101c20ff
+text 280,145 118.25×36 ink=280,152.875 119.375×21.375 size=36 spacing=1 #efebd7ff "The offer"
+rectangle 276,190 728×43.2 #101c20ff
+text 280,190 224×36 ink=281.125,197.875 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 4/7"
+rectangle 276,235 728×43.2 #101c20ff
+text 280,235 365.875×36 ink=282.25,242.875 363.625×27 size=36 spacing=1 #efebd7ff "Unsaved attempt work reset"

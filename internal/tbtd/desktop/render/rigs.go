@@ -65,15 +65,15 @@ func actorIdentity(key content.PresentationID, asset string) actorKind {
 	switch key {
 	case "CHR-SOL":
 		return actorSol
-	case "CHR-ROOK", "TXT-LANTERN-QUAY-ROOK", "TXT-BRASS-STAIRS-ROOK", "TXT-COUNTING-HOUSE-GATE-ROOK", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED", "TXT-COUNTING-HOUSE-HALL-ROOK", "TXT-CLOSING-SEAL-ROOK":
+	case "CHR-ROOK", "TXT-LANTERN-QUAY-ROOK", "TXT-BRASS-STAIRS-ROOK", "TXT-COUNTING-HOUSE-GATE-ROOK", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED", "TXT-COUNTING-HOUSE-HALL-ROOK", "TXT-HALL-ROOK", "TXT-CLOSING-SEAL-ROOK":
 		return actorRook
-	case "CHR-GUARD", "TXT-LANTERN-QUAY-GUARD", "TXT-BRASS-STAIRS-GUARD", "TXT-TALLY-LOFT-GUARD":
+	case "CHR-GUARD", "TXT-LANTERN-QUAY-GUARD", "TXT-BRASS-STAIRS-GUARD", "TXT-BRASS-STAIRS-BAILIFF", "TXT-TALLY-LOFT-GUARD", "TXT-TALLY-LOFT-DOOR-GUARD", "TXT-HALL-PATROL", "TXT-HALL-GUARD":
 		return actorGuard
 	case "CHR-ANSEL", "TXT-TALLY-LOFT-ANSEL", "TXT-PIER-NINE-ANSEL", "TXT-COUNTING-HOUSE-GATE-ANSEL", "TXT-SUTURE-ANNEX-ANSEL", "TXT-DROWNED-PUMPS-ANSEL", "TXT-VAULT-ANSEL", "TXT-CLOSING-SEAL-ANSEL":
 		return actorAnsel
 	case "CHR-WREN", "TXT-TALLY-LOFT-WREN", "TXT-COUNTING-HOUSE-GATE-WREN", "TXT-DROWNED-PUMPS-WREN", "TXT-VAULT-WREN", "TXT-CLOSING-SEAL-WREN":
 		return actorWren
-	case "CHR-HALE", "TXT-COUNTING-HOUSE-HALL-HALE", "TXT-CLOSING-SEAL-HALE":
+	case "CHR-HALE", "TXT-COUNTING-HOUSE-HALL-HALE", "TXT-HALL-HALE", "TXT-CLOSING-SEAL-HALE":
 		return actorHale
 	case "CHR-THESSALY", "TXT-SUTURE-ANNEX-THESSALY", "TXT-VAULT-THESSALY":
 		return actorThessaly
@@ -207,7 +207,7 @@ func rigParts(actor actorKind, mask, bright [4]bool, facing int, state content.S
 // winded presentation has a separately authored hook object, not a held hook.
 func directedRigParts(item directedItem) []rigPart {
 	state := item.state
-	winded := item.key == "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED"
+	winded := item.key == windedRook
 	if winded {
 		state = content.StateDefeated
 	}

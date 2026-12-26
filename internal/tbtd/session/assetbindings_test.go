@@ -25,7 +25,7 @@ func TestLanternQuayPublishedObjectAssetBindings(t *testing.T) {
 		}},
 		{name: "freight", anchor: "quay-work", objects: map[string]string{
 			"quay-guard": "char-bailiff-core", "quay-clerk": "char-hall-clerk", "quay-crate": "item-crate-sealed",
-			"quay-pad": "terrain-quay", "quay-terminal": "item-console-registry", "quay-toll": "item-gate-toll",
+			"quay-pad": "", "quay-terminal": "item-terminal-seal", "quay-toll": "item-gate-toll",
 		}},
 		{name: "exit", anchor: "quay-out", receipt: true, objects: map[string]string{"quay-rook": "char-rook-core"}},
 	} {
@@ -81,8 +81,12 @@ func TestLanternQuayPublishedObjectAssetBindings(t *testing.T) {
 					if ok || proxy || id != "" || marker.Bounds.Height != 2 || marker.Bounds.Width <= marker.Bounds.Height {
 						t.Errorf("tutorial strap must remain an unbound drawn line: %+v (%q, %v, %v)", marker, id, proxy, ok)
 					}
-				} else if !ok || !proxy {
-					t.Errorf("published object key %s is not proxy-bound: (%q, %v, %v)", marker.TextID, id, proxy, ok)
+				} else if marker.ID == "quay-pad:object" {
+					if ok || proxy || id != "" {
+						t.Errorf("delivery zone must remain drawn geometry: %s", id)
+					}
+				} else if !ok || proxy {
+					t.Errorf("published object key %s has no delivered picture: (%q, %v, %v)", marker.TextID, id, proxy, ok)
 				}
 				for object, expected := range test.objects {
 					if marker.ID == object+":object" {
@@ -166,7 +170,7 @@ func TestPassagePublishedFollowingAssetBinding(t *testing.T) {
 					t.Fatalf("Passage did not publish its following actor: %+v", marker)
 				}
 				id, proxy, ok := bindings.ResolveAsset(test.group, content.PresentationID(marker.Key))
-				if !ok || !proxy || id != "char-ansel-core" {
+				if !ok || proxy || id != "char-ansel-core" {
 					t.Errorf("following actor resolved to (%q, %v, %v), want Ansel", id, proxy, ok)
 				}
 			}

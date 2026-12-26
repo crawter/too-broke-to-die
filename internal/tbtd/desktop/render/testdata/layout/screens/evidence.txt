@@ -1,0 +1,541 @@
+viewport 0,0 1280×720
+p1 bg-counting-house-gate-back 1670×942
+p2 terrain-hall 2048×404
+p3 prop-counter 1330×662
+p4 item-tally-chest 795×694
+p5 item-pickup-medical 981×822
+p6 char-hall-clerk 342×1308
+p7 char-sol-leg-tarnished 401×1312
+p8 char-sol-arm-tarnished 299×1348
+p9 char-sol-core 541×1335
+
+100% · focus 0
+clip 1 0,0 1280×720
+  p1 0,0 1280×720 src=0,1.313 1670×939.375
+  soft-oval 549.6,249.84 83.52×108 #f7a95048
+  soft-oval 1124.32,249.84 83.52×108 #f7a95048
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -452.475,540 912.475×180
+  p2 460,540 820×180 src=0,0 1840.444×404
+  soft-oval 771.75,535.5 164×9 #13101644
+  soft-oval 1238.5,535.5 63×9 #13101644
+  soft-oval 1472.5,535.5 54×9 #13101644
+  soft-oval 923.5,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p3 771.75,458.37 164×81.63
+  p4 1234,477.147 72×62.853
+  p5 1472.648,495 53.704×45
+  p6 936.697,400 36.606×140
+  p7 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p8 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p9 621.359,396 37.282×92
+  p7 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p8 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #36384631
+  soft-oval 628.75,202.5 450×450 #f9b5582d
+  soft-oval 1265.5,137.25 504×504 #f9b55828
+  circle 498.25,263.25 13.5×13.5 #101c20ff
+  circle 498.25,533.25 13.5×13.5 #101c20ff
+  circle 500.5,265.5 9×9 #efebd7ff
+  circle 500.5,535.5 9×9 #efebd7ff
+  circle 516.127,263.25 13.5×13.5 #101c20ff
+  circle 516.127,533.25 13.5×13.5 #101c20ff
+  circle 518.377,265.5 9×9 #efebd7ff
+  circle 518.377,535.5 9×9 #efebd7ff
+  circle 534.003,263.25 13.5×13.5 #101c20ff
+  circle 534.003,533.25 13.5×13.5 #101c20ff
+  circle 536.253,265.5 9×9 #efebd7ff
+  circle 536.253,535.5 9×9 #efebd7ff
+  circle 551.88,263.25 13.5×13.5 #101c20ff
+  circle 551.88,533.25 13.5×13.5 #101c20ff
+  circle 554.13,265.5 9×9 #efebd7ff
+  circle 554.13,535.5 9×9 #efebd7ff
+  circle 569.757,263.25 13.5×13.5 #101c20ff
+  circle 569.757,533.25 13.5×13.5 #101c20ff
+  circle 572.007,265.5 9×9 #efebd7ff
+  circle 572.007,535.5 9×9 #efebd7ff
+  circle 587.634,263.25 13.5×13.5 #101c20ff
+  circle 587.634,533.25 13.5×13.5 #101c20ff
+  circle 589.884,265.5 9×9 #efebd7ff
+  circle 589.884,535.5 9×9 #efebd7ff
+  circle 605.51,263.25 13.5×13.5 #101c20ff
+  circle 605.51,533.25 13.5×13.5 #101c20ff
+  circle 607.76,265.5 9×9 #efebd7ff
+  circle 607.76,535.5 9×9 #efebd7ff
+  circle 623.387,263.25 13.5×13.5 #101c20ff
+  circle 623.387,533.25 13.5×13.5 #101c20ff
+  circle 625.637,265.5 9×9 #efebd7ff
+  circle 625.637,535.5 9×9 #efebd7ff
+  circle 641.264,263.25 13.5×13.5 #101c20ff
+  circle 641.264,533.25 13.5×13.5 #101c20ff
+  circle 643.514,265.5 9×9 #efebd7ff
+  circle 643.514,535.5 9×9 #efebd7ff
+  circle 659.14,263.25 13.5×13.5 #101c20ff
+  circle 659.14,533.25 13.5×13.5 #101c20ff
+  circle 661.39,265.5 9×9 #efebd7ff
+  circle 661.39,535.5 9×9 #efebd7ff
+  circle 677.017,263.25 13.5×13.5 #101c20ff
+  circle 677.017,533.25 13.5×13.5 #101c20ff
+  circle 679.267,265.5 9×9 #efebd7ff
+  circle 679.267,535.5 9×9 #efebd7ff
+  circle 694.894,263.25 13.5×13.5 #101c20ff
+  circle 694.894,533.25 13.5×13.5 #101c20ff
+  circle 697.144,265.5 9×9 #efebd7ff
+  circle 697.144,535.5 9×9 #efebd7ff
+  circle 712.771,263.25 13.5×13.5 #101c20ff
+  circle 712.771,533.25 13.5×13.5 #101c20ff
+  circle 715.021,265.5 9×9 #efebd7ff
+  circle 715.021,535.5 9×9 #efebd7ff
+  circle 730.647,263.25 13.5×13.5 #101c20ff
+  circle 730.647,533.25 13.5×13.5 #101c20ff
+  circle 732.897,265.5 9×9 #efebd7ff
+  circle 732.897,535.5 9×9 #efebd7ff
+  circle 748.524,263.25 13.5×13.5 #101c20ff
+  circle 748.524,533.25 13.5×13.5 #101c20ff
+  circle 750.774,265.5 9×9 #efebd7ff
+  circle 750.774,535.5 9×9 #efebd7ff
+  circle 766.401,263.25 13.5×13.5 #101c20ff
+  circle 766.401,533.25 13.5×13.5 #101c20ff
+  circle 768.651,265.5 9×9 #efebd7ff
+  circle 768.651,535.5 9×9 #efebd7ff
+  circle 784.277,263.25 13.5×13.5 #101c20ff
+  circle 784.277,533.25 13.5×13.5 #101c20ff
+  circle 786.527,265.5 9×9 #efebd7ff
+  circle 786.527,535.5 9×9 #efebd7ff
+  circle 802.154,263.25 13.5×13.5 #101c20ff
+  circle 802.154,533.25 13.5×13.5 #101c20ff
+  circle 804.404,265.5 9×9 #efebd7ff
+  circle 804.404,535.5 9×9 #efebd7ff
+  circle 820.031,263.25 13.5×13.5 #101c20ff
+  circle 820.031,533.25 13.5×13.5 #101c20ff
+  circle 822.281,265.5 9×9 #efebd7ff
+  circle 822.281,535.5 9×9 #efebd7ff
+  circle 837.908,263.25 13.5×13.5 #101c20ff
+  circle 837.908,533.25 13.5×13.5 #101c20ff
+  circle 840.158,265.5 9×9 #efebd7ff
+  circle 840.158,535.5 9×9 #efebd7ff
+  circle 855.784,263.25 13.5×13.5 #101c20ff
+  circle 855.784,533.25 13.5×13.5 #101c20ff
+  circle 858.034,265.5 9×9 #efebd7ff
+  circle 858.034,535.5 9×9 #efebd7ff
+  circle 873.661,263.25 13.5×13.5 #101c20ff
+  circle 873.661,533.25 13.5×13.5 #101c20ff
+  circle 875.911,265.5 9×9 #efebd7ff
+  circle 875.911,535.5 9×9 #efebd7ff
+  circle 891.538,263.25 13.5×13.5 #101c20ff
+  circle 891.538,533.25 13.5×13.5 #101c20ff
+  circle 893.788,265.5 9×9 #efebd7ff
+  circle 893.788,535.5 9×9 #efebd7ff
+  circle 909.414,263.25 13.5×13.5 #101c20ff
+  circle 909.414,533.25 13.5×13.5 #101c20ff
+  circle 911.664,265.5 9×9 #efebd7ff
+  circle 911.664,535.5 9×9 #efebd7ff
+  circle 927.291,263.25 13.5×13.5 #101c20ff
+  circle 927.291,533.25 13.5×13.5 #101c20ff
+  circle 929.541,265.5 9×9 #efebd7ff
+  circle 929.541,535.5 9×9 #efebd7ff
+  circle 945.168,263.25 13.5×13.5 #101c20ff
+  circle 945.168,533.25 13.5×13.5 #101c20ff
+  circle 947.418,265.5 9×9 #efebd7ff
+  circle 947.418,535.5 9×9 #efebd7ff
+  circle 963.045,263.25 13.5×13.5 #101c20ff
+  circle 963.045,533.25 13.5×13.5 #101c20ff
+  circle 965.295,265.5 9×9 #efebd7ff
+  circle 965.295,535.5 9×9 #efebd7ff
+  circle 980.921,263.25 13.5×13.5 #101c20ff
+  circle 980.921,533.25 13.5×13.5 #101c20ff
+  circle 983.171,265.5 9×9 #efebd7ff
+  circle 983.171,535.5 9×9 #efebd7ff
+  circle 998.798,263.25 13.5×13.5 #101c20ff
+  circle 998.798,533.25 13.5×13.5 #101c20ff
+  circle 1001.048,265.5 9×9 #efebd7ff
+  circle 1001.048,535.5 9×9 #efebd7ff
+  circle 1016.675,263.25 13.5×13.5 #101c20ff
+  circle 1016.675,533.25 13.5×13.5 #101c20ff
+  circle 1018.925,265.5 9×9 #efebd7ff
+  circle 1018.925,535.5 9×9 #efebd7ff
+  circle 1034.551,263.25 13.5×13.5 #101c20ff
+  circle 1034.551,533.25 13.5×13.5 #101c20ff
+  circle 1036.801,265.5 9×9 #efebd7ff
+  circle 1036.801,535.5 9×9 #efebd7ff
+  circle 1052.428,263.25 13.5×13.5 #101c20ff
+  circle 1052.428,533.25 13.5×13.5 #101c20ff
+  circle 1054.678,265.5 9×9 #efebd7ff
+  circle 1054.678,535.5 9×9 #efebd7ff
+  circle 1070.305,263.25 13.5×13.5 #101c20ff
+  circle 1070.305,533.25 13.5×13.5 #101c20ff
+  circle 1072.555,265.5 9×9 #efebd7ff
+  circle 1072.555,535.5 9×9 #efebd7ff
+  circle 1088.182,263.25 13.5×13.5 #101c20ff
+  circle 1088.182,533.25 13.5×13.5 #101c20ff
+  circle 1090.432,265.5 9×9 #efebd7ff
+  circle 1090.432,535.5 9×9 #efebd7ff
+  circle 1106.058,263.25 13.5×13.5 #101c20ff
+  circle 1106.058,533.25 13.5×13.5 #101c20ff
+  circle 1108.308,265.5 9×9 #efebd7ff
+  circle 1108.308,535.5 9×9 #efebd7ff
+  circle 1123.935,263.25 13.5×13.5 #101c20ff
+  circle 1123.935,533.25 13.5×13.5 #101c20ff
+  circle 1126.185,265.5 9×9 #efebd7ff
+  circle 1126.185,535.5 9×9 #efebd7ff
+  circle 1141.812,263.25 13.5×13.5 #101c20ff
+  circle 1141.812,533.25 13.5×13.5 #101c20ff
+  circle 1144.062,265.5 9×9 #efebd7ff
+  circle 1144.062,535.5 9×9 #efebd7ff
+  circle 1159.688,263.25 13.5×13.5 #101c20ff
+  circle 1159.688,533.25 13.5×13.5 #101c20ff
+  circle 1161.938,265.5 9×9 #efebd7ff
+  circle 1161.938,535.5 9×9 #efebd7ff
+  circle 1177.565,263.25 13.5×13.5 #101c20ff
+  circle 1177.565,533.25 13.5×13.5 #101c20ff
+  circle 1179.815,265.5 9×9 #efebd7ff
+  circle 1179.815,535.5 9×9 #efebd7ff
+  circle 1195.442,263.25 13.5×13.5 #101c20ff
+  circle 1195.442,533.25 13.5×13.5 #101c20ff
+  circle 1197.692,265.5 9×9 #efebd7ff
+  circle 1197.692,535.5 9×9 #efebd7ff
+  circle 1213.318,263.25 13.5×13.5 #101c20ff
+  circle 1213.318,533.25 13.5×13.5 #101c20ff
+  circle 1215.568,265.5 9×9 #efebd7ff
+  circle 1215.568,535.5 9×9 #efebd7ff
+  circle 1231.195,263.25 13.5×13.5 #101c20ff
+  circle 1231.195,533.25 13.5×13.5 #101c20ff
+  circle 1233.445,265.5 9×9 #efebd7ff
+  circle 1233.445,535.5 9×9 #efebd7ff
+  circle 1249.072,263.25 13.5×13.5 #101c20ff
+  circle 1249.072,533.25 13.5×13.5 #101c20ff
+  circle 1251.322,265.5 9×9 #efebd7ff
+  circle 1251.322,535.5 9×9 #efebd7ff
+  circle 1266.949,263.25 13.5×13.5 #101c20ff
+  circle 1266.949,533.25 13.5×13.5 #101c20ff
+  circle 1269.199,265.5 9×9 #efebd7ff
+  circle 1269.199,535.5 9×9 #efebd7ff
+  circle 1284.825,263.25 13.5×13.5 #101c20ff
+  circle 1284.825,533.25 13.5×13.5 #101c20ff
+  circle 1287.075,265.5 9×9 #efebd7ff
+  circle 1287.075,535.5 9×9 #efebd7ff
+  circle 1302.702,263.25 13.5×13.5 #101c20ff
+  circle 1302.702,533.25 13.5×13.5 #101c20ff
+  circle 1304.952,265.5 9×9 #efebd7ff
+  circle 1304.952,535.5 9×9 #efebd7ff
+  circle 1320.579,263.25 13.5×13.5 #101c20ff
+  circle 1320.579,533.25 13.5×13.5 #101c20ff
+  circle 1322.829,265.5 9×9 #efebd7ff
+  circle 1322.829,535.5 9×9 #efebd7ff
+  circle 1338.456,263.25 13.5×13.5 #101c20ff
+  circle 1338.456,533.25 13.5×13.5 #101c20ff
+  circle 1340.706,265.5 9×9 #efebd7ff
+  circle 1340.706,535.5 9×9 #efebd7ff
+  circle 1356.332,263.25 13.5×13.5 #101c20ff
+  circle 1356.332,533.25 13.5×13.5 #101c20ff
+  circle 1358.582,265.5 9×9 #efebd7ff
+  circle 1358.582,535.5 9×9 #efebd7ff
+  circle 1374.209,263.25 13.5×13.5 #101c20ff
+  circle 1374.209,533.25 13.5×13.5 #101c20ff
+  circle 1376.459,265.5 9×9 #efebd7ff
+  circle 1376.459,535.5 9×9 #efebd7ff
+  circle 1392.086,263.25 13.5×13.5 #101c20ff
+  circle 1392.086,533.25 13.5×13.5 #101c20ff
+  circle 1394.336,265.5 9×9 #efebd7ff
+  circle 1394.336,535.5 9×9 #efebd7ff
+  circle 1409.962,263.25 13.5×13.5 #101c20ff
+  circle 1409.962,533.25 13.5×13.5 #101c20ff
+  circle 1412.212,265.5 9×9 #efebd7ff
+  circle 1412.212,535.5 9×9 #efebd7ff
+  circle 1427.839,263.25 13.5×13.5 #101c20ff
+  circle 1427.839,533.25 13.5×13.5 #101c20ff
+  circle 1430.089,265.5 9×9 #efebd7ff
+  circle 1430.089,535.5 9×9 #efebd7ff
+  circle 1445.716,263.25 13.5×13.5 #101c20ff
+  circle 1445.716,533.25 13.5×13.5 #101c20ff
+  circle 1447.966,265.5 9×9 #efebd7ff
+  circle 1447.966,535.5 9×9 #efebd7ff
+  circle 1463.593,263.25 13.5×13.5 #101c20ff
+  circle 1463.593,533.25 13.5×13.5 #101c20ff
+  circle 1465.843,265.5 9×9 #efebd7ff
+  circle 1465.843,535.5 9×9 #efebd7ff
+  circle 1481.469,263.25 13.5×13.5 #101c20ff
+  circle 1481.469,533.25 13.5×13.5 #101c20ff
+  circle 1483.719,265.5 9×9 #efebd7ff
+  circle 1483.719,535.5 9×9 #efebd7ff
+  circle 1499.346,263.25 13.5×13.5 #101c20ff
+  circle 1499.346,533.25 13.5×13.5 #101c20ff
+  circle 1501.596,265.5 9×9 #efebd7ff
+  circle 1501.596,535.5 9×9 #efebd7ff
+  circle 1517.223,263.25 13.5×13.5 #101c20ff
+  circle 1517.223,533.25 13.5×13.5 #101c20ff
+  circle 1519.473,265.5 9×9 #efebd7ff
+  circle 1519.473,535.5 9×9 #efebd7ff
+  circle 1535.099,263.25 13.5×13.5 #101c20ff
+  circle 1535.099,533.25 13.5×13.5 #101c20ff
+  circle 1537.349,265.5 9×9 #efebd7ff
+  circle 1537.349,535.5 9×9 #efebd7ff
+  circle 1552.976,263.25 13.5×13.5 #101c20ff
+  circle 1552.976,533.25 13.5×13.5 #101c20ff
+  circle 1555.226,265.5 9×9 #efebd7ff
+  circle 1555.226,535.5 9×9 #efebd7ff
+  circle 1570.853,263.25 13.5×13.5 #101c20ff
+  circle 1570.853,533.25 13.5×13.5 #101c20ff
+  circle 1573.103,265.5 9×9 #efebd7ff
+  circle 1573.103,535.5 9×9 #efebd7ff
+  circle 1588.729,263.25 13.5×13.5 #101c20ff
+  circle 1588.729,533.25 13.5×13.5 #101c20ff
+  circle 1590.979,265.5 9×9 #efebd7ff
+  circle 1590.979,535.5 9×9 #efebd7ff
+  circle 1606.606,263.25 13.5×13.5 #101c20ff
+  circle 1606.606,533.25 13.5×13.5 #101c20ff
+  circle 1608.856,265.5 9×9 #efebd7ff
+  circle 1608.856,535.5 9×9 #efebd7ff
+  circle 1624.483,263.25 13.5×13.5 #101c20ff
+  circle 1624.483,533.25 13.5×13.5 #101c20ff
+  circle 1626.733,265.5 9×9 #efebd7ff
+  circle 1626.733,535.5 9×9 #efebd7ff
+  circle 1642.36,263.25 13.5×13.5 #101c20ff
+  circle 1642.36,533.25 13.5×13.5 #101c20ff
+  circle 1644.61,265.5 9×9 #efebd7ff
+  circle 1644.61,535.5 9×9 #efebd7ff
+  circle 1660.236,263.25 13.5×13.5 #101c20ff
+  circle 1660.236,533.25 13.5×13.5 #101c20ff
+  circle 1662.486,265.5 9×9 #efebd7ff
+  circle 1662.486,535.5 9×9 #efebd7ff
+  circle 1678.113,263.25 13.5×13.5 #101c20ff
+  circle 1678.113,533.25 13.5×13.5 #101c20ff
+  circle 1680.363,265.5 9×9 #efebd7ff
+  circle 1680.363,535.5 9×9 #efebd7ff
+  circle 1695.99,263.25 13.5×13.5 #101c20ff
+  circle 1695.99,533.25 13.5×13.5 #101c20ff
+  circle 1698.24,265.5 9×9 #efebd7ff
+  circle 1698.24,535.5 9×9 #efebd7ff
+  circle 1713.866,263.25 13.5×13.5 #101c20ff
+  circle 1713.866,533.25 13.5×13.5 #101c20ff
+  circle 1716.116,265.5 9×9 #efebd7ff
+  circle 1716.116,535.5 9×9 #efebd7ff
+  circle 1731.743,263.25 13.5×13.5 #101c20ff
+  circle 1731.743,533.25 13.5×13.5 #101c20ff
+  circle 1733.993,265.5 9×9 #efebd7ff
+  circle 1733.993,535.5 9×9 #efebd7ff
+  circle 1749.62,263.25 13.5×13.5 #101c20ff
+  circle 1749.62,533.25 13.5×13.5 #101c20ff
+  circle 1751.87,265.5 9×9 #efebd7ff
+  circle 1751.87,535.5 9×9 #efebd7ff
+  circle 1767.497,263.25 13.5×13.5 #101c20ff
+  circle 1767.497,533.25 13.5×13.5 #101c20ff
+  circle 1769.747,265.5 9×9 #efebd7ff
+  circle 1769.747,535.5 9×9 #efebd7ff
+  circle 1785.373,263.25 13.5×13.5 #101c20ff
+  circle 1785.373,533.25 13.5×13.5 #101c20ff
+  circle 1787.623,265.5 9×9 #efebd7ff
+  circle 1787.623,535.5 9×9 #efebd7ff
+  circle 1803.25,263.25 13.5×13.5 #101c20ff
+  circle 1803.25,533.25 13.5×13.5 #101c20ff
+  circle 1805.5,265.5 9×9 #efebd7ff
+  circle 1805.5,535.5 9×9 #efebd7ff
+  circle 498.25,263.25 13.5×13.5 #101c20ff
+  circle 1803.25,263.25 13.5×13.5 #101c20ff
+  circle 500.5,265.5 9×9 #efebd7ff
+  circle 1805.5,265.5 9×9 #efebd7ff
+  circle 498.25,281.25 13.5×13.5 #101c20ff
+  circle 1803.25,281.25 13.5×13.5 #101c20ff
+  circle 500.5,283.5 9×9 #efebd7ff
+  circle 1805.5,283.5 9×9 #efebd7ff
+  circle 498.25,299.25 13.5×13.5 #101c20ff
+  circle 1803.25,299.25 13.5×13.5 #101c20ff
+  circle 500.5,301.5 9×9 #efebd7ff
+  circle 1805.5,301.5 9×9 #efebd7ff
+  circle 498.25,317.25 13.5×13.5 #101c20ff
+  circle 1803.25,317.25 13.5×13.5 #101c20ff
+  circle 500.5,319.5 9×9 #efebd7ff
+  circle 1805.5,319.5 9×9 #efebd7ff
+  circle 498.25,335.25 13.5×13.5 #101c20ff
+  circle 1803.25,335.25 13.5×13.5 #101c20ff
+  circle 500.5,337.5 9×9 #efebd7ff
+  circle 1805.5,337.5 9×9 #efebd7ff
+  circle 498.25,353.25 13.5×13.5 #101c20ff
+  circle 1803.25,353.25 13.5×13.5 #101c20ff
+  circle 500.5,355.5 9×9 #efebd7ff
+  circle 1805.5,355.5 9×9 #efebd7ff
+  circle 498.25,371.25 13.5×13.5 #101c20ff
+  circle 1803.25,371.25 13.5×13.5 #101c20ff
+  circle 500.5,373.5 9×9 #efebd7ff
+  circle 1805.5,373.5 9×9 #efebd7ff
+  circle 498.25,389.25 13.5×13.5 #101c20ff
+  circle 1803.25,389.25 13.5×13.5 #101c20ff
+  circle 500.5,391.5 9×9 #efebd7ff
+  circle 1805.5,391.5 9×9 #efebd7ff
+  circle 498.25,407.25 13.5×13.5 #101c20ff
+  circle 1803.25,407.25 13.5×13.5 #101c20ff
+  circle 500.5,409.5 9×9 #efebd7ff
+  circle 1805.5,409.5 9×9 #efebd7ff
+  circle 498.25,425.25 13.5×13.5 #101c20ff
+  circle 1803.25,425.25 13.5×13.5 #101c20ff
+  circle 500.5,427.5 9×9 #efebd7ff
+  circle 1805.5,427.5 9×9 #efebd7ff
+  circle 498.25,443.25 13.5×13.5 #101c20ff
+  circle 1803.25,443.25 13.5×13.5 #101c20ff
+  circle 500.5,445.5 9×9 #efebd7ff
+  circle 1805.5,445.5 9×9 #efebd7ff
+  circle 498.25,461.25 13.5×13.5 #101c20ff
+  circle 1803.25,461.25 13.5×13.5 #101c20ff
+  circle 500.5,463.5 9×9 #efebd7ff
+  circle 1805.5,463.5 9×9 #efebd7ff
+  circle 498.25,479.25 13.5×13.5 #101c20ff
+  circle 1803.25,479.25 13.5×13.5 #101c20ff
+  circle 500.5,481.5 9×9 #efebd7ff
+  circle 1805.5,481.5 9×9 #efebd7ff
+  circle 498.25,497.25 13.5×13.5 #101c20ff
+  circle 1803.25,497.25 13.5×13.5 #101c20ff
+  circle 500.5,499.5 9×9 #efebd7ff
+  circle 1805.5,499.5 9×9 #efebd7ff
+  circle 498.25,515.25 13.5×13.5 #101c20ff
+  circle 1803.25,515.25 13.5×13.5 #101c20ff
+  circle 500.5,517.5 9×9 #efebd7ff
+  circle 1805.5,517.5 9×9 #efebd7ff
+  circle 498.25,533.25 13.5×13.5 #101c20ff
+  circle 1803.25,533.25 13.5×13.5 #101c20ff
+  circle 500.5,535.5 9×9 #efebd7ff
+  circle 1805.5,535.5 9×9 #efebd7ff
+  circle 634.375,469.125 11.25×11.25 #efebd7ff
+  circle 634.375,469.125 11.25×11.25 #efebd7ff
+  line 640,456.75→658,474.75 #101c20ff stroke=9
+  line 640,456.75→658,474.75 #efebd7ff stroke=4.5
+  line 658,474.75→640,492.75 #101c20ff stroke=9
+  line 658,474.75→640,492.75 #efebd7ff stroke=4.5
+  line 640,492.75→622,474.75 #101c20ff stroke=9
+  line 640,492.75→622,474.75 #efebd7ff stroke=4.5
+  line 622,474.75→640,456.75 #101c20ff stroke=9
+  line 622,474.75→640,456.75 #efebd7ff stroke=4.5
+end clip
+rectangle 0,0 1280×720 #101c2070
+rectangle 56,24 1168×672 #122226f4
+outline 56,24 1168×672 #9d8f66ff stroke=1
+rectangle 76,36 1128×28.8 #101c20ff
+text 80,36 168.25×24 ink=81.5,41.25 166.75×14.25 size=24 spacing=1 #efebd7ff "Recorded evidence"
+rectangle 76,88 528×28.8 #21393eff
+outline 76,88 528×28.8 #cdb170ff stroke=2
+line 63,97.4→71,102.4 #cdb170ff stroke=2
+line 71,102.4→63,107.4 #cdb170ff stroke=2
+text 80,88 226×24 ink=81.5,93.25 225.25×18 size=24 spacing=1 #efebd7ff focused "K01, K02 — Lantern Quay"
+rectangle 76,288 528×28.8 #101c20ff
+text 80,288 210.25×24 ink=81.5,293.25 208.75×16.5 size=24 spacing=1 #efebd7ff "K03, K04 — Brass Stairs"
+rectangle 76,488 528×28.8 #101c20ff
+text 80,488 188×24 ink=81.5,493.25 186.5×18 size=24 spacing=1 #efebd7ff "K05, K06 — Tally Loft"
+rectangle 656,88 528×28.8 #101c20ff
+text 660,88 187.75×24 ink=661.5,93.25 186.25×16.5 size=24 spacing=1 #efebd7ff "K07, K08 — Pier Nine"
+rectangle 656,288 528×28.8 #101c20ff
+text 660,288 58.25×24 ink=660.75,293.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
+clip 2 0,0 1280×720
+  ring 847,465.75 18×18 #000000ff
+  ring 849,467.75 14×14 #ffffffff
+  line 844,474.75→868,474.75 #ffffffff stroke=2
+  line 856,462.75→856,486.75 #ffffffff stroke=2
+end clip
+
+100% · focus 4
+reuse clip 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 56,24 1168×672 #122226f4
+outline 56,24 1168×672 #9d8f66ff stroke=1
+rectangle 76,36 1128×28.8 #101c20ff
+text 80,36 168.25×24 ink=81.5,41.25 166.75×14.25 size=24 spacing=1 #efebd7ff "Recorded evidence"
+rectangle 76,88 528×28.8 #101c20ff
+text 80,88 226×24 ink=81.5,93.25 225.25×18 size=24 spacing=1 #efebd7ff "K01, K02 — Lantern Quay"
+rectangle 76,288 528×28.8 #101c20ff
+text 80,288 210.25×24 ink=81.5,293.25 208.75×16.5 size=24 spacing=1 #efebd7ff "K03, K04 — Brass Stairs"
+rectangle 76,488 528×28.8 #101c20ff
+text 80,488 188×24 ink=81.5,493.25 186.5×18 size=24 spacing=1 #efebd7ff "K05, K06 — Tally Loft"
+rectangle 656,88 528×28.8 #101c20ff
+text 660,88 187.75×24 ink=661.5,93.25 186.25×16.5 size=24 spacing=1 #efebd7ff "K07, K08 — Pier Nine"
+rectangle 656,288 528×28.8 #21393eff
+outline 656,288 528×28.8 #cdb170ff stroke=2
+line 643,297.4→651,302.4 #cdb170ff stroke=2
+line 651,302.4→643,307.4 #cdb170ff stroke=2
+text 660,288 58.25×24 ink=660.75,293.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
+reuse clip 2
+
+125% · focus 0
+reuse clip 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 56,24 1168×672 #122226f4
+outline 56,24 1168×672 #9d8f66ff stroke=1
+rectangle 76,36 1128×36 #101c20ff
+text 80,36 206.312×30 ink=81.875,42.562 204.438×17.812 size=30 spacing=1 #efebd7ff "Recorded evidence"
+rectangle 76,88 528×36 #21393eff
+outline 76,88 528×36 #cdb170ff stroke=2
+line 63,101→71,106 #cdb170ff stroke=2
+line 71,106→63,111 #cdb170ff stroke=2
+text 80,88 277×30 ink=81.875,94.562 276.062×22.5 size=30 spacing=1 #efebd7ff focused "K01, K02 — Lantern Quay"
+rectangle 76,288 528×36 #101c20ff
+text 80,288 257.312×30 ink=81.875,294.562 255.438×20.625 size=30 spacing=1 #efebd7ff "K03, K04 — Brass Stairs"
+rectangle 76,488 528×36 #101c20ff
+text 80,488 230×30 ink=81.875,494.562 228.125×22.5 size=30 spacing=1 #efebd7ff "K05, K06 — Tally Loft"
+rectangle 656,88 528×36 #101c20ff
+text 660,88 229.938×30 ink=661.875,94.562 228.062×20.625 size=30 spacing=1 #efebd7ff "K07, K08 — Pier Nine"
+rectangle 656,288 528×36 #101c20ff
+text 660,288 71.562×30 ink=660.938,294.562 69.688×17.812 size=30 spacing=1 #efebd7ff "Cancel"
+reuse clip 2
+
+125% · focus 4
+reuse clip 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 56,24 1168×672 #122226f4
+outline 56,24 1168×672 #9d8f66ff stroke=1
+rectangle 76,36 1128×36 #101c20ff
+text 80,36 206.312×30 ink=81.875,42.562 204.438×17.812 size=30 spacing=1 #efebd7ff "Recorded evidence"
+rectangle 76,88 528×36 #101c20ff
+text 80,88 277×30 ink=81.875,94.562 276.062×22.5 size=30 spacing=1 #efebd7ff "K01, K02 — Lantern Quay"
+rectangle 76,288 528×36 #101c20ff
+text 80,288 257.312×30 ink=81.875,294.562 255.438×20.625 size=30 spacing=1 #efebd7ff "K03, K04 — Brass Stairs"
+rectangle 76,488 528×36 #101c20ff
+text 80,488 230×30 ink=81.875,494.562 228.125×22.5 size=30 spacing=1 #efebd7ff "K05, K06 — Tally Loft"
+rectangle 656,88 528×36 #101c20ff
+text 660,88 229.938×30 ink=661.875,94.562 228.062×20.625 size=30 spacing=1 #efebd7ff "K07, K08 — Pier Nine"
+rectangle 656,288 528×36 #21393eff
+outline 656,288 528×36 #cdb170ff stroke=2
+line 643,301→651,306 #cdb170ff stroke=2
+line 651,306→643,311 #cdb170ff stroke=2
+text 660,288 71.562×30 ink=660.938,294.562 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
+reuse clip 2
+
+150% · focus 0
+reuse clip 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 56,24 1168×672 #122226f4
+outline 56,24 1168×672 #9d8f66ff stroke=1
+rectangle 76,36 1128×43.2 #101c20ff
+text 80,36 244.375×36 ink=82.25,43.875 242.125×21.375 size=36 spacing=1 #efebd7ff "Recorded evidence"
+rectangle 76,88 528×43.2 #21393eff
+outline 76,88 528×43.2 #cdb170ff stroke=2
+line 63,104.6→71,109.6 #cdb170ff stroke=2
+line 71,109.6→63,114.6 #cdb170ff stroke=2
+text 80,88 328×36 ink=82.25,95.875 326.875×27 size=36 spacing=1 #efebd7ff focused "K01, K02 — Lantern Quay"
+rectangle 76,288 528×43.2 #101c20ff
+text 80,288 304.375×36 ink=82.25,295.875 302.125×24.75 size=36 spacing=1 #efebd7ff "K03, K04 — Brass Stairs"
+rectangle 76,488 528×43.2 #101c20ff
+text 80,488 272×36 ink=82.25,495.875 269.75×27 size=36 spacing=1 #efebd7ff "K05, K06 — Tally Loft"
+rectangle 656,88 528×43.2 #101c20ff
+text 660,88 272.125×36 ink=662.25,95.875 269.875×24.75 size=36 spacing=1 #efebd7ff "K07, K08 — Pier Nine"
+rectangle 656,288 528×43.2 #101c20ff
+text 660,288 84.875×36 ink=661.125,295.875 82.625×21.375 size=36 spacing=1 #efebd7ff "Cancel"
+reuse clip 2
+
+150% · focus 4
+reuse clip 1
+rectangle 0,0 1280×720 #101c2070
+rectangle 56,24 1168×672 #122226f4
+outline 56,24 1168×672 #9d8f66ff stroke=1
+rectangle 76,36 1128×43.2 #101c20ff
+text 80,36 244.375×36 ink=82.25,43.875 242.125×21.375 size=36 spacing=1 #efebd7ff "Recorded evidence"
+rectangle 76,88 528×43.2 #101c20ff
+text 80,88 328×36 ink=82.25,95.875 326.875×27 size=36 spacing=1 #efebd7ff "K01, K02 — Lantern Quay"
+rectangle 76,288 528×43.2 #101c20ff
+text 80,288 304.375×36 ink=82.25,295.875 302.125×24.75 size=36 spacing=1 #efebd7ff "K03, K04 — Brass Stairs"
+rectangle 76,488 528×43.2 #101c20ff
+text 80,488 272×36 ink=82.25,495.875 269.75×27 size=36 spacing=1 #efebd7ff "K05, K06 — Tally Loft"
+rectangle 656,88 528×43.2 #101c20ff
+text 660,88 272.125×36 ink=662.25,95.875 269.875×24.75 size=36 spacing=1 #efebd7ff "K07, K08 — Pier Nine"
+rectangle 656,288 528×43.2 #21393eff
+outline 656,288 528×43.2 #cdb170ff stroke=2
+line 643,304.6→651,309.6 #cdb170ff stroke=2
+line 651,309.6→643,314.6 #cdb170ff stroke=2
+text 660,288 84.875×36 ink=661.125,295.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
+reuse clip 2

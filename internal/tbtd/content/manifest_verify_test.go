@@ -10,6 +10,7 @@ import (
 	"errors"
 	"image"
 	"image/png"
+	"os"
 	"reflect"
 	"testing"
 	"testing/fstest"
@@ -216,6 +217,80 @@ func TestVerifyManifestVisualExportFormat(t *testing.T) {
 				t.Fatal("format verification changed supplied or stored manifest bytes")
 			}
 		})
+	}
+}
+
+func TestPNGExportConfirmsDecodedBytes(t *testing.T) {
+	const imagePath = "content/art/example.png"
+	imageBytes := func(red byte) []byte {
+		t.Helper()
+		picture := image.NewNRGBA(image.Rect(0, 0, 1, 1))
+		picture.Pix[0], picture.Pix[3] = red, 128
+		var encoded bytes.Buffer
+		encoder := png.Encoder{CompressionLevel: png.NoCompression}
+		if err := encoder.Encode(&encoded, picture); err != nil {
+			t.Fatal(err)
+		}
+		return encoded.Bytes()
+	}
+	original := imageBytes(42)
+	replacement := imageBytes(43)
+	if len(original) != len(replacement) || bytes.Equal(original, replacement) {
+		t.Fatal("fixture must contain two distinct images of the same size")
+	}
+	const pngEndChunkSize = 12
+	truncated := original[:len(original)-pngEndChunkSize]
+	if _, err := png.DecodeConfig(bytes.NewReader(truncated)); err != nil {
+		t.Fatalf("fixture must retain a valid PNG header: %v", err)
+	}
+	originalDigest := sha256.Sum256(original)
+	truncatedDigest := sha256.Sum256(truncated)
+	for _, tc := range []struct {
+		name   string
+		pixels []byte
+		digest [sha256.Size]byte
+		valid  bool
+	}{
+		{name: "matching PNG", pixels: original, digest: originalDigest, valid: true},
+		{name: "different PNG of the same size", pixels: replacement, digest: originalDigest},
+		{name: "matching digest but incomplete PNG", pixels: truncated, digest: truncatedDigest},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			files := fstest.MapFS{imagePath: {Data: tc.pixels}}
+			metadata := &FileMetadata{Path: imagePath, Size: int64(len(tc.pixels)), SHA256: hex.EncodeToString(tc.digest[:])}
+
+			err := verifyPNGExport(t.Context(), files, metadata)
+
+			if tc.valid && err != nil {
+				t.Fatalf("matching PNG rejected: %v", err)
+			}
+			if !tc.valid && !ErrInvalid.Has(err) {
+				t.Fatalf("invalid PNG payload accepted: %v", err)
+			}
+		})
+	}
+}
+
+func BenchmarkValidateRuntimePictures(b *testing.B) {
+	root, err := os.OpenRoot("../../..")
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.Cleanup(func() {
+		if closeErr := root.Close(); closeErr != nil {
+			b.Error(closeErr)
+		}
+	})
+	filesystem := root.FS()
+	manifest, err := GenerateManifest(b.Context(), filesystem)
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.ReportAllocs()
+	for b.Loop() {
+		if _, err := ValidateRuntimeManifest(b.Context(), filesystem, manifest, VerifyDevelopmentProxy); err != nil {
+			b.Fatal(err)
+		}
 	}
 }
 

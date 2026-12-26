@@ -5,7 +5,10 @@ package desktop
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -13,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"too-broke-to-die/internal/tbtd/campaign"
@@ -85,11 +89,77 @@ func (window *recordingWindow) Close(ctx context.Context) error {
 	return window.closeErr
 }
 
+type checkoutContentFixture struct {
+	prepared startupContent
+	manifest []byte
+}
+
+// Share the validated checkout fixture across lifecycle tests. Campaign and
+// text expose isolated lookups; each program receives its own mutable manifest.
+var preparedCheckoutContent = sync.OnceValues(func() (checkoutContentFixture, error) {
+	ctx := context.Background()
+	prepared, err := loadStartupContent(ctx, os.DirFS("../../.."), content.VerifyRelease)
+	if err != nil {
+		return checkoutContentFixture{}, err
+	}
+	manifest, err := json.Marshal(prepared.manifest)
+	if err != nil {
+		return checkoutContentFixture{}, err
+	}
+	prepared.manifest = nil
+
+	return checkoutContentFixture{prepared: prepared, manifest: manifest}, nil
+})
+
+func loadCheckoutFixture(ctx context.Context, _ fs.FS, _ content.VerifyMode) (startupContent, error) {
+	if err := ctx.Err(); err != nil {
+		return startupContent{}, err
+	}
+	fixture, err := preparedCheckoutContent()
+	if err != nil {
+		return startupContent{}, err
+	}
+	prepared := fixture.prepared
+	if err = json.Unmarshal(fixture.manifest, &prepared.manifest); err != nil {
+		return startupContent{}, err
+	}
+	return prepared, ctx.Err()
+}
+
 func testNew(ctx context.Context, config Config, window *recordingWindow) (*Program, error) {
-	return newWithWindow(ctx, config, filesystemBoundary{
+	files := filesystemBoundary{
 		open: os.OpenRoot, create: platform.CreateRoot,
 		close: func(root *os.Root) error { return root.Close() },
-	}, window)
+	}
+	checkout, err := filepath.Abs("../../..")
+	if err != nil {
+		return nil, err
+	}
+	if config.ContentDir == checkout && config.AssetMode == content.VerifyRelease {
+		return newWithWindowContent(ctx, config, files, window, loadCheckoutFixture)
+	}
+	return newWithWindow(ctx, config, files, window)
+}
+
+func TestCheckoutContentFixtureKeepsManifestEditsLocal(t *testing.T) {
+	ctx := t.Context()
+	first, err := loadCheckoutFixture(ctx, nil, content.VerifyRelease)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(first.manifest.Records) == 0 || first.manifest.Records[0].ID == "" {
+		t.Fatal("fixture has no manifest record to edit")
+	}
+	first.manifest.Records[0].ID = ""
+
+	second, err := loadCheckoutFixture(ctx, nil, content.VerifyRelease)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(second.manifest.Records) == 0 || second.manifest.Records[0].ID == "" {
+		t.Fatal("changing one fixture's manifest affected another construction")
+	}
 }
 
 func TestInternalShutdownBeforeWriterJoin(t *testing.T) {
@@ -117,6 +187,53 @@ func TestInternalShutdownBeforeWriterJoin(t *testing.T) {
 	release.Do(func() { close(done) })
 	if err := <-finished; !errors.Is(err, cause) {
 		t.Fatalf("loop failure lost: %v", err)
+	}
+}
+
+func TestRequestedShutdownAcceptsOnlyFrameCancellation(t *testing.T) {
+	canceledFrame := fmt.Errorf("frame: %w", context.Canceled)
+	writerFailure := errors.New("save drain failed")
+	frameFailure := errors.New("frame presentation failed")
+	for _, test := range []struct {
+		name      string
+		requested bool
+		frame     error
+		writer    error
+		want      error
+	}{
+		{name: "wrapped cancellation", requested: true, frame: canceledFrame},
+		{name: "joined cancellations", requested: true, frame: errors.Join(context.Canceled, canceledFrame)},
+		{name: "unexpected cancellation", frame: canceledFrame, want: context.Canceled},
+		{name: "cancellation joined with frame failure", requested: true, frame: fmt.Errorf("frame: %w", errors.Join(context.Canceled, frameFailure)), want: frameFailure},
+		{name: "deadline failure", requested: true, frame: context.DeadlineExceeded, want: context.DeadlineExceeded},
+		{name: "save drain failure", requested: true, frame: canceledFrame, writer: writerFailure, want: writerFailure},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			if test.requested {
+				cancel()
+			}
+			program := &Program{writerErr: test.writer}
+			done := make(chan struct{})
+			close(done)
+
+			err := program.finishRun(ctx, test.frame, func() {}, done)
+
+			if !errors.Is(err, test.want) {
+				t.Errorf("shutdown error = %v, want %v", err, test.want)
+			}
+		})
+	}
+}
+
+func TestRunWithCancellationAlreadyRequested(t *testing.T) {
+	program := &Program{}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	if err := program.Run(ctx); err != nil {
+		t.Fatalf("canceled run returned a failure: %v", err)
 	}
 }
 
@@ -602,17 +719,13 @@ func TestSettingsFramesPreserveRecoveryDisplayAndWaitForSave(t *testing.T) {
 		t.Fatal(err)
 	}
 	program.values = settings.Defaults(ctx)
-	program.savedDisplay = program.values.Display
+	program.preferredDisplay = program.values.Display
 	program.values.Display = settings.Display{Mode: settings.Windowed, Width: 1280, Height: 720, VSync: true}
 	program.sampler, err = input.New(ctx, program.values, nativeThreadID)
 	if err != nil {
 		t.Fatal(err)
 	}
-	texts, err := content.LoadEnglish(ctx, program.contentRoot.FS())
-	if err != nil {
-		t.Fatal(err)
-	}
-	program.ui, err = render.NewLevelInterface(ctx, texts, program.definitions, program.sampler, program.values)
+	program.ui, err = render.NewLevelInterface(ctx, program.texts, program.definitions, program.sampler, program.values)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -682,17 +795,195 @@ func TestSettingsFramesPreserveRecoveryDisplayAndWaitForSave(t *testing.T) {
 	}
 }
 
+func TestLiveSettingsPersistAndRestoreWithoutSavingRecoveryWindow(t *testing.T) {
+	synctest.Test(t, testLiveSettingsRestart)
+}
+
+func testLiveSettingsRestart(t *testing.T) {
+	t.Helper()
+	ctx := t.Context()
+	config := testConfig(t)
+	window := &recordingWindow{}
+	program := settingsTestProgram(t, config, window)
+	view, err := session.NewFrameView(ctx, session.FrameViewData{State: session.StateTitle}, campaign.Snapshot{}, "", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	activateSettingsRow(t, program, view, "ui_adult_continue", "")
+	activateSettingsRow(t, program, view, "ui_settings", "0")
+	campaignSave := session.FrameViewData{State: session.StateSaving, Save: session.SavePending}
+
+	for _, change := range []struct {
+		row  string
+		want settings.Display
+	}{
+		{row: "TXT-SET-MODE", want: settings.Display{Mode: settings.Fullscreen, Width: 1920, Height: 1080, VSync: true}},
+		{row: "TXT-SET-RESOLUTION", want: settings.Display{Mode: settings.Fullscreen, Width: 1280, Height: 720, VSync: true}},
+		{row: "TXT-SET-VSYNC", want: settings.Display{Mode: settings.Fullscreen, Width: 1280, Height: 720, VSync: false}},
+	} {
+		activateSettingsRow(t, program, view, "ui_setting", change.row)
+		if err = program.updateSettings(ctx, campaignSave); err != nil {
+			t.Fatal(err)
+		}
+
+		if program.settingsPending != "" || len(window.applied) == 0 || window.applied[len(window.applied)-1] != change.want {
+			t.Fatalf("%s did not change the window while persistence was blocked: %v", change.row, window.applied)
+		}
+	}
+	activateSettingsRow(t, program, view, "ui_settings_tab", "4")
+	activateSettingsRow(t, program, view, "ui_binding", "Interact / retrieve / replace (Keyboard): E")
+	if err = program.updateSettings(ctx, session.FrameViewData{}); err != nil {
+		t.Fatal(err)
+	}
+
+	if program.settingsPending == "" || !sampleInteract(t, program.sampler, "G") {
+		t.Fatal("the new key did not work before acknowledgment")
+	}
+	if err = program.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	config.Windowed = true
+	recoveryWindow := &recordingWindow{}
+	recovery := settingsTestProgram(t, config, recoveryWindow)
+	if err = recovery.beginSettings(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// Run opens the safe window before polling the submitted startup load.
+	if err = recoveryWindow.Apply(ctx, recovery.values.Display); err != nil {
+		t.Fatal(err)
+	}
+	startSettingsWriter(t, recovery)
+	synctest.Wait()
+	if err = recovery.updateSettings(ctx, session.FrameViewData{}); err != nil {
+		t.Fatal(err)
+	}
+	wantSafe := settings.Display{Mode: settings.Windowed, Width: 1280, Height: 720, VSync: false}
+	if len(recoveryWindow.applied) != 2 || recoveryWindow.applied[1] != wantSafe || !sampleInteract(t, recovery.sampler, "G") {
+		t.Fatalf("recovery startup did not restore saved VSync and controls: %v", recoveryWindow.applied)
+	}
+	// An unrelated save from the forced window must not store its mode.
+	activateSettingsRow(t, recovery, view, "ui_adult_continue", "")
+	activateSettingsRow(t, recovery, view, "ui_settings", "0")
+	if screen := recoveryScreen(t, recovery, view); !slices.ContainsFunc(screen.Items, func(item render.Item) bool { return item.Label == "Display mode: Fullscreen" }) {
+		t.Fatalf("recovery menu replaced the desired display: %+v", screen)
+	}
+	activateSettingsRow(t, recovery, view, "ui_settings_tab", "1")
+	activateSettingsRow(t, recovery, view, "ui_setting", "TXT-SET-MASTER")
+	activateSettingsRow(t, recovery, view, "ui_settings_apply", "")
+	if err = recovery.updateSettings(ctx, session.FrameViewData{}); err != nil {
+		t.Fatal(err)
+	}
+	if err = recovery.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	config.Windowed = false
+	reopenedWindow := &recordingWindow{}
+	reopened := settingsTestProgram(t, config, reopenedWindow)
+	if err = reopened.beginSettings(ctx); err != nil {
+		t.Fatal(err)
+	}
+	startSettingsWriter(t, reopened)
+	synctest.Wait()
+	if err = reopened.updateSettings(ctx, session.FrameViewData{}); err != nil {
+		t.Fatal(err)
+	}
+
+	want := settings.Display{Mode: settings.Fullscreen, Width: 1280, Height: 720, VSync: false}
+	if !slices.Equal(reopenedWindow.applied, []settings.Display{want}) || !sampleInteract(t, reopened.sampler, "G") || reopened.values.Audio.Master != 90 {
+		t.Fatalf("normal startup did not restore preferences: %+v", reopened.values)
+	}
+}
+
+func settingsTestProgram(t *testing.T, config Config, window *recordingWindow) *Program {
+	t.Helper()
+	ctx := t.Context()
+	program, err := testNew(ctx, config, window)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if closeErr := program.Close(); closeErr != nil {
+			t.Error(closeErr)
+		}
+	})
+	program.values = settings.Defaults(ctx)
+	program.preferredDisplay = program.values.Display
+	program.sampler, err = input.New(ctx, program.values, func() uint64 { return 1 })
+	if err != nil {
+		t.Fatal(err)
+	}
+	program.ui, err = render.NewLevelInterface(ctx, program.texts, program.definitions, program.sampler, program.values)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program.ui.SetWindowedRecovery(config.Windowed)
+	return program
+}
+
+func startSettingsWriter(t *testing.T, program *Program) {
+	t.Helper()
+	program.mu.Lock()
+	program.startWriter(t.Context())
+	program.mu.Unlock()
+}
+
+func activateSettingsRow(t *testing.T, program *Program, view session.FrameView, action session.MenuAction, match string) {
+	t.Helper()
+	ctx := t.Context()
+	screen := recoveryScreen(t, program, view)
+	for index, item := range screen.Items {
+		if item.Action != action || (item.Target != match && item.Label != match) || item.DisabledReason != "" {
+			continue
+		}
+		if !program.ui.SetFocus(screen, index) {
+			t.Fatalf("cannot focus %s", item.Label)
+		}
+		for _, kind := range []session.EdgeKind{session.Pressed, session.Released} {
+			command, err := session.NewFrameCommand(ctx, session.FrameInput{Edges: []session.ActionEdge{{Action: settings.MenuConfirm, Kind: kind}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			command, err = program.ui.Navigate(ctx, view, command, input.Point{X: -1, Y: -1}, (&queuedFrames{}).Measure)
+			if err != nil || len(command.Data(ctx).Selections) != 0 {
+				t.Fatalf("settings navigation: %v", err)
+			}
+		}
+		return
+	}
+	t.Fatalf("missing settings row %s/%s in %+v", action, match, screen.Items)
+}
+
+func sampleInteract(t *testing.T, sampler *input.Sampler, key string) bool {
+	t.Helper()
+	ctx := t.Context()
+	if _, err := sampler.SampleSnapshot(ctx, input.Frame{}, input.Snapshot{Focused: true}); err != nil {
+		t.Fatal(err)
+	}
+	command, err := sampler.SampleSnapshot(ctx, input.Frame{}, input.Snapshot{Focused: true, Buttons: map[input.Control]bool{{Device: settings.Keyboard, Name: key}: true}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return slices.Contains(command.Data(ctx).Edges, session.ActionEdge{Action: settings.Interact, Kind: session.Pressed})
+}
+
 func TestNativeCompositionRejectsMissingFinalFonts(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	config := testConfig(t)
+	fixture := canvasContent(t)
+	removeFixtureFonts(fixture)
+	config.ContentDir = contentDirectory(t, fixture)
 	window := &recordingWindow{}
 	files := filesystemBoundary{
 		open: os.OpenRoot, create: platform.CreateRoot,
 		close: func(root *os.Root) error { return root.Close() },
 	}
+
 	program, err := newWithNative(t.Context(), config, files, window)
-	if err == nil || program != nil || PresentError(err).Code != session.ContentInvalid {
+
+	if !errors.Is(err, content.ErrFinalMediaMissing) || program != nil || PresentError(err).Code != session.ContentInvalid {
 		t.Fatalf("missing final fonts must reject startup: %v", err)
 	}
 	if !slices.Equal(window.events, []string{"open", "close"}) {

@@ -14,7 +14,7 @@ import (
 
 const levelInterfaceKeys = `
 TXT-ACTION-ENTER TXT-ACTION-ACCEPT TXT-ACTION-CERTIFY TXT-ACTION-RESET TXT-ACTION-ABANDON TXT-ACTION-PAUSE TXT-ACTION-RECORD
-TXT-SET-UNAVAILABLE TXT-SET-UNCHANGED
+TXT-SET-UNAVAILABLE TXT-SET-UNCHANGED TXT-SET-MODE TXT-SET-WINDOWED-RECOVERY TXT-SET-CYCLE-BINDING
 TXT-MENU-EVIDENCE TXT-MENU-REREAD TXT-MENU-SKIP-SCENE TXT-ACTION-RECOVER
 TXT-NOTICE-ATTEMPT-RESET TXT-NOTICE-LIVE-RESET TXT-NOTICE-NEXT-UNAVAILABLE TXT-NOTICE-DISCARDED TXT-NOTICE-ALREADY-SAVED
 `
@@ -163,11 +163,13 @@ func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.Fr
 		}
 		screen.Lines = append(screen.Lines, text)
 	}
+	screen.receiptStart = len(screen.Lines)
 	for _, receipt := range data.Progress.Receipts {
 		if strings.TrimSpace(receipt.Text) == "" {
 			return content.ErrInvalid.New("missing receipt text for %s", receipt.Deed)
 		}
 		screen.Lines = append(screen.Lines, receipt.Text)
+		screen.receiptLines++
 	}
 	back, err := ui.item(ctx, "TXT-MENU-CANCEL", "close_ledger", "")
 	if err != nil {

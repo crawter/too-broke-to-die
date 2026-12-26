@@ -585,7 +585,7 @@ func (mixer *Mixer) readGroup(ctx context.Context, group string) (_ map[string][
 	defer mon.Task()(&ctx)(&err)
 	data := make(map[string][][]byte)
 	for _, record := range mixer.records {
-		if !audioKind(record.Kind) || (record.LoadGroup != "shared" && record.LoadGroup != group) {
+		if mixer.absent[record.ID] || !audioKind(record.Kind) || (record.LoadGroup != "shared" && record.LoadGroup != group) {
 			continue
 		}
 		if record.Status != "" {

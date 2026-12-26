@@ -115,7 +115,7 @@ func (bundle *Bundle) readProvenance(ctx context.Context, filesystem fs.FS, prov
 }
 
 // sourceCanvasFS is a verification-only overlay. Only omitted visual sources
-// may be borrowed; exports, registers, notices and other runtime files must be
+// and picture sidecars may be borrowed; exports, registers, and notices must be
 // read from the selected installation, including their read and decode errors.
 type sourceCanvasFS struct {
 	installed fs.FS
@@ -143,6 +143,9 @@ func omittedVisualSources(ctx context.Context, manifest *content.Manifest) map[s
 		runtimePaths[record.ExportPath] = true
 		for _, name := range record.AdditionalExports {
 			runtimePaths[name] = true
+		}
+		if sidecar := record.PictureSidecarPath(); sidecar != "" {
+			canvases[sidecar] = true
 		}
 		if record.Visual != nil && record.SourcePath != "" {
 			canvases[record.SourcePath] = true

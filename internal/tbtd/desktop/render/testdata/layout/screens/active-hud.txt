@@ -1,0 +1,417 @@
+viewport 0,0 1280×720
+p1 bg-quay-back 1670×941
+p2 terrain-quay 1823×356
+p3 terrain-dropthrough 2016×155
+p4 item-crate-sealed 861×607
+p5 char-quay-worker 490×1354
+p6 char-sol-leg-tarnished 401×1312
+p7 char-sol-arm-tarnished 299×1348
+p8 char-sol-core 541×1335
+p9 item-tally-projectile 680×754
+
+100% · focus 0
+clip 1 0,0 1280×720
+  p1 0,0 1280×720 src=0,0.813 1670×939.375
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -766.742,540 921.742×180
+  p2 155,540 921.742×180
+  p2 1076.742,540 203.258×180 src=0,0 402×356
+  p3 740,297 234.116×18
+  p3 974.116,297 234.116×18
+  p3 1208.232,297 26.768×18 src=0,0 230.5×155
+  soft-oval 447.5,535.5 90×9 #13101644
+  soft-oval 551,535.5 63×9 #13101644
+  soft-oval 303.5,535.5 63×9 #13101644
+  p4 447.5,476.551 90×63.449
+  p5 555.539,391 53.922×149
+  p6 350.264,479.369 21.895×71.636 pivot=8.758,8.596 rot=18 bounds=322.455,468.487 42.96×74.896 #d8d3c8ff
+  p7 320.907,435.209 11.978×54 pivot=5.39,5.94 rot=-42 bounds=312.927,426.386 45.034×48.145 #fff3c6ff
+  p8 316.359,398.409 37.282×92
+  circle 323.452,433.809 12×12 #bf9762ff
+  circle 325.912,436.269 7.08×7.08 #2a221eff
+  circle 322.35,476.589 12×12 #bf9762ff
+  circle 324.81,479.049 7.08×7.08 #2a221eff
+  rectangle 0,0 1280×720 #163e453a
+  soft-oval 254,123.75 567×567 #f9b55835
+  line 4.301,0→4.301,0 #b9d5dc35 stroke=1
+  line 567.061,289.389→572.386,308.109 #b9d5dc35 stroke=1
+  line 1133.211,596.902→1139.559,619.222 #b9d5dc35 stroke=1
+  line 426.85,169.584→431.151,184.704 #b9d5dc35 stroke=1
+  line 993.568,474.997→998.893,493.717 #b9d5dc35 stroke=1
+  line 285.724,41.094→292.073,63.414 #b9d5dc35 stroke=1
+  line 853.7,354.287→858.001,369.407 #b9d5dc35 stroke=1
+  line 145.4,660.605→150.725,679.325 #b9d5dc35 stroke=1
+  line 711.889,227.607→718.237,249.927 #b9d5dc35 stroke=1
+  line 4.851,538.991→9.151,554.111 #b9d5dc35 stroke=1
+  line 571.907,107.493→577.232,126.213 #b9d5dc35 stroke=1
+  line 1138.053,414.119→1144.402,436.439 #b9d5dc35 stroke=1
+  line 434.951,0→436.001,3.694 #b9d5dc35 stroke=1
+  line 998.415,293.102→1003.74,311.822 #b9d5dc35 stroke=1
+  line 290.567,600.632→296.916,622.952 #b9d5dc35 stroke=1
+  line 858.55,173.278→862.851,188.398 #b9d5dc35 stroke=1
+  line 150.247,478.71→155.572,497.43 #b9d5dc35 stroke=1
+  line 716.732,44.825→723.08,67.145 #b9d5dc35 stroke=1
+  line 9.701,357.981→14.002,373.101 #b9d5dc35 stroke=1
+  line 576.754,664.318→582.079,683.038 #b9d5dc35 stroke=1
+  line 1142.896,231.337→1149.245,253.657 #b9d5dc35 stroke=1
+  line 436.551,542.685→440.852,557.805 #b9d5dc35 stroke=1
+  line 1003.261,111.206→1008.586,129.926 #b9d5dc35 stroke=1
+  line 295.41,417.85→301.758,440.17 #b9d5dc35 stroke=1
+  line 865.6,0→867.702,7.388 #b9d5dc35 stroke=1
+  line 155.094,296.814→160.418,315.534 #b9d5dc35 stroke=1
+  line 721.574,604.362→727.923,626.682 #b9d5dc35 stroke=1
+  line 14.552,176.972→18.853,192.092 #b9d5dc35 stroke=1
+  line 581.601,482.422→586.926,501.142 #b9d5dc35 stroke=1
+  line 1147.739,48.555→1154.088,70.875 #b9d5dc35 stroke=1
+  line 441.402,361.675→445.702,376.795 #b9d5dc35 stroke=1
+  line 1008.108,668.03→1013.433,686.75 #b9d5dc35 stroke=1
+  line 300.252,235.067→306.601,257.387 #b9d5dc35 stroke=1
+  line 868.252,546.379→872.552,561.499 #b9d5dc35 stroke=1
+  line 159.94,114.918→165.265,133.638 #b9d5dc35 stroke=1
+  line 726.417,421.58→732.766,443.9 #b9d5dc35 stroke=1
+  line 20.551,0→23.703,11.082 #b9d5dc35 stroke=1
+  line 586.448,300.526→591.772,319.246 #b9d5dc35 stroke=1
+  line 1152.582,608.092→1158.931,630.412 #b9d5dc35 stroke=1
+  line 446.252,180.666→450.553,195.786 #b9d5dc35 stroke=1
+  line 1012.955,486.134→1018.28,504.854 #b9d5dc35 stroke=1
+  line 305.095,52.285→311.444,74.605 #b9d5dc35 stroke=1
+  line 873.102,365.369→877.403,380.489 #b9d5dc35 stroke=1
+  line 164.787,671.742→170.112,690.462 #b9d5dc35 stroke=1
+  line 731.26,238.798→737.609,261.118 #b9d5dc35 stroke=1
+  line 24.253,550.073→28.554,565.193 #b9d5dc35 stroke=1
+  line 591.294,118.63→596.619,137.35 #b9d5dc35 stroke=1
+  line 1157.424,425.31→1163.773,447.63 #b9d5dc35 stroke=1
+  line 451.201,0→455.404,14.776 #b9d5dc35 stroke=1
+  line 1017.802,304.238→1023.126,322.958 #b9d5dc35 stroke=1
+  line 309.938,611.823→316.287,634.143 #b9d5dc35 stroke=1
+  line 877.953,184.36→882.253,199.48 #b9d5dc35 stroke=1
+  line 169.634,489.846→174.958,508.566 #b9d5dc35 stroke=1
+  line 736.103,56.015→742.451,78.335 #b9d5dc35 stroke=1
+  soft-oval 595.533,534.641 11.619×3.6 #b9d5dc2d
+  line 447.5,450→366.5,436.5 #101c20ff stroke=9
+  line 447.5,450→366.5,436.5 #efebd7ff stroke=4.5
+end clip
+rectangle 356,54 568×24 #101c20ff
+rectangle 360,60 26×12 #cdb170ff
+rectangle 388,60 26×12 #cdb170ff
+rectangle 416,60 26×12 #cdb170ff
+rectangle 444,60 26×12 #cdb170ff
+rectangle 472,60 26×12 #cdb170ff
+rectangle 500,60 26×12 #cdb170ff
+rectangle 528,60 26×12 #cdb170ff
+rectangle 556,60 26×12 #cdb170ff
+rectangle 584,60 26×12 #cdb170ff
+rectangle 612,60 26×12 #cdb170ff
+rectangle 640,60 26×12 #cdb170ff
+rectangle 668,60 26×12 #cdb170ff
+rectangle 696,60 26×12 #cdb170ff
+rectangle 724,60 26×12 #cdb170ff
+outline 752,60 26×12 #9d8f66ff stroke=1
+outline 780,60 26×12 #9d8f66ff stroke=1
+outline 808,60 26×12 #9d8f66ff stroke=1
+outline 836,60 26×12 #9d8f66ff stroke=1
+outline 864,60 26×12 #9d8f66ff stroke=1
+outline 892,60 26×12 #9d8f66ff stroke=1
+rectangle 779,57 2×18 #efebd7ff
+rectangle 555,57 2×18 #efebd7ff
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #eb4e2aff
+rectangle 51,62 20×12 #eb4e2aff
+outline 74,62 20×12 #9d8f66ff stroke=1
+outline 97,62 20×12 #9d8f66ff stroke=1
+outline 120,62 20×12 #9d8f66ff stroke=1
+outline 143,62 20×12 #9d8f66ff stroke=1
+outline 166,62 20×12 #9d8f66ff stroke=1
+outline 189,62 20×12 #9d8f66ff stroke=1
+outline 212,62 20×12 #9d8f66ff stroke=1
+outline 235,62 20×12 #9d8f66ff stroke=1
+p6 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p7 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #fff3c6ff
+p8 41.715,90 16.57×40.889
+line 38,103→42,103 #efebd7ff stroke=1
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+line 56,103→64,103 #efebd7ff stroke=1
+line 56,113→64,113 #efebd7ff stroke=1
+line 57,105→63,111 #efebd7ff stroke=1
+line 57,111→63,105 #efebd7ff stroke=1
+line 56,126→64,126 #efebd7ff stroke=1
+line 56,136→64,136 #efebd7ff stroke=1
+line 57,128→63,134 #efebd7ff stroke=1
+line 57,134→63,128 #efebd7ff stroke=1
+p9 84.883,114 16.233×18
+p9 110.883,114 16.233×18
+p9 136.883,114 16.233×18
+p9 162.883,114 16.233×18
+p9 188.883,114 16.233×18
+rectangle 356,636 568×28.8 #101c20e5
+text 360,636 269.75×24 ink=361.5,641.25 268.25×18 size=24 spacing=1 #efebd7ff "Left: Enemy preparing a strike"
+rectangle 356,666 568×28.8 #101c20e5
+text 360,666 69.25×24 ink=360.75,671.25 68.5×14.25 size=24 spacing=1 #efebd7ff "Sol hurt"
+rectangle 356,24 568×28.8 #101c20ff
+text 360,24 350.75×24 ink=360.75,29.25 349.25×18 size=24 spacing=1 #efebd7ff "[X] Save the proof before regenerating."
+rectangle 356,84 568×28.8 #101c20ff
+text 360,84 556×24 ink=360.75,89.25 555.25×18 size=24 spacing=1 #efebd7ff "Custody interlock — powered restraint assembly — Phase: 2/3"
+rectangle 356,114 568×28.8 #101c20ff
+text 360,114 128.5×24 ink=360,119.25 127.75×14.25 size=24 spacing=1 #efebd7ff "— PROTECTED"
+rectangle 356,144 568×28.8 #101c20ff
+text 360,144 70.75×24 ink=360.75,149.25 70×14.25 size=24 spacing=1 #efebd7ff "67 / 100"
+rectangle 356,174 568×28.8 #101c20ff
+text 360,174 269×24 ink=361.5,179.25 267.5×16.5 size=24 spacing=1 #efebd7ff "Phase thresholds: 75, 35 / 100"
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 130×24 ink=29.5,29.25 128.5×14.25 size=24 spacing=1 #efebd7ff "Health: 17/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[X] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[X] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 206.5×24 ink=29.5,285.25 205×14.25 size=24 spacing=1 #efebd7ff "Low health. Find a safe"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 133.25×24 ink=28.75,315.25 131.75×18 size=24 spacing=1 #efebd7ff "recovery point."
+rectangle 24,340 278×28.8 #101c20ff
+text 28,340 155.75×24 ink=28,345.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,370 278×28.8 #101c20ff
+text 28,370 90.75×24 ink=28.75,375.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 24,400 278×28.8 #101c20ff
+text 28,400 222.75×24 ink=28.75,405.25 222×18 size=24 spacing=1 #efebd7ff "[X] Save the proof before"
+rectangle 24,430 278×28.8 #101c20ff
+text 28,430 121.5×24 ink=28.75,435.25 120×18 size=24 spacing=1 #efebd7ff "regenerating."
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 78.5×24 ink=948.75,59.25 77×16.5 size=24 spacing=1 #efebd7ff "[v] Saved"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 270.75×24 ink=949.5,89.25 269.25×14.25 size=24 spacing=1 #efebd7ff "Deliver the sealed crate to the"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 284×24 ink=948.75,119.25 282.5×14.25 size=24 spacing=1 #efebd7ff "marked zone. Hold the terminal"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 275.75×24 ink=948,149.25 276.5×18 size=24 spacing=1 #efebd7ff "to certify Freight, then wait for"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 289.25×24 ink=948,179.25 288.5×18 size=24 spacing=1 #efebd7ff "the save before crossing the toll"
+rectangle 944,204 308×28.8 #101c20ff
+text 948,204 34.5×24 ink=948.75,209.25 33×14.25 size=24 spacing=1 #efebd7ff "bar."
+
+125% · focus 0
+reuse clip 1
+rectangle 356,61.5 568×24 #101c20ff
+rectangle 360,67.5 26×12 #cdb170ff
+rectangle 388,67.5 26×12 #cdb170ff
+rectangle 416,67.5 26×12 #cdb170ff
+rectangle 444,67.5 26×12 #cdb170ff
+rectangle 472,67.5 26×12 #cdb170ff
+rectangle 500,67.5 26×12 #cdb170ff
+rectangle 528,67.5 26×12 #cdb170ff
+rectangle 556,67.5 26×12 #cdb170ff
+rectangle 584,67.5 26×12 #cdb170ff
+rectangle 612,67.5 26×12 #cdb170ff
+rectangle 640,67.5 26×12 #cdb170ff
+rectangle 668,67.5 26×12 #cdb170ff
+rectangle 696,67.5 26×12 #cdb170ff
+rectangle 724,67.5 26×12 #cdb170ff
+outline 752,67.5 26×12 #9d8f66ff stroke=1
+outline 780,67.5 26×12 #9d8f66ff stroke=1
+outline 808,67.5 26×12 #9d8f66ff stroke=1
+outline 836,67.5 26×12 #9d8f66ff stroke=1
+outline 864,67.5 26×12 #9d8f66ff stroke=1
+outline 892,67.5 26×12 #9d8f66ff stroke=1
+rectangle 779,64.5 2×18 #efebd7ff
+rectangle 555,64.5 2×18 #efebd7ff
+rectangle 24,61.5 278×113.5 #101c20ff
+rectangle 28,69.5 20×12 #eb4e2aff
+rectangle 51,69.5 20×12 #eb4e2aff
+outline 74,69.5 20×12 #9d8f66ff stroke=1
+outline 97,69.5 20×12 #9d8f66ff stroke=1
+outline 120,69.5 20×12 #9d8f66ff stroke=1
+outline 143,69.5 20×12 #9d8f66ff stroke=1
+outline 166,69.5 20×12 #9d8f66ff stroke=1
+outline 189,69.5 20×12 #9d8f66ff stroke=1
+outline 212,69.5 20×12 #9d8f66ff stroke=1
+outline 235,69.5 20×12 #9d8f66ff stroke=1
+p6 56.784,140.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,137.162 9.731×31.838 #d8d3c8ff
+p7 43.736,121.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,118.716 5.323×24 #fff3c6ff
+p8 41.715,105 16.57×40.889
+line 38,118→42,118 #efebd7ff stroke=1
+ring 33,116 14×14 #cdb170ff
+line 27,121→30,123 #cdb170ff stroke=1
+line 30,123→27,125 #cdb170ff stroke=1
+line 56,118→64,118 #efebd7ff stroke=1
+line 56,128→64,128 #efebd7ff stroke=1
+line 57,120→63,126 #efebd7ff stroke=1
+line 57,126→63,120 #efebd7ff stroke=1
+line 56,141→64,141 #efebd7ff stroke=1
+line 56,151→64,151 #efebd7ff stroke=1
+line 57,143→63,149 #efebd7ff stroke=1
+line 57,149→63,143 #efebd7ff stroke=1
+p9 84.883,129 16.233×18
+p9 110.883,129 16.233×18
+p9 136.883,129 16.233×18
+p9 162.883,129 16.233×18
+p9 188.883,129 16.233×18
+rectangle 356,621 568×36 #101c20e5
+text 360,621 329.938×30 ink=361.875,627.562 328.062×22.5 size=30 spacing=1 #efebd7ff "Left: Enemy preparing a strike"
+rectangle 356,658.5 568×36 #101c20e5
+text 360,658.5 84.812×30 ink=360.938,665.062 83.875×17.812 size=30 spacing=1 #efebd7ff "Sol hurt"
+rectangle 356,24 568×36 #101c20ff
+text 360,24 428.938×30 ink=360.938,30.562 427.062×22.5 size=30 spacing=1 #efebd7ff "[X] Save the proof before regenerating."
+rectangle 356,99 568×36 #101c20ff
+text 360,99 559.812×30 ink=360.938,105.562 558.875×22.5 size=30 spacing=1 #efebd7ff "Custody interlock — powered restraint assembly —"
+rectangle 356,136.5 568×36 #101c20ff
+text 360,136.5 278.812×30 ink=361.875,143.062 276×17.812 size=30 spacing=1 #efebd7ff "Phase: 2/3 — PROTECTED"
+rectangle 356,174 568×36 #101c20ff
+text 360,174 86.688×30 ink=360.938,180.562 85.75×17.812 size=30 spacing=1 #efebd7ff "67 / 100"
+rectangle 356,211.5 568×36 #101c20ff
+text 360,211.5 329×30 ink=361.875,218.062 327.125×20.625 size=30 spacing=1 #efebd7ff "Phase thresholds: 75, 35 / 100"
+rectangle 24,24 278×36 #101c20ff
+text 28,24 159.25×30 ink=29.875,30.562 157.375×17.812 size=30 spacing=1 #efebd7ff "Health: 17/100"
+rectangle 24,175 278×36 #101c20ff
+text 28,175 126.312×30 ink=28.938,181.562 125.375×20.625 size=30 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,212.5 278×36 #101c20ff
+text 28,212.5 141.375×30 ink=28.938,219.062 140.438×22.5 size=30 spacing=1 #efebd7ff "[X] Right arm"
+rectangle 24,250 278×36 #101c20ff
+text 28,250 116.938×30 ink=28.938,256.562 115.062×22.5 size=30 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,287.5 278×36 #101c20ff
+text 28,287.5 132×30 ink=28.938,294.062 130.125×22.5 size=30 spacing=1 #efebd7ff "[X] Right leg"
+rectangle 24,325 278×36 #101c20ff
+text 28,325 252.625×30 ink=29.875,331.562 250.75×17.812 size=30 spacing=1 #efebd7ff "Low health. Find a safe"
+rectangle 24,362.5 278×36 #101c20ff
+text 28,362.5 163.062×30 ink=28.938,369.062 161.188×22.5 size=30 spacing=1 #efebd7ff "recovery point."
+rectangle 24,400 278×36 #101c20ff
+text 28,400 190.438×30 ink=28,406.562 190.438×22.5 size=30 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,437.5 278×36 #101c20ff
+text 28,437.5 111.188×30 ink=28.938,444.062 110.25×17.812 size=30 spacing=1 #efebd7ff "> Left arm"
+rectangle 24,475 278×36 #101c20ff
+text 28,475 193.25×30 ink=28.938,481.562 194.188×22.5 size=30 spacing=1 #efebd7ff "[X] Save the proof"
+rectangle 24,512.5 278×36 #101c20ff
+text 28,512.5 228.062×30 ink=28.938,519.062 226.188×22.5 size=30 spacing=1 #efebd7ff "before regenerating."
+rectangle 944,24 308×36 #101c20ff
+text 948,24 189.5×30 ink=948.938,30.562 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,61.5 308×36 #101c20ff
+text 948,61.5 96.125×30 ink=948.938,68.062 94.25×20.625 size=30 spacing=1 #efebd7ff "[v] Saved"
+rectangle 944,99 308×36 #101c20ff
+text 948,99 288.5×30 ink=949.875,105.562 285.688×17.812 size=30 spacing=1 #efebd7ff "Deliver the sealed crate to"
+rectangle 944,136.5 308×36 #101c20ff
+text 948,136.5 291.188×30 ink=948,143.062 291.188×17.812 size=30 spacing=1 #efebd7ff "the marked zone. Hold the"
+rectangle 944,174 308×36 #101c20ff
+text 948,174 287.625×30 ink=948,180.562 286.688×22.5 size=30 spacing=1 #efebd7ff "terminal to certify Freight,"
+rectangle 944,211.5 308×36 #101c20ff
+text 948,211.5 238.5×30 ink=948,218.062 238.5×17.812 size=30 spacing=1 #efebd7ff "then wait for the save"
+rectangle 944,249 308×36 #101c20ff
+text 948,249 255.5×30 ink=948.938,255.562 253.625×22.5 size=30 spacing=1 #efebd7ff "before crossing the toll"
+rectangle 944,286.5 308×36 #101c20ff
+text 948,286.5 42.375×30 ink=948.938,293.062 40.5×17.812 size=30 spacing=1 #efebd7ff "bar."
+
+150% · focus 0
+reuse clip 1
+rectangle 356,69 568×24 #101c20ff
+rectangle 360,75 26×12 #cdb170ff
+rectangle 388,75 26×12 #cdb170ff
+rectangle 416,75 26×12 #cdb170ff
+rectangle 444,75 26×12 #cdb170ff
+rectangle 472,75 26×12 #cdb170ff
+rectangle 500,75 26×12 #cdb170ff
+rectangle 528,75 26×12 #cdb170ff
+rectangle 556,75 26×12 #cdb170ff
+rectangle 584,75 26×12 #cdb170ff
+rectangle 612,75 26×12 #cdb170ff
+rectangle 640,75 26×12 #cdb170ff
+rectangle 668,75 26×12 #cdb170ff
+rectangle 696,75 26×12 #cdb170ff
+rectangle 724,75 26×12 #cdb170ff
+outline 752,75 26×12 #9d8f66ff stroke=1
+outline 780,75 26×12 #9d8f66ff stroke=1
+outline 808,75 26×12 #9d8f66ff stroke=1
+outline 836,75 26×12 #9d8f66ff stroke=1
+outline 864,75 26×12 #9d8f66ff stroke=1
+outline 892,75 26×12 #9d8f66ff stroke=1
+rectangle 779,72 2×18 #efebd7ff
+rectangle 555,72 2×18 #efebd7ff
+rectangle 24,69 278×121 #101c20ff
+rectangle 28,77 20×12 #eb4e2aff
+rectangle 51,77 20×12 #eb4e2aff
+outline 74,77 20×12 #9d8f66ff stroke=1
+outline 97,77 20×12 #9d8f66ff stroke=1
+outline 120,77 20×12 #9d8f66ff stroke=1
+outline 143,77 20×12 #9d8f66ff stroke=1
+outline 166,77 20×12 #9d8f66ff stroke=1
+outline 189,77 20×12 #9d8f66ff stroke=1
+outline 212,77 20×12 #9d8f66ff stroke=1
+outline 235,77 20×12 #9d8f66ff stroke=1
+p6 56.784,155.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,152.162 9.731×31.838 #d8d3c8ff
+p7 43.736,136.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,133.716 5.323×24 #fff3c6ff
+p8 41.715,120 16.57×40.889
+line 38,133→42,133 #efebd7ff stroke=1
+ring 33,131 14×14 #cdb170ff
+line 27,136→30,138 #cdb170ff stroke=1
+line 30,138→27,140 #cdb170ff stroke=1
+line 56,133→64,133 #efebd7ff stroke=1
+line 56,143→64,143 #efebd7ff stroke=1
+line 57,135→63,141 #efebd7ff stroke=1
+line 57,141→63,135 #efebd7ff stroke=1
+line 56,156→64,156 #efebd7ff stroke=1
+line 56,166→64,166 #efebd7ff stroke=1
+line 57,158→63,164 #efebd7ff stroke=1
+line 57,164→63,158 #efebd7ff stroke=1
+p9 84.883,144 16.233×18
+p9 110.883,144 16.233×18
+p9 136.883,144 16.233×18
+p9 162.883,144 16.233×18
+p9 188.883,144 16.233×18
+rectangle 356,606 568×43.2 #101c20e5
+text 360,606 390.125×36 ink=362.25,613.875 387.875×27 size=36 spacing=1 #efebd7ff "Left: Enemy preparing a strike"
+rectangle 356,651 568×43.2 #101c20e5
+text 360,651 100.375×36 ink=361.125,658.875 99.25×21.375 size=36 spacing=1 #efebd7ff "Sol hurt"
+rectangle 356,24 568×43.2 #101c20ff
+text 360,24 507.125×36 ink=361.125,31.875 504.875×27 size=36 spacing=1 #efebd7ff "[X] Save the proof before regenerating."
+rectangle 356,114 568×43.2 #101c20ff
+text 360,114 499.5×36 ink=361.125,121.875 498.375×27 size=36 spacing=1 #efebd7ff "Custody interlock — powered restraint"
+rectangle 356,159 568×43.2 #101c20ff
+text 360,159 493.25×36 ink=361.125,166.875 491×27 size=36 spacing=1 #efebd7ff "assembly — Phase: 2/3 — PROTECTED"
+rectangle 356,204 568×43.2 #101c20ff
+text 360,204 102.625×36 ink=361.125,211.875 101.5×21.375 size=36 spacing=1 #efebd7ff "67 / 100"
+rectangle 356,249 568×43.2 #101c20ff
+text 360,249 389×36 ink=362.25,256.875 386.75×24.75 size=36 spacing=1 #efebd7ff "Phase thresholds: 75, 35 / 100"
+rectangle 24,24 278×43.2 #101c20ff
+text 28,24 188.5×36 ink=30.25,31.875 186.25×21.375 size=36 spacing=1 #efebd7ff "Health: 17/100"
+rectangle 24,190 278×43.2 #101c20ff
+text 28,190 149.375×36 ink=29.125,197.875 148.25×24.75 size=36 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,235 278×43.2 #101c20ff
+text 28,235 167.25×36 ink=29.125,242.875 166.125×27 size=36 spacing=1 #efebd7ff "[X] Right arm"
+rectangle 24,280 278×43.2 #101c20ff
+text 28,280 138.125×36 ink=29.125,287.875 135.875×27 size=36 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,325 278×43.2 #101c20ff
+text 28,325 156×36 ink=29.125,332.875 153.75×27 size=36 spacing=1 #efebd7ff "[X] Right leg"
+rectangle 24,370 278×43.2 #101c20ff
+text 28,370 236.375×36 ink=30.25,377.875 233×21.375 size=36 spacing=1 #efebd7ff "Low health. Find a"
+rectangle 24,415 278×43.2 #101c20ff
+text 28,415 255.25×36 ink=29.125,422.875 253×27 size=36 spacing=1 #efebd7ff "safe recovery point."
+rectangle 24,460 278×43.2 #101c20ff
+text 28,460 225.125×36 ink=28,467.875 225.125×27 size=36 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,505 278×43.2 #101c20ff
+text 28,505 131.625×36 ink=29.125,512.875 130.5×21.375 size=36 spacing=1 #efebd7ff "> Left arm"
+rectangle 24,550 278×43.2 #101c20ff
+text 28,550 228.5×36 ink=29.125,557.875 229.625×27 size=36 spacing=1 #efebd7ff "[X] Save the proof"
+rectangle 24,595 278×43.2 #101c20ff
+text 28,595 269.875×36 ink=29.125,602.875 267.625×27 size=36 spacing=1 #efebd7ff "before regenerating."
+rectangle 944,24 308×43.2 #101c20ff
+text 948,24 224×36 ink=949.125,31.875 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,69 308×43.2 #101c20ff
+text 948,69 113.75×36 ink=949.125,76.875 111.5×24.75 size=36 spacing=1 #efebd7ff "[v] Saved"
+rectangle 944,114 308×43.2 #101c20ff
+text 948,114 233×36 ink=950.25,121.875 229.625×21.375 size=36 spacing=1 #efebd7ff "Deliver the sealed"
+rectangle 944,159 308×43.2 #101c20ff
+text 948,159 255.375×36 ink=949.125,166.875 253.125×21.375 size=36 spacing=1 #efebd7ff "crate to the marked"
+rectangle 944,204 308×43.2 #101c20ff
+text 948,204 188.5×36 ink=948,211.875 188.5×21.375 size=36 spacing=1 #efebd7ff "zone. Hold the"
+rectangle 944,249 308×43.2 #101c20ff
+text 948,249 231.75×36 ink=948,256.875 232.875×27 size=36 spacing=1 #efebd7ff "terminal to certify"
+rectangle 944,294 308×43.2 #101c20ff
+text 948,294 274.125×36 ink=950.25,301.875 273×27 size=36 spacing=1 #efebd7ff "Freight, then wait for"
+rectangle 944,339 308×43.2 #101c20ff
+text 948,339 200.75×36 ink=948,346.875 200.75×21.375 size=36 spacing=1 #efebd7ff "the save before"
+rectangle 944,384 308×43.2 #101c20ff
+text 948,384 267.375×36 ink=949.125,391.875 265.125×27 size=36 spacing=1 #efebd7ff "crossing the toll bar."

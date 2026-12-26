@@ -22,8 +22,10 @@ import (
 
 var mon = monkit.Package()
 
+const usage = "usage: tbtdcontent generate | verify [-mode development-proxy|release]"
+
 func main() {
-	if err := run(context.Background(), os.Args[1:], ".", os.Stderr); err != nil {
+	if err := run(context.Background(), os.Args[1:], ".", os.Stderr); err != nil && !errors.Is(err, flag.ErrHelp) {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
@@ -32,8 +34,13 @@ func main() {
 func run(ctx context.Context, args []string, directory string, output io.Writer) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
+	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help") ||
+		len(args) == 2 && args[0] == "generate" && (args[1] == "-h" || args[1] == "--help") {
+		_, err = fmt.Fprintln(output, usage+"\ngenerate processes changed pictures and writes the manifest. verify is read-only and defaults to release.")
+		return err
+	}
 	if len(args) == 0 || (args[0] != "generate" && args[0] != "verify") {
-		_, err = fmt.Fprintln(output, "usage: tbtdcontent generate | verify [-mode development-proxy|release]")
+		_, err = fmt.Fprintln(output, usage)
 		return errors.Join(errors.New("manifest subcommand required: generate or verify"), err)
 	}
 	mode := content.VerifyRelease
@@ -75,6 +82,10 @@ func run(ctx context.Context, args []string, directory string, output io.Writer)
 
 func generate(ctx context.Context, root *os.Root) (err error) {
 	defer mon.Task()(&ctx)(&err)
+
+	if err = content.ProcessPictures(ctx, root); err != nil {
+		return err
+	}
 
 	manifest, err := content.GenerateManifest(ctx, root.FS())
 	if err != nil {

@@ -1,0 +1,47 @@
+viewport 0,0 1280×720
+p1 bg-quay-back 1670×941
+
+100% · focus 0
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
+rectangle 0,0 1280×720 #101c20c3
+rectangle 240,84 800×612 #122226f4
+outline 240,84 800×612 #9d8f66ff stroke=1
+rectangle 260,100 760×28.8 #101c20ff
+text 264,100 740.5×24 ink=265.5,105.25 738.25×16.5 size=24 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and accounts of medical abuse and a"
+rectangle 260,130 760×28.8 #101c20ff
+text 264,130 82×24 ink=264,135.25 81.25×14.25 size=24 spacing=1 #efebd7ff "fatal fire."
+rectangle 260,160 760×28.8 #21393eff
+outline 260,160 760×28.8 #cdb170ff stroke=2
+line 247,169.4→255,174.4 #cdb170ff stroke=2
+line 255,174.4→247,179.4 #cdb170ff stroke=2
+text 264,160 58.25×24 ink=264.75,165.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
+
+125% · focus 0
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
+rectangle 0,0 1280×720 #101c20c3
+rectangle 240,84 800×612 #122226f4
+outline 240,84 800×612 #9d8f66ff stroke=1
+rectangle 260,100 760×36 #101c20ff
+text 264,100 673.062×30 ink=265.875,106.562 673.062×20.625 size=30 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and accounts of"
+rectangle 260,137.5 760×36 #101c20ff
+text 264,137.5 332.812×30 ink=264.938,144.062 330.938×17.812 size=30 spacing=1 #efebd7ff "medical abuse and a fatal fire."
+rectangle 260,175 760×36 #21393eff
+outline 260,175 760×36 #cdb170ff stroke=2
+line 247,188→255,193 #cdb170ff stroke=2
+line 255,193→247,198 #cdb170ff stroke=2
+text 264,175 71.562×30 ink=264.938,181.562 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
+
+150% · focus 0
+p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
+rectangle 0,0 1280×720 #101c20c3
+rectangle 240,84 800×612 #122226f4
+outline 240,84 800×612 #9d8f66ff stroke=1
+rectangle 260,100 760×43.2 #101c20ff
+text 264,100 637.625×36 ink=266.25,107.875 634.25×24.75 size=36 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and"
+rectangle 260,145 760×43.2 #101c20ff
+text 264,145 551.625×36 ink=265.125,152.875 549.375×21.375 size=36 spacing=1 #efebd7ff "accounts of medical abuse and a fatal fire."
+rectangle 260,190 760×43.2 #21393eff
+outline 260,190 760×43.2 #cdb170ff stroke=2
+line 247,206.6→255,211.6 #cdb170ff stroke=2
+line 255,211.6→247,216.6 #cdb170ff stroke=2
+text 264,190 84.875×36 ink=265.125,197.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"

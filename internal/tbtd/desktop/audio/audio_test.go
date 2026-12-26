@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"slices"
 	"sync"
@@ -19,6 +20,7 @@ import (
 
 	"too-broke-to-die/internal/tbtd/campaign"
 	"too-broke-to-die/internal/tbtd/content"
+	"too-broke-to-die/internal/tbtd/desktop/assets"
 	"too-broke-to-die/internal/tbtd/session"
 	"too-broke-to-die/internal/tbtd/settings"
 )
@@ -216,6 +218,10 @@ func fixture(t *testing.T) (fstest.MapFS, []content.ManifestRecord, *fakeDevice)
 	}
 	fake := &fakeDevice{available: true, playing: make(map[*sound]bool), positions: make(map[*stream]float32), volumes: make(map[*stream]float32)}
 	return files, records, fake
+}
+
+func newMixer(ctx context.Context, filesystem fs.FS, records []content.ManifestRecord, thread assets.ThreadID, group string, native device) (*Mixer, error) {
+	return openMixer(ctx, filesystem, records, thread, group, native, content.VerifyDevelopmentProxy, nil)
 }
 
 func makeMixer(t *testing.T) (*Mixer, *fakeDevice) {

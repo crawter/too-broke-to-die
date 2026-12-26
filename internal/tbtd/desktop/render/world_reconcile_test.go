@@ -25,11 +25,7 @@ var _ renderResources = (*worldResources)(nil)
 
 func worldPresentationBindings(t *testing.T) *content.AssetBindings {
 	t.Helper()
-	manifest, err := content.GenerateManifest(t.Context(), os.DirFS("../../../.."))
-	if err != nil {
-		t.Fatal(err)
-	}
-	bindings, err := content.NewAssetBindings(t.Context(), manifest)
+	bindings, err := content.NewAssetBindings(t.Context(), checkoutPictures(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,13 +95,31 @@ func TestActiveLevelRenderingBoundaryWithoutDisplay(t *testing.T) {
 			if !errors.Is(err, test.resourceErr) {
 				t.Fatalf("resource failure was not preserved: %v", err)
 			}
-			if test.resourceErr == nil && (viewport.Width != 1280 || surface.colorAt(1270, 10) != deepTeal || len(surface.texts) == 0) {
+			gradedBackdrop := rl.Color{R: 30, G: 58, B: 64, A: 255}
+			if test.resourceErr == nil && (viewport.Width != 1280 || surface.colorAt(1270, 10) != gradedBackdrop || len(surface.texts) == 0) {
 				t.Fatal("active Draw did not paint the bound level and HUD without a legacy background")
 			}
-			if test.resourceErr == nil && (surface.colorAt(672, 477) == paper) == test.released {
+			if slices.Contains(surface.texts, "DEV PROXY ART") {
+				t.Fatal("missing assets must not put a development label over the game")
+			}
+			if test.resourceErr == nil && (surface.colorAt(407, 443) == paper) == test.released {
 				t.Fatal("drawn strap did not follow the published tutorial release")
 			}
 		})
+	}
+}
+
+func TestInterfaceWithoutAcceptedPicturesDoesNotDrawDevelopmentLabel(t *testing.T) {
+	renderer, ui, surface := worldDrawingFixture(t, nil)
+	data := session.FrameViewData{State: session.StateTitle}
+
+	_, err := renderer.Draw(t.Context(), frameView(t, data), 1280, 720, 0, ui.values.Accessibility)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(surface.texts) == 0 || slices.Contains(surface.texts, "DEV PROXY ART") {
+		t.Fatal("the title must draw usable text without a development label")
 	}
 }
 
@@ -156,6 +170,7 @@ func TestImmunityOutlineDrawingWithoutDisplay(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			surface := &worldSurface{}
 			viewport := Camera{X: 640, Y: 360}.Viewport(1280, 720)
+			viewport.Zoom = 1
 			marker := session.WorldMarker{Kind: "immune", Key: content.StateProtected, Bounds: session.WorldRect{X: 100, Y: 100, Width: 120, Height: 100}}
 			item := drawItem{shape: markerFor(marker), bounds: marker.Bounds}
 
@@ -183,8 +198,8 @@ func TestDirectedReticleDrawingWithoutDisplay(t *testing.T) {
 	}{
 		{name: "mouse over health row", width: 1280, height: 720, aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, Visible: true, X: 100, Y: 35}}, x: 100, y: 35, want: rl.White},
 		{name: "letterboxed mouse over health row", width: 1600, height: 1200, aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, Visible: true, X: 100, Y: 35}}, x: 125, y: 193.75, want: rl.White},
-		{name: "controller", width: 1280, height: 720, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 736, y: 491, want: rl.White},
-		{name: "letterboxed controller", width: 1600, height: 1200, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 920, y: 763.75, want: rl.White},
+		{name: "controller", width: 1280, height: 720, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 551, y: 474.75, want: rl.White},
+		{name: "letterboxed controller", width: 1600, height: 1200, aim: session.AimView{Visible: true, Direction: session.Point{X: 1}}, x: 688.75, y: 743.4375, want: rl.White},
 		{name: "hidden pointer", width: 1280, height: 720, aim: session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, X: 100, Y: 35}}, x: 100, y: 35, want: ink},
 	} {
 		t.Run(test.name, func(t *testing.T) {
@@ -210,11 +225,11 @@ func TestBossHUDUsesPublishedAuthoredThresholds(t *testing.T) {
 		name       string
 		thresholds []int
 		want       string
-		wantBar    string
+		notches    []int
 		invalid    bool
 	}{
-		{name: "Rook", thresholds: []int{80, 40}, want: "Phase thresholds: 80, 40 / 120", wantBar: "[######|######|###---] 100 / 120"},
-		{name: "different authored health", thresholds: []int{90, 30}, want: "Phase thresholds: 90, 30 / 120"},
+		{name: "Rook", thresholds: []int{80, 40}, want: "Phase thresholds: 80, 40 / 120", notches: []int{733, 547}},
+		{name: "different authored health", thresholds: []int{90, 30}, want: "Phase thresholds: 90, 30 / 120", notches: []int{780, 500}},
 		{name: "absent"},
 		{name: "zero", thresholds: []int{80, 0}, invalid: true},
 		{name: "above maximum", thresholds: []int{121, 40}, invalid: true},
@@ -223,7 +238,7 @@ func TestBossHUDUsesPublishedAuthoredThresholds(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			ui := englishInterface(t)
-			data := session.FrameViewData{Boss: session.BossView{ID: content.BossRook, Health: 100, MaximumHealth: 120, Phase: 1, Protected: true, Thresholds: test.thresholds}}
+			data := session.FrameViewData{State: session.StateActive, Boss: session.BossView{ID: content.BossRook, Health: 100, MaximumHealth: 120, Phase: 1, Protected: true, Thresholds: test.thresholds}}
 
 			boss, _, err := ui.hudExtras(t.Context(), data)
 			if test.invalid {
@@ -239,8 +254,33 @@ func TestBossHUDUsesPublishedAuthoredThresholds(t *testing.T) {
 			if test.want != "" && !slices.Contains(boss, test.want) {
 				t.Fatalf("authored values missing: %v", boss)
 			}
-			if test.wantBar != "" && boss[1] != test.wantBar {
-				t.Fatalf("threshold ticks do not follow authored health: %v", boss)
+			_, bindings, resources := scheduledPictureFixtures(t, ui.levels)
+			renderer, surface, _ := interfaceDrawingFixture(t, ui, bindings, resources)
+			if drawErr := renderer.drawInterface(t.Context(), frameView(t, data), Camera{}.Viewport(1280, 720)); drawErr != nil {
+				t.Fatal(drawErr)
+			}
+			if !slices.Contains(surface.texts, "100 / 120") {
+				t.Fatalf("boss meter lost its numbers: %v", surface.texts)
+			}
+			for i := range 20 {
+				want := ink
+				if i < 17 {
+					want = lamp
+				}
+				if got := surface.colorAt(float64(373+28*i), 32); got != want {
+					t.Errorf("health segment %d: %v, want %v", i, got, want)
+				}
+			}
+			for x := 360; x < 920; x++ {
+				want := slices.ContainsFunc(test.notches, func(notch int) bool { return x >= notch-1 && x <= notch+1 })
+				if surface.colorAt(float64(x), 28) == paper && !want {
+					t.Errorf("unexpected threshold notch at x=%d", x)
+				}
+			}
+			for _, x := range test.notches {
+				if surface.colorAt(float64(x), 28) != paper {
+					t.Errorf("missing threshold notch at x=%d", x)
+				}
 			}
 			if test.want == "" && len(boss) != 2 {
 				t.Fatalf("thresholds invented: %v", boss)
@@ -305,7 +345,7 @@ func TestDirectedCommittedRookUsesActorPresentationBinding(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if rook.actor != actorRook || rook.art.id != "char-rook-core" || !rook.art.proxy {
+	if rook.actor != actorRook || rook.art.id != "char-rook-core" || rook.art.proxy {
 		t.Fatalf("placed presentation lost its scoped Rook binding: %+v", rook)
 	}
 	if !slices.ContainsFunc(parts, func(part rigPart) bool { return part.slot == slotWrit }) || slices.ContainsFunc(parts, func(part rigPart) bool { return part.slot == slotHook }) {
@@ -321,6 +361,22 @@ func TestDirectedCommittedRookUsesActorPresentationBinding(t *testing.T) {
 	}
 	if slices.ContainsFunc(before.items, func(item directedItem) bool { return item.actor == actorRook }) {
 		t.Fatal("post-fight actor appeared without published presence")
+	}
+	posed := worldPictures(t.Context(), frame, bindings, data, false)
+	var hooks, writs int
+	for _, item := range posed {
+		if item.art.id == "prop-rook-hook" && !item.art.proxy {
+			hooks++
+			if item.bounds.X+item.bounds.Width+48 >= rook.bounds.X || item.angle == 0 {
+				t.Fatal("pictured hook is not resting out of reach")
+			}
+		}
+		if item.layer == layerActor && item.writ && item.art.id == "" {
+			writs++
+		}
+	}
+	if hooks != 1 || writs != 1 {
+		t.Fatalf("winded composition drew %d hooks and %d writs", hooks, writs)
 	}
 }
 
@@ -372,6 +428,30 @@ func TestDirectedAnselRefugeAndGrilleAreSeparate(t *testing.T) {
 		return item.role == content.RoleGate && item.bounds.X == 400 && item.actor == ""
 	}) {
 		t.Fatal("service grille was replaced by the refuge actor or boundary")
+	}
+}
+
+func TestScheduledCrateTracksItsPublishedObjectBounds(t *testing.T) {
+	ui := englishInterface(t)
+	bindings, _ := scheduledPictures(t, ui.levels)
+	bounds := session.WorldRect{X: 952, Width: 40, Height: 40}
+	data := session.FrameViewData{
+		World: session.WorldView{Location: content.LevelLanternQuay, Encounter: "quay-freight", Fraction: 1, Markers: []session.WorldMarker{
+			{ID: "quay-crate:object", Kind: "object", Key: content.StateActive, TextID: "TXT-LANTERN-QUAY-CRATE", Bounds: bounds},
+		}},
+		Entities: []session.EntityView{{ID: "quay-crate", Kind: "TROLLEY", X: 760}},
+	}
+
+	frame, err := directedPlan(t.Context(), data, ui.levels, bindings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pictures := worldPictures(t.Context(), frame, bindings, data, false)
+
+	if !slices.ContainsFunc(pictures, func(item directedItem) bool {
+		return item.art.id == "item-crate-sealed" && !item.art.proxy && item.bounds == bounds
+	}) {
+		t.Fatal("crate art did not reach its live delivery position")
 	}
 }
 
@@ -493,7 +573,7 @@ type worldPaint struct {
 	color    rl.Color
 }
 
-// worldSurface records graphics primitives and samples their opaque coverage.
+// worldSurface records graphics primitives and samples their composited coverage.
 // Font metrics and glyph availability are controlled external responses; these
 // tests establish composition and geometry, not native font rasterization.
 type worldSurface struct {
@@ -506,6 +586,11 @@ type worldSurface struct {
 func (surface *worldSurface) api() graphicsAPI {
 	return graphicsAPI{
 		line: surface.line,
+		softOval: func(center, radii rl.Vector2, color rl.Color) {
+			surface.paint(func(x, y float64) bool {
+				return math.Hypot((x-float64(center.X))/float64(radii.X), (y-float64(center.Y))/float64(radii.Y)) < 1
+			}, color)
+		},
 		circle: func(center rl.Vector2, radius float32, color rl.Color) {
 			surface.paint(func(x, y float64) bool {
 				return math.Hypot(x-float64(center.X), y-float64(center.Y)) <= float64(radius)
@@ -565,12 +650,18 @@ func (surface *worldSurface) line(start, end rl.Vector2, width float32, color rl
 }
 
 func (surface *worldSurface) colorAt(x, y float64) rl.Color {
-	for i := len(surface.paints) - 1; i >= 0; i-- {
-		if surface.paints[i].contains(x, y) {
-			return surface.paints[i].color
+	result := rl.Black
+	for _, paint := range surface.paints {
+		if !paint.contains(x, y) {
+			continue
 		}
+		weight := int(paint.color.A)
+		mix := func(under, over uint8) uint8 {
+			return uint8((int(under)*(255-weight) + int(over)*weight + 127) / 255)
+		}
+		result = rl.Color{R: mix(result.R, paint.color.R), G: mix(result.G, paint.color.G), B: mix(result.B, paint.color.B), A: 255}
 	}
-	return rl.Black
+	return result
 }
 
 func withinWorldRect(rect rl.Rectangle, x, y float64) bool {

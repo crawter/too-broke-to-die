@@ -63,7 +63,7 @@ func TestCombinedRegistrationsRequireExplicitManifestRefresh(t *testing.T) {
 			counts.font++
 		}
 	}
-	if counts.visual != 59 || counts.audio != 27 || counts.font != 3 {
+	if counts.visual != 64 || counts.audio != 27 || counts.font != 3 {
 		t.Fatalf("generation lost authored or automatic registrations: %+v", counts)
 	}
 	if record := manifestEntry(t, manifest, "bg-quay-back"); record.Visual == nil || record.Visual.Direction != "Synthetic direction change for manifest verification, not delivered artwork." {

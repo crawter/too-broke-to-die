@@ -82,6 +82,12 @@ const (
 
 	// PlayerDefeated freezes a transient level death without inventing a saved fact.
 	PlayerDefeated StateEvent = "player_defeated"
+
+	// RestoreEmpty returns to the title when an active read finds no campaign.
+	RestoreEmpty StateEvent = "restore_empty"
+
+	// EnterNewCampaign starts play after the first campaign is acknowledged.
+	EnterNewCampaign StateEvent = "enter_new_campaign"
 )
 
 // StatePolicy tracks overlay and save return states independently. Its zero
@@ -176,6 +182,12 @@ func (policy *StatePolicy) Transition(ctx context.Context, event StateEvent, des
 	case RestoreActive:
 		valid = state == StateRestoring
 		next.pauseReturn, next.state = StateActive, StatePause
+	case RestoreEmpty:
+		valid = state == StateRestoring
+		next.state = StateTitle
+	case EnterNewCampaign:
+		valid = state == StateRestoring
+		next.state = StateActive
 	case RestoreScene:
 		valid = state == StateRestoring
 		next.state = StateScene

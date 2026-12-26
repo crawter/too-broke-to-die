@@ -4,9 +4,13 @@
 package render
 
 import (
+	"context"
+	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"syscall"
 	"testing"
 	"time"
@@ -15,24 +19,49 @@ import (
 
 	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/desktop/assets"
+	"too-broke-to-die/internal/tbtd/session"
 )
+
+var _ renderResources = (*nativePictureResources)(nil)
+
+type nativePictureResources struct {
+	fontCache *assets.Cache
+	pictures  map[string]rl.Texture2D
+}
+
+func (resources *nativePictureResources) Font(ctx context.Context, id string) (rl.Font, error) {
+	return resources.fontCache.Font(ctx, id)
+}
+
+func (resources *nativePictureResources) Status(ctx context.Context, id string) (content.AssetStatus, error) {
+	if _, ok := resources.pictures[id]; ok {
+		return content.AssetAccepted, ctx.Err()
+	}
+	return resources.fontCache.Status(ctx, id)
+}
+
+func (resources *nativePictureResources) Texture(ctx context.Context, id string) ([]rl.Texture2D, error) {
+	if texture, ok := resources.pictures[id]; ok {
+		return []rl.Texture2D{texture}, ctx.Err()
+	}
+	return resources.fontCache.Texture(ctx, id)
+}
 
 func TestNativeQuayFirstFrame(t *testing.T) {
 	if os.Getenv("DISPLAY") == "" {
-		t.Skip("DISPLAY unavailable: native first-frame evidence and human visual approval remain unexecuted")
+		t.Skip("DISPLAY unavailable: native texture drawing is unexecuted")
 	}
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
+	rl.SetTraceLogLevel(rl.LogWarning)
+	defer rl.SetTraceLogLevel(rl.LogInfo)
 	rl.InitWindow(1280, 720, "The Last Receipt")
 	if !rl.IsWindowReady() {
 		t.Fatal("native window unavailable")
 	}
 	defer rl.CloseWindow()
 	filesystem := os.DirFS("../../../..")
-	manifest, err := content.GenerateManifest(t.Context(), filesystem)
-	if err != nil {
-		t.Fatal(err)
-	}
+	manifest := checkoutPictures(t)
 	thread := func() uint64 { return uint64(syscall.Gettid()) }
 	cache, err := assets.NewWithMode(t.Context(), filesystem, manifest, thread, nil, content.VerifyDevelopmentProxy)
 	if err != nil {
@@ -44,7 +73,24 @@ func TestNativeQuayFirstFrame(t *testing.T) {
 		}
 	}()
 	ui := englishInterface(t)
-	renderer, err := New(t.Context(), cache, thread, ui)
+	bindings, uiBindings, scheduled := scheduledPictureFixtures(t, ui.levels)
+	background := rl.Color{R: 43, G: 76, B: 98, A: 255}
+	pixels := rl.GenImageColor(97, 59, background)
+	if pixels == nil {
+		t.Fatal("synthetic picture unavailable")
+	}
+	defer rl.UnloadImage(pixels)
+	texture := rl.LoadTextureFromImage(pixels)
+	if texture.ID == 0 {
+		t.Fatal("native texture upload failed")
+	}
+	defer rl.UnloadTexture(texture)
+	pictures := make(map[string]rl.Texture2D, len(scheduled.pictures))
+	for id := range scheduled.pictures {
+		pictures[id] = texture
+	}
+	resources := &nativePictureResources{fontCache: cache, pictures: pictures}
+	renderer, err := newRenderer(t.Context(), resources, nativeGraphics(), thread, ui, WithAssetResolver(bindings))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,25 +101,70 @@ func TestNativeQuayFirstFrame(t *testing.T) {
 	}()
 	data := quayFirstFrame(t, ui)
 	view := frameView(t, data)
+	access := ui.values.Accessibility
+	access.ReducedMotion = true
 
-	rl.BeginDrawing()
-	rl.ClearBackground(rl.Black)
-	_, drawErr := renderer.Draw(t.Context(), view, 1280, 720, time.Second/60, ui.values.Accessibility)
-	if drawErr != nil {
-		rl.EndDrawing()
-		t.Fatal(drawErr)
-	}
-	image := rl.LoadImageFromScreen()
-	rl.EndDrawing()
+	image := captureWorldPixels(t, func() error {
+		_, drawErr := renderer.Draw(t.Context(), view, 1280, 720, time.Second/60, access)
+		return drawErr
+	})
 
-	if image == nil || image.Width != 1280 || image.Height != 720 {
-		t.Fatal("first frame capture unavailable")
-	}
-	defer rl.UnloadImage(image)
 	if !rl.ExportImage(*image, filepath.Join(t.TempDir(), "lantern-quay.png")) {
 		t.Fatal("could not retain test-owned first frame")
 	}
-	if rl.GetImageColor(*image, 1270, 10) == rl.Black {
-		t.Fatal("proxy backdrop was not drawn")
+	// This sky pixel sees the backdrop through the Quay's full-screen grade.
+	// Allow one channel step for the framebuffer's blend rounding.
+	want := rl.Color{R: 38, G: 73, B: 91, A: 255}
+	actual := rl.GetImageColor(*image, 1270, 10)
+	if math.Abs(float64(actual.R)-float64(want.R)) > 1 || math.Abs(float64(actual.G)-float64(want.G)) > 1 || math.Abs(float64(actual.B)-float64(want.B)) > 1 {
+		t.Fatalf("graded synthetic backdrop: got %v, want RGB within one step of %v", actual, want)
+	}
+
+	maps.Copy(bindings, uiBindings)
+	checkNativeTitleFont(t, renderer, ui, cache)
+}
+
+func checkNativeTitleFont(t *testing.T, renderer *Renderer, ui *Interface, cache *assets.Cache) {
+	t.Helper()
+	ctx := t.Context()
+	font, err := cache.Font(ctx, "FONT-NOTO-REGULAR")
+	if err != nil {
+		t.Fatal(err)
+	}
+	status, err := cache.Status(ctx, "FONT-NOTO-REGULAR")
+	if err != nil || status != content.AssetAccepted {
+		t.Fatalf("bundled Noto Sans is not active: %s %v", status, err)
+	}
+	ui.adultSeen = true
+	title := frameView(t, session.FrameViewData{State: session.StateTitle})
+	saving := frameView(t, session.FrameViewData{State: session.StateSaving, Save: session.SavePending})
+	card := frameView(t, session.FrameViewData{
+		State: session.StateScene,
+		Scene: session.SceneView{Paused: true, Kind: content.UnitDocument},
+		Texts: []session.TextView{{Kind: content.UnitDocument, Text: "Archive — Sol's copy."}},
+	})
+	var text []string
+	original := renderer.graphics.text
+	defer func() { renderer.graphics.text = original }()
+	renderer.graphics.text = func(face rl.Font, value string, point rl.Vector2, size, spacing float32, color rl.Color) {
+		if face.Texture.ID != font.Texture.ID {
+			t.Errorf("%q was drawn without the Noto Sans atlas", value)
+		}
+		text = append(text, value)
+		original(face, value, point, size, spacing, color)
+	}
+
+	for _, view := range []session.FrameView{title, saving, card} {
+		rl.BeginDrawing()
+		rl.ClearBackground(rl.Black)
+		_, drawErr := renderer.Draw(ctx, view, 1280, 720, 0, ui.values.Accessibility)
+		rl.EndDrawing()
+		if drawErr != nil {
+			t.Fatal(drawErr)
+		}
+	}
+
+	if !slices.Contains(text, "The Last Receipt") || !slices.Contains(text, "Saving…") || !slices.Contains(text, "Archive — Sol's copy.") {
+		t.Fatalf("native interface lost authored typography: %v", text)
 	}
 }

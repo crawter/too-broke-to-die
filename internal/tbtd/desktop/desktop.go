@@ -5,11 +5,10 @@ package desktop
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"sync"
 	"time"
@@ -49,6 +48,7 @@ var ErrWorkerExited = errors.New("persistence worker exited unexpectedly")
 // Program owns the window, profile writer, local recorder, and filesystem roots.
 // The caller must keep the initial OS thread locked through Run and Close.
 type Program struct {
+	log              *slog.Logger
 	window           windowBoundary
 	ownerThread      uint64
 	manifest         *content.Manifest
@@ -61,10 +61,13 @@ type Program struct {
 	mixer            audioOutput
 	sound            *audio.Director
 	audioFailed      bool
-	assetMode        content.VerifyMode
 	preferences      session.SettingsStore
 	settingsWork     *session.SettingsInput
 	settingsFailure  session.ErrorCode
+	settingsFromMenu bool
+	settingsLiveSave bool
+	settingsRetrying bool
+	draftLive        bool
 	desktopExit      bool
 	restoreFocus     bool
 	recoveryFocus    session.FocusChange
@@ -74,10 +77,11 @@ type Program struct {
 	store            *persistence.Store
 	recorder         *diagnostics.Recorder
 	session          *session.Service
+	replay           campaignReplay
 	windowed         bool
 	reset            bool
 	values           settings.Values
-	savedDisplay     settings.Display
+	preferredDisplay settings.Display
 	settingsDraft    *settings.Values
 	settingsPending  session.RequestID
 	settingsSequence uint64
@@ -99,13 +103,21 @@ type Program struct {
 
 // New validates authored definitions and acquires the exclusive profile writer.
 // It starts no application worker. Any partial acquisition is rolled back.
-func New(ctx context.Context, config Config) (_ *Program, err error) {
+func New(ctx context.Context, config Config, log *slog.Logger) (_ *Program, err error) {
 	defer mon.Task()(&ctx)(&err)
-	return newWithNative(ctx, config, filesystemBoundary{
+	if log == nil {
+		return nil, errors.New("missing desktop logger")
+	}
+	program, err := newWithNative(ctx, config, filesystemBoundary{
 		open:   os.OpenRoot,
 		create: platform.CreateRoot,
 		close:  func(root *os.Root) error { return root.Close() },
 	}, raylibWindow{})
+	if err != nil {
+		return nil, err
+	}
+	program.log = log
+	return program, nil
 }
 
 // newWithNative keeps all native acquisition on the caller's locked thread.
@@ -211,18 +223,26 @@ func (raylibWindow) Apply(ctx context.Context, display settings.Display) (err er
 	if display.Mode != settings.Windowed && display.Mode != settings.Borderless && display.Mode != settings.Fullscreen {
 		return settings.ErrInvalid
 	}
-	if rl.IsWindowFullscreen() {
+	if display.Mode != settings.Fullscreen && rl.IsWindowState(rl.FlagFullscreenMode) {
 		rl.ToggleFullscreen()
 	}
-	if rl.IsWindowState(rl.FlagBorderlessWindowedMode) {
+	if display.Mode != settings.Borderless && rl.IsWindowState(rl.FlagBorderlessWindowedMode) {
 		rl.ToggleBorderlessWindowed()
 	}
-	rl.SetWindowSize(display.Width, display.Height)
 	switch display.Mode {
 	case settings.Borderless:
-		rl.ToggleBorderlessWindowed()
+		if !rl.IsWindowState(rl.FlagBorderlessWindowedMode) {
+			rl.ToggleBorderlessWindowed()
+		}
 	case settings.Fullscreen:
-		rl.ToggleFullscreen()
+		if !rl.IsWindowState(rl.FlagFullscreenMode) {
+			rl.ToggleFullscreen()
+		}
+	}
+	// Mode transitions may select the current monitor size; request the
+	// player's resolution after switching modes.
+	if rl.GetScreenWidth() != display.Width || rl.GetScreenHeight() != display.Height {
+		rl.SetWindowSize(display.Width, display.Height)
 	}
 	if display.VSync {
 		rl.SetWindowState(rl.FlagVsyncHint)
@@ -240,10 +260,16 @@ func (raylibWindow) Close(ctx context.Context) (err error) {
 
 func newWithWindow(ctx context.Context, config Config, files filesystemBoundary, window windowBoundary) (_ *Program, err error) {
 	defer mon.Task()(&ctx)(&err)
+	return newWithWindowContent(ctx, config, files, window, loadStartupContent)
+}
+
+func newWithWindowContent(ctx context.Context, config Config, files filesystemBoundary, window windowBoundary, load startupContentLoader) (_ *Program, err error) {
+	defer mon.Task()(&ctx)(&err)
+
 	if window == nil {
 		return nil, errors.New("missing window boundary")
 	}
-	program, err := newWithFilesystem(ctx, config, files)
+	program, err := newWithFilesystemContent(ctx, config, files, load)
 	if err != nil {
 		return nil, err
 	}
@@ -269,13 +295,19 @@ type filesystemBoundary struct {
 
 func newWithFilesystem(ctx context.Context, config Config, files filesystemBoundary) (_ *Program, err error) {
 	defer mon.Task()(&ctx)(&err)
-	if files.open == nil || files.create == nil || files.close == nil {
+	return newWithFilesystemContent(ctx, config, files, loadStartupContent)
+}
+
+func newWithFilesystemContent(ctx context.Context, config Config, files filesystemBoundary, load startupContentLoader) (_ *Program, err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	if files.open == nil || files.create == nil || files.close == nil || load == nil {
 		return nil, errors.New("missing filesystem boundary")
 	}
 	if err = config.Validate(ctx); err != nil {
 		return nil, err
 	}
-	program := &Program{windowed: config.Windowed, reset: config.ResetSettings, closeRoot: files.close, assetMode: config.AssetMode}
+	program := &Program{windowed: config.Windowed, reset: config.ResetSettings, closeRoot: files.close}
 	defer func() {
 		if err != nil {
 			err = errs.Combine(err, program.Close())
@@ -288,29 +320,12 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 	if program.contentRoot == nil {
 		return nil, errors.New("filesystem returned a nil content root")
 	}
-	filesystem := program.contentRoot.FS()
-	manifest, err := content.GenerateManifest(ctx, filesystem)
-	if errors.Is(err, content.ErrSourceOmitted) {
-		var committedBytes []byte
-		committedBytes, err = fs.ReadFile(filesystem, "content/manifest.json")
-		if err == nil {
-			manifest, err = content.LoadInstalledManifest(ctx, filesystem, committedBytes, config.AssetMode)
-		}
-	}
+	startup, err := load(ctx, program.contentRoot.FS(), config.AssetMode)
 	if err != nil {
 		return nil, err
 	}
-	manifestBytes, err := content.ManifestBytes(ctx, manifest)
-	if err != nil {
-		return nil, err
-	}
-	digest := sha256.Sum256(manifestBytes)
-	manifestDigest := hex.EncodeToString(digest[:])
-	definitions, texts, err := loadLevelContent(ctx, filesystem)
-	if err != nil {
-		return nil, err
-	}
-	program.manifest, program.definitions, program.texts = manifest, definitions, texts
+	program.manifest, program.definitions, program.texts = startup.manifest, startup.definitions, startup.texts
+	definitions, texts, manifestDigest := startup.definitions, startup.texts, startup.manifestDigest
 	owner, err := campaign.New(ctx, definitions)
 	if err != nil {
 		return nil, err
@@ -360,7 +375,7 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 	if err != nil {
 		return nil, fmt.Errorf("open diagnostics: %w", err)
 	}
-	program.session, err = session.NewWithLevels(ctx, owner, definitions, program.store, texts)
+	program.session, err = session.NewWithLevels(ctx, owner, definitions, program.replay.progressStore(program.store), texts)
 	if err != nil {
 		return nil, err
 	}
@@ -368,9 +383,13 @@ func newWithFilesystem(ctx context.Context, config Config, files filesystemBound
 }
 
 // Run supervises the persistence worker while frames run on the owning thread.
+// Requested cancellation is a clean shutdown unless other failures occur.
 func (program *Program) Run(ctx context.Context) (err error) {
 	defer mon.Task()(&ctx)(&err)
 	if err = ctx.Err(); err != nil {
+		if errors.Is(err, context.Canceled) {
+			return nil
+		}
 		return err
 	}
 	if program.ownerThread != 0 && nativeThreadID() != program.ownerThread {
@@ -404,7 +423,10 @@ func (program *Program) Run(ctx context.Context) (err error) {
 	if loopErr == nil && program.renderer != nil {
 		loopErr = program.sampler.SetBindings(loopCtx, program.values)
 		if loopErr == nil {
-			loopErr = program.ui.SetSettings(loopCtx, program.values)
+			values := program.values
+			values.Display = program.preferredDisplay
+			program.ui.SetWindowedRecovery(program.windowed)
+			loopErr = program.ui.SetSettings(loopCtx, values)
 		}
 		if loopErr == nil {
 			loopErr = program.runFrames(loopCtx)
@@ -429,14 +451,14 @@ func (program *Program) runFrames(ctx context.Context) (err error) {
 	if err != nil {
 		return err
 	}
-	return program.runFramesWith(ctx, &raylibFrames{program: program, font: font, fontStatus: status})
+	return program.replay.run(ctx, &raylibFrames{program: program, font: font, fontStatus: status})
 }
 
 func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
 	var view session.FrameView
-	var haveView bool
+	var haveView, drewFrame bool
 	var viewport input.Viewport
 	group, audioGroup := "shared", "shared"
 	last := time.Now()
@@ -457,6 +479,8 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 		if width <= 0 || height <= 0 {
 			return session.GraphicsUnavailable
 		}
+		// Rebuild the letterbox for the current window, but aim through the
+		// last painted world, including its logical shake displacement.
 		geometry := (render.Camera{}).Viewport(width, height)
 		geometry.Target = viewport.Target
 		if viewport.Zoom > 0 {
@@ -467,7 +491,7 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 		if haveView {
 			for _, entity := range view.Data(ctx).Entities {
 				if entity.ID == "player" {
-					origin, facing = input.Point{X: entity.X, Y: entity.Y}, entity.Facing
+					origin, facing = input.Point{X: entity.X, Y: entity.Y + entity.Height/2}, entity.Facing
 					break
 				}
 			}
@@ -481,9 +505,11 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 			if !valid {
 				pointer = input.Point{X: -1, Y: -1}
 			}
-			command, err = program.ui.Navigate(ctx, view, command, pointer, native.Measure)
-			if err != nil {
-				return err
+			navigated, navErr := program.ui.Navigate(ctx, view, command, pointer, native.Measure)
+			if navErr == nil {
+				command = navigated
+			} else if !program.reportLayoutError(ctx, view.Data(ctx).State, "navigation", navErr) {
+				return navErr
 			}
 		}
 		if closeRequest && !program.recovering() && (!haveView || view.Data(ctx).State == session.StateTitle) {
@@ -494,13 +520,17 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 				return err
 			}
 		}
+		command, err = program.replay.command(ctx, program, view, command)
+		if err != nil {
+			return err
+		}
 		view, err = program.handleFrame(ctx, command)
 		if err != nil {
 			return err
 		}
 		haveView = true
 		data := view.Data(ctx)
-		if data.ExitRequested || program.desktopExit {
+		if program.desktopExit || (data.ExitRequested && !program.settingsFromMenu && program.settingsDraft == nil) {
 			return nil
 		}
 		nextGroup, groupErr := program.levelLoadGroup(ctx, data.World.Location)
@@ -546,7 +576,14 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 		}
 		viewport, err = native.Draw(ctx, view, width, height, elapsed, program.values.Accessibility)
 		if err != nil {
-			return err
+			if program.replay.active() || !program.reportLayoutError(ctx, data.State, "drawing", err) {
+				return err
+			}
+		} else if !drewFrame {
+			drewFrame = true
+			if program.log != nil {
+				program.log.InfoContext(ctx, "first frame presented", "event", "desktop_first_frame")
+			}
 		}
 		if program.recorder != nil {
 			if err = program.recorder.Observe(ctx, diagnostics.FrameDuration, diagnostics.Dimensions{State: string(data.State)}, time.Since(started)); err != nil {
@@ -554,6 +591,17 @@ func (program *Program) runFramesWith(ctx context.Context, native frameDevice) (
 			}
 		}
 	}
+}
+
+func (program *Program) reportLayoutError(ctx context.Context, state session.AppState, phase string, cause error) bool {
+	defer mon.Task()(&ctx)(nil)
+	if !errors.Is(cause, render.ErrScreenLayout) {
+		return false
+	}
+	if program.log != nil {
+		program.log.ErrorContext(ctx, "screen layout failed", "state", state, "phase", phase, "error", cause)
+	}
+	return true
 }
 
 // ShutdownStarted is closed before the program waits for owned work to drain.
@@ -580,6 +628,12 @@ func (program *Program) beginShutdown(ctx context.Context) {
 
 func (program *Program) finishRun(ctx context.Context, loopErr error, stop context.CancelFunc, done <-chan struct{}) (err error) {
 	defer mon.Task()(&ctx)(&err)
+
+	// Check before notifying the watchdog: it also cancels the run context
+	// when the loop fails on its own. Writer failures are handled separately.
+	if errors.Is(ctx.Err(), context.Canceled) && cancellationOnly(ctx, loopErr) {
+		loopErr = nil
+	}
 	program.beginShutdown(ctx)
 	stop()
 	<-done
@@ -622,9 +676,9 @@ func (program *Program) loadSettings(ctx context.Context, done <-chan struct{}) 
 				return data.Code
 			}
 			program.values = data.Values
-			program.savedDisplay = data.Values.Display
+			program.preferredDisplay = data.Values.Display
 			if program.windowed {
-				program.values.Display = settings.Display{Mode: settings.Windowed, Width: 1280, Height: 720, VSync: program.values.Display.VSync}
+				program.values.Display = recoveryDisplay(program.values.Display.VSync)
 			}
 			return nil
 		}
@@ -770,4 +824,28 @@ func (program *Program) close(ctx context.Context) (err error) {
 	program.mu.Lock()
 	defer program.mu.Unlock()
 	return program.closeErr
+}
+
+// cancellationOnly must not classify a joined cancellation and operational
+// failure as a clean shutdown just because errors.Is can find cancellation.
+func cancellationOnly(ctx context.Context, cause error) bool {
+	defer mon.Task()(&ctx)(nil)
+
+	for cause != nil {
+		if group, ok := cause.(interface{ Unwrap() []error }); ok {
+			children := group.Unwrap()
+			for _, child := range children {
+				if !cancellationOnly(ctx, child) {
+					return false
+				}
+			}
+			return len(children) > 0
+		}
+		child := errors.Unwrap(cause)
+		if child == nil {
+			return errors.Is(cause, context.Canceled)
+		}
+		cause = child
+	}
+	return false
 }

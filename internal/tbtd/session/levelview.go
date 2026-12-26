@@ -41,6 +41,7 @@ func (service *Service) levelFrameView(ctx context.Context) (_ FrameView, err er
 	if data.State == StateTitle {
 		data.TitleLoading = !service.titleInspected || (service.pending != nil && service.pending.label == string(InspectActive))
 		data.TitleUnavailable = service.titleUnavailable
+		data.TitleEmpty = !data.TitleLoading && !data.TitleUnavailable && service.id == ""
 	}
 	if service.pending != nil {
 		data.Pending = PendingEvent{Operation: service.pending.request.Data().Operation, Label: service.pending.label}
@@ -238,8 +239,22 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		}
 		data.Entities = append(data.Entities, EntityView{ID: string(entity.ID), Kind: string(entity.Role), X: entity.Position.X, Y: entity.Position.Y, PreviousX: entity.Position.X, PreviousY: entity.Position.Y})
 	}
+	objects := service.world.Objects(ctx)
 	for _, limb := range limbs.Objects {
-		data.Entities = append(data.Entities, EntityView{ID: limb.ID, Kind: "limb", Variant: string(limb.Socket), X: limb.Position.X, Y: limb.Position.Y, PreviousX: limb.Position.X, PreviousY: limb.Position.Y})
+		state := LimbResting
+		if limb.Carried {
+			state = LimbCarried
+		} else if limb.Airborne {
+			state = LimbInFlight
+		} else if slices.ContainsFunc(objects, limb.SeatedOn) {
+			state = LimbSeated
+		}
+		data.Entities = append(data.Entities, EntityView{ID: limb.ID, Kind: "limb", Variant: string(limb.Socket), State: string(state), X: limb.Position.X, Y: limb.Position.Y, PreviousX: limb.Position.X, PreviousY: limb.Position.Y})
+	}
+	for _, pickup := range combat.Pickups {
+		if !pickup.Collected {
+			data.World.Markers = append(data.World.Markers, WorldMarker{ID: pickup.ID, Kind: "pickup", Key: content.StateActive, Bounds: worldRect(pickup.Bounds)})
+		}
 	}
 	projectiles := make([]EntityView, 0, len(combat.Projectiles))
 	for _, projectile := range combat.Projectiles {
@@ -267,7 +282,6 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 			data.World.Terrain = append(data.World.Terrain, contentWorldRect(rect))
 		}
 	}
-	objects := service.world.Objects(ctx)
 	for _, object := range document.Level.Objects {
 		if object.Section != view.Section {
 			continue
@@ -283,7 +297,42 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		for _, live := range objects {
 			if live.ID == string(object.ID) {
 				bounds = worldRect(live.Bounds)
+				if live.Active || live.Latched {
+					key = content.StateActive
+					if object.Role == content.RoleGate {
+						key = content.StateExposed
+					}
+				}
 				break
+			}
+		}
+		if interaction.Found && interaction.Target.ID == string(object.ID) && interaction.Progress > 0 {
+			switch object.Role {
+			case content.RoleTerminal, content.RoleRefill, content.RoleSwitch, content.RoleLatch:
+				key = content.StateActive
+			}
+		}
+		for _, task := range document.Tasks {
+			if task.ID != serviceView.Deed || task.Section != view.Section {
+				continue
+			}
+			switch object.Role {
+			case content.RoleCamera:
+				if serviceView.CameraInterrupted {
+					key = content.StateActive
+				}
+			case content.RoleRecorder:
+				if serviceView.RecorderStarted {
+					key = content.StateActive
+				}
+			case content.RolePaddle:
+				if serviceView.PaddleLatched {
+					key = content.StateActive
+				}
+			case content.RoleCrate, content.RoleTrolley, content.RolePad:
+				if serviceView.Status == simulation.ServiceEvidenceReady || serviceView.Status == simulation.ServiceCertified {
+					key = content.StateActive
+				}
 			}
 		}
 		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(object.ID) + ":object", Kind: "object", Key: key, TextID: object.Presentation, Bounds: bounds})
@@ -322,7 +371,11 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 				break
 			}
 		}
-		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(actor.Actor), Kind: "actor", Key: actor.Key, TextID: presentation, Bounds: WorldRect{X: actor.Position.X, Y: actor.Position.Y}})
+		key := actor.Key
+		if actor.Incapacitated {
+			key = content.StateFailed
+		}
+		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(actor.Actor), Kind: "actor", Key: key, TextID: presentation, Bounds: WorldRect{X: actor.Position.X, Y: actor.Position.Y}})
 	}
 	for _, hazard := range service.world.Hazards(ctx) {
 		key := content.StateWaiting
@@ -395,7 +448,10 @@ func (service *Service) levelWorldView(ctx context.Context, data *FrameViewData)
 		if exists {
 			data.Boss.Thresholds = slices.Clone(spec.Thresholds[:])
 		}
-		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(boss.Encounter), Kind: "boss", Key: key, Bounds: worldRect(boss.Bounds)})
+		if boss.Barrier == content.BossRestraintBarrier {
+			data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(boss.Encounter) + ":restraint", Kind: "restraint", Key: content.StateProtected, Bounds: worldRect(boss.BarrierBounds)})
+		}
+		data.World.Markers = append(data.World.Markers, WorldMarker{ID: string(boss.Encounter), Kind: "boss", Key: key, State: string(boss.StateKey), TextID: boss.Marker, Bounds: worldRect(boss.Bounds)})
 	}
 	return service.levelAim(ctx, data)
 }

@@ -1,0 +1,480 @@
+viewport 0,0 1280×720
+p1 bg-annex-ward-back 1672×941
+p2 terrain-hall 2048×404
+p3 item-weight-block 767×725
+p4 item-weight-plate 1928×242
+p5 item-switch 604×962
+p6 item-gate-service-pier 647×1979
+p7 item-pickup-medical 981×822
+p8 char-ansel-leg 391×1214
+p9 char-ansel-core 580×1371
+p10 char-annex-nurse 641×1182
+p11 char-thessaly-sheet 418×1433
+p12 char-sol-leg-tarnished 401×1312
+p13 char-sol-arm-tarnished 299×1348
+p14 char-sol-core 541×1335
+p15 item-tally-projectile 680×754
+p16 prop-counter 1330×662
+
+annex-clinic · 100%
+clip 1 0,0 1280×720
+  p1 0,0 1280×720 src=0,0.25 1672×940.5
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -452.475,540 912.475×180
+  p2 460,540 820×180 src=0,0 1840.444×404
+  soft-oval 955,535.5 90×9 #13101644
+  soft-oval 1175.5,535.5 189×9 #13101644
+  soft-oval 1472.5,535.5 45×9 #13101644
+  soft-oval 1697.5,535.5 45×9 #13101644
+  soft-oval 685,535.5 54×9 #13101644
+  soft-oval 743.5,535.5 63×9 #13101644
+  soft-oval 833.5,535.5 63×9 #13101644
+  soft-oval 1193.5,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p3 955,454.928 90×85.072
+  p4 1135,522 143.405×18
+  p4 1278.405,522 126.595×18 src=0,0 1702×242
+  p5 1472.5,468.328 45×71.672
+  p6 1679.5,-67.243 81×247.757
+  p6 1679.5,180.515 81×247.757
+  p6 1679.5,428.272 81×111.728 src=0,0 647×892.445
+  p7 685.148,495 53.704×45
+  p8 783.19,496.72 15.488×48.089 pivot=10.532,4.809 rot=0 bounds=772.658,491.911 15.488×48.089
+  p9 756.386,414 37.228×88
+  p8 771.277,501.12 12.778×39.673 pivot=8.689,0.793 rot=0 bounds=762.588,500.327 12.778×39.673
+  p10 838.156,441 53.688×99
+  p11 1203.998,396 42.004×144
+  p12 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p13 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p14 621.359,396 37.282×92
+  p12 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p13 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #d4eae41d
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p12 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p13 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p14 41.715,90 16.57×40.889
+p12 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p13 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p15 84.883,114 16.233×18
+p15 110.883,114 16.233×18
+p15 136.883,114 16.233×18
+p15 162.883,114 16.233×18
+p15 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 252.75×24 ink=948.75,59.25 252×18 size=24 spacing=1 #efebd7ff "Get help for Ansel, open the"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 284.25×24 ink=948.75,89.25 284.25×18 size=24 spacing=1 #efebd7ff "records alcove and inspect your"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 241.5×24 ink=948,119.25 241.5×18 size=24 spacing=1 #efebd7ff "fitting record. Leave by the"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 292.75×24 ink=948.75,149.25 292×16.5 size=24 spacing=1 #efebd7ff "service route; no service ticket is"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 81.5×24 ink=948.75,179.25 80×18 size=24 spacing=1 #efebd7ff "required."
+
+annex-clinic · camera at 630
+clip 2 0,0 1280×720
+  p1 0,0 1280×720 src=0,0.25 1672×940.5
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -777.5,540 912.475×180
+  p2 134.975,540 912.475×180
+  p2 1047.45,540 232.55×180 src=0,0 521.945×404
+  soft-oval -282.5,535.5 90×9 #13101644
+  soft-oval -62,535.5 189×9 #13101644
+  soft-oval 235,535.5 45×9 #13101644
+  soft-oval 460,535.5 45×9 #13101644
+  soft-oval -552.5,535.5 54×9 #13101644
+  soft-oval -494,535.5 63×9 #13101644
+  soft-oval -404,535.5 63×9 #13101644
+  soft-oval -44,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p3 -282.5,454.928 90×85.072
+  p4 -102.5,522 143.405×18
+  p4 40.905,522 126.595×18 src=0,0 1702×242
+  p5 235,468.328 45×71.672
+  p6 442,-67.243 81×247.757
+  p6 442,180.515 81×247.757
+  p6 442,428.272 81×111.728 src=0,0 647×892.445
+  p7 -552.352,495 53.704×45
+  p8 -454.31,496.72 15.488×48.089 pivot=10.532,4.809 rot=0 bounds=-464.842,491.911 15.488×48.089
+  p9 -481.114,414 37.228×88
+  p8 -466.223,501.12 12.778×39.673 pivot=8.689,0.793 rot=0 bounds=-474.912,500.327 12.778×39.673
+  p10 -399.344,441 53.688×99
+  p11 -33.502,396 42.004×144
+  p12 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p13 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p14 621.359,396 37.282×92
+  p12 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p13 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #d4eae41d
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p12 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p13 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p14 41.715,90 16.57×40.889
+p12 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p13 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p15 84.883,114 16.233×18
+p15 110.883,114 16.233×18
+p15 136.883,114 16.233×18
+p15 162.883,114 16.233×18
+p15 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 252.75×24 ink=948.75,59.25 252×18 size=24 spacing=1 #efebd7ff "Get help for Ansel, open the"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 284.25×24 ink=948.75,89.25 284.25×18 size=24 spacing=1 #efebd7ff "records alcove and inspect your"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 241.5×24 ink=948,119.25 241.5×18 size=24 spacing=1 #efebd7ff "fitting record. Leave by the"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 292.75×24 ink=948.75,149.25 292×16.5 size=24 spacing=1 #efebd7ff "service route; no service ticket is"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 81.5×24 ink=948.75,179.25 80×18 size=24 spacing=1 #efebd7ff "required."
+
+annex-clinic · camera at 1180
+clip 3 0,0 1280×720
+  p1 0,0 1280×720 src=0,0.25 1672×940.5
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -190.05,540 912.475×180
+  p2 722.426,540 557.574×180 src=0,0 1251.444×404
+  soft-oval -1520,535.5 90×9 #13101644
+  soft-oval -1299.5,535.5 189×9 #13101644
+  soft-oval -1002.5,535.5 45×9 #13101644
+  soft-oval -777.5,535.5 45×9 #13101644
+  soft-oval -1790,535.5 54×9 #13101644
+  soft-oval -1731.5,535.5 63×9 #13101644
+  soft-oval -1641.5,535.5 63×9 #13101644
+  soft-oval -1281.5,535.5 63×9 #13101644
+  p3 -1520,454.928 90×85.072
+  p5 -1002.5,468.328 45×71.672
+  p6 -795.5,-67.243 81×247.757
+  p6 -795.5,180.515 81×247.757
+  p6 -795.5,428.272 81×111.728 src=0,0 647×892.445
+  p7 -1789.852,495 53.704×45
+  p8 -1691.81,496.72 15.488×48.089 pivot=10.532,4.809 rot=0 bounds=-1702.342,491.911 15.488×48.089
+  p9 -1718.614,414 37.228×88
+  p8 -1703.723,501.12 12.778×39.673 pivot=8.689,0.793 rot=0 bounds=-1712.412,500.327 12.778×39.673
+  p10 -1636.844,441 53.688×99
+  p11 -1271.002,396 42.004×144
+  p12 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p13 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p14 621.359,396 37.282×92
+  p12 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p13 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #d4eae41d
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p12 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p13 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p14 41.715,90 16.57×40.889
+p12 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p13 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p15 84.883,114 16.233×18
+p15 110.883,114 16.233×18
+p15 136.883,114 16.233×18
+p15 162.883,114 16.233×18
+p15 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 252.75×24 ink=948.75,59.25 252×18 size=24 spacing=1 #efebd7ff "Get help for Ansel, open the"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 284.25×24 ink=948.75,89.25 284.25×18 size=24 spacing=1 #efebd7ff "records alcove and inspect your"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 241.5×24 ink=948,119.25 241.5×18 size=24 spacing=1 #efebd7ff "fitting record. Leave by the"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 292.75×24 ink=948.75,149.25 292×16.5 size=24 spacing=1 #efebd7ff "service route; no service ticket is"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 81.5×24 ink=948.75,179.25 80×18 size=24 spacing=1 #efebd7ff "required."
+
+annex-records · 100%
+clip 4 0,0 1280×720
+  p1 0,0 1280×720 src=0,0.25 1672×940.5
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -452.475,540 912.475×180
+  p2 460,540 820×180 src=0,0 1840.444×404
+  soft-oval 749.25,535.5 164×9 #13101644
+  soft-oval 923.5,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p16 749.25,458.37 164×81.63
+  p11 933.998,396 42.004×144
+  p12 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p13 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p14 621.359,396 37.282×92
+  p12 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p13 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #d4eae41d
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p12 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p13 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p14 41.715,90 16.57×40.889
+p12 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p13 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p15 84.883,114 16.233×18
+p15 110.883,114 16.233×18
+p15 136.883,114 16.233×18
+p15 162.883,114 16.233×18
+p15 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 252.75×24 ink=948.75,59.25 252×18 size=24 spacing=1 #efebd7ff "Get help for Ansel, open the"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 284.25×24 ink=948.75,89.25 284.25×18 size=24 spacing=1 #efebd7ff "records alcove and inspect your"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 241.5×24 ink=948,119.25 241.5×18 size=24 spacing=1 #efebd7ff "fitting record. Leave by the"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 292.75×24 ink=948.75,149.25 292×16.5 size=24 spacing=1 #efebd7ff "service route; no service ticket is"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 81.5×24 ink=948.75,179.25 80×18 size=24 spacing=1 #efebd7ff "required."
+
+annex-records · camera at 630
+clip 5 0,0 1280×720
+  p1 0,0 1280×720 src=0,0.25 1672×940.5
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -777.5,540 912.475×180
+  p2 134.975,540 912.475×180
+  p2 1047.45,540 232.55×180 src=0,0 521.945×404
+  soft-oval -488.25,535.5 164×9 #13101644
+  soft-oval -314,535.5 63×9 #13101644
+  soft-oval 608.5,535.5 63×9 #13101644
+  p16 -488.25,458.37 164×81.63
+  p11 -303.502,396 42.004×144
+  p12 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p13 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p14 621.359,396 37.282×92
+  p12 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p13 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #d4eae41d
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p12 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p13 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p14 41.715,90 16.57×40.889
+p12 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p13 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p15 84.883,114 16.233×18
+p15 110.883,114 16.233×18
+p15 136.883,114 16.233×18
+p15 162.883,114 16.233×18
+p15 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 252.75×24 ink=948.75,59.25 252×18 size=24 spacing=1 #efebd7ff "Get help for Ansel, open the"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 284.25×24 ink=948.75,89.25 284.25×18 size=24 spacing=1 #efebd7ff "records alcove and inspect your"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 241.5×24 ink=948,119.25 241.5×18 size=24 spacing=1 #efebd7ff "fitting record. Leave by the"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 292.75×24 ink=948.75,149.25 292×16.5 size=24 spacing=1 #efebd7ff "service route; no service ticket is"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 81.5×24 ink=948.75,179.25 80×18 size=24 spacing=1 #efebd7ff "required."
+
+annex-records · camera at 1180
+clip 6 0,0 1280×720
+  p1 0,0 1280×720 src=0,0.25 1672×940.5
+  rectangle 0,540 1280×180 #101c20ff
+  p2 -190.05,540 912.475×180
+  p2 722.426,540 557.574×180 src=0,0 1251.444×404
+  soft-oval -1725.75,535.5 164×9 #13101644
+  soft-oval -1551.5,535.5 63×9 #13101644
+  p16 -1725.75,458.37 164×81.63
+  p11 -1541.002,396 42.004×144
+  p12 655.264,476.96 21.895×71.636 pivot=8.758,8.596 rot=0 bounds=646.506,468.364 21.895×71.636 #d8d3c8ff
+  p13 625.907,432.8 11.978×54 pivot=5.39,5.94 rot=0 bounds=620.517,426.86 11.978×54 #d8d3c8ff
+  p14 621.359,396 37.282×92
+  p12 633.35,480.18 20.777×67.977 pivot=8.311,8.157 rot=0 bounds=625.039,472.023 20.777×67.977 #d8d3c8ff
+  p13 634.452,437.4 11.978×54 pivot=5.39,5.94 rot=0 bounds=629.062,431.46 11.978×54 #d8d3c8ff
+  rectangle 0,0 1280×720 #d4eae41d
+end clip
+rectangle 24,54 278×106 #101c20ff
+rectangle 28,62 20×12 #cdb170ff
+rectangle 51,62 20×12 #cdb170ff
+rectangle 74,62 20×12 #cdb170ff
+rectangle 97,62 20×12 #cdb170ff
+rectangle 120,62 20×12 #cdb170ff
+rectangle 143,62 20×12 #cdb170ff
+rectangle 166,62 20×12 #cdb170ff
+rectangle 189,62 20×12 #cdb170ff
+rectangle 212,62 20×12 #cdb170ff
+rectangle 235,62 20×12 #cdb170ff
+p12 56.784,125.982 9.731×31.838 pivot=3.892,3.821 rot=0 bounds=52.892,122.162 9.731×31.838 #d8d3c8ff
+p13 43.736,106.356 5.323×24 pivot=2.396,2.64 rot=0 bounds=41.341,103.716 5.323×24 #d8d3c8ff
+p14 41.715,90 16.57×40.889
+p12 47.044,127.413 9.234×30.212 pivot=3.694,3.625 rot=0 bounds=43.351,123.788 9.234×30.212 #d8d3c8ff
+p13 47.534,108.4 5.323×24 pivot=2.396,2.64 rot=0 bounds=45.139,105.76 5.323×24 #d8d3c8ff
+ring 33,101 14×14 #cdb170ff
+line 27,106→30,108 #cdb170ff stroke=1
+line 30,108→27,110 #cdb170ff stroke=1
+p15 84.883,114 16.233×18
+p15 110.883,114 16.233×18
+p15 136.883,114 16.233×18
+p15 162.883,114 16.233×18
+p15 188.883,114 16.233×18
+rectangle 24,24 278×28.8 #101c20ff
+text 28,24 140.75×24 ink=29.5,29.25 139.25×14.25 size=24 spacing=1 #efebd7ff "Health: 100/100"
+rectangle 24,160 278×28.8 #101c20ff
+text 28,160 103.25×24 ink=28.75,165.25 102.5×16.5 size=24 spacing=1 #efebd7ff "[+] Left arm"
+rectangle 24,190 278×28.8 #101c20ff
+text 28,190 115.5×24 ink=28.75,195.25 114.75×18 size=24 spacing=1 #efebd7ff "[+] Right arm"
+rectangle 24,220 278×28.8 #101c20ff
+text 28,220 95.75×24 ink=28.75,225.25 94.25×18 size=24 spacing=1 #efebd7ff "[+] Left leg"
+rectangle 24,250 278×28.8 #101c20ff
+text 28,250 108×24 ink=28.75,255.25 106.5×18 size=24 spacing=1 #efebd7ff "[+] Right leg"
+rectangle 24,280 278×28.8 #101c20ff
+text 28,280 155.75×24 ink=28,285.25 155.75×18 size=24 spacing=1 #efebd7ff "Tally weights: 5/5"
+rectangle 24,310 278×28.8 #101c20ff
+text 28,310 90.75×24 ink=28.75,315.25 90×14.25 size=24 spacing=1 #efebd7ff "> Left arm"
+rectangle 944,24 308×28.8 #101c20ff
+text 948,24 155×24 ink=948.75,29.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 0/7"
+rectangle 944,54 308×28.8 #101c20ff
+text 948,54 252.75×24 ink=948.75,59.25 252×18 size=24 spacing=1 #efebd7ff "Get help for Ansel, open the"
+rectangle 944,84 308×28.8 #101c20ff
+text 948,84 284.25×24 ink=948.75,89.25 284.25×18 size=24 spacing=1 #efebd7ff "records alcove and inspect your"
+rectangle 944,114 308×28.8 #101c20ff
+text 948,114 241.5×24 ink=948,119.25 241.5×18 size=24 spacing=1 #efebd7ff "fitting record. Leave by the"
+rectangle 944,144 308×28.8 #101c20ff
+text 948,144 292.75×24 ink=948.75,149.25 292×16.5 size=24 spacing=1 #efebd7ff "service route; no service ticket is"
+rectangle 944,174 308×28.8 #101c20ff
+text 948,174 81.5×24 ink=948.75,179.25 80×18 size=24 spacing=1 #efebd7ff "required."

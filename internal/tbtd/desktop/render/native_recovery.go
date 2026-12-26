@@ -36,9 +36,12 @@ const (
 // NativeRecovery is an adapter-owned overlay. It makes no save acknowledgment
 // and never replaces the session's own progress-error state underneath it.
 type NativeRecovery struct {
-	Kind    RecoveryKind
-	Code    session.ErrorCode
-	Pending bool
+	Kind       RecoveryKind
+	Code       session.ErrorCode
+	Pending    bool
+	SaveFailed bool
+	RetainMenu bool // The operation was started from the settings menu.
+	Saving     bool // Live settings are being saved while the menu remains interactive.
 }
 
 // SetNativeRecovery changes only presentation and disarms stale confirmations.
@@ -49,9 +52,16 @@ func (ui *Interface) SetNativeRecovery(ctx context.Context, view NativeRecovery)
 		return content.ErrInvalid.New("invalid native recovery")
 	}
 	if ui.nativeRecovery != view {
+		keepFocus := view.RetainMenu || (ui.nativeRecovery.RetainMenu && view.Kind == RecoveryNone)
+		overlayChanged := ui.nativeRecovery.Kind != view.Kind || ui.nativeRecovery.Pending != view.Pending
 		ui.nativeRecovery = view
-		ui.key, ui.armedKey = "", ""
-		ui.focus, ui.detailPage = 0, 0
+		if overlayChanged {
+			ui.armedKey = ""
+		}
+		if overlayChanged && !keepFocus {
+			ui.key = ""
+			ui.focus, ui.detailPage, ui.menuStart = 0, 0, 0
+		}
 	}
 	return nil
 }
@@ -68,9 +78,14 @@ func (ui *Interface) nativeRecoveryScreen(ctx context.Context) (_ Screen, err er
 		}
 		screen.Lines = append(screen.Lines, text)
 	} else {
+		screen.recoveryMark = true
 		screen.Lines = append(screen.Lines, PresentError(view.Code).Message)
 		if view.Kind == RecoverySettings {
-			text, textErr := ui.text(ctx, "TXT-MENU-SETTINGS", nil)
+			id := "TXT-MENU-SETTINGS"
+			if view.SaveFailed {
+				id = "TXT-SET-SAVE-FAIL"
+			}
+			text, textErr := ui.text(ctx, id, nil)
 			if textErr != nil {
 				return Screen{}, textErr
 			}

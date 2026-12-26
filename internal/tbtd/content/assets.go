@@ -17,21 +17,12 @@ import (
 const (
 	assetRegisterSchemaVersion   = 1
 	visualInventorySchemaVersion = 2
+	visualRegisterPath           = "content/catalogue/visuals.json"
 	// AssetBackdrop and AssetTerrain name scene layers without encoding filenames.
 	AssetBackdrop PresentationID = "ART-WORLD-BACKDROP"
 	AssetTerrain  PresentationID = "ART-WORLD-TERRAIN"
 	AssetSolCore  PresentationID = "ART-OBJECT-SOL-CORE"
 )
-
-const runtimeVisualInventory = `
-bg-quay-back bg-stairs-back bg-loft-back bg-pier-back bg-annex-ward-back bg-pumps-back bg-hall-back bg-vault-back
-terrain-quay terrain-stairs terrain-loft terrain-pier terrain-hall terrain-dropthrough
-char-sol-core char-sol-arm-tarnished char-sol-leg-tarnished char-rook-core char-rook-arm char-rook-leg-pale char-rook-leg-dark prop-rook-hook
-char-bailiff-core char-bailiff-arm char-bailiff-leg char-ansel-core char-ansel-leg char-ansel-down char-wren-sheet char-hale-sheet char-thessaly-sheet char-quay-worker char-hall-clerk
-item-console-registry item-terminal-seal item-crate-sealed item-weight-block item-weight-plate item-offering-niche item-switch item-tally-chest item-tally-projectile item-target-marked
-item-gate-toll item-gate-service-pier item-gate-pier clue-lock-plate-insert prop-emergency-release item-relay item-pickup-medical item-rail-cart prop-counter item-seal-panel item-interlock-arm`
-
-const referenceVisualInventory = `concept-quay-l1 char-sol-sheet char-rook-sheet char-bailiff-set char-ansel-sheet`
 
 // ErrFinalMediaMissing distinguishes an undelivered export from invalid content.
 var ErrFinalMediaMissing = errors.New("required final visual media is missing")
@@ -134,8 +125,9 @@ type visualRegister struct {
 	Records       []VisualRecord `json:"records"`
 }
 
-// LoadVisualAssets reads independent authored visual requirements. An empty
-// register is valid production input, not evidence of delivered artwork.
+// LoadVisualAssets reads authored picture bindings. Inventory records without
+// an explicit status require a processed delivery when generating a manifest;
+// the requirements register permits undelivered art.
 func LoadVisualAssets(ctx context.Context, filesystem fs.FS) (_ *VisualAssets, err error) {
 	defer mon.Task()(&ctx)(&err)
 
@@ -143,7 +135,7 @@ func LoadVisualAssets(ctx context.Context, filesystem fs.FS) (_ *VisualAssets, e
 		return nil, ErrInvalid.New("missing visual filesystem")
 	}
 	var register visualRegister
-	if err = readLevelDocument(ctx, filesystem, "content/catalogue/visuals.json", &register); err != nil {
+	if err = readLevelDocument(ctx, filesystem, visualRegisterPath, &register); err != nil {
 		return nil, err
 	}
 	if (register.SchemaVersion != assetRegisterSchemaVersion && register.SchemaVersion != visualInventorySchemaVersion) || register.Records == nil {
@@ -152,8 +144,14 @@ func LoadVisualAssets(ctx context.Context, filesystem fs.FS) (_ *VisualAssets, e
 	records := register.Records
 	sort.Slice(records, func(i, j int) bool { return records[i].ID < records[j].ID })
 	for i := range records {
-		if records[i].Status == "" && register.SchemaVersion == assetRegisterSchemaVersion {
+		if records[i].Status == "" {
 			records[i].Status = AssetProxy
+			if register.SchemaVersion == visualInventorySchemaVersion {
+				records[i].Status = AssetAccepted
+			}
+		}
+		if register.SchemaVersion == visualInventorySchemaVersion && records[i].Technical.ExportFormat == "" {
+			records[i].Technical.ExportFormat = "RGBA PNG"
 		}
 		record := records[i]
 		validIdentity := validPresentationID(record.ID) || (register.SchemaVersion == visualInventorySchemaVersion && ValidCampaignID(record.ID))
@@ -403,7 +401,7 @@ func NewAssetBindings(ctx context.Context, manifest *Manifest) (_ *AssetBindings
 			}
 			continue // Independent production requirements have no runtime bindings.
 		}
-		if len(record.Bindings) == 0 || record.LoadGroup != loadGroup(ctx, record.Bindings) {
+		if len(record.Bindings) == 0 || record.LoadGroup != visualLoadGroup(ctx, record.Visual, record.Bindings) {
 			return nil, ErrInvalid.New("%s: missing scopes or incorrect load group", record.ID)
 		}
 		scopes := make(map[string]bool, len(record.Bindings))
@@ -414,6 +412,9 @@ func NewAssetBindings(ctx context.Context, manifest *Manifest) (_ *AssetBindings
 			}
 			scopes[scope] = true
 			for _, key := range keys {
+				if uiPictureKey(key) {
+					continue
+				}
 				if !validPresentationID(string(key)) {
 					return nil, ErrInvalid.New("%s: invalid asset key %q", record.ID, key)
 				}
@@ -424,6 +425,16 @@ func NewAssetBindings(ctx context.Context, manifest *Manifest) (_ *AssetBindings
 				table.entries[lookup] = assetResolution{id: record.ID, proxy: record.Status == AssetProxy}
 				lookups = append(lookups, lookup)
 			}
+		}
+		for _, key := range keys {
+			if !uiPictureKey(key) {
+				continue
+			}
+			lookup := assetLookupKey{group: string(SharedLoadGroup), key: key}
+			if _, exists := table.entries[lookup]; exists || !validPresentationID(string(key)) {
+				return nil, ErrInvalid.New("%s: invalid or duplicate interface binding %s", record.ID, key)
+			}
+			table.entries[lookup] = assetResolution{id: record.ID, proxy: record.Status == AssetProxy}
 		}
 		for _, scoped := range record.Visual.ScopedKeys {
 			group, exists := groups[scoped.Scope]
@@ -510,75 +521,139 @@ func (bindings *AssetBindings) ResolveAsset(group string, key PresentationID) (a
 func validateVisualInventory(ctx context.Context, records []VisualRecord) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	expected := make(map[string]AssetStatus)
-	for _, id := range strings.Fields(runtimeVisualInventory) {
-		expected[id] = AssetProxy
-	}
-	for _, id := range strings.Fields(referenceVisualInventory) {
-		expected[id] = AssetReferenceOnly
-	}
-	if len(records) != len(expected) {
-		return ErrInvalid.New("visual inventory must contain all %d canonical identities", len(expected))
-	}
 	manifest := &Manifest{}
 	for _, record := range records {
-		status, exists := expected[record.ID]
-		if !exists || record.Status != status || record.Technical.ExportFormat != "RGBA PNG" {
-			return ErrInvalid.New("%s: incorrect inventory identity, status or format", record.ID)
+		if (record.Kind == "reference") != (record.Status == AssetReferenceOnly) || (!record.Status.Runtime() && record.Status != AssetReferenceOnly) || record.Technical.ExportFormat != "RGBA PNG" {
+			return ErrInvalid.New("%s: incorrect picture role or format", record.ID)
 		}
-		if status == AssetProxy && ((len(record.Keys) == 0 && len(record.ScopedKeys) == 0) || len(record.Bindings) == 0) {
-			return ErrInvalid.New("%s: required image is unbound", record.ID)
+		if record.Status == AssetReferenceOnly && len(record.Bindings) != 0 {
+			return ErrInvalid.New("%s: reference image has runtime scopes", record.ID)
 		}
-		if status == AssetReferenceOnly && (len(record.Keys) != 0 || len(record.ScopedKeys) != 0 || len(record.Bindings) != 0) {
-			return ErrInvalid.New("%s: reference image has runtime bindings", record.ID)
-		}
-		manifest.Records = append(manifest.Records, ManifestRecord{ID: record.ID, Status: status, Bindings: record.Bindings, LoadGroup: loadGroup(ctx, record.Bindings), Visual: &record})
+		manifest.Records = append(manifest.Records, ManifestRecord{
+			ID: record.ID, Status: record.Status, Final: record.Status == AssetAccepted,
+			Bindings: record.Bindings, LoadGroup: visualLoadGroup(ctx, &record, record.Bindings), Visual: &record,
+		})
 	}
 	table, err := NewAssetBindings(ctx, manifest)
 	if err != nil {
 		return err
 	}
-	for _, level := range CanonicalRegistry(ctx).Levels {
-		for _, key := range []PresentationID{
-			AssetBackdrop, AssetTerrain, AssetSolCore,
-			"ART-OBJECT-SOL-ARM", "ART-OBJECT-SOL-LEG", "ART-OBJECT-CONSOLE",
-			PresentationID(StatePending), PresentationID(StateFailed), PresentationID(StateSaved), PresentationID(StateEvidenceReady),
-			PresentationID(RejectionPrerequisite), PresentationID(RejectionActiveTicket),
-		} {
-			if _, _, ok := table.ResolveAsset(string(level.LoadGroup), key); !ok {
-				return ErrInvalid.New("required visual binding is absent: %s/%s", level.ID, key)
-			}
-		}
+	return validateSceneBindings(ctx, table)
+}
+
+// Scene requirements are independent of the register under validation: a
+// removed key must not remove its own requirement. Authored object aliases and
+// renderer-selected art and poses are included; text and code-drawn markers
+// such as the tutorial strap, delivery pads and refuge outlines need no art.
+func validateSceneBindings(ctx context.Context, table *AssetBindings) (err error) {
+	defer mon.Task()(&ctx)(&err)
+
+	const (
+		hallFloor PresentationID = "ART-WORLD-HALL-TERRAIN"
+		grate     PresentationID = "ART-WORLD-DROPTHROUGH"
+		counter   PresentationID = "ART-OBJECT-COUNTER"
+		medical   PresentationID = "ART-OBJECT-MEDICAL"
+		wren      PresentationID = "ART-OBJECT-WREN"
+		clerk     PresentationID = "ART-OBJECT-CLERK"
+		worker    PresentationID = "ART-OBJECT-WORKER"
+		hale      PresentationID = "ART-OBJECT-HALE"
+		thessaly  PresentationID = "ART-OBJECT-THESSALY"
+	)
+	common := []PresentationID{
+		AssetBackdrop, AssetSolCore, "ART-OBJECT-SOL-ARM", "ART-OBJECT-SOL-LEG",
+		"ART-OBJECT-SOL-ARM-REGROWN", "ART-OBJECT-SOL-LEG-REGROWN", "ART-OBJECT-SOL-ARM-LOOSE", "ART-OBJECT-SOL-LEG-LOOSE",
+		"ART-OBJECT-TALLY-PROJECTILE",
 	}
-	// These are required compositions, not extra image jobs. Marker and document
-	// text is drawn at runtime over the bound actor or prop. The tutorial strap
-	// and dotted refuge boundaries are code-drawn geometry, not image bindings.
-	for _, scene := range []struct {
-		group string
-		keys  []PresentationID
-	}{
-		{group: "level-lantern-quay", keys: []PresentationID{
-			"ART-WORLD-DROPTHROUGH", "ART-OBJECT-WORKER", "ART-OBJECT-CLERK", "ART-OBJECT-BAILIFF-CORE", "ART-OBJECT-ROOK-CORE", "ART-OBJECT-CRATE", "ART-OBJECT-TOLL-OPEN",
+	rook := []PresentationID{"ART-OBJECT-ROOK-CORE", "ART-OBJECT-ROOK-ARM", "ART-OBJECT-ROOK-LEG-LEFT", "ART-OBJECT-ROOK-LEG-RIGHT", "ART-OBJECT-ROOK-HOOK"}
+	bailiff := []PresentationID{"ART-OBJECT-BAILIFF-CORE", "ART-OBJECT-BAILIFF-ARM", "ART-OBJECT-BAILIFF-LEG"}
+	ansel := []PresentationID{"ART-OBJECT-ANSEL-CORE", "ART-OBJECT-ANSEL-LEG"}
+	console := []PresentationID{"ART-OBJECT-CONSOLE", "ART-OBJECT-CONSOLE-IDLE", "ART-OBJECT-CONSOLE-HOLD", "ART-OBJECT-CERTIFICATION-TERMINAL"}
+	grille := []PresentationID{"ART-OBJECT-SERVICE-GATE-CLOSED", "ART-OBJECT-SERVICE-GATE-OPEN"}
+	switchArt := []PresentationID{"ART-OBJECT-SWITCH", "ART-OBJECT-SWITCH-ON"}
+	block := []PresentationID{"ART-OBJECT-BLOCK", "ART-OBJECT-BLOCK-SETTLED"}
+	plate := []PresentationID{"ART-OBJECT-PLATE", "ART-OBJECT-PLATE-HELD"}
+	chest := []PresentationID{"ART-OBJECT-TALLY-CHEST", "ART-OBJECT-TALLY-CHEST-REFILL"}
+	target := []PresentationID{"ART-OBJECT-TARGET", "ART-OBJECT-TARGET-HIT"}
+	relay := []PresentationID{"ART-OBJECT-RELAY", "ART-OBJECT-RELAY-DISABLED"}
+
+	scenes := map[LocationID][]PresentationID{
+		LevelLanternQuay: slices.Concat(rook, bailiff, console, []PresentationID{
+			AssetTerrain, grate, worker, clerk, counter, "ART-OBJECT-CRATE", "ART-OBJECT-CRATE-DELIVERED", "ART-OBJECT-TOLL-CLOSED", "ART-OBJECT-TOLL-OPEN",
 			"TXT-LANTERN-QUAY-WORKER", "TXT-LANTERN-QUAY-STEADY-CRATE", "TXT-LANTERN-QUAY-GUARD", "TXT-LANTERN-QUAY-CLERK",
-			"TXT-LANTERN-QUAY-CRATE", "TXT-LANTERN-QUAY-PAD", "TXT-LANTERN-QUAY-TERMINAL", "TXT-LANTERN-QUAY-TOLL", "TXT-LANTERN-QUAY-ROOK",
-			PresentationID(StateTelegraph), PresentationID(StateActive),
-		}},
-		{group: "level-brass-stairs", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP", "ART-WORLD-HALL-TERRAIN", "ART-OBJECT-ROOK-CORE", "ART-OBJECT-BAILIFF-CORE", "ART-OBJECT-RECEIVER", "ART-OBJECT-SWITCH", "ART-OBJECT-CART-RELEASED", PresentationID(RejectionRegenEvidence)}},
-		{group: "level-tally-loft", keys: []PresentationID{"ART-OBJECT-WREN", "ART-OBJECT-ANSEL-CORE", "ART-OBJECT-TALLY-CHEST", "ART-OBJECT-TARGET", "ART-OBJECT-BLOCK", "ART-OBJECT-PLATE", PresentationID(StateDeparting)}},
-		{group: "level-pier-nine", keys: []PresentationID{"ART-OBJECT-HISTORICAL-GATE-CLOSED", "ART-OBJECT-LOG-PLATE", "ART-OBJECT-EMERGENCY-HOUSING-EMPTY", "ART-OBJECT-SERVICE-GATE-OPEN", "ART-OBJECT-PLATE-HELD", "ART-OBJECT-ANSEL-DOWN", "TXT-PIER-NINE-ANSEL", PresentationID(StateFollowing), PresentationID(RejectionRegenEvidence)}},
-		{group: "level-counting-house-gate", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP", "ART-WORLD-HALL-TERRAIN", "ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING", "ART-OBJECT-RELAY", "ART-OBJECT-MEDICAL", "ART-OBJECT-TALLY-CHEST", "ART-OBJECT-SERVICE-GATE-OPEN", PresentationID(StateProtected), PresentationID(StateExposed), PresentationID(StateRecovery), PresentationID(StateDefeated), PresentationID(StateFollowing)}},
-		{group: "level-suture-annex", keys: []PresentationID{"ART-OBJECT-THESSALY", "ART-OBJECT-BLOCK", "ART-OBJECT-PLATE", "ART-OBJECT-MEDICAL", "ART-OBJECT-COUNTER"}},
-		{group: "level-drowned-pumps", keys: []PresentationID{"ART-OBJECT-WREN", "ART-OBJECT-ANSEL-CORE", "ART-OBJECT-BLOCK", "ART-OBJECT-SWITCH"}},
-		{group: "level-counting-house-hall", keys: []PresentationID{"ART-OBJECT-HALE", "ART-OBJECT-ROOK-CORE", "ART-OBJECT-BAILIFF-CORE", "ART-OBJECT-CLERK", "ART-OBJECT-COUNTER"}},
-		{group: "level-vault", keys: []PresentationID{"ART-OBJECT-CLERK", "ART-OBJECT-WREN", "ART-OBJECT-ANSEL-CORE", "ART-OBJECT-THESSALY", "ART-OBJECT-BLOCK", "ART-OBJECT-PLATE", "ART-OBJECT-TARGET", "ART-OBJECT-COUNTER"}},
-		{group: "level-closing-seal", keys: []PresentationID{"ART-WORLD-HALL-BACKDROP", "ART-WORLD-HALL-TERRAIN", "ART-OBJECT-WREN", "ART-OBJECT-ANSEL-CORE", "ART-OBJECT-ROOK-CORE", "ART-OBJECT-HALE", "ART-OBJECT-CLERK", "ART-OBJECT-INTERLOCK-HOUSING", "ART-OBJECT-INTERLOCK-ARM", "ART-OBJECT-RELAY", "ART-OBJECT-MEDICAL", "ART-OBJECT-TALLY-CHEST", PresentationID(StateProtected), PresentationID(StateExposed), PresentationID(StateTelegraph), PresentationID(StateActive), PresentationID(StateSealed), PresentationID(RejectionSealed)}},
-	} {
-		for _, key := range scene.keys {
-			if _, _, ok := table.ResolveAsset(scene.group, key); !ok {
-				return ErrInvalid.New("required scene binding is absent: %s/%s", scene.group, key)
-			}
-		}
+			"TXT-LANTERN-QUAY-CRATE", "TXT-LANTERN-QUAY-TERMINAL", "TXT-LANTERN-QUAY-TOLL", "TXT-LANTERN-QUAY-ROOK",
+		}),
+		LevelBrassStairs: slices.Concat(rook, bailiff, console, grille, switchArt, []PresentationID{
+			AssetTerrain, grate, "ART-WORLD-STAIRS", "ART-OBJECT-RECEIVER", "ART-OBJECT-RECEIVER-HELD", "ART-OBJECT-CART", "ART-OBJECT-CART-RELEASED",
+			"TXT-BRASS-STAIRS-ROOK", "TXT-BRASS-STAIRS-BAILIFF", "TXT-BRASS-STAIRS-RECEIVER", "TXT-BRASS-STAIRS-SWITCH",
+			"TXT-BRASS-STAIRS-TERMINAL", "TXT-BRASS-STAIRS-CART-RELEASE", "TXT-BRASS-STAIRS-CART",
+		}),
+		LevelTallyLoft: slices.Concat(bailiff, ansel, console, grille, switchArt, block, plate, chest, target, []PresentationID{
+			AssetTerrain, wren, "TXT-TALLY-LOFT-REFILL", "TXT-TALLY-LOFT-GUARD", "TXT-TALLY-LOFT-WREN", "TXT-TALLY-LOFT-TERMINAL", "TXT-TALLY-LOFT-RECORDER",
+			"TXT-TALLY-LOFT-TARGET", "TXT-TALLY-LOFT-ANSEL", "TXT-TALLY-LOFT-DOOR-GUARD", "TXT-TALLY-LOFT-BLOCK", "TXT-TALLY-LOFT-PLATE", "TXT-TALLY-LOFT-LATCH", "TXT-TALLY-LOFT-GRILLE",
+		}),
+		LevelPierNine: slices.Concat(ansel, console, grille, switchArt, plate, []PresentationID{
+			AssetTerrain, "ART-OBJECT-HISTORICAL-GATE-CLOSED", "ART-OBJECT-LOG-PLATE", "ART-OBJECT-EMERGENCY-HOUSING-EMPTY", "ART-OBJECT-ANSEL-DOWN",
+			"TXT-PIER-NINE-ANSEL", "TXT-PIER-NINE-BOARDED", "TXT-PIER-NINE-PLATE", "TXT-PIER-NINE-HOUSING", "TXT-PIER-NINE-WEIGHT-PLATE",
+			"TXT-PIER-NINE-MAINTENANCE", "TXT-PIER-NINE-LATCH", "TXT-PIER-NINE-TERMINAL", PresentationID(StateFollowing),
+		}),
+		LevelCountingHouseGate: slices.Concat(rook, ansel, console, grille, switchArt, block, plate, chest, relay, []PresentationID{
+			AssetTerrain, hallFloor, "ART-WORLD-STAIRS", clerk, counter, medical, wren, "ART-OBJECT-ANSEL-DOWN", "ART-OBJECT-ROOK-WINDED", "ART-OBJECT-ROOK-HOOK-RESTING",
+			"TXT-COUNTING-HOUSE-GATE-CLERK", "TXT-COUNTING-HOUSE-GATE-REFILL", "TXT-COUNTING-HOUSE-GATE-ROOK", "TXT-COUNTING-HOUSE-GATE-RELAY",
+			"TXT-COUNTING-HOUSE-GATE-ARENA-EXIT", "TXT-COUNTING-HOUSE-GATE-ROOK-WINDED", "TXT-COUNTING-HOUSE-GATE-HOOK-RESTING", "TXT-COUNTING-HOUSE-GATE-ANSEL",
+			"TXT-COUNTING-HOUSE-GATE-WREN", "TXT-COUNTING-HOUSE-GATE-BLOCK", "TXT-COUNTING-HOUSE-GATE-PLATE", "TXT-COUNTING-HOUSE-GATE-GRILLE",
+			"TXT-COUNTING-HOUSE-GATE-LATCH", "TXT-COUNTING-HOUSE-GATE-TERMINAL", "TXT-COUNTING-HOUSE-GATE-ACT-EXIT", PresentationID(StateFollowing),
+		}),
+		LevelSutureAnnex: slices.Concat(ansel, grille, switchArt, block, plate, []PresentationID{
+			hallFloor, thessaly, counter, medical, "ART-OBJECT-NURSE", "TXT-SUTURE-ANNEX-ANSEL", "TXT-SUTURE-ANNEX-NURSE", "TXT-SUTURE-ANNEX-THESSALY",
+			"TXT-SUTURE-ANNEX-WEIGHT", "TXT-SUTURE-ANNEX-PLATE", "TXT-SUTURE-ANNEX-LATCH", "TXT-SUTURE-ANNEX-GATE",
+		}),
+		LevelDrownedPumps: slices.Concat(ansel, console, grille, switchArt, block, []PresentationID{
+			AssetTerrain, wren, worker, "TXT-DROWNED-PUMPS-ANSEL", "TXT-DROWNED-PUMPS-WREN", "TXT-DROWNED-PUMPS-OPERATOR",
+			"TXT-DROWNED-PUMPS-WEIGHT", "TXT-DROWNED-PUMPS-TERMINAL", "TXT-DROWNED-PUMPS-GATE",
+		}),
+		LevelCountingHouseHall: slices.Concat(rook, bailiff, []PresentationID{
+			hallFloor, grate, hale, clerk, worker, counter, "TXT-HALL-CLERK", "TXT-HALL-CUSTOMER", "TXT-HALL-COUNTER", "TXT-HALL-PATROL",
+			"TXT-HALL-HALE", "TXT-HALL-SETTLEMENT", "TXT-HALL-ROOK", "TXT-HALL-GUARD", "TXT-HALL-PAPERS",
+		}),
+		LevelVault: slices.Concat(ansel, console, grille, block, plate, chest, target, []PresentationID{
+			hallFloor, clerk, wren, thessaly, counter, "ART-OBJECT-ARCHIVE-READER", "TXT-VAULT-CLERK", "TXT-VAULT-BLOCK", "TXT-VAULT-PLATE", "TXT-VAULT-GRILLE",
+			"TXT-VAULT-TERMINAL", "TXT-VAULT-RECORDER", "TXT-VAULT-TARGET", "TXT-VAULT-REFILL", "TXT-VAULT-COPY-DOOR", "TXT-VAULT-WREN", "TXT-VAULT-ANSEL",
+			"TXT-VAULT-THESSALY", "TXT-VAULT-TRAY", "TXT-VAULT-ATTACH", "TXT-VAULT-CHECKPOINT-DESK", "TXT-VAULT-FINAL-DOOR",
+		}),
+		LevelClosingSeal: slices.Concat(rook, ansel, grille, chest, relay, []PresentationID{
+			hallFloor, wren, hale, clerk, counter, medical, "ART-OBJECT-INTERLOCK-HOUSING", "ART-OBJECT-INTERLOCK-ARM", "ART-OBJECT-INTERLOCK-ARM-STOPPED",
+			"ART-OBJECT-CERTIFICATION-TERMINAL", "TXT-CLOSING-SEAL-WREN", "TXT-CLOSING-SEAL-ANSEL", "TXT-CLOSING-SEAL-ROOK", "TXT-CLOSING-SEAL-SAFE-DOOR",
+			"TXT-CLOSING-SEAL-REFILL", "TXT-CLOSING-SEAL-HOUSING", "TXT-CLOSING-SEAL-RELAY", "TXT-CLOSING-SEAL-LOCK", "TXT-CLOSING-SEAL-CLERK",
+			"TXT-CLOSING-SEAL-HALE", "TXT-CLOSING-SEAL-TERMINAL",
+		}),
 	}
 
+	for _, level := range CanonicalRegistry(ctx).Levels {
+		keys, ok := scenes[level.ID]
+		if !ok {
+			return ErrInvalid.New("missing scene visual requirements for %s", level.ID)
+		}
+		for _, set := range [][]PresentationID{common, keys} {
+			for _, key := range set {
+				if _, _, ok := table.ResolveAsset(string(level.LoadGroup), key); !ok {
+					return ErrInvalid.New("required visual binding is absent: %s/%s", level.ID, key)
+				}
+			}
+		}
+	}
 	return nil
+}
+
+func uiPictureKey(key PresentationID) bool {
+	return strings.HasPrefix(string(key), "ART-UI-")
+}
+
+// Interface pictures can be drawn without an active world load group.
+func visualLoadGroup(ctx context.Context, visual *VisualRecord, scopes []string) string {
+	defer mon.Task()(&ctx)(nil)
+
+	if slices.ContainsFunc(visual.Keys, uiPictureKey) {
+		return string(SharedLoadGroup)
+	}
+	return loadGroup(ctx, scopes)
 }
