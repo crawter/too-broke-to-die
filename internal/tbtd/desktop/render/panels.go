@@ -208,6 +208,12 @@ func (ui *Interface) evidenceScreen(ctx context.Context, screen *Screen, data se
 			}
 		}
 	}
+	if len(screen.Items) <= 3 {
+		screen.panel = ""
+		if len(screen.Items) == 0 {
+			screen.Lines = append(screen.Lines, "No recorded evidence")
+		}
+	}
 	screen.Items = append(screen.Items, backItem())
 	return nil
 }
@@ -518,12 +524,14 @@ func (ui *Interface) ledgerRows(screen Screen, rows []LayoutRow, top, step float
 			LayoutRow{Text: "Next", ItemIndex: -4, X: left + 270, Y: footer - step, Width: 240})
 	}
 	ui.menuStart = first
+	gap := min(step/2, max(0, (footer-top-step*float64(total))/float64(n)))
 	y := top
 	for i := first; i < n && len(labels[i]) <= capacity; i++ {
 		for _, line := range labels[i] {
 			rows = append(rows, LayoutRow{Text: line, X: left, Y: y, Width: width, ItemIndex: i, Focused: i == screen.Focus})
 			y += step
 		}
+		y += gap
 		capacity -= len(labels[i])
 	}
 	rows = append(rows, LayoutRow{Text: screen.Items[n].Label, X: left, Y: footer, Width: width, ItemIndex: n, Focused: screen.Focus == n})
@@ -533,7 +541,7 @@ func (ui *Interface) ledgerRows(screen Screen, rows []LayoutRow, top, step float
 
 	ticket := screen.tickets[focus]
 	var details []LayoutRow
-	for i, text := range []string{ticket.place, screen.objective, ticket.receipt} {
+	for i, text := range []string{ticket.place, ticket.objective, ticket.receipt} {
 		if text == "" {
 			continue
 		}

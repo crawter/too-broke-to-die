@@ -37,6 +37,7 @@ jobs:
           root=internal/tbtd/desktop/render/testdata/layout/screens
           rm "$root"/*.txt
           go test -count=1 -timeout 8m ./internal/tbtd/desktop/render ./internal/tbtd/desktop ./internal/tbtd/desktop/input || status=$?
+          go test -count=1 -run "^TestDrawnLayoutSnapshots$" ./internal/tbtd/desktop/render || status=$?
           if test -f "$root/journal.txt"; then
             echo "Layout fixtures"
             tar -C "$root" -czf - . | base64

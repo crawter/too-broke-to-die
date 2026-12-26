@@ -136,7 +136,6 @@ type Screen struct {
 	contentOnly  bool
 	recoveryMark bool
 	tickets      []ledgerEntry
-	objective    string
 	bossStatus   session.BossView
 	Lines        []string
 	Items        []Item
@@ -1283,7 +1282,7 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 	if screen.titleMenu() && len(lines) > 0 {
 		y = max(y, 324)
 		lines = lines[1:]
-	} else if len(lines) > 0 && (screen.pauseMenu() || screen.section == "settings" || screen.section == "journal" || screen.state == session.StateLedger || screen.state == session.StateEnd) && !screen.confirmation {
+	} else if len(lines) > 0 && (screen.pauseMenu() || screen.section == "settings" || screen.section == "journal" || screen.section == "evidence" || screen.state == session.StateLedger || screen.state == session.StateEnd) && !screen.confirmation {
 		headingSize := size * 1.25
 		heading, wrapErr := wrapText(lines[0], width, func(text string) float64 { return measure(text, headingSize) })
 		if wrapErr != nil {

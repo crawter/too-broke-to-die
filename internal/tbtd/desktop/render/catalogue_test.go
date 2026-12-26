@@ -148,7 +148,7 @@ func TestLevelLedgerShowsTicketsAndCommittedReceipts(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if !slices.Contains(screen.Lines, "Lantern Quay") || !slices.Contains(screen.Lines, data.Progress.Receipts[0].Text) {
+	if len(screen.tickets) < 2 || screen.tickets[0].place != "Lantern Quay" || screen.tickets[0].receipt != data.Progress.Receipts[0].Text {
 		t.Fatalf("level or saved receipt missing: %+v", screen)
 	}
 	for index, item := range screen.Items {
@@ -156,6 +156,13 @@ func TestLevelLedgerShowsTicketsAndCommittedReceipts(t *testing.T) {
 			ui.SetFocus(screen, index)
 			ui.Activate(screen)
 		}
+	}
+	screen = Screen{}
+	if err := ui.ledger(t.Context(), &screen, data); err != nil {
+		t.Fatal(err)
+	}
+	if screen.tickets[0].objective == screen.tickets[1].objective || screen.tickets[1].receipt != "" {
+		t.Fatal("tracked objective or saved receipt carried over to a different ticket")
 	}
 	title, objective, err := ui.trackedObjective(t.Context(), data)
 	if err != nil {

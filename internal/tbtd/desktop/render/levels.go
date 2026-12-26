@@ -81,13 +81,17 @@ func (ui *Interface) levelActionHint(ctx context.Context, data session.FrameView
 	return prompt + " " + item.Label, nil
 }
 
+func (ui *Interface) trackedTicket(data session.FrameViewData) content.DeedID {
+	if ui.tracked != "" {
+		return ui.tracked
+	}
+	return data.Tracked
+}
+
 func (ui *Interface) trackedObjective(ctx context.Context, data session.FrameViewData) (_ string, _ string, err error) {
 	defer mon.Task()(&ctx)(&err)
 
-	id := ui.tracked
-	if id == "" {
-		id = data.Tracked
-	}
+	id := ui.trackedTicket(data)
 	for _, document := range ui.levels.Levels {
 		for _, task := range document.Tasks {
 			if task.ID != id {
@@ -117,8 +121,9 @@ func (ui *Interface) trackedObjective(ctx context.Context, data session.FrameVie
 }
 
 type ledgerEntry struct {
-	place   string
-	receipt string
+	place     string
+	objective string
+	receipt   string
 }
 
 func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.FrameViewData) (err error) {
@@ -143,8 +148,7 @@ func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.Fr
 			if titleErr != nil {
 				return titleErr
 			}
-			screen.Lines = append(screen.Lines, name)
-			ticket := ledgerEntry{place: name}
+			ticket := ledgerEntry{place: name, objective: "Select to track this ticket."}
 			for _, receipt := range data.Progress.Receipts {
 				if receipt.Deed == task.ID {
 					ticket.receipt = receipt.Text
@@ -174,13 +178,17 @@ func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.Fr
 		if textErr != nil {
 			return textErr
 		}
-		screen.objective = text
+		for i, item := range screen.Items {
+			if item.Target == string(ui.trackedTicket(data)) {
+				screen.tickets[i].objective = text
+				break
+			}
+		}
 	}
 	for _, receipt := range data.Progress.Receipts {
 		if strings.TrimSpace(receipt.Text) == "" {
 			return content.ErrInvalid.New("missing receipt text for %s", receipt.Deed)
 		}
-		screen.Lines = append(screen.Lines, receipt.Text)
 	}
 	screen.Items = append(screen.Items, Item{Label: "Back", Action: "close_ledger"})
 	return nil
