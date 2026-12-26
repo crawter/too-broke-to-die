@@ -72,7 +72,7 @@ func (capture *layoutCapture) api() graphicsAPI {
 		ring: func(at rl.Vector2, radius float32, color rl.Color) {
 			capture.oval("ring", at, rl.Vector2{X: radius, Y: radius}, color)
 		},
-		softOval:  func(at, radii rl.Vector2, color rl.Color) { capture.oval("soft-oval", at, radii, color) },
+		softOval: func(at, radii rl.Vector2, color rl.Color) { capture.oval("soft-oval", at, radii, color) },
 		rectangle: func(rect rl.Rectangle, color rl.Color) {
 			capture.shape("rectangle", rect, color, "")
 			if color == lamp && rect.Height == 2 {

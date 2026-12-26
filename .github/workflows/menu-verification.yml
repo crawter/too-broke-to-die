@@ -32,11 +32,11 @@ jobs:
             xvfb libgl1-mesa-dri
       - name: Verify menu changes and regenerate affected layout snapshots
         run: |
-          gofmt -d internal/tbtd/desktop
+          status=0
+          gofmt -d internal/tbtd/desktop || status=1
           root=internal/tbtd/desktop/render/testdata/layout/screens
           rm "$root"/{content-notice,title,title-*,pause,saving,settings-*}.txt
-          status=0
-          go test -count=1 -timeout 8m -run 'Test(DrawnLayoutSnapshots|DrawnSnapshotReplacement|.*Menu.*|.*Title.*|.*Settings.*|.*Evidence.*|.*Reread.*|DesktopControlsCompleteAndRestoreQuayFreight|FrameLoop.*)' ./internal/tbtd/desktop/render ./internal/tbtd/desktop || status=$?
+          go test -count=1 -timeout 8m ./internal/tbtd/desktop/render ./internal/tbtd/desktop ./internal/tbtd/desktop/input || status=$?
           if test -f "$root/journal.txt"; then
             echo "Layout fixtures"
             tar -C "$root" -czf - content-notice.txt title*.txt pause.txt saving.txt settings*.txt journal.txt | base64
