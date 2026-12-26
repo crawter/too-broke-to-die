@@ -30,6 +30,7 @@ const (
 	pictureTilesUp
 	pictureCentered
 	pictureFloor
+	pictureContainLeft
 )
 
 // picturePoint locates a feature in the cropped export, from its top left.
@@ -118,7 +119,16 @@ func drawWorldPicture(graphics graphicsAPI, view input.Viewport, texture rl.Text
 		scale := float32(worldScale(view))
 		dest = rl.Rectangle{X: point.X, Y: point.Y, Width: float32(bounds.Width) * scale, Height: float32(bounds.Height) * scale}
 	}
+	if item.prop == propHistoricalGate {
+		drawBoardedGateSurround(graphics, view, item, texture)
+	}
+	if item.key == stairsCart {
+		drawCartRail(graphics, view, item, texture)
+	}
 	drawPlacedPicture(graphics, view, texture, dest, item)
+	if item.joints != nil && item.joints.actor != actorAnsel {
+		drawOpenCollars(graphics, view, item)
+	}
 }
 
 func drawPlacedPicture(graphics graphicsAPI, view input.Viewport, texture rl.Texture2D, dest rl.Rectangle, item directedItem) {
@@ -174,15 +184,16 @@ func drawPicture(graphics graphicsAPI, view input.Viewport, texture rl.Texture2D
 	case pictureTilesAcross, pictureTilesUp:
 		drawPictureTiles(graphics, view, texture, src, dest, fit, color)
 		return
-	case pictureContain, pictureCentered:
+	case pictureContain, pictureCentered, pictureContainLeft:
 		factor := min(dest.Width/src.Width, dest.Height/src.Height)
 		width, height := src.Width*factor, src.Height*factor
-		dest.X += (dest.Width - width) / 2
-		switch fit {
-		case pictureContain:
-			dest.Y += dest.Height - height
-		case pictureCentered:
+		if fit != pictureContainLeft {
+			dest.X += (dest.Width - width) / 2
+		}
+		if fit == pictureCentered {
 			dest.Y += (dest.Height - height) / 2
+		} else {
+			dest.Y += dest.Height - height
 		}
 		dest.Width, dest.Height = width, height
 	}

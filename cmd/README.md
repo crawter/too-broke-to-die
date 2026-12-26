@@ -26,6 +26,11 @@ for actual work.
 | `bash scripts/check-changes.sh HEAD^` | Run the focused source checks against the existing manifest, including changes from the specified commit to HEAD. Omit the argument for local changes only. This lower-level command takes a direct base commit and does not compute a merge base. |
 | `sh scripts/check.sh ./internal/tbtd/levels` | Tidy modules, check formatting, lint, verify the existing manifest, vet and build the module, then test only the requested packages or patterns. Omit the arguments to test all packages. The levels package runs without race instrumentation, all others with it. |
 | `sh scripts/full.sh` | Regenerate content and run the complete source suite through `check.sh`. This may create missing layout snapshots and update module files. Run `start.sh` separately to exercise the desktop. |
+| `sh scripts/candidate-check.sh COMMAND [ARG ...]` | Run a command in a disposable worktree at the current `HEAD`, not on local edits. Report leftover changes before removing the worktree. |
+| `sh scripts/regeneration-evidence.sh MODE` | Collect [regeneration evidence](../docs/verification.md#pull-request-regeneration-evidence) in a clean candidate worktree. Use `fonts [BASE]` for clean-bundle acquisition and pin verification (`BASE` defaults to `HEAD`), `replace-snapshot` or `reject-snapshot` for the full suite, or `direct-snapshot` for the renderer suite alone. The script restores the font or snapshot inputs it changes. |
+
+Both evidence scripts accept `--help` and `-h` without touching the checkout
+or creating a worktree.
 
 Start from a clean checkout when recording a candidate result. Save the SHA
 with `git rev-parse HEAD`, inspect `git status --short` after each command and
@@ -34,7 +39,7 @@ the shell contracts alone, use the following command. The fixtures substitute
 external programs and do not establish native startup.
 
 ```sh
-go test -count=1 -run 'Test(FastCheck|FullCheck|FocusedLevels|CheckRejects|PlayBuilds|StartupSmoke)' \
+go test -count=1 -run 'Test(FastCheck|FullCheck|FocusedLevels|CheckRejects|PlayBuilds|StartupSmoke|CandidateCheck|LinuxEvidence|RegenerationEvidence)' \
   ./internal/tbtd/qualification ./scripts
 ```
 
