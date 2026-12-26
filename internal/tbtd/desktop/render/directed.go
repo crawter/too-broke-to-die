@@ -56,6 +56,7 @@ type directedItem struct {
 	key        content.PresentationID
 	art        resolvedArt
 	bounds     session.WorldRect
+	support    session.WorldRect // authored bounds used to align painted scenery
 	role       content.ObjectRole
 	actor      actorKind
 	mask       [4]bool

@@ -320,6 +320,16 @@ func recordLevelPictureStates(t *testing.T, ui *Interface, resources *layoutReso
 		snapshot.addFrame(fmt.Sprintf("%s · camera at %g", section.ID, x), capture)
 	}
 	for _, object := range doc.Level.Objects {
+		if object.Section == section.ID && object.Presentation == stairsReceiver {
+			seated := data
+			seated.Entities = slices.Clone(data.Entities)
+			seated.Entities[0].X = object.Position.X + 45
+			seated.Entities = append(seated.Entities, session.EntityView{ID: "seated-graft", Kind: "limb", Variant: "LIM-LA", State: string(session.LimbSeated), X: object.Position.X, Y: object.Position.Y})
+			seated.Player.Limbs[0] = false
+			renderer, capture := newLayoutCapture(t, layoutInterface(t, ui, 100), resources, font)
+			drawLayoutFrame(t, renderer, capture, frameView(t, seated))
+			snapshot.addFrame("stairs-work · graft seated in receiver", capture)
+		}
 		if object.Section != section.ID || (object.Presentation != "TXT-PIER-NINE-ANSEL" && object.Presentation != "TXT-COUNTING-HOUSE-GATE-ANSEL") {
 			continue
 		}

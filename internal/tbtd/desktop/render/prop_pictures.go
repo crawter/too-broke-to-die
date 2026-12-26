@@ -9,12 +9,16 @@ import (
 	rl "github.com/gen2brain/raylib-go/raylib"
 
 	"too-broke-to-die/internal/tbtd/content"
+	"too-broke-to-die/internal/tbtd/desktop/input"
+	"too-broke-to-die/internal/tbtd/session"
 )
 
 const (
 	counterPicture      content.PresentationID = "ART-OBJECT-COUNTER"
 	medicalPicture      content.PresentationID = "ART-OBJECT-MEDICAL"
 	interlockArmPicture content.PresentationID = "ART-OBJECT-INTERLOCK-ARM"
+	stairsReceiver      content.PresentationID = "TXT-BRASS-STAIRS-RECEIVER"
+	stairsCart          content.PresentationID = "TXT-BRASS-STAIRS-CART"
 	closingCounter      content.EncounterID    = "seal-counter"
 	restingHookAngle                           = 57 // places the diagonal painting on its side
 )
@@ -95,6 +99,13 @@ func appendPropPictures(items []directedItem, resolver AssetResolver, group stri
 	if picture.width > 0 && picture.height > 0 {
 		item.bounds = pictureEnvelope(bounds.X+bounds.Width/2, bounds.Y, picture.width, picture.height)
 	}
+	if item.prop == propHistoricalGate {
+		item.bounds.X = bounds.X
+		item.fit = pictureContainLeft
+		item.support = bounds
+	} else if item.key == stairsReceiver {
+		item.support = bounds
+	}
 	switch picture.key {
 	case "ART-OBJECT-TOLL-CLOSED", "ART-OBJECT-SERVICE-GATE-CLOSED":
 		item.fit = pictureTilesUp
@@ -121,6 +132,61 @@ func appendPropPictures(items []directedItem, resolver AssetResolver, group stri
 		item.bounds.Y += bounds.Height - item.bounds.Height
 	}
 	return append(items, item)
+}
+
+// drawBoardedGateSurround backs the capstone with a narrow brick pier on the
+// blocking plane. The complete painted arch and jambs draw in front of it.
+func drawBoardedGateSurround(graphics graphicsAPI, view input.Viewport, gate directedItem, texture rl.Texture2D) {
+	_, height := fittedPartSize(gate, texture)
+	wall := gate.support
+	const capOverlap = .18
+	base := gate.bounds.Y + height*(1-capOverlap)
+	top := wall.Y + wall.Height
+	if top <= base || wall.Width <= 0 {
+		return
+	}
+	wall.Y, wall.Height = base, top-base
+	drawProxyRect(graphics, view, wall, rl.Color{R: 47, G: 39, B: 38, A: 255})
+
+	const course, mortar, exposedEdge = 7, .8, 1.4
+	if wall.Width/3 <= max(mortar, exposedEdge) {
+		return
+	}
+	for row, y := 0, top-course; y+course > base; row, y = row+1, y-course {
+		bottom := max(base, y+mortar)
+		brickHeight := y + course - bottom
+		joint := wall.Width / 3
+		if row%2 != 0 {
+			joint = wall.Width - joint
+		}
+		shade := uint8(61 + row%3*5)
+		drawProxyRect(graphics, view, session.WorldRect{X: wall.X + exposedEdge, Y: bottom, Width: joint - exposedEdge, Height: brickHeight}, rl.Color{R: shade + 17, G: shade, B: shade - 4, A: 255})
+		drawProxyRect(graphics, view, session.WorldRect{X: wall.X + joint + mortar, Y: bottom, Width: wall.Width - joint - mortar, Height: brickHeight}, rl.Color{R: shade + 8, G: shade, B: shade - 2, A: 255})
+	}
+}
+
+// drawCartRail puts the polished running face at the cart's wheel line.
+func drawCartRail(graphics graphicsAPI, view input.Viewport, cart directedItem, texture rl.Texture2D) {
+	width, _ := fittedPartSize(cart, texture)
+	const overhang, web, runningFace = 12 / worldZoom, 6 / worldZoom, 2 / worldZoom
+	base := cart.bounds.Y
+	x := cart.bounds.X + (cart.bounds.Width-width)/2 - overhang
+	span := width + 2*overhang
+	drawProxyRect(graphics, view, session.WorldRect{X: x, Y: base - web, Width: span, Height: web}, rl.Color{R: 39, G: 40, B: 42, A: 255})
+	drawProxyRect(graphics, view, session.WorldRect{X: x, Y: base - runningFace, Width: span, Height: runningFace}, rl.Color{R: 145, G: 136, B: 118, A: 255})
+}
+
+// fitReceiverArm seats the shoulder end in the painted ring, with the hand
+// above it. The simulated contact still owns the limb's actual position.
+func fitReceiverArm(arm *directedItem, receiver directedItem, textures map[string]rl.Texture2D) {
+	width, height := fittedPartSize(receiver, textures[receiver.art.id])
+	cradle := receiver.bounds
+	cradle.X += (cradle.Width - width) / 2
+	cradle.Width, cradle.Height = width, height
+	contact := (picturePoint{.50, .34}).world(cradle)
+	width, height = fittedPartSize(*arm, textures[arm.art.id])
+	arm.pin, arm.angle, arm.fit = picturePoint{.45, .11}, 180, picturePinned
+	arm.bounds = pinnedBounds(contact, arm.pin, width, height)
 }
 
 // fitInterlockArm is measured by fitPictureRigs alongside the other fitted
@@ -153,12 +219,12 @@ func propPicture(item directedItem) (picture rigPicture, variant content.Present
 		if held {
 			variant = "ART-OBJECT-BLOCK-SETTLED"
 		}
-	case "TXT-BRASS-STAIRS-RECEIVER":
-		picture = rigPicture{"ART-OBJECT-RECEIVER", 90, 135}
+	case stairsReceiver:
+		picture = rigPicture{"ART-OBJECT-RECEIVER", 130, 90}
 		if held {
 			variant = "ART-OBJECT-RECEIVER-HELD"
 		}
-	case "TXT-BRASS-STAIRS-CART":
+	case stairsCart:
 		picture = rigPicture{"ART-OBJECT-CART", 225, 113}
 		if gateLifted(item.state) {
 			variant = "ART-OBJECT-CART-RELEASED"
