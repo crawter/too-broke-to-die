@@ -135,8 +135,8 @@ type Screen struct {
 	confirmation bool
 	contentOnly  bool
 	recoveryMark bool
-	receiptStart int
-	receiptLines int
+	tickets      []ledgerEntry
+	objective    string
 	bossStatus   session.BossView
 	Lines        []string
 	Items        []Item
@@ -890,7 +890,15 @@ func (ui *Interface) Advance(ctx context.Context, view session.FrameView, elapse
 		ui.captions, ui.captionSource = nil, nil
 	}
 	captionData := data
-	if data.State != session.StateActive {
+	switch data.State {
+	case session.StateActive:
+	case session.StatePause, session.StateLedger:
+		// A paused scene still publishes its current line. Only gameplay
+		// alerts belong in the queue while the scene is suspended.
+		captionData.Texts = slices.DeleteFunc(slices.Clone(data.Texts), func(cue session.TextView) bool {
+			return cue.Kind == content.UnitCaption && !warningCaption(string(cue.ID))
+		})
+	default:
 		// Scene prose has its own panel; only external sound cues enter the
 		// timed queue while that panel or a recovery screen is open.
 		captionData.Texts = nil
@@ -1219,7 +1227,7 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrScreenLayout, err)
 	}
-	if screen.panel == "" && !screen.rootMenu() && !screen.recoveryMark && screen.Warning == "" && len(screen.Captions) == 0 {
+	if screen.panel == "" && len(screen.tickets) == 0 && !screen.rootMenu() && !screen.recoveryMark && screen.Warning == "" && len(screen.Captions) == 0 {
 		// Move the hit targets with the text, including pointer navigation.
 		column := screen.menuColumn()
 		bottom := float64(column.Y)
@@ -1264,7 +1272,7 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 			return nil, wrapErr
 		}
 		for _, line := range lines {
-			rows = append(rows, LayoutRow{Text: line, X: 360, Y: y, Width: 560, ItemIndex: -1})
+			rows = append(rows, LayoutRow{Text: line, X: 360, Y: y, Width: 560, ItemIndex: -1, style: rowWarning})
 			y += step
 		}
 	}
@@ -1287,23 +1295,22 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 		}
 		y += 12
 		lines = lines[1:]
-		screen.receiptStart--
 	}
 	budget := int((float64(column.Y+column.Height) - 8 - y) / step)
 	if budget < 2 {
 		return nil, content.ErrInvalid.New("warning leaves no room for menu")
 	}
 	var details []LayoutRow
-	for index, text := range lines {
+	if len(screen.tickets) > 0 {
+		return ui.ledgerRows(screen, rows, y, step, wrap)
+	}
+	for _, text := range lines {
 		wrapped, wrapErr := wrap(text, width)
 		if wrapErr != nil {
 			return nil, wrapErr
 		}
 		for _, line := range wrapped {
 			detail := LayoutRow{Text: line, ItemIndex: -1}
-			if index >= screen.receiptStart && index-screen.receiptStart < screen.receiptLines {
-				detail.style, detail.paperCard = rowPaper, index-screen.receiptStart+1
-			}
 			details = append(details, detail)
 		}
 	}
@@ -1326,7 +1333,7 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 
 	// Leave room for paging and for pointer navigation independently of
 	// the number of choices that can fit in the viewport.
-	if itemRows+len(details) <= budget && screen.state != session.StateLedger {
+	if itemRows+len(details) <= budget {
 		for _, row := range details {
 			row.X, row.Y, row.Width = x, y, width
 			rows = append(rows, row)

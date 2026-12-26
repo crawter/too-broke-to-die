@@ -98,6 +98,7 @@ const (
 	rowPlain rowStyle = iota
 	rowChoice
 	rowBody
+	rowWarning
 	rowCaption
 	rowHeading
 	rowPaper
@@ -130,7 +131,9 @@ func (screen Screen) menuColumn() rl.Rectangle {
 		return rl.Rectangle{X: 240, Y: 84, Width: 800, Height: 612}
 	case screen.categories:
 		return rl.Rectangle{X: 352, Y: 66, Width: 576, Height: 612}
-	case screen.section == "settings" || screen.state == session.StateLedger || screen.section == "journal":
+	case len(screen.tickets) > 0:
+		return rl.Rectangle{X: 48, Y: 40, Width: 1184, Height: 640}
+	case screen.section == "settings" || screen.section == "journal":
 		return rl.Rectangle{X: 160, Y: 40, Width: 960, Height: 640}
 	case screen.titleMenu():
 		return rl.Rectangle{X: 80, Y: 84, Width: 480, Height: 612}
@@ -293,7 +296,7 @@ func (renderer *Renderer) drawMenuSurfaces(ctx context.Context, view input.Viewp
 	if screen.panel == "" || screen.panel == panelDialogue {
 		top, bottom := bounds.Y+bounds.Height, bounds.Y
 		for _, row := range rows {
-			if row.style == rowSaving || row.style == rowCaption || row.y < bounds.Y {
+			if row.style == rowSaving || row.style == rowWarning || row.style == rowCaption || row.y < bounds.Y {
 				continue
 			}
 			top = min(top, row.y)
@@ -387,7 +390,7 @@ func drawInterfaceRows(ctx context.Context, graphics graphicsAPI, rows []interfa
 					foreground = rl.Color{R: 202, G: 198, B: 186, A: 255}
 				}
 			}
-		case rowPlain, rowSaving, rowHUD, rowBossBar:
+		case rowPlain, rowWarning, rowSaving, rowHUD, rowBossBar:
 		}
 		if row.focused && row.style != rowPaper && row.style != rowChoice {
 			background = deepTeal

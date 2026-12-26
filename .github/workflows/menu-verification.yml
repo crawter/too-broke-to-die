@@ -49,8 +49,9 @@ jobs:
             test -f "$f" || break
             size=560
             case "$(basename "$f")" in
+              ledger-large.png|opening-medium.png|pause-large.png) size=800 ;;
               *-medium.png|*-large.png) continue ;;
-              opening.png|pause.png|settings.png|journal.png|document.png|perceived-sound.png) size=1280 ;;
+              ledger.png|opening.png|pause.png|settings.png|journal.png|document.png|perceived-sound.png) size=1280 ;;
             esac
             echo "Preview $(basename "$f")"
             convert "$f" -resize "$size" -quality 83 jpg:- | base64

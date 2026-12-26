@@ -7,6 +7,7 @@ import (
 	"slices"
 	"testing"
 
+	"too-broke-to-die/internal/tbtd/content"
 	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
 	"too-broke-to-die/internal/tbtd/settings"
@@ -150,5 +151,31 @@ func TestMenuSettingsReturnAndCapture(t *testing.T) {
 	title := plan()
 	if !title.titleMenu() || title.Items[title.Focus].Label != "Settings" {
 		t.Fatal("title focus lost")
+	}
+}
+
+func TestPauseDuringCaptionKeepsSceneAndNoticeSeparate(t *testing.T) {
+	ui := englishInterface(t)
+	data := quayFirstFrame(t, ui)
+	data.Scene = session.SceneView{Kind: content.UnitCaption, Paused: true}
+	const line = "Sol feels a freight strap catch her graft collar."
+	data.Texts = []session.TextView{{ID: "CAP-LANTERN-QUAY-STRAP", Kind: content.UnitCaption, Perceiver: "CHR-SOL", Text: line}}
+	data.NoticeKey = session.NoticeAttemptWorkReset
+	for _, state := range []session.AppState{session.StateScene, session.StatePause, session.StateScene} {
+		data.State = state
+		view := frameView(t, data)
+		if err := ui.Advance(t.Context(), view, 0); err != nil {
+			t.Fatal(err)
+		}
+		screen, err := ui.Plan(t.Context(), view)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(screen.Captions) != 0 || len(ui.notices) != 1 || slices.Contains(screen.Lines, ui.notices[0].text) {
+			t.Fatalf("unexpected overlay or lost notice in %v: %+v", state, screen)
+		}
+		if state == session.StateScene && !slices.Equal(screen.Lines, []string{line}) {
+			t.Fatalf("expected the original caption once, got %q", screen.Lines)
+		}
 	}
 }

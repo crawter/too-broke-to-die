@@ -470,7 +470,17 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 			// The strap is part of the encounter. Aim, refuge outlines and
 			// interaction hints only make sense while the player has control.
 			if item.marker.shape == shapeLine && len(item.marker.path) == 2 {
-				a, b := screenPoint(worldView, item.marker.path[0]), screenPoint(worldView, item.marker.path[1])
+				// The sprite has transparent margins inside its interaction bounds.
+				crate, collar := item.marker.path[0], item.marker.path[1]
+				sign := 1.0
+				if crate.X < collar.X {
+					sign = -1
+				}
+				crate.X += sign * 3
+				crate.Y -= 14
+				collar.X -= sign * 10
+				collar.Y += 4
+				a, b := screenPoint(worldView, crate), screenPoint(worldView, collar)
 				scale := float32(viewport.Width / LogicalWidth)
 				graphics.line(a, b, 5*scale, ink)
 				graphics.line(a, b, 3*scale, brass)

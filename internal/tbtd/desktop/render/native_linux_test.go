@@ -216,6 +216,7 @@ func TestNativeMenuFrames(t *testing.T) {
 	scenes := layoutScreens(t, ui)
 	opening := quayFirstFrame(t, ui)
 	opening.State = session.StateScene
+	opening.Aim = session.AimView{Visible: true, Reticle: session.ReticleInput{Pointer: true, Visible: true, X: 800, Y: 400}}
 	opening.Scene = session.SceneView{Paused: true, Kind: content.UnitDialogue, CanSkip: true}
 	opening.Texts = []session.TextView{{Kind: content.UnitDialogue, Speaker: "CHR-WORKER", Text: "You need a hand?"}}
 	opening.NoticeKey = session.NoticeAttemptWorkReset
@@ -245,10 +246,13 @@ func TestNativeMenuFrames(t *testing.T) {
 				t.Fatal(err)
 			}
 			t.Log(scene.name, size)
-			image := captureWorldPixels(t, func() error {
-				_, err := renderer.Draw(t.Context(), scene.view, 1280, 720, 0, ui.values.Accessibility)
+			image := readWorldPixels(t, func() error {
+				_, err := renderer.Draw(t.Context(), scene.view, 1280, 720, 0, frameUI.values.Accessibility)
 				return err
 			})
+			if scene.name == "opening" && rl.GetImageColor(*image, 800, 400) == rl.White {
+				t.Error("mouse sight painted over opening dialogue")
+			}
 			if dir := os.Getenv("MENU_PREVIEW_DIR"); dir != "" {
 				name := scene.name
 				if size == 125 {
@@ -257,9 +261,10 @@ func TestNativeMenuFrames(t *testing.T) {
 					name += "-large"
 				}
 				if !rl.ExportImage(*image, filepath.Join(dir, name+".png")) {
-					t.Fatalf("export %s", name)
+					t.Errorf("export %s", name)
 				}
 			}
+			rl.UnloadImage(image)
 		}
 	}
 }

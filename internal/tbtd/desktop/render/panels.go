@@ -58,6 +58,14 @@ func (ui *Interface) SetSoundCaptions(ctx context.Context, captions []session.Te
 	return nil
 }
 
+func perceivedText(id, text string) string {
+	name := characterName(id)
+	if strings.HasPrefix(text, name+" ") {
+		return text
+	}
+	return name + " — " + text
+}
+
 func characterName(id string) string {
 	switch id {
 	case "CHR-SOL":
@@ -128,10 +136,7 @@ func (ui *Interface) sceneScreen(ctx context.Context, screen *Screen, data sessi
 		case content.UnitDialogue:
 			text = characterName(item.Speaker) + ": " + text
 		case content.UnitCaption:
-			name := characterName(item.Perceiver)
-			if !strings.HasPrefix(text, name+" ") {
-				text = name + " — " + text
-			}
+			text = perceivedText(item.Perceiver, text)
 		case content.UnitEvidence:
 			text = strings.ToUpper(string(item.Evidence)) + " — " + text
 		case content.UnitDocument:
@@ -328,7 +333,7 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 			return nil, wrapErr
 		}
 		for _, line := range warning {
-			pinned = append(pinned, LayoutRow{Text: line, X: 80, Y: headingY, Width: 1120, ItemIndex: -1})
+			pinned = append(pinned, LayoutRow{Text: line, X: 80, Y: headingY, Width: 1120, ItemIndex: -1, style: rowWarning})
 			headingY += step
 		}
 		headingY += 8
@@ -469,4 +474,93 @@ func proxyFontText(text string, proxy bool) string {
 		return text
 	}
 	return ProxyText(text)
+}
+
+// Keep ticket selection independent of the page of the focused receipt.
+func (ui *Interface) ledgerRows(screen Screen, rows []LayoutRow, top, step float64, wrap func(string, float64) ([]string, error)) ([]LayoutRow, error) {
+	const left, right, width = 80, 680, 520
+	const footer = 620
+	n := len(screen.tickets)
+	if screen.Focus < 0 || screen.Focus > n || len(screen.Items) != n+1 {
+		return nil, content.ErrInvalid.New("invalid ticket selection")
+	}
+	capacity := int((footer - top) / step)
+	if capacity < 2 {
+		return nil, content.ErrInvalid.New("insufficient room for tickets")
+	}
+	labels := make([][]string, n)
+	total := 0
+	for i := range labels {
+		lines, err := wrap(screen.Items[i].Label, width)
+		if err != nil {
+			return nil, err
+		}
+		labels[i] = lines
+		total += len(lines)
+	}
+	focus := min(screen.Focus, n-1)
+	first := 0
+	if total > capacity {
+		capacity--
+		first = min(ui.menuStart, focus)
+		used := 0
+		for i := first; i <= focus; i++ {
+			used += len(labels[i])
+		}
+		for used > capacity && first < focus {
+			used -= len(labels[first])
+			first++
+		}
+		if used > capacity {
+			return nil, content.ErrInvalid.New("ticket exceeds column")
+		}
+		rows = append(rows, LayoutRow{Text: "Previous", ItemIndex: -3, X: left, Y: footer - step, Width: 240},
+			LayoutRow{Text: "Next", ItemIndex: -4, X: left + 270, Y: footer - step, Width: 240})
+	}
+	ui.menuStart = first
+	y := top
+	for i := first; i < n && len(labels[i]) <= capacity; i++ {
+		for _, line := range labels[i] {
+			rows = append(rows, LayoutRow{Text: line, X: left, Y: y, Width: width, ItemIndex: i, Focused: i == screen.Focus})
+			y += step
+		}
+		capacity -= len(labels[i])
+	}
+	rows = append(rows, LayoutRow{Text: screen.Items[n].Label, X: left, Y: footer, Width: width, ItemIndex: n, Focused: screen.Focus == n})
+	if screen.Focus == n {
+		return rows, nil
+	}
+
+	ticket := screen.tickets[focus]
+	var details []LayoutRow
+	for i, text := range []string{ticket.place, screen.objective, ticket.receipt} {
+		if text == "" {
+			continue
+		}
+		lines, err := wrap(text, width)
+		if err != nil {
+			return nil, err
+		}
+		for _, line := range lines {
+			row := LayoutRow{Text: line, X: right, Width: width, ItemIndex: -1}
+			if i == 2 {
+				row.style, row.paperCard = rowPaper, 1
+			}
+			details = append(details, row)
+		}
+	}
+	capacity = int((footer - top) / step)
+	pages := (len(details) + capacity - 1) / capacity
+	page := min(ui.detailPage, max(0, pages-1))
+	start := page * capacity
+	y = top
+	for _, line := range details[start:min(start+capacity, len(details))] {
+		line.Y = y
+		rows = append(rows, line)
+		y += step
+	}
+	if pages > 1 {
+		rows = append(rows, LayoutRow{Text: fmt.Sprintf("Page %d/%d — next", page+1, pages), ItemIndex: -2, LastPage: page == pages-1, X: right, Y: footer, Width: width})
+	}
+	return rows, nil
 }

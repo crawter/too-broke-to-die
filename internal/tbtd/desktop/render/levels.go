@@ -116,6 +116,11 @@ func (ui *Interface) trackedObjective(ctx context.Context, data session.FrameVie
 	return "", "", nil
 }
 
+type ledgerEntry struct {
+	place   string
+	receipt string
+}
+
 func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.FrameViewData) (err error) {
 	defer mon.Task()(&ctx)(&err)
 
@@ -129,7 +134,7 @@ func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.Fr
 		if textErr != nil {
 			return textErr
 		}
-		screen.Lines = append(screen.Lines, name)
+
 		for _, task := range document.Tasks {
 			if task.Kind == content.TaskClosing {
 				continue
@@ -138,6 +143,14 @@ func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.Fr
 			if titleErr != nil {
 				return titleErr
 			}
+			screen.Lines = append(screen.Lines, name)
+			ticket := ledgerEntry{place: name}
+			for _, receipt := range data.Progress.Receipts {
+				if receipt.Deed == task.ID {
+					ticket.receipt = receipt.Text
+				}
+			}
+			screen.tickets = append(screen.tickets, ticket)
 			row := title
 			for _, ticket := range data.Tickets {
 				if ticket.Deed != task.ID {
@@ -161,15 +174,13 @@ func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.Fr
 		if textErr != nil {
 			return textErr
 		}
-		screen.Lines = append(screen.Lines, text)
+		screen.objective = text
 	}
-	screen.receiptStart = len(screen.Lines)
 	for _, receipt := range data.Progress.Receipts {
 		if strings.TrimSpace(receipt.Text) == "" {
 			return content.ErrInvalid.New("missing receipt text for %s", receipt.Deed)
 		}
 		screen.Lines = append(screen.Lines, receipt.Text)
-		screen.receiptLines++
 	}
 	screen.Items = append(screen.Items, Item{Label: "Back", Action: "close_ledger"})
 	return nil

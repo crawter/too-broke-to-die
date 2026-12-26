@@ -344,6 +344,14 @@ func TestNativePaintedCollars(t *testing.T) {
 
 func captureWorldPixels(t *testing.T, draw func() error) *rl.Image {
 	t.Helper()
+	image := readWorldPixels(t, draw)
+	t.Cleanup(func() { rl.UnloadImage(image) })
+	return image
+}
+
+// The caller releases the image before capturing another frame.
+func readWorldPixels(t *testing.T, draw func() error) *rl.Image {
+	t.Helper()
 	target := rl.LoadRenderTexture(1280, 720)
 	if target.ID == 0 {
 		t.Fatal("native render target unavailable")
@@ -361,7 +369,6 @@ func captureWorldPixels(t *testing.T, draw func() error) *rl.Image {
 		t.Fatal("native capture unavailable")
 	}
 	rl.ImageFlipVertical(image)
-	t.Cleanup(func() { rl.UnloadImage(image) })
 	return image
 }
 

@@ -486,7 +486,7 @@ func TestRefusalSaveAndMutedCaptionReadability(t *testing.T) {
 	}
 	data.Texts = []session.TextView{{Kind: content.UnitCaption, ID: "CAP-LANTERN-QUAY-STRAP", Perceiver: "CHR-SOL"}}
 	_, captions, err := ui.hudExtras(t.Context(), data)
-	if err != nil || len(captions) != 1 || !strings.HasPrefix(captions[0], "Sol perceives: ") {
+	if err != nil || len(captions) != 1 || !strings.HasPrefix(captions[0], "Sol ") {
 		t.Fatalf("muted perceiver caption: %v %v", captions, err)
 	}
 	for _, test := range []struct {
@@ -569,7 +569,7 @@ func TestExternalSoundCaptionsUseCatalogueWhenMuted(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(screen.Captions) != 1 || !strings.HasPrefix(screen.Captions[0], "Sol perceives: ") || strings.Contains(screen.Captions[0], "Untrusted") {
+	if len(screen.Captions) != 1 || !strings.HasPrefix(screen.Captions[0], "Sol ") || strings.Contains(screen.Captions[0], "Untrusted") {
 		t.Fatalf("caption handoff lost identity, ownership or silence support: %v", screen.Captions)
 	}
 	if err = ui.SetSoundCaptions(t.Context(), captions); err == nil {
