@@ -392,7 +392,7 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 	}
 	renderer.effects.observeHealth(data.World.Tick, data.Player.Health)
 	viewport := renderer.camera.Viewport(width, height)
-	worldView := renderer.shakenViewport(viewport, data.World.Tick, access)
+	worldView := renderer.menuView(renderer.shakenViewport(viewport, data.World.Tick, access), data.State, position)
 	font, err := renderer.cache.Font(ctx, "FONT-NOTO-REGULAR")
 	if err != nil {
 		return viewport, err
@@ -466,10 +466,15 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 			if label := paintMarker(graphics, worldView, font, item.marker, access.HighContrast); label.text != "" {
 				labels = append(labels, label)
 			}
-		default:
-			// Keep the marks in modal tableaux without competing with panel text.
-			item.marker.label = ""
-			drawMarkerOn(graphics, worldView, font, item.marker, access.HighContrast)
+		case session.StateScene, session.StatePause:
+			// The strap is part of the encounter. Aim, refuge outlines and
+			// interaction hints only make sense while the player has control.
+			if item.marker.shape == shapeLine && len(item.marker.path) == 2 {
+				a, b := screenPoint(worldView, item.marker.path[0]), screenPoint(worldView, item.marker.path[1])
+				scale := float32(viewport.Width / LogicalWidth)
+				graphics.line(a, b, 5*scale, ink)
+				graphics.line(a, b, 3*scale, brass)
+			}
 		}
 	}
 	graphics.endScissor()
@@ -481,7 +486,7 @@ func (renderer *Renderer) drawLevel(ctx context.Context, view session.FrameView,
 		return worldView, err
 	}
 	// The reticle stays above the HUD, but must not paint into letterboxing.
-	if point, visible := reticlePoint(worldView, data.Aim, position); visible {
+	if point, visible := reticlePoint(worldView, data.Aim, position); visible && data.State == session.StateActive {
 		graphics.beginScissor(int32(viewport.X), int32(viewport.Y), int32(viewport.Width), int32(viewport.Height))
 		drawReticleOn(graphics, point, float32(viewport.Width/LogicalWidth))
 		graphics.endScissor()

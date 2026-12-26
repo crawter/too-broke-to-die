@@ -522,7 +522,7 @@ func layoutScreens(t *testing.T, ui *Interface) []layoutScreenCase {
 		{name: "evidence", view: withSave(evidence), section: "evidence", want: "K03"},
 		{name: "active-hud", view: frameView(t, hud), want: "Phase:"},
 		{name: "dialogue", view: scene(content.UnitDialogue, session.TextView{Kind: content.UnitDialogue, Speaker: "CHR-SOL", Text: strings.Repeat("I kept waiting for the office. ", 12)}), pages: true, want: "Sol:"},
-		{name: "perceived-sound", view: scene(content.UnitCaption, session.TextView{Kind: content.UnitCaption, Perceiver: "CHR-SOL", Text: "One knock. A pause. Two knocks."}), want: "Sol perceives:"},
+		{name: "perceived-sound", view: scene(content.UnitCaption, session.TextView{Kind: content.UnitCaption, Perceiver: "CHR-SOL", Text: "One knock. A pause. Two knocks."}), want: "Sol — One knock."},
 		{name: "document", view: scene(content.UnitDocument, session.TextView{Kind: content.UnitDocument, ID: "TUT-LANTERN-QUAY-REMOVE"}), pages: true, want: "Continue"},
 		{name: "evidence-card", view: scene(content.UnitEvidence, session.TextView{Kind: content.UnitEvidence, ID: "TXT-BRASS-STAIRS-EVIDENCE", Evidence: "K1"}), want: "K1"},
 		{name: "vault-comparison", view: scene(content.UnitDocument, session.TextView{Kind: content.UnitDocument, ID: "TXT-VAULT-THREE-DOCUMENTS"}), pages: true, want: "Continue"},

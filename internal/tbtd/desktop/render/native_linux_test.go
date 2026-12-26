@@ -213,22 +213,47 @@ func TestNativeMenuFrames(t *testing.T) {
 		}
 	}()
 
-	for _, scene := range layoutScreens(t, ui) {
-		switch scene.name {
-		case "title", "pause", "journal", "settings", "title-saved-summary", "content-notice":
-		default:
+	scenes := layoutScreens(t, ui)
+	opening := quayFirstFrame(t, ui)
+	opening.State = session.StateScene
+	opening.Scene = session.SceneView{Paused: true, Kind: content.UnitDialogue, CanSkip: true}
+	opening.Texts = []session.TextView{{Kind: content.UnitDialogue, Speaker: "CHR-WORKER", Text: "You need a hand?"}}
+	opening.NoticeKey = session.NoticeAttemptWorkReset
+	scenes = append(scenes, layoutScreenCase{name: "opening", view: frameView(t, opening)})
+	var level content.LocationID = content.LevelLanternQuay
+	for _, scene := range scenes {
+		if scene.name == "active-hud" {
 			continue
 		}
-		ui.section, ui.adultSeen, ui.settingsTab = scene.section, scene.adult, scene.tab
-		for _, size := range []int{100, 150} {
-			ui.values.Interface.TextSize = size
+		if location := scene.view.Data(t.Context()).World.Location; location != "" && location != level {
+			if err := cache.LoadLevel(t.Context(), location); err != nil {
+				t.Fatal(err)
+			}
+			level = location
+		}
+		for _, size := range []int{100, 125, 150} {
+			frameUI := layoutInterface(t, ui, size)
+			renderer.interfaceUI = frameUI
+			frameUI.section, frameUI.adultSeen, frameUI.settingsTab = scene.section, scene.adult, scene.tab
+			frameUI.SetWindowedRecovery(scene.windowed)
+			if scene.retainPrior {
+				if _, err := frameUI.Plan(t.Context(), scene.prior); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := frameUI.SetNativeRecovery(t.Context(), scene.recovery); err != nil {
+				t.Fatal(err)
+			}
+			t.Log(scene.name, size)
 			image := captureWorldPixels(t, func() error {
 				_, err := renderer.Draw(t.Context(), scene.view, 1280, 720, 0, ui.values.Accessibility)
 				return err
 			})
 			if dir := os.Getenv("MENU_PREVIEW_DIR"); dir != "" {
 				name := scene.name
-				if size == 150 {
+				if size == 125 {
+					name += "-medium"
+				} else if size == 150 {
 					name += "-large"
 				}
 				if !rl.ExportImage(*image, filepath.Join(dir, name+".png")) {

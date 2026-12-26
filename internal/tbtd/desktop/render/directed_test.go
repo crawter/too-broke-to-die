@@ -603,7 +603,7 @@ func TestPausedSceneCardsDialogueAndEvidenceList(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if screen.panel != panelDialogue || screen.Lines[0] != "Sol perceives: One knock. A pause. Two knocks." || len(screen.Items) != 1 {
+	if screen.panel != panelDialogue || screen.Lines[0] != "Sol — One knock. A pause. Two knocks." || len(screen.Items) != 1 {
 		t.Fatalf("subjective scene: %+v", screen)
 	}
 	for _, size := range []int{100, 125, 150} {

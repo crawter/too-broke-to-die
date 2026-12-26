@@ -14,6 +14,7 @@ import (
 )
 
 type menuNavigation struct {
+	pauseRight bool
 	pointer    input.Point
 	pointerKey string
 

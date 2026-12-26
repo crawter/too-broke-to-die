@@ -379,7 +379,7 @@ func TestMutedEvidenceAndRecoveryLayoutAtMinimumWindow(t *testing.T) {
 					if screen.Warning != "[X] Save the proof before regenerating." || len(screen.Lines) == 0 || !slices.ContainsFunc(rows, func(row LayoutRow) bool { return row.ItemIndex == 1 && row.Text == "Skip scene" }) {
 						t.Fatal("muting hid mandatory prose, a non-color refusal or the replay control")
 					}
-					if unit.Kind == content.UnitCaption && !strings.HasPrefix(screen.Lines[0], "Sol perceives: ") {
+					if unit.Kind == content.UnitCaption && !strings.HasPrefix(screen.Lines[0], "Sol ") {
 						t.Fatal("caption lost its subjective perceiver")
 					}
 					assertMenuProsePages(t, ui, screen, float64(size)*24/100)

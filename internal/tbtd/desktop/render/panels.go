@@ -128,7 +128,10 @@ func (ui *Interface) sceneScreen(ctx context.Context, screen *Screen, data sessi
 		case content.UnitDialogue:
 			text = characterName(item.Speaker) + ": " + text
 		case content.UnitCaption:
-			text = characterName(item.Perceiver) + " perceives: " + text
+			name := characterName(item.Perceiver)
+			if !strings.HasPrefix(text, name+" ") {
+				text = name + " — " + text
+			}
 		case content.UnitEvidence:
 			text = strings.ToUpper(string(item.Evidence)) + " — " + text
 		case content.UnitDocument:
@@ -334,7 +337,7 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 		if len(screen.Lines) == 0 {
 			return nil, content.ErrInvalid.New("evidence panel has no heading")
 		}
-		rows := append(pinned, LayoutRow{Text: screen.Lines[0], X: 80, Y: headingY, Width: 1120, ItemIndex: -1})
+		rows := append(pinned, LayoutRow{Text: screen.Lines[0], X: 80, Y: headingY, Width: 1120, ItemIndex: -1, style: rowHeading})
 		count := len(screen.Items)
 		columnRows := max(1, (count+1)/2)
 		startY := headingY + 52
@@ -358,9 +361,9 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 	}
 	x, y, width := 240.0, max(100, headingY+16), 768.0
 	capacity := int((580 - y) / step)
-	const actionY, pageY = 608, 652
+	const actionY, pageY = 608, 654
 	if screen.panel == panelDialogue {
-		x, y, width = 200, 480, 880
+		x, y, width = 200, 480, 896
 		capacity = min(3, int((actionY-y)/step))
 	}
 	if capacity <= 0 {
@@ -403,7 +406,11 @@ func (ui *Interface) panelLayout(ctx context.Context, screen Screen, measure fun
 		if screen.panel == panelCard {
 			style = rowPaper
 		}
-		for _, line := range lines[start:min(len(lines), start+capacity)] {
+		visible := lines[start:min(len(lines), start+capacity)]
+		if screen.panel == panelDialogue {
+			y = max(480, actionY-16-step*float64(len(visible)))
+		}
+		for _, line := range visible {
 			rows = append(rows, LayoutRow{Text: line, X: x, Y: y, Width: width, ItemIndex: -1, style: style})
 			y += step
 		}

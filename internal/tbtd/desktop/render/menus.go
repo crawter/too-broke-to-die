@@ -126,6 +126,8 @@ type Item struct {
 // Screen is an immutable presentation plan derived from a frame's committed
 // view. Focus indexes Items and always starts on Cancel for confirmations.
 type Screen struct {
+	pauseRight   bool
+	categories   bool
 	panel        panelKind
 	identity     string
 	state        session.AppState
@@ -185,6 +187,7 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		}
 	}
 	screen := Screen{
+		pauseRight:   ui.navigation.pauseRight,
 		identity:     data.Scene.ID + "/" + data.Scene.Unit,
 		state:        data.State,
 		section:      ui.section,
@@ -370,7 +373,9 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 			}
 		}
 	}
-	if screen.Notice != "" && data.State != session.StateActive {
+	// Timed gameplay notices wait for play to resume. Never splice them
+	// into a line of dialogue, an unrelated choice or a document.
+	if screen.Notice != "" && (data.State == session.StateError || data.State == session.StateRestoring) && !screen.confirmation {
 		screen.Lines = append(screen.Lines, screen.Notice)
 	}
 	if data.State != session.StateActive && ui.values.Interface.SoundCaptions {
@@ -415,6 +420,7 @@ func (ui *Interface) settingsScreen(ctx context.Context, screen *Screen) (err er
 		return content.ErrInvalid.New("invalid settings tab")
 	}
 	if ui.settingsTab == -1 {
+		screen.categories = true
 		screen.Lines = []string{"Settings"}
 		for index, id := range tabs {
 			item, itemErr := ui.item(ctx, id, "ui_settings_tab", strconv.Itoa(index))
@@ -884,7 +890,7 @@ func (ui *Interface) Advance(ctx context.Context, view session.FrameView, elapse
 		ui.captions, ui.captionSource = nil, nil
 	}
 	captionData := data
-	if data.State != session.StateActive && data.State != session.StatePause && data.State != session.StateLedger {
+	if data.State != session.StateActive {
 		// Scene prose has its own panel; only external sound cues enter the
 		// timed queue while that panel or a recovery screen is open.
 		captionData.Texts = nil
@@ -1213,6 +1219,18 @@ func (ui *Interface) MenuLayout(ctx context.Context, screen Screen, measure func
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrScreenLayout, err)
 	}
+	if screen.panel == "" && !screen.rootMenu() && !screen.recoveryMark && screen.Warning == "" && len(screen.Captions) == 0 {
+		// Move the hit targets with the text, including pointer navigation.
+		column := screen.menuColumn()
+		bottom := float64(column.Y)
+		for _, row := range rows {
+			bottom = max(bottom, row.Y+max(row.TextSize, 24*float64(ui.values.Interface.TextSize)/100)*1.25)
+		}
+		offset := max(0, (float64(column.Y+column.Height)-bottom)/2)
+		for i := range rows {
+			rows[i].Y += offset
+		}
+	}
 	if screen.Saving != "" {
 		const noticeSize, noticeWidth = 16, 166
 		if measure(screen.Saving, noticeSize) > noticeWidth {
@@ -1257,7 +1275,7 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 	if screen.titleMenu() && len(lines) > 0 {
 		y = max(y, 324)
 		lines = lines[1:]
-	} else if screen.pauseMenu() && len(lines) > 0 {
+	} else if len(lines) > 0 && (screen.pauseMenu() || screen.section == "settings" || screen.section == "journal" || screen.state == session.StateLedger || screen.state == session.StateEnd) && !screen.confirmation {
 		headingSize := size * 1.25
 		heading, wrapErr := wrapText(lines[0], width, func(text string) float64 { return measure(text, headingSize) })
 		if wrapErr != nil {
@@ -1269,6 +1287,7 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 		}
 		y += 12
 		lines = lines[1:]
+		screen.receiptStart--
 	}
 	budget := int((float64(column.Y+column.Height) - 8 - y) / step)
 	if budget < 2 {
@@ -1307,7 +1326,7 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 
 	// Leave room for paging and for pointer navigation independently of
 	// the number of choices that can fit in the viewport.
-	if (screen.rootMenu() || screen.contentOnly || screen.section != "" || screen.confirmation) && itemRows+len(details) <= budget && screen.state != session.StateLedger {
+	if itemRows+len(details) <= budget && screen.state != session.StateLedger {
 		for _, row := range details {
 			row.X, row.Y, row.Width = x, y, width
 			rows = append(rows, row)
@@ -1589,6 +1608,12 @@ func (renderer *Renderer) drawScreenWithLabels(ctx context.Context, viewport inp
 	var rows []interfaceRow
 	add := func(line LayoutRow, x, y float32) error {
 		text := line.Text
+		if !active && line.style == rowPlain {
+			line.style = rowBody
+			if line.ItemIndex != -1 {
+				line.style = rowChoice
+			}
+		}
 		width := float32(line.Width) * scale
 		textSize := size
 		if line.TextSize > 0 {

@@ -269,7 +269,7 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 	}
 	rl.BeginScissorMode(int32(viewport.X), int32(viewport.Y), int32(viewport.Width), int32(viewport.Height))
 	defer rl.EndScissorMode()
-	worldView := renderer.shakenViewport(viewport, data.World.Tick, access)
+	worldView := renderer.menuView(renderer.shakenViewport(viewport, data.World.Tick, access), data.State, position)
 	for _, sprite := range scenery {
 		drawSprite(worldView, sprite)
 	}
@@ -291,17 +291,31 @@ func (renderer *Renderer) Draw(ctx context.Context, view session.FrameView, widt
 		drawSprite(worldView, sprite)
 	}
 	for _, item := range items {
-		if item.layer == layerEssential {
+		if item.layer == layerEssential && data.State == session.StateActive {
 			drawMarker(worldView, font, item, access.HighContrast)
 		}
 	}
-	if point, ok := reticlePoint(worldView, data.Aim, position); ok {
+	if point, ok := reticlePoint(worldView, data.Aim, position); ok && data.State == session.StateActive {
 		drawReticle(point, float32(viewport.Width/LogicalWidth))
 	}
 	if err = renderer.drawInterface(ctx, view, viewport); err != nil {
 		return worldView, err
 	}
 	return worldView, nil
+}
+
+// Only the projected scene moves. Keep the gameplay camera and the
+// pointer's logical menu coordinates independent of the dialogue safe area.
+func (renderer *Renderer) menuView(view input.Viewport, state session.AppState, player session.Point) input.Viewport {
+	point := screenPoint(view, player)
+	if state == session.StatePause {
+		renderer.interfaceUI.navigation.pauseRight = float64(point.X) < view.X+view.Width/2
+	}
+	if state == session.StateScene {
+		feet := (float64(point.Y) - view.Y) * LogicalWidth / view.Width
+		view.Offset.Y -= max(0, feet-446)
+	}
+	return view
 }
 
 func (renderer *Renderer) shakenViewport(view input.Viewport, tick uint64, access settings.Accessibility) input.Viewport {
