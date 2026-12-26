@@ -15,21 +15,21 @@ The Last Receipt entered post-development review on 26 December 2026. Each PR ti
 
 ## READINESS-001 — Starting and resuming play
 
-**Open · Blocks first play for the reporting player · Specification only**
+**Implemented in [PR #136](https://github.com/crawter/too-broke-to-die/pull/136) · Awaiting player review**
 
 The player could not identify how to start a new campaign and reported an unreadable, cluttered menu. The report establishes a usability failure. A malfunction of the New Game command remains unconfirmed.
 
-| Class | Evidence |
+| Class | Evidence before the change |
 | --- | --- |
 | Product, Design | A fresh profile shows an unavailable Continue before New Game. New Game receives focus, but the first row advertises an impossible action. |
-| Direction, Interaction | The [menu brief](the-last-receipt/direction.md#menus-and-interface) puts variable ticket actions before Resume. The first choice changes with the level. |
+| Direction, Interaction | The [menu brief](https://github.com/crawter/too-broke-to-die/blob/8f9c456023d2901dea1e9279b3f08d60fb744f69/docs/the-last-receipt/direction.md#menus-and-interface) puts variable ticket actions before Resume. The first choice changes with the level. |
 | Writing, Interaction | Continue dismisses the notice and also loads a campaign. Previous and Next move focus by one item. Cancel also labels ordinary back navigation. |
-| Engineering | [Menu handling](../internal/tbtd/desktop/render/menus.go) resets focus on screen changes. Back on the pause root emits no resume selection. [Frame handling](../internal/tbtd/session/frame.go) requires one. |
+| Engineering | [Menu handling](https://github.com/crawter/too-broke-to-die/blob/8f9c456023d2901dea1e9279b3f08d60fb744f69/internal/tbtd/desktop/render/menus.go) resets focus on screen changes. Back on the pause root emits no resume selection. [Frame handling](https://github.com/crawter/too-broke-to-die/blob/8f9c456023d2901dea1e9279b3f08d60fb744f69/internal/tbtd/session/frame.go) requires one. |
 | Validation | [Qualification](qualification.md) distinguishes layout and native probes from review of composed screens. No successful unaided first launch was supplied for this report. |
 
 **Ownership gap.** Visual direction covered menus. No assignment in the supplied R1 material required a reviewer to challenge the action order from a first-time player’s perspective.
 
-### Proposed screens
+### Menu design
 
 | Screen | Initial focus | Other actions in order |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ One press causes at most one transition. Focus loss and controller disconnect ne
 
 ### Interaction review
 
-The browser prototype simulates play and a single save in memory. It demonstrates the routes below. It does not exercise the game engine, persistence, controller support or the full settings catalogue.
+Use these routes in the desktop game. The earlier browser prototype had only an in-memory save.
 
 | Route | Expected result |
 | --- | --- |
@@ -81,6 +81,16 @@ The browser prototype simulates play and a single save in memory. It demonstrate
 - Inspect actual title and pause captures at 1280 × 720 with 100%, 125% and 150% text. All root actions fit without scrolling. Captions, save notices and focus marks remain legible together.
 - Exercise keyboard, mouse and controller paths, including backtracking, cancelled replacement, interrupted input, failed saves and recovery. Verify unchanged progress after cancellation.
 - Complete the campaign through the revised routes. Check each relocated action, evidence rereading and the final certification. Update affected startup and replay checks and reconcile the menu brief with the accepted design.
+
+### Implementation and evidence
+
+The desktop title now draws live actions over an embedded illustration. The clean profile has three choices. Pause has five stable choices. Journal builds its job list from the session’s available actions. Settings opens a category list and checks for pending changes on the way back.
+
+The previous navigation test moved the pointer while sending keyboard and controller input. With hover enabled, that moved focus twice. Each test now drives one device at a time. The pointer test also releases outside a row to check that it does not activate.
+
+[Focused Linux checks](https://github.com/crawter/too-broke-to-die/actions/runs/51949623380/job/160618384338) passed against the committed snapshots for desktop, input and rendering. The native Xvfb run also passed for the quay first frame and six menu states at 100% and 150%. These are constructed game states, not a player walkthrough.
+
+Reviewed [native captures](https://github.com/crawter/too-broke-to-die/actions/runs/51949284429/job/160617323405) at 1280 × 720, including the saved title at 150%. The pause panel can cover Sol when the camera places him on the left. The scene stays frozen. Check visibility during play before deciding whether to move the panel.
 
 ### Fix Forward
 
@@ -100,4 +110,4 @@ Brief item 17 requested model review at display size. Its criteria covered visua
 
 If frame inspection is unavailable, run the interaction tests and report visual review as unverified. Do not infer human approval from plan acceptance. Keep merge repair limited to integration failures.
 
-**Verification** — Menu implementation, runtime evidence and adoption of the proposed instructions remain open.
+**Open checks** — Unaided first play, physical controller use, the 125% visual review and a complete campaign run remain unverified. Adoption of the proposed instructions belongs to the separate Fix Forward review.
