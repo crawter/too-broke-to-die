@@ -27,7 +27,7 @@ The player could not identify how to start a new campaign and reported an unread
 | Engineering | [Menu handling](../internal/tbtd/desktop/render/menus.go) resets focus on screen changes. Back on the pause root emits no resume selection. [Frame handling](../internal/tbtd/session/frame.go) requires one. |
 | Validation | [Qualification](qualification.md) distinguishes layout and native probes from review of composed screens. No successful unaided first launch was supplied for this report. |
 
-**Ownership gap.** The available evidence does not establish who approved the player journey. Product owns the action hierarchy, design and direction own screen composition, and writing owns labels after the actions are defined. These are proposed responsibilities. The implementation history does not establish that a writer made the design decisions.
+**Ownership gap.** Visual direction covered menus. No assignment in the supplied R1 material required a reviewer to challenge the action order from a first-time player’s perspective.
 
 ### Proposed screens
 
@@ -65,10 +65,27 @@ One press causes at most one transition. Focus loss and controller disconnect ne
 
 ### Acceptance
 
-- Observe a first-time player starting unaided from a clean profile, then returning through Continue. Record hesitation, wrong selections and the first playable frame.
+- From a clean profile, exercise the notice, New Game, first playable frame, restart and Continue. Independently inspect the initial choices before reading the intended route. Record what the reviewer selected and why. Report human usability only if observed.
 - Inspect actual title and pause captures at 1280 × 720 with 100%, 125% and 150% text. All root actions fit without scrolling. Captions, save notices and focus marks remain legible together.
 - Exercise keyboard, mouse and controller paths, including backtracking, cancelled replacement, interrupted input, failed saves and recovery. Verify unchanged progress after cancellation.
 - Complete the campaign through the revised routes. Check each relocated action, evidence rereading and the final certification. Update affected startup and replay checks and reconcile the menu brief with the accepted design.
 
-**Fix Forward** — Pending process review.  
-**Verification** — Pending implementation and player review.
+### Fix Forward
+
+**R1 evidence.** The direction assignment already listed Continue first, ticket actions before Resume and a reused quay background. The menu task checked reachability, the clean-profile task checked save handling, and the interface task checked drawing with synthetic assets. All three could pass with an unclear first choice.
+
+Brief item 17 requested model review at display size. Its criteria covered visual consistency, legibility and geometry. Plan review flagged the missing capture path. The plan retained that limitation because no listed workflow could show the running game to a model. Even a successful image review under those criteria would leave action priority untested.
+
+**Proposed instruction changes for player-facing work**
+
+| Owner | Instruction |
+| --- | --- |
+| Brief writer and sufficiency checker | Name the player’s goal, entry state and visible outcome. Separate required actions from inherited layout. Reject an acceptance scenario that gives away the choice it intends to test. |
+| Planner and plan reviewer | Assign the interaction decisions before splitting behavior and art. Name the task that verifies their combined result after real assets are bound. Check that the reviewer can receive the evidence. |
+| Visual direction writer and reviewer | For each root state, specify the first visible action, focus, secondary actions and return path. Challenge any inherited order or composition that obscures the goal. Preserve required operations. |
+| Prompt writer and code reviewer | Carry that state table into implementation and tests. Vary profile and job state. Check the visible label, selected action and resulting state together, including one Back press. |
+| Integrated review | Give a fresh reviewer an actual frame and a goal such as “start your first shift”. Record the predicted choice before revealing the expected path. Compare it with the input trace. Review visual tone separately against the art direction. |
+
+If frame inspection is unavailable, run the interaction tests and report visual review as unverified. Do not infer human approval from plan acceptance. Keep merge repair limited to integration failures.
+
+**Verification** — Menu implementation, runtime evidence and adoption of the proposed instructions remain open.
