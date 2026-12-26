@@ -562,7 +562,7 @@ func TestSettingsSaveKeepsOriginatingMenuUntilAcknowledged(t *testing.T) {
 	store.status, store.values = session.StorageSucceeded, store.requests[0].Values
 	view = nativeCommand(t, program, session.FrameInput{})
 	finished := recoveryScreen(t, program, view)
-	if finished.Saving != "" || finished.Focus != before.Focus || finished.Items[finished.Focus].Action != "ui_settings_apply" || program.values.Audio.Master == liveVolume {
+	if finished.Saving != "" || finished.Focus != before.Focus || finished.Items[finished.Focus].Action != "ui_back" || slices.ContainsFunc(finished.Items, func(item render.Item) bool { return item.Action == "ui_settings_apply" }) || program.values.Audio.Master == liveVolume {
 		t.Fatalf("settings menu not restored after acknowledgment: %+v", finished)
 	}
 }

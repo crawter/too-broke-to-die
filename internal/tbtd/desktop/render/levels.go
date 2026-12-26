@@ -171,10 +171,6 @@ func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.Fr
 		screen.Lines = append(screen.Lines, receipt.Text)
 		screen.receiptLines++
 	}
-	back, err := ui.item(ctx, "TXT-MENU-CANCEL", "close_ledger", "")
-	if err != nil {
-		return err
-	}
-	screen.Items = append(screen.Items, back)
+	screen.Items = append(screen.Items, Item{Label: "Back", Action: "close_ledger"})
 	return nil
 }

@@ -303,6 +303,7 @@ func TestLiveSettingsSaveFailureAndOlderAcknowledgment(t *testing.T) {
 			view := nativeCommand(t, program, session.FrameInput{})
 			activateSettingsRow(t, program, view, "ui_adult_continue", "")
 			activateSettingsRow(t, program, view, "ui_settings", "0")
+			activateSettingsRow(t, program, view, "ui_settings_tab", "0")
 			activateSettingsRow(t, program, view, "ui_setting", "TXT-SET-VSYNC")
 
 			view = nativeCommand(t, program, session.FrameInput{})
@@ -315,8 +316,10 @@ func TestLiveSettingsSaveFailureAndOlderAcknowledgment(t *testing.T) {
 				if screen := recoveryScreen(t, program, view); screen.Saving != "Saving…" {
 					t.Fatalf("missing pending notice: %+v", screen)
 				}
+				activateSettingsRow(t, program, view, "ui_back", "")
 				activateSettingsRow(t, program, view, "ui_settings_tab", "4")
 				activateSettingsRow(t, program, view, "ui_binding", "Interact / retrieve / replace (Keyboard): E")
+				captureSettingsKey(t, program, view, "G")
 				nativeCommand(t, program, session.FrameInput{})
 				if !sampleInteract(t, program.sampler, "G") || len(store.requests) != 1 {
 					t.Fatal("newer binding did not take effect while the earlier save was pending")

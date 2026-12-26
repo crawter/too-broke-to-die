@@ -256,7 +256,7 @@ func TestMenuViewportFollowsNavigation(t *testing.T) {
 						if row.ItemIndex >= 0 {
 							seen[row.ItemIndex] = true
 						}
-						if row.ItemIndex == -4 || (screen.rootMenu() && row.ItemIndex == (index+1)%len(screen.Items)) {
+						if row.ItemIndex == -4 || row.ItemIndex == (index+1)%len(screen.Items) {
 							pointer = input.Point{X: row.X + 1, Y: row.Y + 1}
 						}
 					}
@@ -273,9 +273,9 @@ func TestMenuViewportFollowsNavigation(t *testing.T) {
 						if err != nil {
 							t.Fatal(err)
 						}
-						if n == 1 && device.name == "pointer" && screen.rootMenu() {
-							// Only inspect targeting here. The release would enter the child screen.
-							continue
+						if n == 1 && device.name == "pointer" {
+							// Release off the row to exercise targeting without entering it.
+							pointer = input.Point{X: -1, Y: -1}
 						}
 						command, err = ui.Navigate(ctx, view, command, pointer, measure)
 						if err != nil || len(command.Data(ctx).Selections) != 0 {

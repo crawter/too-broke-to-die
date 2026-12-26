@@ -29,17 +29,27 @@ jobs:
           sudo apt-get install -y --no-install-recommends build-essential pkg-config \
             libgl1-mesa-dev libxi-dev libxcursor-dev libxrandr-dev libxinerama-dev \
             libwayland-dev libxkbcommon-dev libx11-dev libxxf86vm-dev libasound2-dev \
-            xvfb libgl1-mesa-dri
+            xvfb libgl1-mesa-dri imagemagick
       - name: Verify menu changes and regenerate affected layout snapshots
         run: |
           status=0
           gofmt -d internal/tbtd/desktop || status=1
           root=internal/tbtd/desktop/render/testdata/layout/screens
-          rm "$root"/{content-notice,title,title-*,pause,saving,settings-*}.txt
+          rm "$root"/*.txt
           go test -count=1 -timeout 8m ./internal/tbtd/desktop/render ./internal/tbtd/desktop ./internal/tbtd/desktop/input || status=$?
           if test -f "$root/journal.txt"; then
             echo "Layout fixtures"
-            tar -C "$root" -czf - content-notice.txt title*.txt pause.txt saving.txt settings*.txt journal.txt | base64
+            tar -C "$root" -czf - . | base64
             echo "End fixtures"
           fi
+          export MENU_PREVIEW_DIR="$RUNNER_TEMP/menu"
+          mkdir -p "$MENU_PREVIEW_DIR"
+          xvfb-run -a go test -count=1 -run '^TestNative(QuayFirstFrame|MenuFrames)
+ ./internal/tbtd/desktop/render || status=$?
+          for f in "$MENU_PREVIEW_DIR"/*.png; do
+            test -f "$f" || break
+            echo "Preview $(basename "$f")"
+            convert "$f" -quality 83 jpg:- | base64
+            echo "End preview"
+          done
           exit "$status"

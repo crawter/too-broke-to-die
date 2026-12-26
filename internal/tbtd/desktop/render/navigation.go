@@ -8,11 +8,15 @@ import (
 	"slices"
 
 	"too-broke-to-die/internal/tbtd/campaign"
+	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
 	"too-broke-to-die/internal/tbtd/settings"
 )
 
 type menuNavigation struct {
+	pointer    input.Point
+	pointerKey string
+
 	choices  map[string]menuPosition
 	shortcut bool
 	binding  int // One-based draft slot, zero outside capture.

@@ -200,11 +200,7 @@ func (ui *Interface) evidenceScreen(ctx context.Context, screen *Screen, data se
 			}
 		}
 	}
-	back, err := ui.item(ctx, "TXT-MENU-CANCEL", "ui_back", "")
-	if err != nil {
-		return err
-	}
-	screen.Items = append(screen.Items, back)
+	screen.Items = append(screen.Items, backItem())
 	return nil
 }
 

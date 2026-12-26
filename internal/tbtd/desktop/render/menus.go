@@ -262,6 +262,18 @@ func (ui *Interface) Plan(ctx context.Context, view session.FrameView) (_ Screen
 		if err = add("TXT-MENU-CONFIRM", "confirm", ""); err != nil {
 			return Screen{}, err
 		}
+		switch data.Confirmation {
+		case "new_game":
+			screen.Items[1].Label = "Start New Game"
+		case "return_checkpoint":
+			screen.Items[1].Label = "Restart Checkpoint"
+		case "quit_to_title":
+			screen.Items[1].Label = "Main Menu"
+		case "reload_saved":
+			screen.Items[1].Label = "Load Last Save"
+		case "exit_unsaved":
+			screen.Items[1].Label = "Quit Without Saving"
+		}
 	} else if (data.State == session.StateTitle && !ui.adultSeen && ui.section == "") || ui.section == "content" {
 		if err = line("TXT-NOTICE-ADULT"); err != nil {
 			return Screen{}, err
@@ -961,6 +973,11 @@ func (ui *Interface) SetFocus(screen Screen, index int) bool {
 	return true
 }
 
+func (ui *Interface) hit(row LayoutRow, pointer input.Point) bool {
+	height := 30 * float64(ui.values.Interface.TextSize) / 100
+	return pointer.X >= row.X && pointer.X < row.X+row.Width && pointer.Y >= row.Y && pointer.Y < row.Y+height
+}
+
 // Navigate translates sampled keyboard, controller and pointer edges into at
 // most one selection. Confirmation is emitted on release so Resume observes
 // the session's release-before-resume safety rule.
@@ -995,6 +1012,8 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 	if ui.armedKey != "" && ui.armedKey != ui.key {
 		ui.armedKey = ""
 	}
+	moved := ui.navigation.pointer != pointer && ui.navigation.pointerKey == ui.key
+	ui.navigation.pointer, ui.navigation.pointerKey = pointer, ui.key
 	if ui.navigation.binding != 0 && ui.nativeRecovery.Kind == RecoveryNone && !screen.confirmation {
 		cancel := false
 		if slices.Contains(frame.Edges, session.ActionEdge{Action: settings.MenuSelect, Kind: session.Pressed}) {
@@ -1003,7 +1022,7 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 				return session.FrameCommand{}, layoutErr
 			}
 			for _, row := range rows {
-				if row.ItemIndex == 0 && pointer.X >= row.X && pointer.X < row.X+row.Width && pointer.Y >= row.Y && pointer.Y < row.Y+30*float64(ui.values.Interface.TextSize)/100 {
+				if row.ItemIndex == 0 && ui.hit(row, pointer) {
 					cancel = true
 				}
 			}
@@ -1018,11 +1037,21 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 		return session.NewFrameCommand(ctx, frame)
 	}
 	var pointerRows []LayoutRow
-	if pointer.X >= 0 && pointer.Y >= 0 && len(screen.Items) > 0 && slices.Contains(frame.Edges, session.ActionEdge{Action: settings.MenuSelect, Kind: session.Pressed}) {
+	click := slices.Contains(frame.Edges, session.ActionEdge{Action: settings.MenuSelect, Kind: session.Pressed})
+	release := ui.armedAction == settings.MenuSelect && ui.armedKey != "" && slices.Contains(frame.Edges, session.ActionEdge{Action: settings.MenuSelect, Kind: session.Released})
+	if pointer.X >= 0 && pointer.Y >= 0 && len(screen.Items) > 0 && (click || release || (moved && ui.armedKey == "" && ui.sampler.MenuWheel() == 0)) {
 		pointerRows, err = ui.MenuLayout(ctx, screen, measure)
 		if err != nil {
 			ui.armedKey = ""
 			return command, err
+		}
+		if moved && !click && !release {
+			for _, row := range pointerRows {
+				if row.ItemIndex >= 0 && row.ItemIndex != ui.focus && ui.hit(row, pointer) {
+					ui.SetFocus(screen, row.ItemIndex)
+					break
+				}
+			}
 		}
 	} else if screen.panel == "" && len(screen.Items) > 1 && ui.armedKey == "" {
 		if delta := ui.sampler.MenuWheel(); delta != 0 {
@@ -1074,8 +1103,7 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 				}
 			case settings.MenuSelect:
 				for _, row := range pointerRows {
-					height := 24 * float64(ui.values.Interface.TextSize) / 100 * 1.25
-					if pointer.X < row.X || pointer.X >= row.X+row.Width || pointer.Y < row.Y || pointer.Y >= row.Y+height {
+					if !ui.hit(row, pointer) {
 						continue
 					}
 					if screen.panel == panelComparison && row.paperCard != 0 {
@@ -1110,12 +1138,18 @@ func (ui *Interface) Navigate(ctx context.Context, view session.FrameView, comma
 				}
 			}
 		} else if edge.Kind == session.Released && ui.armedKey == ui.key && ui.armedAction == edge.Action {
+			ui.armedKey = ""
+			if edge.Action == settings.MenuSelect && !slices.ContainsFunc(pointerRows, func(row LayoutRow) bool {
+				return row.ItemIndex == ui.armedIndex && ui.hit(row, pointer)
+			}) {
+				continue
+			}
 			ui.focus = ui.armedIndex
 			selection, ok := ui.activate(ctx, screen)
-			ui.armedKey = ""
 			if ok {
 				frame.Selections = append(frame.Selections, selection)
 			}
+			break
 		}
 	}
 	if modal {
@@ -1273,7 +1307,7 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 
 	// Leave room for paging and for pointer navigation independently of
 	// the number of choices that can fit in the viewport.
-	if screen.rootMenu() && itemRows+len(details) <= budget {
+	if (screen.rootMenu() || screen.contentOnly || screen.section != "" || screen.confirmation) && itemRows+len(details) <= budget && screen.state != session.StateLedger {
 		for _, row := range details {
 			row.X, row.Y, row.Width = x, y, width
 			rows = append(rows, row)
@@ -1291,7 +1325,7 @@ func (ui *Interface) menuRows(ctx context.Context, screen Screen, measure func(s
 		return rows, nil
 	}
 	budget--
-	arrows := len(items) > 1 && (itemRows+len(details) > budget || !(screen.contentOnly || (screen.section == "settings" && ui.settingsTab == -1)))
+	arrows := len(items) > 1 && itemRows+len(details) > budget
 	if arrows {
 		budget--
 	}

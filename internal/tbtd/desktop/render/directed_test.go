@@ -758,6 +758,11 @@ func TestPausedEvidenceSelectionAndReturn(t *testing.T) {
 		if screen.panel == panelEvidence || !slices.ContainsFunc(screen.Items, func(item Item) bool { return item.Action == "resume" }) {
 			t.Fatal("reread did not return to a usable pause menu")
 		}
+		openJournal(t, ui, viewFor(data))
+		screen, err = ui.Plan(t.Context(), viewFor(data))
+		if err != nil {
+			t.Fatal(err)
+		}
 		index = slices.IndexFunc(screen.Items, func(item Item) bool { return item.Action == "ui_evidence" })
 		if !ui.SetFocus(screen, index) {
 			t.Fatal("evidence list cannot be reopened")

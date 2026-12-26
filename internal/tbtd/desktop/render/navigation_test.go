@@ -78,3 +78,77 @@ func TestMenuFirstChoiceAndBack(t *testing.T) {
 		}
 	}
 }
+
+func TestMenuSettingsReturnAndCapture(t *testing.T) {
+	ctx := t.Context()
+	ui, sampler := interfaceFixture(t)
+	ui.adultSeen = true
+	view := frameView(t, session.FrameViewData{State: session.StateTitle, TitleEmpty: true})
+	plan := func() Screen {
+		t.Helper()
+		screen, err := ui.Plan(ctx, view)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return screen
+	}
+	choose := func(label string) {
+		t.Helper()
+		screen := plan()
+		for index, item := range screen.Items {
+			if item.Label == label && ui.SetFocus(screen, index) {
+				if _, sent := ui.Activate(screen); sent {
+					t.Fatal("local settings operation reached the session")
+				}
+				return
+			}
+		}
+		t.Fatalf("missing %q in %+v", label, screen.Items)
+	}
+	choose("Settings")
+	choose("Audio")
+	ui.changeSetting("TXT-SET-MASTER")
+	choose("Back")
+	choose("Stay")
+	choose("Back")
+	choose("Discard")
+	if ui.settingsDirty || ui.draft.Audio != ui.values.Audio {
+		t.Fatal("discard leaked a volume change")
+	}
+	categories := plan()
+	if categories.Items[categories.Focus].Label != "Audio" {
+		t.Fatal("category focus lost")
+	}
+	choose("Controls")
+	screen := plan()
+	index := slices.IndexFunc(screen.Items, func(item Item) bool { return item.Action == "ui_binding" && item.Target == "0" })
+	if index < 0 || !ui.SetFocus(screen, index) {
+		t.Fatal("first keyboard binding unavailable")
+	}
+	ui.Activate(screen)
+	key := func(name string) {
+		t.Helper()
+		command, err := sampler.SampleSnapshot(ctx, input.Frame{}, input.Snapshot{Focused: true, Buttons: map[input.Control]bool{{Device: settings.Keyboard, Name: name}: true}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = ui.Navigate(ctx, view, command, input.Point{}, measuredEnglish); err != nil {
+			t.Fatal(err)
+		}
+	}
+	key("D")
+	if ui.navigation.binding == 0 || ui.liveSettingsDirty {
+		t.Fatal("duplicate binding was accepted")
+	}
+	key("P")
+	live, ok := ui.TakeLiveSettings(ctx)
+	if !ok || live.Bindings[0].Control != "P" || live.Validate(ctx) != nil {
+		t.Fatal("free keyboard input was not captured")
+	}
+	choose("Back")
+	choose("Back")
+	title := plan()
+	if !title.titleMenu() || title.Items[title.Focus].Label != "Settings" {
+		t.Fatal("title focus lost")
+	}
+}

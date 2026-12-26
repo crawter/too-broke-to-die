@@ -168,3 +168,73 @@ func checkNativeTitleFont(t *testing.T, renderer *Renderer, ui *Interface, cache
 		t.Fatalf("native interface lost authored typography: %v", text)
 	}
 }
+
+func TestNativeMenuFrames(t *testing.T) {
+	if os.Getenv("DISPLAY") == "" {
+		t.Skip("DISPLAY unavailable: directed world, warning pixels and reticles remain unexecuted")
+	}
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	rl.SetTraceLogLevel(rl.LogWarning)
+	defer rl.SetTraceLogLevel(rl.LogInfo)
+	rl.InitWindow(1280, 720, "The Last Receipt")
+	if !rl.IsWindowReady() {
+		t.Fatal("native window unavailable")
+	}
+	defer rl.CloseWindow()
+	filesystem := os.DirFS("../../../..")
+	manifest := checkoutPictures(t)
+	bindings, err := content.NewAssetBindings(t.Context(), manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	thread := func() uint64 { return uint64(syscall.Gettid()) }
+	cache, err := assets.New(t.Context(), filesystem, manifest, thread, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if closeErr := cache.Close(t.Context()); closeErr != nil {
+			t.Error(closeErr)
+		}
+	}()
+	if err = cache.LoadLevel(t.Context(), content.LevelLanternQuay); err != nil {
+		t.Fatal(err)
+	}
+	ui := englishInterface(t)
+	ui.values.Audio.Master = 0
+	renderer, err := New(t.Context(), cache, thread, ui, WithAssetResolver(bindings))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if closeErr := renderer.Close(t.Context()); closeErr != nil {
+			t.Error(closeErr)
+		}
+	}()
+
+	for _, scene := range layoutScreens(t, ui) {
+		switch scene.name {
+		case "title", "pause", "journal", "settings", "title-saved-summary", "content-notice":
+		default:
+			continue
+		}
+		ui.section, ui.adultSeen, ui.settingsTab = scene.section, scene.adult, scene.tab
+		for _, size := range []int{100, 150} {
+			ui.values.Interface.TextSize = size
+			image := captureWorldPixels(t, func() error {
+				_, err := renderer.Draw(t.Context(), scene.view, 1280, 720, 0, ui.values.Accessibility)
+				return err
+			})
+			if dir := os.Getenv("MENU_PREVIEW_DIR"); dir != "" {
+				name := scene.name
+				if size == 150 {
+					name += "-large"
+				}
+				if !rl.ExportImage(*image, filepath.Join(dir, name+".png")) {
+					t.Fatalf("export %s", name)
+				}
+			}
+		}
+	}
+}
