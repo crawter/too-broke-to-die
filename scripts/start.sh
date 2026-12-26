@@ -118,7 +118,7 @@ printf 'The game ran for %s seconds and stopped cleanly.\n' "$seconds"
 # Run the packages serially so the race-instrumented decoders and software GL
 # do not contend for CPU on the same host and display.
 DISPLAY=:$display go test -p 1 -race -v -count=1 -timeout 6m \
-	-run '^TestNative(QuayFirstFrame|DirectedWorldAndWarningGeometry|DisplayAppliesChangesWithoutReopening|Startup)$' \
+	-run '^TestNative(QuayFirstFrame|DirectedWorldAndWarningGeometry|PaintedCollars|DisplayAppliesChangesWithoutReopening|Startup)$' \
 	./internal/tbtd/desktop/render ./internal/tbtd/desktop
 
 # Exercise the complete campaign through a built desktop process with real

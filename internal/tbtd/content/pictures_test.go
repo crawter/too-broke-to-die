@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"image"
@@ -15,6 +16,7 @@ import (
 	"io/fs"
 	"os"
 	"path"
+	"slices"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -243,7 +245,7 @@ func TestDeliveredPictures(t *testing.T) {
 		"prop-counter.png":                {Cutout: true, Background: "#FFFFFF", LogicalWidth: 164, LogicalHeight: 90},
 		"item-seal-panel.png":             {Cutout: true, Background: "#FFFFFF", LogicalWidth: 110, LogicalHeight: 180},
 		"item-archive-reader.png":         {Cutout: true, Background: "#FFFFFF", LogicalWidth: 92, LogicalHeight: 127},
-		"item-offering-niche.png":         {Cutout: true, Background: "#FFFFFF", LogicalWidth: 90, LogicalHeight: 135},
+		"item-offering-niche.png":         {Cutout: true, Background: "#FFFFFF", LogicalWidth: 130, LogicalHeight: 90},
 		"item-interlock-arm.png":          {Cutout: true, Background: "#FFFFFF", LogicalWidth: 180, LogicalHeight: 40},
 	}
 	root, err := os.OpenRoot("../../../content/art")
@@ -445,6 +447,463 @@ func checkCutoutBounds(t *testing.T, name string, painted image.Rectangle, pixel
 		checkRestoredCutout(t, pixels, 0)
 	}
 	return want.landmarkOrigin
+}
+
+func TestRestoredCutoutsFromOriginalPaintings(t *testing.T) {
+	// Source-space landmarks lie inside the inspected subjects, near extremities
+	// where possible. The margin probes are in the blank field, not on the rim.
+	for _, fixture := range []struct {
+		export, source string
+		reach          int
+		paint          []image.Point
+		margin         image.Point
+		rim            image.Rectangle
+		subjectWindow  image.Rectangle
+	}{
+		{
+			export: "char-annex-nurse", source: "char-annex-nurse", reach: 8,
+			paint:  []image.Point{{X: 513, Y: 97}, {X: 321, Y: 910}, {X: 809, Y: 1216}}, // curl, hand, boot
+			margin: image.Pt(150, 650),
+			rim:    image.Rect(505, 80, 529, 113),
+		},
+		{
+			export: "char-hale-sheet", source: "char-hale-sheet",
+			paint:  []image.Point{{X: 473, Y: 34}, {X: 340, Y: 817}, {X: 345, Y: 1432}}, // hair, hanging hand, toe
+			margin: image.Pt(855, 760),
+			rim:    image.Rect(455, 17, 480, 43),
+		},
+		{
+			export: "char-sol-core", source: "char-sol-core",
+			paint:  []image.Point{{X: 473, Y: 100}, {X: 700, Y: 606}, {X: 405, Y: 1402}}, // curls, scarf tip, hip collar
+			margin: image.Pt(150, 750),
+			rim:    image.Rect(461, 80, 478, 108),
+		},
+		{
+			export: "char-sol-sheet", source: "char-sol-sheet",
+			paint:  []image.Point{{X: 457, Y: 125}, {X: 694, Y: 776}, {X: 285, Y: 1382}}, // curls, fingers, boot
+			margin: image.Pt(836, 900),
+			rim:    image.Rect(451, 103, 468, 135),
+		},
+		{
+			export: "char-thessaly-sheet", source: "char-thessaly-sheet",
+			paint:  []image.Point{{X: 495, Y: 58}, {X: 398, Y: 144}, {X: 670, Y: 690}}, // hair, spectacles, apron tie
+			margin: image.Pt(170, 770),
+			rim:    image.Rect(484, 35, 499, 69),
+		},
+		{
+			export: "item-gate-service-pier", source: "item-gate-service-pier", reach: 8,
+			paint:  []image.Point{{X: 73, Y: 70}, {X: 375, Y: 410}, {X: 680, Y: 2004}}, // top rail, center bar, bottom rail
+			margin: image.Pt(20, 1000),
+			rim:    image.Rect(340, 50, 400, 83),
+		},
+		{
+			export: "item-rail-cart", source: "item-rail-cart", reach: 8,
+			paint:  []image.Point{{X: 125, Y: 300}, {X: 2005, Y: 93}, {X: 1570, Y: 673}}, // deck lip, end stop, wheel rim
+			margin: image.Pt(1000, 45),
+			rim:    image.Rect(1955, 47, 2025, 105),
+		},
+		{
+			export: "item-switch", source: "item-switch", reach: 8,
+			paint:  []image.Point{{X: 359, Y: 239}, {X: 852, Y: 325}, {X: 355, Y: 1160}}, // plate bevel, lever knob, base
+			margin: image.Pt(130, 700),
+			rim:    image.Rect(492, 216, 550, 246),
+			// Pin the plate's source window, including the faint coverage at its
+			// foot, separately from the haze beyond the silhouette.
+			subjectWindow: image.Rect(280, 224, 884, 1186),
+		},
+		{
+			export: "terrain-hall", source: "terrain-hall", reach: 8,
+			paint:  []image.Point{{X: 46, Y: 180}, {X: 1100, Y: 168}, {X: 2126, Y: 550}}, // left seam, cap, right seam
+			margin: image.Pt(1100, 84),
+			rim:    image.Rect(1030, 130, 1130, 190),
+		},
+		{
+			export: "terrain-quay", source: "terrain-quay", reach: 8,
+			paint:  []image.Point{{X: 38, Y: 291}, {X: 942, Y: 261}, {X: 1843, Y: 594}}, // left seam, cap, right seam
+			margin: image.Pt(900, 175),
+			rim:    image.Rect(900, 230, 965, 280),
+		},
+		{
+			export: "item-gate-pier", source: "item-gate-pier-repaint",
+			paint:  []image.Point{{X: 428, Y: 107}, {X: 425, Y: 1082}, {X: 34, Y: 1666}}, // capstone, boarding, jamb foot
+			margin: image.Pt(420, 1770),
+			rim:    image.Rect(395, 85, 455, 122),
+		},
+		{
+			export: "prop-counter", source: "prop-counter-repaint",
+			paint:  []image.Point{{X: 191, Y: 173}, {X: 839, Y: 337}, {X: 1459, Y: 782}}, // worktop, brass strap, plinth
+			margin: image.Pt(830, 875),
+			rim:    image.Rect(560, 128, 650, 164),
+		},
+	} {
+		t.Run(fixture.export, func(t *testing.T) {
+			name, metadata := fixture.export+".png", fixture.export+".json"
+			art := os.DirFS("../../../content/art")
+			source := readPictureTestFile(t, os.DirFS("testdata/paintings"), fixture.source+".png")
+			delivered := readPictureTestFile(t, art, name)
+			recorded := readPictureTestFile(t, art, metadata)
+			var sidecar pictureSidecar
+			if err := json.Unmarshal(recorded, &sidecar); err != nil {
+				t.Fatal(err)
+			}
+			if !sidecar.Cutout || sidecar.SHA256 == "" || bytes.Equal(source, delivered) {
+				t.Fatal("expected an original painting and a separate prepared cut-out with a recorded hash")
+			}
+			original := decodeTestPainting(t, source)
+			extracted := extractTestPainting(t, original, sidecar)
+			crop := measureConnectedCrop(extracted, fixture.reach)
+			if window := fixture.subjectWindow; !window.Empty() {
+				if !window.In(extracted.Bounds()) || !crop.In(window) {
+					t.Fatalf("inspected subject window %v does not contain source paint crop %v within canvas %v", window, crop, extracted.Bounds())
+				}
+				if tight := measureConnectedCrop(extracted.SubImage(window), fixture.reach); tight != window {
+					t.Fatalf("inspected subject window %v is not tight to the source paint %v", window, tight)
+				}
+				crop = window
+			}
+			want := referencePaintingCrop(extracted, crop, fixture.reach)
+			root, err := os.OpenRoot(t.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				if err := root.Close(); err != nil {
+					t.Error(err)
+				}
+			})
+			if err := root.MkdirAll(pictureDirectory, 0755); err != nil {
+				t.Fatal(err)
+			}
+			picturePath, sidecarPath := path.Join(pictureDirectory, name), path.Join(pictureDirectory, metadata)
+			writePictureTestFile(t, root, picturePath, source)
+			writePictureTestFile(t, root, sidecarPath, recorded)
+
+			if err := ProcessPictures(t.Context(), root); err != nil {
+				t.Fatal(err)
+			}
+
+			if crop == extracted.Bounds() || fixture.margin.In(crop) {
+				t.Errorf("source crop %v did not remove the blank field at %v", crop, fixture.margin)
+			}
+			for _, point := range fixture.paint {
+				if !point.In(crop) || extracted.NRGBAAt(point.X, point.Y).A < 128 {
+					t.Errorf("source feature at %v not retained in %v", point, crop)
+				}
+			}
+			prepared := readPictureTestFile(t, root.FS(), picturePath)
+			preparedSidecar := readPictureTestFile(t, root.FS(), sidecarPath)
+			faintRim := fixture.reach > 0 || sidecar.Outline != nil
+			projection := paintingProjection{crop: crop, size: referencePaintingSize(crop), reducedOrigin: want.Rect.Min}
+			check := func(t *testing.T, data []byte) {
+				t.Helper()
+				got := decodeTestPainting(t, data)
+				if fixture.reach > 0 {
+					checkSourceAlphaRim(t, original, got, fixture.rim, projection)
+				} else {
+					checkSourcePaintRim(t, original, got, fixture.rim, projection, sidecar.Outline != nil)
+				}
+				checkOriginalPaintingPixels(t, want, got, faintRim)
+			}
+			t.Run("regenerated", func(t *testing.T) { check(t, prepared) })
+			t.Run("delivered", func(t *testing.T) { check(t, delivered) })
+			checkPictureRepeat(t, root, picturePath, sidecarPath, prepared, preparedSidecar, sidecar.Outline)
+		})
+	}
+}
+
+// extractTestPainting applies only the declared matte and fringe treatment, not
+// preparation's crop or resize. The original canvas remains in source coordinates.
+func extractTestPainting(t *testing.T, original *image.NRGBA, sidecar pictureSidecar) *image.NRGBA {
+	t.Helper()
+	pixels := &image.NRGBA{Pix: slices.Clone(original.Pix), Stride: original.Stride, Rect: original.Rect}
+	if sidecar.Outline != nil {
+		key, err := sidecar.key()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := sidecar.Outline.apply(t.Context(), pixels, key); err != nil {
+			t.Fatal(err)
+		}
+		return pixels
+	}
+	if sidecar.CleanRedFringe {
+		correctRedFringe(t.Context(), pixels)
+	}
+	if sidecar.CleanGreenFringe {
+		correctGreenFringe(t.Context(), pixels)
+	}
+	if sidecar.Background == "#FFFFFF" && pixels.Opaque() {
+		for y := range pixels.Rect.Dy() {
+			for x := range pixels.Rect.Dx() {
+				p := pixels.NRGBAAt(x, y)
+				if min(p.R, p.G, p.B) >= 239 {
+					pixels.SetNRGBA(x, y, color.NRGBA{})
+				}
+			}
+		}
+	}
+	return pixels
+}
+
+func referencePaintingSize(crop image.Rectangle) image.Point {
+	const textureLimit = 2048
+	if longer := max(crop.Dx(), crop.Dy()); longer > textureLimit {
+		return image.Pt(crop.Dx()*textureLimit/longer, crop.Dy()*textureLimit/longer)
+	}
+	return crop.Size()
+}
+
+func referencePaintingCrop(source *image.NRGBA, crop image.Rectangle, reach int) *image.NRGBA {
+	size := referencePaintingSize(crop)
+	if size != crop.Size() {
+		width, height := size.X, size.Y
+		reduced := image.NewNRGBA(image.Rect(0, 0, width, height))
+		for y := range height {
+			for x := range width {
+				bin := image.Rect(x*crop.Dx()/width, y*crop.Dy()/height, (x+1)*crop.Dx()/width, (y+1)*crop.Dy()/height).Add(crop.Min)
+				reduced.SetNRGBA(x, y, referencePaintingAverage(source, bin))
+			}
+		}
+		return reduced.SubImage(measureConnectedCrop(reduced, reach)).(*image.NRGBA)
+	}
+	return source.SubImage(crop).(*image.NRGBA)
+}
+
+func referencePaintingAverage(source *image.NRGBA, bin image.Rectangle) color.NRGBA {
+	var sums [3]int
+	var alpha int
+	for y := bin.Min.Y; y < bin.Max.Y; y++ {
+		for x := bin.Min.X; x < bin.Max.X; x++ {
+			p := source.NRGBAAt(x, y)
+			alpha += int(p.A)
+			for i, channel := range [...]uint8{p.R, p.G, p.B} {
+				sums[i] += int(channel) * int(p.A)
+			}
+		}
+	}
+	if alpha == 0 {
+		return color.NRGBA{}
+	}
+	area := bin.Dx() * bin.Dy()
+	coverage := 255
+	if alpha < 255*area {
+		coverage = max(1, min(254, (alpha+area/2)/area))
+	}
+	return color.NRGBA{
+		R: uint8((sums[0] + alpha/2) / alpha),
+		G: uint8((sums[1] + alpha/2) / alpha),
+		B: uint8((sums[2] + alpha/2) / alpha),
+		A: uint8(coverage),
+	}
+}
+
+type paintingProjection struct {
+	crop          image.Rectangle
+	size          image.Point
+	reducedOrigin image.Point
+}
+
+func (projection paintingProjection) pixel(sourcePoint image.Point) (image.Point, image.Rectangle) {
+	if !sourcePoint.In(projection.crop) {
+		return image.Pt(-1, -1), image.Rectangle{}
+	}
+	if projection.size == projection.crop.Size() {
+		return sourcePoint.Sub(projection.crop.Min), image.Rectangle{Min: sourcePoint, Max: sourcePoint.Add(image.Pt(1, 1))}
+	}
+
+	width, height := projection.crop.Dx(), projection.crop.Dy()
+	local := sourcePoint.Sub(projection.crop.Min)
+	// Invert the integer bin boundaries of the proportional reduction.
+	x := ((local.X+1)*projection.size.X - 1) / width
+	y := ((local.Y+1)*projection.size.Y - 1) / height
+	bin := image.Rect(x*width/projection.size.X, y*height/projection.size.Y,
+		(x+1)*width/projection.size.X, (y+1)*height/projection.size.Y).Add(projection.crop.Min)
+	return image.Pt(x, y).Sub(projection.reducedOrigin), bin
+}
+
+func checkSourceAlphaRim(t *testing.T, original, export *image.NRGBA, rim image.Rectangle, projection paintingProjection) {
+	t.Helper()
+	const (
+		bodyAlpha = 128
+		rimDepth  = 2
+	)
+	var partial int
+	for x := rim.Min.X; x < rim.Max.X; x++ {
+		for y := rim.Min.Y; y < rim.Max.Y; y++ {
+			if original.NRGBAAt(x, y).A < bodyAlpha {
+				continue
+			}
+			// Follow the painted upper edge outward from its visible body,
+			// stopping before any detached specks in the adjoining field.
+			for dy := 0; dy <= rimDepth; dy++ {
+				point := image.Pt(x, y-dy)
+				alpha := original.NRGBAAt(point.X, point.Y).A
+				if alpha == 0 {
+					break
+				}
+				if alpha < bodyAlpha {
+					partial++
+				}
+				at, bin := projection.pixel(point)
+				if bin.Empty() || !at.In(export.Bounds()) {
+					t.Fatalf("source rim pixel %v with alpha %d fell outside the export", point, alpha)
+				}
+				if bin.Size() != image.Pt(1, 1) {
+					alpha = referencePaintingAverage(original, bin).A
+				}
+				if got := export.NRGBAAt(at.X, at.Y).A; got != alpha {
+					t.Fatalf("source rim pixel %v maps to %v with alpha %d; want %d", point, at, got, alpha)
+				}
+			}
+			break
+		}
+	}
+	if partial == 0 {
+		t.Fatalf("no partial coverage sampled along the inspected source rim %v", rim)
+	}
+}
+
+func checkSourcePaintRim(t *testing.T, original, export *image.NRGBA, rim image.Rectangle, projection paintingProjection, traced bool) {
+	t.Helper()
+	const (
+		visibleContrast    = 24
+		traceTolerance     = 5
+		minimumExportAlpha = 16
+	)
+	var tolerance int
+	if traced {
+		// The hand-traced boundary approximates the brush edge at source
+		// resolution. Require local coverage without demanding identical AA.
+		tolerance = traceTolerance
+	}
+	var sampled int
+	for x := rim.Min.X; x < rim.Max.X; x++ {
+		for y := rim.Min.Y; y < rim.Max.Y; y++ {
+			p := original.NRGBAAt(x, y)
+			contrast := (255 - int(min(p.R, p.G, p.B))) * int(p.A) / 255
+			if contrast < visibleContrast {
+				continue
+			}
+			sampled++
+			var retained bool
+			for offset := 0; offset <= tolerance; offset++ {
+				at, _ := projection.pixel(image.Pt(x, y+offset))
+				if export.NRGBAAt(at.X, at.Y).A >= minimumExportAlpha {
+					retained = true
+					break
+				}
+			}
+			if !retained {
+				t.Fatalf("painted source rim at (%d,%d) has no export coverage within %d pixels", x, y, tolerance)
+			}
+			break
+		}
+	}
+	if sampled < rim.Dx()/2 {
+		t.Fatalf("inspected source rim %v sampled only %d columns of paint", rim, sampled)
+	}
+}
+
+func checkOriginalPaintingPixels(t *testing.T, want, got *image.NRGBA, faintRim bool) {
+	t.Helper()
+	if got.Rect.Size() != want.Rect.Size() {
+		t.Fatalf("prepared canvas %v; want the crop of the painting %v", got.Rect.Size(), want.Rect)
+	}
+	var clearPixel, partialPixel bool
+	for y := range want.Rect.Dy() {
+		for x := range want.Rect.Dx() {
+			source := want.NRGBAAt(want.Rect.Min.X+x, want.Rect.Min.Y+y)
+			actual := got.NRGBAAt(x, y)
+			clearPixel = clearPixel || source.A == 0
+			partialPixel = partialPixel || (source.A > 0 && source.A < 128)
+			if actual.A != source.A || (source.A != 0 && actual != source) {
+				t.Fatalf("pixel (%d,%d) = %v; want painting pixel %v (source crop %v)", x, y, actual, source, want.Rect)
+			}
+		}
+	}
+	if !clearPixel {
+		t.Error("cut-out has no transparent surroundings")
+	}
+	if faintRim && !partialPixel {
+		t.Error("cut-out has no low-coverage pixels from the painting's rim")
+	}
+}
+
+func checkPictureRepeat(t *testing.T, root *os.Root, picturePath, sidecarPath string, prepared, recorded []byte, outline *pictureOutline) {
+	t.Helper()
+	if err := ProcessPictures(t.Context(), root); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(prepared, readPictureTestFile(t, root.FS(), picturePath)) || !bytes.Equal(recorded, readPictureTestFile(t, root.FS(), sidecarPath)) {
+		t.Fatal("reprocessing with the recorded hash changed the picture or sidecar")
+	}
+
+	if outline != nil {
+		bounds := decodeTestPainting(t, prepared).Bounds()
+		if bounds.Dx() >= outline.Width || bounds.Dy() >= outline.Height {
+			return // The source-sized outline cannot be used on this export without its digest.
+		}
+	}
+	var sidecar pictureSidecar
+	if err := json.Unmarshal(recorded, &sidecar); err != nil {
+		t.Fatal(err)
+	}
+	sidecar.SHA256 = ""
+	cleared, err := json.Marshal(sidecar)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writePictureTestFile(t, root, sidecarPath, cleared)
+	if err := ProcessPictures(t.Context(), root); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(prepared, readPictureTestFile(t, root.FS(), picturePath)) || !bytes.Equal(recorded, readPictureTestFile(t, root.FS(), sidecarPath)) {
+		t.Fatal("reprocessing without the recorded hash changed the picture or did not restore its sidecar")
+	}
+}
+
+func readPictureTestFile(t *testing.T, filesystem fs.FS, name string) []byte {
+	t.Helper()
+	data, err := fs.ReadFile(filesystem, name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func writePictureTestFile(t *testing.T, root *os.Root, name string, data []byte) {
+	t.Helper()
+	if err := root.WriteFile(name, data, 0644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func decodeTestPainting(t *testing.T, data []byte) *image.NRGBA {
+	t.Helper()
+	decoded, err := png.Decode(bytes.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if straight, ok := decoded.(*image.NRGBA); ok {
+		return straight
+	}
+	pixels := image.NewNRGBA(decoded.Bounds())
+	for y := range pixels.Rect.Dy() {
+		for x := range pixels.Rect.Dx() {
+			pixel := decoded.At(x, y)
+			if straight, ok := pixel.(color.NRGBA); ok {
+				pixels.SetNRGBA(x, y, straight)
+				continue
+			}
+			p := color.NRGBA64Model.Convert(pixel).(color.NRGBA64)
+			alpha := uint8(p.A >> 8)
+			if p.A > 0 && alpha == 0 {
+				alpha = 1
+			}
+			pixels.SetNRGBA(x, y, color.NRGBA{R: uint8(p.R >> 8), G: uint8(p.G >> 8), B: uint8(p.B >> 8), A: alpha})
+		}
+	}
+	return pixels
 }
 
 func checkRestoredCutout(t *testing.T, pixels image.Image, reach int) {

@@ -114,13 +114,11 @@ For the virtual display install `xvfb` and `libgl1-mesa-dri`.
 
 Ordinary render tests create missing [textual layout snapshots](docs/verification.md#render-layout-snapshots),
 but report a mismatch without changing the existing fixture. Fast and full
-checks can therefore write tracked files. The final readiness workflow runs
-`sh scripts/full.sh` first and `sh scripts/start.sh` separately on the same
-integrated candidate. The pull-request [regeneration evidence](docs/verification.md#pull-request-regeneration-evidence)
-shows font acquisition and layout snapshot replacement and rejection on the
-PR revision. Neither those results nor the fast result substitutes for the
-final readiness checks. The scripts do not establish human playability,
-visual approval or first-clear duration.
+checks can therefore write tracked files. The Linux game checks run on every
+pull request. They report [font acquisition, snapshot replacement and rejection](docs/verification.md#pull-request-regeneration-evidence),
+a full source check, and standalone startup as separate results on the same
+PR head. The final readiness workflow also records full and startup results.
+The scripts do not establish human playability, visual approval or first-clear duration.
 Strict release verification and packaging require complete cue exports,
 which the source checkout currently lacks.
 
