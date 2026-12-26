@@ -26,6 +26,8 @@ type renderResources interface {
 // functions as a value keeps display ownership with the renderer's constructor;
 // tests can inspect the same emitted primitives without opening a window.
 type graphicsAPI struct {
+	loadTitle    func() rl.Texture2D
+	freeTitle    func(rl.Texture2D)
 	line         func(rl.Vector2, rl.Vector2, float32, rl.Color)
 	circle       func(rl.Vector2, float32, rl.Color)
 	softOval     func(rl.Vector2, rl.Vector2, rl.Color)
@@ -42,6 +44,8 @@ type graphicsAPI struct {
 
 func nativeGraphics() graphicsAPI {
 	return graphicsAPI{
+		loadTitle:    loadTitleTexture,
+		freeTitle:    rl.UnloadTexture,
 		line:         rl.DrawLineEx,
 		circle:       rl.DrawCircleV,
 		softOval:     drawSoftOval,

@@ -376,7 +376,7 @@ func TestFrameLoopDeliversEachSampledEdgeOnce(t *testing.T) {
 	if !slices.Equal(edges, []session.ActionEdge{{Action: settings.MenuConfirm, Kind: session.Pressed}, {Action: settings.MenuConfirm, Kind: session.Released}}) || len(device.samples) != 4 || len(device.views) != 3 {
 		t.Fatalf("native input lost or repeated: %+v", edges)
 	}
-	if !slices.ContainsFunc(device.screens[2].Items, func(item render.Item) bool { return item.Action == "continue" }) {
+	if !slices.ContainsFunc(device.screens[2].Items, func(item render.Item) bool { return item.Action == "new_game" || item.Action == "continue" }) {
 		t.Fatal("sampled confirmation did not reach title navigation")
 	}
 }
@@ -406,7 +406,7 @@ func TestFrameLoopSignalsReadinessAfterRecoveringFromLayoutFailures(t *testing.T
 	if strings.Count(output, ready) != 1 || strings.Index(output, ready) < strings.Index(output, "phase=navigation") {
 		t.Fatalf("expected one readiness event after the first successful draw: %s", output)
 	}
-	if len(device.screens) != len(device.packets) || device.screens[2].Items[0].Action != "ui_adult_continue" || device.screens[4].Items[0].Action != "continue" {
+	if len(device.screens) != len(device.packets) || device.screens[2].Items[0].Action != "ui_adult_continue" || (device.screens[4].Items[0].Action != "continue" && device.screens[4].Items[0].Action != "new_game") {
 		t.Fatal("layout failure consumed a menu action or prevented subsequent input")
 	}
 }

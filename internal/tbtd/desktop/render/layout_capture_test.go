@@ -14,6 +14,8 @@ import (
 )
 
 type layoutCapture struct {
+	underline rl.Rectangle
+
 	t        *testing.T
 	fonts    layoutFont
 	names    map[uint32]string
@@ -71,7 +73,12 @@ func (capture *layoutCapture) api() graphicsAPI {
 			capture.oval("ring", at, rl.Vector2{X: radius, Y: radius}, color)
 		},
 		softOval:  func(at, radii rl.Vector2, color rl.Color) { capture.oval("soft-oval", at, radii, color) },
-		rectangle: func(rect rl.Rectangle, color rl.Color) { capture.shape("rectangle", rect, color, "") },
+		rectangle: func(rect rl.Rectangle, color rl.Color) {
+			capture.shape("rectangle", rect, color, "")
+			if color == lamp && rect.Height == 2 {
+				capture.underline = rect
+			}
+		},
 		outline: func(rect rl.Rectangle, stroke float32, color rl.Color) {
 			capture.shape("outline", rect, color, " stroke="+layoutNumber(stroke))
 			if color == lamp || color == paper {
@@ -110,7 +117,9 @@ func (capture *layoutCapture) text(_ rl.Font, text string, at rl.Vector2, size, 
 	logical := rl.Rectangle{X: at.X, Y: at.Y, Width: measured.X, Height: measured.Y}
 	ink := capture.fonts.ink(text, at, size, spacing)
 	capture.checkBounds(fmt.Sprintf("text %q", text), ink, capture.visibleArea())
-	var focused bool
+	rule := capture.underline
+	focused := rule.X == at.X && rule.Y == at.Y+size*1.2 && rule.Width == measured.X && rule.Height > 0
+	capture.underline = rl.Rectangle{}
 	for _, outline := range capture.outlines {
 		if math.Abs(float64(outline.X+4-at.X)) < layoutEpsilon && math.Abs(float64(outline.Y-at.Y)) < layoutEpsilon &&
 			math.Abs(float64(outline.Height-size*1.2)) < layoutEpsilon && layoutContains(outline, ink) && layoutContains(capture.visibleArea(), outline) {

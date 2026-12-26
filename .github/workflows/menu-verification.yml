@@ -1,0 +1,45 @@
+name: Menu verification
+
+on:
+  pull_request:
+
+
+permissions:
+  contents: read
+
+jobs:
+  menu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CGO_ENABLED: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - name: Install native build and virtual display dependencies
+        id: native
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config \
+            libgl1-mesa-dev libxi-dev libxcursor-dev libxrandr-dev libxinerama-dev \
+            libwayland-dev libxkbcommon-dev libx11-dev libxxf86vm-dev libasound2-dev \
+            xvfb libgl1-mesa-dri
+      - name: Verify menu changes and regenerate affected layout snapshots
+        run: |
+          gofmt -d internal/tbtd/desktop
+          root=internal/tbtd/desktop/render/testdata/layout/screens
+          rm "$root"/{content-notice,title,title-*,pause,saving,settings-*}.txt
+          status=0
+          go test -count=1 -timeout 8m -run 'Test(DrawnLayoutSnapshots|DrawnSnapshotReplacement|.*Menu.*|.*Title.*|.*Settings.*|.*Evidence.*|.*Reread.*|DesktopControlsCompleteAndRestoreQuayFreight|FrameLoop.*)' ./internal/tbtd/desktop/render ./internal/tbtd/desktop || status=$?
+          if test -f "$root/journal.txt"; then
+            echo "Layout fixtures"
+            tar -C "$root" -czf - content-notice.txt title*.txt pause.txt saving.txt settings*.txt journal.txt | base64
+            echo "End fixtures"
+          fi
+          exit "$status"

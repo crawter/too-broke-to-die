@@ -26,6 +26,7 @@ var mon = monkit.Package()
 // Renderer borrows cache resources; its owner must keep the OS thread locked
 // and the cache alive until Close. Draw does not begin or end the window frame.
 type Renderer struct {
+	title       rl.Texture2D
 	cache       renderResources
 	graphics    graphicsAPI
 	thread      assets.ThreadID
@@ -71,6 +72,10 @@ func (renderer *Renderer) Close(ctx context.Context) (err error) {
 	}
 	if renderer.thread == nil || renderer.thread() != renderer.owner {
 		return assets.ErrThread
+	}
+	if renderer.title.ID != 0 && renderer.graphics.freeTitle != nil {
+		renderer.graphics.freeTitle(renderer.title)
+		renderer.title = rl.Texture2D{}
 	}
 	renderer.closed = true
 	renderer.effects.reset(ctx)

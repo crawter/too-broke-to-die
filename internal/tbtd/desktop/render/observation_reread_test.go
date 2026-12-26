@@ -50,6 +50,7 @@ func TestPublishedObservationRereadsRenderDuringPlayAndPause(t *testing.T) {
 			data.State = session.StatePause
 			paused := frameView(t, data)
 
+			openJournal(t, ui, paused)
 			screen, err := ui.Plan(t.Context(), paused)
 			if err != nil {
 				t.Fatal(err)

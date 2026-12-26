@@ -496,6 +496,7 @@ func (route *desktopRoute) readScenes() []session.TextView {
 func (route *desktopRoute) enter(section string) {
 	route.t.Helper()
 	route.tap(settings.Pause)
+	route.choose("ui_journal", "")
 	route.choose(session.EnterLevelSection, section)
 	route.choose("resume", "")
 }
@@ -526,7 +527,7 @@ func TestDesktopControlsCompleteAndRestoreQuayFreight(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !empty.TitleEmpty || len(screen.Items) < 2 || screen.Items[0].DisabledReason != "No saved campaign" || screen.Items[screen.Focus].Action != "new_game" {
+		if !empty.TitleEmpty || len(screen.Items) != 3 || screen.Focus != 0 || screen.Items[0].DisabledReason != "" || screen.Items[screen.Focus].Action != "new_game" {
 			t.Fatalf("empty profile did not offer New game without recovery: %+v", screen)
 		}
 
@@ -563,6 +564,7 @@ func TestDesktopControlsCompleteAndRestoreQuayFreight(t *testing.T) {
 		route.readScenes()
 		route.walk(620)
 		route.holdTerminal()
+		route.choose("ui_journal", "")
 		pending := route.choose("accept_request", "t-freight-quay")
 		if pending.Save != session.SavePending || pending.Progress.Active != "" || len(pending.Progress.Receipts) != 0 || len(pending.Menu) != 0 {
 			t.Fatalf("acceptance published before acknowledgment: %+v", pending)
@@ -575,6 +577,7 @@ func TestDesktopControlsCompleteAndRestoreQuayFreight(t *testing.T) {
 		route.until(1, func(view session.FrameViewData) bool { return view.ServiceStatus == "evidence_ready" })
 		route.walk(620)
 		route.holdTerminal()
+		route.choose("ui_journal", "")
 		pending = route.choose(session.CertifyRequest, "t-freight-quay")
 		if pending.Save != session.SavePending || len(pending.Progress.Receipts) != 0 || len(pending.Menu) != 0 {
 			t.Fatalf("certification published before acknowledgment: %+v", pending)
@@ -588,6 +591,7 @@ func TestDesktopControlsCompleteAndRestoreQuayFreight(t *testing.T) {
 		if saved.Save != session.SaveConfirmed || len(saved.Progress.Receipts) != 1 || saved.Progress.Active != "" {
 			t.Fatalf("receipt not acknowledged: %+v", saved)
 		}
+		route.choose("ui_journal", "")
 		route.choose("open_ledger", "")
 		screen, err = route.program.ui.Plan(t.Context(), route.view)
 		if err != nil {

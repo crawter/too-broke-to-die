@@ -221,7 +221,14 @@ func (resources *layoutResources) Status(ctx context.Context, id string) (conten
 func newLayoutCapture(t *testing.T, ui *Interface, resources *layoutResources, font layoutFont) (*Renderer, *layoutCapture) {
 	t.Helper()
 	capture := &layoutCapture{t: t, fonts: font, names: resources.names, canvas: rl.Rectangle{Width: 1280, Height: 720}}
-	renderer, err := newRenderer(t.Context(), resources, capture.api(), func() uint64 { return 1 }, ui, WithAssetResolver(resources))
+	api := capture.api()
+	api.loadTitle = func() rl.Texture2D {
+		width, height := layoutPNGSize(t, os.DirFS("."), "title.png")
+		const handle = 1000000
+		resources.names[handle] = "title-illustration"
+		return rl.Texture2D{ID: handle, Width: width, Height: height}
+	}
+	renderer, err := newRenderer(t.Context(), resources, api, func() uint64 { return 1 }, ui, WithAssetResolver(resources))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -164,7 +164,7 @@ func checkNativeTitleFont(t *testing.T, renderer *Renderer, ui *Interface, cache
 		}
 	}
 
-	if !slices.Contains(text, "The Last Receipt") || !slices.Contains(text, "Saving…") || !slices.Contains(text, "Archive — Sol's copy.") {
+	if renderer.title.ID == 0 || !slices.Contains(text, "New Game") || !slices.Contains(text, "Saving…") || !slices.Contains(text, "Archive — Sol's copy.") {
 		t.Fatalf("native interface lost authored typography: %v", text)
 	}
 }

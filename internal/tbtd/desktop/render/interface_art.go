@@ -5,6 +5,7 @@ package render
 
 import (
 	"context"
+	_ "embed"
 	"strings"
 
 	rl "github.com/gen2brain/raylib-go/raylib"
@@ -13,6 +14,25 @@ import (
 	"too-broke-to-die/internal/tbtd/desktop/input"
 	"too-broke-to-die/internal/tbtd/session"
 )
+
+// The title is a single screen-space illustration, independent of the level
+// streaming groups. Only its wordmark is painted. All actions are live text.
+//
+//go:embed title.png
+var titlePNG []byte
+
+func loadTitleTexture() rl.Texture2D {
+	image := rl.LoadImageFromMemory(".png", titlePNG, int32(len(titlePNG)))
+	if image == nil {
+		return rl.Texture2D{}
+	}
+	defer rl.UnloadImage(image)
+	texture := rl.LoadTextureFromImage(image)
+	if texture.ID != 0 {
+		rl.SetTextureFilter(texture, rl.FilterBilinear)
+	}
+	return texture
+}
 
 var _ AssetResolver = closingFrameBindings{}
 
@@ -76,6 +96,7 @@ type rowStyle uint8
 
 const (
 	rowPlain rowStyle = iota
+	rowChoice
 	rowCaption
 	rowHeading
 	rowPaper
@@ -216,6 +237,17 @@ func (renderer *Renderer) drawMenuSurfaces(ctx context.Context, view input.Viewp
 	defer mon.Task()(&ctx)(&err)
 
 	graphics := renderer.graphics
+	if screen.titleMenu() && graphics.loadTitle != nil {
+		if renderer.title.ID == 0 {
+			renderer.title = graphics.loadTitle()
+			if renderer.title.ID == 0 {
+				return content.ErrInvalid.New("cannot load title illustration")
+			}
+		}
+		frame := interfaceRect(view, rl.Rectangle{Width: LogicalWidth, Height: LogicalHeight})
+		drawPicture(graphics, view, renderer.title, frame, pictureCover, false, 0, rl.White)
+		return nil
+	}
 	if screen.state == session.StateTitle {
 		if err = renderer.drawTitleScene(ctx, view, screen.contentOnly, tick); err != nil {
 			return err
@@ -241,6 +273,12 @@ func (renderer *Renderer) drawMenuSurfaces(ctx context.Context, view input.Viewp
 	}
 	scale := float32(view.Width / LogicalWidth)
 	bounds := interfaceRect(view, column)
+	if screen.rootMenu() {
+		panel := interfaceRect(view, rl.Rectangle{Width: 650, Height: LogicalHeight})
+		graphics.rectangle(panel, rl.Color{R: 15, G: 15, B: 14, A: 232})
+		graphics.rectangle(rl.Rectangle{X: panel.X + panel.Width - scale, Y: panel.Y, Width: scale, Height: panel.Height}, brass)
+		return nil
+	}
 	graphics.rectangle(bounds, rl.Color{R: 18, G: 34, B: 38, A: 244})
 	graphics.outline(bounds, scale, brass)
 	if screen.recoveryMark {
@@ -306,11 +344,11 @@ func drawInterfaceRows(ctx context.Context, graphics graphicsAPI, rows []interfa
 			background.A = 0
 		case rowCaption:
 			background.A = uint8(255 * min(100, max(0, captionOpacity)) / 100)
-		case rowHeading:
+		case rowHeading, rowChoice:
 			background.A = 0
 		case rowPlain, rowSaving, rowHUD, rowBossBar:
 		}
-		if row.focused && row.style != rowPaper {
+		if row.focused && row.style != rowPaper && row.style != rowChoice {
 			background = deepTeal
 		}
 		if row.inactive {
@@ -331,9 +369,18 @@ func drawInterfaceRows(ctx context.Context, graphics graphicsAPI, rows []interfa
 					accent = ink
 				}
 			}
-			graphics.outline(bounds, stroke, accent)
+			if row.style == rowChoice && !highContrast {
+				length := graphics.measure(font, row.text, row.size, scale).X
+				graphics.rectangle(rl.Rectangle{X: row.x, Y: bounds.Y + bounds.Height, Width: length, Height: stroke}, accent)
+			} else {
+				graphics.outline(bounds, stroke, accent)
+			}
 			mid := row.y + row.size*.6
 			left, right := row.x-17*scale, row.x-9*scale
+			if row.style == rowChoice {
+				graphics.line(rl.Vector2{X: left, Y: mid - 5*scale}, rl.Vector2{X: left - 8*scale, Y: mid}, stroke, accent)
+				graphics.line(rl.Vector2{X: left - 8*scale, Y: mid}, rl.Vector2{X: left, Y: mid + 5*scale}, stroke, accent)
+			}
 			graphics.line(rl.Vector2{X: left, Y: mid - 5*scale}, rl.Vector2{X: right, Y: mid}, stroke, accent)
 			graphics.line(rl.Vector2{X: right, Y: mid}, rl.Vector2{X: left, Y: mid + 5*scale}, stroke, accent)
 		}

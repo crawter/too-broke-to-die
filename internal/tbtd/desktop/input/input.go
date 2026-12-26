@@ -42,6 +42,7 @@ type Frame struct {
 // Sampler is owned by the main thread. Session FramePolicy owns the action
 // queue across frames and drains edges once on the first eligible tick.
 type Sampler struct {
+	bindingPress  Control
 	threadID      ThreadID
 	owner         uint64
 	bindings      []settings.Binding
@@ -245,6 +246,10 @@ func (sampler *Sampler) SampleSnapshot(ctx context.Context, frame Frame, snapsho
 		sampler.pointerInView = false
 	}
 	// Snapshot maps belong to the caller and may be reused immediately.
+	sampler.bindingPress = Control{}
+	if snapshot.Focused && !interrupted {
+		sampler.bindingPress = bindingPress(snapshot, sampler.previous, blocked)
+	}
 	sampler.previous = snapshot
 	sampler.previous.Events = nil
 	sampler.previous.Buttons = make(map[Control]bool, len(snapshot.Buttons))
@@ -414,4 +419,36 @@ func (sampler *Sampler) sampleAim(ctx context.Context, snapshot Snapshot, frame 
 			}
 		}
 	}
+}
+
+// CanResume mirrors the session release guard for a Back shortcut.
+func (sampler *Sampler) CanResume() bool {
+	return sampler.focused && !sampler.held[settings.MenuConfirm] && !sampler.held[settings.MenuSelect] &&
+		!sampler.held[settings.Melee] && !sampler.held[settings.Throw] && !sampler.held[settings.RemoveLimb]
+}
+
+// BindingPress includes controls without an existing gameplay mapping.
+func (sampler *Sampler) BindingPress() Control {
+	return sampler.bindingPress
+}
+
+func bindingPress(now, before Snapshot, blocked map[Control]bool) Control {
+	for _, event := range now.Events {
+		if event.Kind == session.Pressed && !blocked[event.Control] {
+			return event.Control
+		}
+	}
+	if now.Wheel != 0 {
+		return Control{Device: settings.Mouse, Name: "Wheel"}
+	}
+	var press Control
+	for key, down := range now.Buttons {
+		if down && !before.Buttons[key] && !blocked[key] {
+			if press.Name != "" {
+				return Control{} // Ambiguous simultaneous inputs.
+			}
+			press = key
+		}
+	}
+	return press
 }
