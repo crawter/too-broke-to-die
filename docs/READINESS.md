@@ -41,9 +41,9 @@ The player could not identify how to start a new campaign and reported an unread
 
 Keep the existing warning. Acknowledge opens the title. While checking the profile, show Checking save… with Settings and Quit available. Never carry a press across a screen change or move focus away from a choice the player has made. Show the level and checkpoint only for a verified save. New Game starts immediately on a clean profile. Replacing progress requires explicit confirmation.
 
-**Title.** Frame Sol, the crate and the terminal on the right of Lantern Quay. Reserve the dark left side for the title and three or four actions. Set cream Noto Sans over ink teal. Use an ochre field and pointer for focus. Keep secondary actions quiet and separate Quit by spacing. No page controls on the title or pause root.
+**Title.** A suspended iron prosthetic hand dwarfs Sol on the quay. A paper receipt trails into the water. Use this image only on the title screen as an allegory of debt. It establishes no event or supernatural cause in the story. Keep the left third dark. Set the two-line title in an ivory serif treatment and the live controls in Noto Sans. Render the choices separately from the artwork. Use a brass diamond, underline and brighter text for focus. No page controls on the title or pause root.
 
-**Pause.** Freeze the underlying scene. Keep Sol visible beside the panel. Show the level name above the actions. Separate checkpoint restart and return to title from routine actions. State the actual loss before discarding work. Focus Cancel and name the destructive action on the other button.
+**Pause.** Freeze the underlying scene. Use a charcoal side panel with the title screen’s focus treatment. Keep the active level behind it. Keep Sol visible beside the panel. Show the level name above the actions. Separate checkpoint restart and return to title from routine actions. State the actual loss before discarding work. Focus Cancel and name the destructive action on the other button.
 
 **Journal.** Keep Tab as a shortcut to the existing ledger. Group tickets, saved receipts and recorded evidence here. Expose available job actions beside the relevant ticket with the current objective. Before removing any pause action, verify an equivalent route under the same level, location and save conditions. Preserve all seven tickets and the separate closing certification.
 
@@ -62,6 +62,18 @@ Keep the existing warning. Acknowledge opens the title. While checking the profi
 | Saving, recovery, death or ending | Never bypass a required decision, acknowledge a save, restart or skip the ending. Preserve the existing explicit actions. |
 
 One press causes at most one transition. Focus loss and controller disconnect never resume play automatically.
+
+### Interaction review
+
+The browser prototype simulates play and a single save in memory. It demonstrates the routes below. It does not exercise the game engine, persistence, controller support or the full settings catalogue.
+
+| Route | Expected result |
+| --- | --- |
+| Notice → Acknowledge → New Game | One deliberate activation per screen. No save warning. |
+| Play → Escape → Escape | Resume at the same moment without a gameplay input. |
+| Pause → Settings → Display → Back → Back | Focus returns to Display, then Settings. The game stays paused. |
+| Play → Tab → Back | Return to play. Opening Journal from pause returns to pause instead. |
+| Pause → Main Menu → New Game → Cancel | Preserve the campaign and return focus to New Game. Continue remains available. |
 
 ### Acceptance
 
