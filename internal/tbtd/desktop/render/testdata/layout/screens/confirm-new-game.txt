@@ -73,18 +73,19 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 320,84 640×612 #122226f4
-outline 320,84 640×612 #9d8f66ff stroke=1
-rectangle 340,100 600×28.8 #101c20ff
-text 344,100 459.5×24 ink=344.75,105.25 458.75×18 size=24 spacing=1 #efebd7ff "Start a new game and replace the saved campaign?"
-rectangle 344,178.8 58.25×2 #cdb170ff
-line 327,159.4→319,164.4 #cdb170ff stroke=2
-line 319,164.4→327,169.4 #cdb170ff stroke=2
-line 327,159.4→335,164.4 #cdb170ff stroke=2
-line 335,164.4→327,169.4 #cdb170ff stroke=2
-text 344,150 58.25×24 ink=344.75,155.25 56.75×14.25 size=24 spacing=1 #efebd7ff focused "Cancel"
-text 344,200 143.5×24 ink=344.75,205.25 142.75×14.25 size=24 spacing=1 #efebd7ff "Start New Game"
+rectangle 0,0 1280×720 #101c2098
+rectangle 320,317 640×168 #131312f7
+rectangle 320,317 640×1 #9d8f66ff
+rectangle 320,317 52×3 #cdb170ff
+rectangle 320,484 640×1 #9d8f66ff
+text 344,333 459.5×24 ink=344.75,338.25 458.75×18 size=24 spacing=1 #cac6baff "Start a new game and replace the saved campaign?"
+rectangle 344,411.8 58.25×2 #cdb170ff
+line 327,392.4→319,397.4 #cdb170ff stroke=2
+line 319,397.4→327,402.4 #cdb170ff stroke=2
+line 327,392.4→335,397.4 #cdb170ff stroke=2
+line 335,397.4→327,402.4 #cdb170ff stroke=2
+text 344,383 58.25×24 ink=344.75,388.25 56.75×14.25 size=24 spacing=1 #ffe0a6ff focused "Cancel"
+text 344,433 143.5×24 ink=344.75,438.25 142.75×14.25 size=24 spacing=1 #e7e1d2ff "Start New Game"
 
 100% · focus 1
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -152,18 +153,19 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 320,84 640×612 #122226f4
-outline 320,84 640×612 #9d8f66ff stroke=1
-rectangle 340,100 600×28.8 #101c20ff
-text 344,100 459.5×24 ink=344.75,105.25 458.75×18 size=24 spacing=1 #efebd7ff "Start a new game and replace the saved campaign?"
-text 344,150 58.25×24 ink=344.75,155.25 56.75×14.25 size=24 spacing=1 #efebd7ff "Cancel"
-rectangle 344,228.8 143.5×2 #cdb170ff
-line 327,209.4→319,214.4 #cdb170ff stroke=2
-line 319,214.4→327,219.4 #cdb170ff stroke=2
-line 327,209.4→335,214.4 #cdb170ff stroke=2
-line 335,214.4→327,219.4 #cdb170ff stroke=2
-text 344,200 143.5×24 ink=344.75,205.25 142.75×14.25 size=24 spacing=1 #efebd7ff focused "Start New Game"
+rectangle 0,0 1280×720 #101c2098
+rectangle 320,317 640×168 #131312f7
+rectangle 320,317 640×1 #9d8f66ff
+rectangle 320,317 52×3 #cdb170ff
+rectangle 320,484 640×1 #9d8f66ff
+text 344,333 459.5×24 ink=344.75,338.25 458.75×18 size=24 spacing=1 #cac6baff "Start a new game and replace the saved campaign?"
+text 344,383 58.25×24 ink=344.75,388.25 56.75×14.25 size=24 spacing=1 #e7e1d2ff "Cancel"
+rectangle 344,461.8 143.5×2 #cdb170ff
+line 327,442.4→319,447.4 #cdb170ff stroke=2
+line 319,447.4→327,452.4 #cdb170ff stroke=2
+line 327,442.4→335,447.4 #cdb170ff stroke=2
+line 335,447.4→327,452.4 #cdb170ff stroke=2
+text 344,433 143.5×24 ink=344.75,438.25 142.75×14.25 size=24 spacing=1 #ffe0a6ff focused "Start New Game"
 
 125% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -231,18 +233,19 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 320,84 640×612 #122226f4
-outline 320,84 640×612 #9d8f66ff stroke=1
-rectangle 340,100 600×36 #101c20ff
-text 344,100 562.625×30 ink=344.938,106.562 561.688×22.5 size=30 spacing=1 #efebd7ff "Start a new game and replace the saved campaign?"
-rectangle 344,193.5 71.562×2 #cdb170ff
-line 327,170.5→319,175.5 #cdb170ff stroke=2
-line 319,175.5→327,180.5 #cdb170ff stroke=2
-line 327,170.5→335,175.5 #cdb170ff stroke=2
-line 335,175.5→327,180.5 #cdb170ff stroke=2
-text 344,157.5 71.562×30 ink=344.938,164.062 69.688×17.812 size=30 spacing=1 #efebd7ff focused "Cancel"
-text 344,215 176.125×30 ink=344.938,221.562 175.188×17.812 size=30 spacing=1 #efebd7ff "Start New Game"
+rectangle 0,0 1280×720 #101c2098
+rectangle 320,305.75 640×190.5 #131312f7
+rectangle 320,305.75 640×1 #9d8f66ff
+rectangle 320,305.75 52×3 #cdb170ff
+rectangle 320,495.25 640×1 #9d8f66ff
+text 344,321.75 562.625×30 ink=344.938,328.312 561.688×22.5 size=30 spacing=1 #cac6baff "Start a new game and replace the saved campaign?"
+rectangle 344,415.25 71.562×2 #cdb170ff
+line 327,392.25→319,397.25 #cdb170ff stroke=2
+line 319,397.25→327,402.25 #cdb170ff stroke=2
+line 327,392.25→335,397.25 #cdb170ff stroke=2
+line 335,397.25→327,402.25 #cdb170ff stroke=2
+text 344,379.25 71.562×30 ink=344.938,385.812 69.688×17.812 size=30 spacing=1 #ffe0a6ff focused "Cancel"
+text 344,436.75 176.125×30 ink=344.938,443.312 175.188×17.812 size=30 spacing=1 #e7e1d2ff "Start New Game"
 
 125% · focus 1
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -310,18 +313,19 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 320,84 640×612 #122226f4
-outline 320,84 640×612 #9d8f66ff stroke=1
-rectangle 340,100 600×36 #101c20ff
-text 344,100 562.625×30 ink=344.938,106.562 561.688×22.5 size=30 spacing=1 #efebd7ff "Start a new game and replace the saved campaign?"
-text 344,157.5 71.562×30 ink=344.938,164.062 69.688×17.812 size=30 spacing=1 #efebd7ff "Cancel"
-rectangle 344,251 176.125×2 #cdb170ff
-line 327,228→319,233 #cdb170ff stroke=2
-line 319,233→327,238 #cdb170ff stroke=2
-line 327,228→335,233 #cdb170ff stroke=2
-line 335,233→327,238 #cdb170ff stroke=2
-text 344,215 176.125×30 ink=344.938,221.562 175.188×17.812 size=30 spacing=1 #efebd7ff focused "Start New Game"
+rectangle 0,0 1280×720 #101c2098
+rectangle 320,305.75 640×190.5 #131312f7
+rectangle 320,305.75 640×1 #9d8f66ff
+rectangle 320,305.75 52×3 #cdb170ff
+rectangle 320,495.25 640×1 #9d8f66ff
+text 344,321.75 562.625×30 ink=344.938,328.312 561.688×22.5 size=30 spacing=1 #cac6baff "Start a new game and replace the saved campaign?"
+text 344,379.25 71.562×30 ink=344.938,385.812 69.688×17.812 size=30 spacing=1 #e7e1d2ff "Cancel"
+rectangle 344,472.75 176.125×2 #cdb170ff
+line 327,449.75→319,454.75 #cdb170ff stroke=2
+line 319,454.75→327,459.75 #cdb170ff stroke=2
+line 327,449.75→335,454.75 #cdb170ff stroke=2
+line 335,454.75→327,459.75 #cdb170ff stroke=2
+text 344,436.75 176.125×30 ink=344.938,443.312 175.188×17.812 size=30 spacing=1 #ffe0a6ff focused "Start New Game"
 
 150% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -389,20 +393,20 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 320,84 640×612 #122226f4
-outline 320,84 640×612 #9d8f66ff stroke=1
-rectangle 340,100 600×43.2 #101c20ff
-text 344,100 518.5×36 ink=345.125,107.875 516.25×27 size=36 spacing=1 #efebd7ff "Start a new game and replace the saved"
-rectangle 340,145 600×43.2 #101c20ff
-text 344,145 138.5×36 ink=345.125,152.875 137.375×27 size=36 spacing=1 #efebd7ff "campaign?"
-rectangle 344,253.2 84.875×2 #cdb170ff
-line 327,226.6→319,231.6 #cdb170ff stroke=2
-line 319,231.6→327,236.6 #cdb170ff stroke=2
-line 327,226.6→335,231.6 #cdb170ff stroke=2
-line 335,231.6→327,236.6 #cdb170ff stroke=2
-text 344,210 84.875×36 ink=345.125,217.875 82.625×21.375 size=36 spacing=1 #efebd7ff focused "Cancel"
-text 344,275 208.75×36 ink=345.125,282.875 207.625×21.375 size=36 spacing=1 #efebd7ff "Start New Game"
+rectangle 0,0 1280×720 #101c2098
+rectangle 320,272 640×258 #131312f7
+rectangle 320,272 640×1 #9d8f66ff
+rectangle 320,272 52×3 #cdb170ff
+rectangle 320,529 640×1 #9d8f66ff
+text 344,288 518.5×36 ink=345.125,295.875 516.25×27 size=36 spacing=1 #cac6baff "Start a new game and replace the saved"
+text 344,333 138.5×36 ink=345.125,340.875 137.375×27 size=36 spacing=1 #cac6baff "campaign?"
+rectangle 344,441.2 84.875×2 #cdb170ff
+line 327,414.6→319,419.6 #cdb170ff stroke=2
+line 319,419.6→327,424.6 #cdb170ff stroke=2
+line 327,414.6→335,419.6 #cdb170ff stroke=2
+line 335,419.6→327,424.6 #cdb170ff stroke=2
+text 344,398 84.875×36 ink=345.125,405.875 82.625×21.375 size=36 spacing=1 #ffe0a6ff focused "Cancel"
+text 344,463 208.75×36 ink=345.125,470.875 207.625×21.375 size=36 spacing=1 #e7e1d2ff "Start New Game"
 
 150% · focus 1
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -470,17 +474,17 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 320,84 640×612 #122226f4
-outline 320,84 640×612 #9d8f66ff stroke=1
-rectangle 340,100 600×43.2 #101c20ff
-text 344,100 518.5×36 ink=345.125,107.875 516.25×27 size=36 spacing=1 #efebd7ff "Start a new game and replace the saved"
-rectangle 340,145 600×43.2 #101c20ff
-text 344,145 138.5×36 ink=345.125,152.875 137.375×27 size=36 spacing=1 #efebd7ff "campaign?"
-text 344,210 84.875×36 ink=345.125,217.875 82.625×21.375 size=36 spacing=1 #efebd7ff "Cancel"
-rectangle 344,318.2 208.75×2 #cdb170ff
-line 327,291.6→319,296.6 #cdb170ff stroke=2
-line 319,296.6→327,301.6 #cdb170ff stroke=2
-line 327,291.6→335,296.6 #cdb170ff stroke=2
-line 335,296.6→327,301.6 #cdb170ff stroke=2
-text 344,275 208.75×36 ink=345.125,282.875 207.625×21.375 size=36 spacing=1 #efebd7ff focused "Start New Game"
+rectangle 0,0 1280×720 #101c2098
+rectangle 320,272 640×258 #131312f7
+rectangle 320,272 640×1 #9d8f66ff
+rectangle 320,272 52×3 #cdb170ff
+rectangle 320,529 640×1 #9d8f66ff
+text 344,288 518.5×36 ink=345.125,295.875 516.25×27 size=36 spacing=1 #cac6baff "Start a new game and replace the saved"
+text 344,333 138.5×36 ink=345.125,340.875 137.375×27 size=36 spacing=1 #cac6baff "campaign?"
+text 344,398 84.875×36 ink=345.125,405.875 82.625×21.375 size=36 spacing=1 #e7e1d2ff "Cancel"
+rectangle 344,506.2 208.75×2 #cdb170ff
+line 327,479.6→319,484.6 #cdb170ff stroke=2
+line 319,484.6→327,489.6 #cdb170ff stroke=2
+line 327,479.6→335,484.6 #cdb170ff stroke=2
+line 335,484.6→327,489.6 #cdb170ff stroke=2
+text 344,463 208.75×36 ink=345.125,470.875 207.625×21.375 size=36 spacing=1 #ffe0a6ff focused "Start New Game"

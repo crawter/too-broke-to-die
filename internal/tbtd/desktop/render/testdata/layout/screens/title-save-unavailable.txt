@@ -3,78 +3,72 @@ p1 title-illustration 1600×900
 
 100% · focus 0
 p1 0,0 1280×720
-rectangle 100,324 440×28.8 #101c20ff
-text 104,324 286×24 ink=104.75,329.25 284.5×14.25 size=24 spacing=1 #efebd7ff "Save information is unavailable."
+text 104,324 286×24 ink=104.75,329.25 284.5×14.25 size=24 spacing=1 #cac6baff "Save information is unavailable."
 rectangle 104,402.8 116×2 #cdb170ff
 line 87,383.4→79,388.4 #cdb170ff stroke=2
 line 79,388.4→87,393.4 #cdb170ff stroke=2
 line 87,383.4→95,388.4 #cdb170ff stroke=2
 line 95,388.4→87,393.4 #cdb170ff stroke=2
-text 104,374 116×24 ink=105.5,379.25 114.5×14.25 size=24 spacing=1 #efebd7ff focused "Recover Save"
-text 104,424 71.5×24 ink=104.75,429.25 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
-text 104,474 37.5×24 ink=104.75,479.25 36.75×16.5 size=24 spacing=1 #efebd7ff "Quit"
+text 104,374 116×24 ink=105.5,379.25 114.5×14.25 size=24 spacing=1 #ffe0a6ff focused "Recover Save"
+text 104,424 71.5×24 ink=104.75,429.25 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
+text 104,474 37.5×24 ink=104.75,479.25 36.75×16.5 size=24 spacing=1 #e7e1d2ff "Quit"
 
 100% · focus 2
 p1 0,0 1280×720
-rectangle 100,324 440×28.8 #101c20ff
-text 104,324 286×24 ink=104.75,329.25 284.5×14.25 size=24 spacing=1 #efebd7ff "Save information is unavailable."
-text 104,374 116×24 ink=105.5,379.25 114.5×14.25 size=24 spacing=1 #efebd7ff "Recover Save"
-text 104,424 71.5×24 ink=104.75,429.25 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
+text 104,324 286×24 ink=104.75,329.25 284.5×14.25 size=24 spacing=1 #cac6baff "Save information is unavailable."
+text 104,374 116×24 ink=105.5,379.25 114.5×14.25 size=24 spacing=1 #e7e1d2ff "Recover Save"
+text 104,424 71.5×24 ink=104.75,429.25 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
 rectangle 104,502.8 37.5×2 #cdb170ff
 line 87,483.4→79,488.4 #cdb170ff stroke=2
 line 79,488.4→87,493.4 #cdb170ff stroke=2
 line 87,483.4→95,488.4 #cdb170ff stroke=2
 line 95,488.4→87,493.4 #cdb170ff stroke=2
-text 104,474 37.5×24 ink=104.75,479.25 36.75×16.5 size=24 spacing=1 #efebd7ff focused "Quit"
+text 104,474 37.5×24 ink=104.75,479.25 36.75×16.5 size=24 spacing=1 #ffe0a6ff focused "Quit"
 
 125% · focus 0
 p1 0,0 1280×720
-rectangle 100,324 440×36 #101c20ff
-text 104,324 349.75×30 ink=104.938,330.562 347.875×17.812 size=30 spacing=1 #efebd7ff "Save information is unavailable."
+text 104,324 349.75×30 ink=104.938,330.562 347.875×17.812 size=30 spacing=1 #cac6baff "Save information is unavailable."
 rectangle 104,417.5 142.25×2 #cdb170ff
 line 87,394.5→79,399.5 #cdb170ff stroke=2
 line 79,399.5→87,404.5 #cdb170ff stroke=2
 line 87,394.5→95,399.5 #cdb170ff stroke=2
 line 95,399.5→87,404.5 #cdb170ff stroke=2
-text 104,381.5 142.25×30 ink=105.875,388.062 140.375×17.812 size=30 spacing=1 #efebd7ff focused "Recover Save"
-text 104,439 87.625×30 ink=104.938,445.562 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
-text 104,496.5 46.125×30 ink=104.938,503.062 45.188×20.625 size=30 spacing=1 #efebd7ff "Quit"
+text 104,381.5 142.25×30 ink=105.875,388.062 140.375×17.812 size=30 spacing=1 #ffe0a6ff focused "Recover Save"
+text 104,439 87.625×30 ink=104.938,445.562 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
+text 104,496.5 46.125×30 ink=104.938,503.062 45.188×20.625 size=30 spacing=1 #e7e1d2ff "Quit"
 
 125% · focus 2
 p1 0,0 1280×720
-rectangle 100,324 440×36 #101c20ff
-text 104,324 349.75×30 ink=104.938,330.562 347.875×17.812 size=30 spacing=1 #efebd7ff "Save information is unavailable."
-text 104,381.5 142.25×30 ink=105.875,388.062 140.375×17.812 size=30 spacing=1 #efebd7ff "Recover Save"
-text 104,439 87.625×30 ink=104.938,445.562 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
+text 104,324 349.75×30 ink=104.938,330.562 347.875×17.812 size=30 spacing=1 #cac6baff "Save information is unavailable."
+text 104,381.5 142.25×30 ink=105.875,388.062 140.375×17.812 size=30 spacing=1 #e7e1d2ff "Recover Save"
+text 104,439 87.625×30 ink=104.938,445.562 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
 rectangle 104,532.5 46.125×2 #cdb170ff
 line 87,509.5→79,514.5 #cdb170ff stroke=2
 line 79,514.5→87,519.5 #cdb170ff stroke=2
 line 87,509.5→95,514.5 #cdb170ff stroke=2
 line 95,514.5→87,519.5 #cdb170ff stroke=2
-text 104,496.5 46.125×30 ink=104.938,503.062 45.188×20.625 size=30 spacing=1 #efebd7ff focused "Quit"
+text 104,496.5 46.125×30 ink=104.938,503.062 45.188×20.625 size=30 spacing=1 #ffe0a6ff focused "Quit"
 
 150% · focus 0
 p1 0,0 1280×720
-rectangle 100,324 440×43.2 #101c20ff
-text 104,324 413.5×36 ink=105.125,331.875 411.25×21.375 size=36 spacing=1 #efebd7ff "Save information is unavailable."
+text 104,324 413.5×36 ink=105.125,331.875 411.25×21.375 size=36 spacing=1 #cac6baff "Save information is unavailable."
 rectangle 104,432.2 168.5×2 #cdb170ff
 line 87,405.6→79,410.6 #cdb170ff stroke=2
 line 79,410.6→87,415.6 #cdb170ff stroke=2
 line 87,405.6→95,410.6 #cdb170ff stroke=2
 line 95,410.6→87,415.6 #cdb170ff stroke=2
-text 104,389 168.5×36 ink=106.25,396.875 166.25×21.375 size=36 spacing=1 #efebd7ff focused "Recover Save"
-text 104,454 103.75×36 ink=105.125,461.875 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
-text 104,519 54.75×36 ink=105.125,526.875 53.625×24.75 size=36 spacing=1 #efebd7ff "Quit"
+text 104,389 168.5×36 ink=106.25,396.875 166.25×21.375 size=36 spacing=1 #ffe0a6ff focused "Recover Save"
+text 104,454 103.75×36 ink=105.125,461.875 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
+text 104,519 54.75×36 ink=105.125,526.875 53.625×24.75 size=36 spacing=1 #e7e1d2ff "Quit"
 
 150% · focus 2
 p1 0,0 1280×720
-rectangle 100,324 440×43.2 #101c20ff
-text 104,324 413.5×36 ink=105.125,331.875 411.25×21.375 size=36 spacing=1 #efebd7ff "Save information is unavailable."
-text 104,389 168.5×36 ink=106.25,396.875 166.25×21.375 size=36 spacing=1 #efebd7ff "Recover Save"
-text 104,454 103.75×36 ink=105.125,461.875 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
+text 104,324 413.5×36 ink=105.125,331.875 411.25×21.375 size=36 spacing=1 #cac6baff "Save information is unavailable."
+text 104,389 168.5×36 ink=106.25,396.875 166.25×21.375 size=36 spacing=1 #e7e1d2ff "Recover Save"
+text 104,454 103.75×36 ink=105.125,461.875 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
 rectangle 104,562.2 54.75×2 #cdb170ff
 line 87,535.6→79,540.6 #cdb170ff stroke=2
 line 79,540.6→87,545.6 #cdb170ff stroke=2
 line 87,535.6→95,540.6 #cdb170ff stroke=2
 line 95,540.6→87,545.6 #cdb170ff stroke=2
-text 104,519 54.75×36 ink=105.125,526.875 53.625×24.75 size=36 spacing=1 #efebd7ff focused "Quit"
+text 104,519 54.75×36 ink=105.125,526.875 53.625×24.75 size=36 spacing=1 #ffe0a6ff focused "Quit"

@@ -73,24 +73,24 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×28.8 #101c20ff
-text 184,56 64.5×24 ink=185.5,61.25 63.75×18 size=24 spacing=1 #efebd7ff "Display"
-rectangle 180,86 920×28.8 #101c20ff
-text 184,86 880.25×24 ink=185.5,91.25 878.75×18 size=24 spacing=1 #efebd7ff "Recovery keeps a safe window for this launch. Mode and resolution choices are saved for the next"
-rectangle 180,116 920×28.8 #101c20ff
-text 184,116 133.75×24 ink=184.75,121.25 132.25×14.25 size=24 spacing=1 #efebd7ff "normal launch."
-rectangle 184,194.8 227.75×2 #cdb170ff
-line 167,175.4→159,180.4 #cdb170ff stroke=2
-line 159,180.4→167,185.4 #cdb170ff stroke=2
-line 167,175.4→175,180.4 #cdb170ff stroke=2
-line 175,180.4→167,185.4 #cdb170ff stroke=2
-text 184,166 227.75×24 ink=185.5,171.25 226.25×18 size=24 spacing=1 #efebd7ff focused "Display mode: Borderless"
-text 184,216 212.5×24 ink=185.5,221.25 211×14.25 size=24 spacing=1 #efebd7ff "Resolution: 1920 x 1080"
-text 184,266 148.75×24 ink=184,271.25 148×18 size=24 spacing=1 #efebd7ff "Vertical sync: On"
-text 184,316 41.25×24 ink=185.5,321.25 40.5×14.25 size=24 spacing=1 #efebd7ff "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,197.25 960×347.5 #131312f7
+rectangle 160,197.25 960×1 #9d8f66ff
+rectangle 160,197.25 52×3 #cdb170ff
+rectangle 160,543.75 960×1 #9d8f66ff
+rectangle 184,248.65 912×1 #9d8f66ff
+text 184,213.25 79.125×30 ink=185.875,219.812 78.188×22.5 size=30 spacing=1 #ffe0a6ff "Display"
+text 184,262.75 880.25×24 ink=185.5,268 878.75×18 size=24 spacing=1 #cac6baff "Recovery keeps a safe window for this launch. Mode and resolution choices are saved for the next"
+text 184,292.75 133.75×24 ink=184.75,298 132.25×14.25 size=24 spacing=1 #cac6baff "normal launch."
+rectangle 184,371.55 227.75×2 #cdb170ff
+line 167,352.15→159,357.15 #cdb170ff stroke=2
+line 159,357.15→167,362.15 #cdb170ff stroke=2
+line 167,352.15→175,357.15 #cdb170ff stroke=2
+line 175,357.15→167,362.15 #cdb170ff stroke=2
+text 184,342.75 227.75×24 ink=185.5,348 226.25×18 size=24 spacing=1 #ffe0a6ff focused "Display mode: Borderless"
+text 184,392.75 212.5×24 ink=185.5,398 211×14.25 size=24 spacing=1 #e7e1d2ff "Resolution: 1920 x 1080"
+text 184,442.75 148.75×24 ink=184,448 148×18 size=24 spacing=1 #e7e1d2ff "Vertical sync: On"
+text 184,492.75 41.25×24 ink=185.5,498 40.5×14.25 size=24 spacing=1 #e7e1d2ff "Back"
 
 100% · focus 3
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -158,24 +158,24 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×28.8 #101c20ff
-text 184,56 64.5×24 ink=185.5,61.25 63.75×18 size=24 spacing=1 #efebd7ff "Display"
-rectangle 180,86 920×28.8 #101c20ff
-text 184,86 880.25×24 ink=185.5,91.25 878.75×18 size=24 spacing=1 #efebd7ff "Recovery keeps a safe window for this launch. Mode and resolution choices are saved for the next"
-rectangle 180,116 920×28.8 #101c20ff
-text 184,116 133.75×24 ink=184.75,121.25 132.25×14.25 size=24 spacing=1 #efebd7ff "normal launch."
-text 184,166 227.75×24 ink=185.5,171.25 226.25×18 size=24 spacing=1 #efebd7ff "Display mode: Borderless"
-text 184,216 212.5×24 ink=185.5,221.25 211×14.25 size=24 spacing=1 #efebd7ff "Resolution: 1920 x 1080"
-text 184,266 148.75×24 ink=184,271.25 148×18 size=24 spacing=1 #efebd7ff "Vertical sync: On"
-rectangle 184,344.8 41.25×2 #cdb170ff
-line 167,325.4→159,330.4 #cdb170ff stroke=2
-line 159,330.4→167,335.4 #cdb170ff stroke=2
-line 167,325.4→175,330.4 #cdb170ff stroke=2
-line 175,330.4→167,335.4 #cdb170ff stroke=2
-text 184,316 41.25×24 ink=185.5,321.25 40.5×14.25 size=24 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,197.25 960×347.5 #131312f7
+rectangle 160,197.25 960×1 #9d8f66ff
+rectangle 160,197.25 52×3 #cdb170ff
+rectangle 160,543.75 960×1 #9d8f66ff
+rectangle 184,248.65 912×1 #9d8f66ff
+text 184,213.25 79.125×30 ink=185.875,219.812 78.188×22.5 size=30 spacing=1 #ffe0a6ff "Display"
+text 184,262.75 880.25×24 ink=185.5,268 878.75×18 size=24 spacing=1 #cac6baff "Recovery keeps a safe window for this launch. Mode and resolution choices are saved for the next"
+text 184,292.75 133.75×24 ink=184.75,298 132.25×14.25 size=24 spacing=1 #cac6baff "normal launch."
+text 184,342.75 227.75×24 ink=185.5,348 226.25×18 size=24 spacing=1 #e7e1d2ff "Display mode: Borderless"
+text 184,392.75 212.5×24 ink=185.5,398 211×14.25 size=24 spacing=1 #e7e1d2ff "Resolution: 1920 x 1080"
+text 184,442.75 148.75×24 ink=184,448 148×18 size=24 spacing=1 #e7e1d2ff "Vertical sync: On"
+rectangle 184,521.55 41.25×2 #cdb170ff
+line 167,502.15→159,507.15 #cdb170ff stroke=2
+line 159,507.15→167,512.15 #cdb170ff stroke=2
+line 167,502.15→175,507.15 #cdb170ff stroke=2
+line 175,507.15→167,512.15 #cdb170ff stroke=2
+text 184,492.75 41.25×24 ink=185.5,498 40.5×14.25 size=24 spacing=1 #ffe0a6ff focused "Back"
 
 125% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -243,24 +243,24 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×36 #101c20ff
-text 184,56 79.125×30 ink=185.875,62.562 78.188×22.5 size=30 spacing=1 #efebd7ff "Display"
-rectangle 180,93.5 920×36 #101c20ff
-text 184,93.5 871×30 ink=185.875,100.062 869.125×22.5 size=30 spacing=1 #efebd7ff "Recovery keeps a safe window for this launch. Mode and resolution choices are"
-rectangle 180,131 920×36 #101c20ff
-text 184,131 369.5×30 ink=184.938,137.562 367.625×17.812 size=30 spacing=1 #efebd7ff "saved for the next normal launch."
-rectangle 184,224.5 278.938×2 #cdb170ff
-line 167,201.5→159,206.5 #cdb170ff stroke=2
-line 159,206.5→167,211.5 #cdb170ff stroke=2
-line 167,201.5→175,206.5 #cdb170ff stroke=2
-line 175,206.5→167,211.5 #cdb170ff stroke=2
-text 184,188.5 278.938×30 ink=185.875,195.062 277.062×22.5 size=30 spacing=1 #efebd7ff focused "Display mode: Borderless"
-text 184,246 260.125×30 ink=185.875,252.562 258.25×17.812 size=30 spacing=1 #efebd7ff "Resolution: 1920 x 1080"
-text 184,303.5 181.938×30 ink=184,310.062 181×22.5 size=30 spacing=1 #efebd7ff "Vertical sync: On"
-text 184,361 50.812×30 ink=185.875,367.562 49.875×17.812 size=30 spacing=1 #efebd7ff "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,170.062 960×401.875 #131312f7
+rectangle 160,170.062 960×1 #9d8f66ff
+rectangle 160,170.062 52×3 #cdb170ff
+rectangle 160,570.938 960×1 #9d8f66ff
+rectangle 184,230.312 912×1 #9d8f66ff
+text 184,186.062 97.406×37.5 ink=186.344,194.266 96.234×28.125 size=37.5 spacing=1 #ffe0a6ff "Display"
+text 184,244.938 871×30 ink=185.875,251.5 869.125×22.5 size=30 spacing=1 #cac6baff "Recovery keeps a safe window for this launch. Mode and resolution choices are"
+text 184,282.438 369.5×30 ink=184.938,289 367.625×17.812 size=30 spacing=1 #cac6baff "saved for the next normal launch."
+rectangle 184,375.938 278.938×2 #cdb170ff
+line 167,352.938→159,357.938 #cdb170ff stroke=2
+line 159,357.938→167,362.938 #cdb170ff stroke=2
+line 167,352.938→175,357.938 #cdb170ff stroke=2
+line 175,357.938→167,362.938 #cdb170ff stroke=2
+text 184,339.938 278.938×30 ink=185.875,346.5 277.062×22.5 size=30 spacing=1 #ffe0a6ff focused "Display mode: Borderless"
+text 184,397.438 260.125×30 ink=185.875,404 258.25×17.812 size=30 spacing=1 #e7e1d2ff "Resolution: 1920 x 1080"
+text 184,454.938 181.938×30 ink=184,461.5 181×22.5 size=30 spacing=1 #e7e1d2ff "Vertical sync: On"
+text 184,512.438 50.812×30 ink=185.875,519 49.875×17.812 size=30 spacing=1 #e7e1d2ff "Back"
 
 125% · focus 3
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -328,24 +328,24 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×36 #101c20ff
-text 184,56 79.125×30 ink=185.875,62.562 78.188×22.5 size=30 spacing=1 #efebd7ff "Display"
-rectangle 180,93.5 920×36 #101c20ff
-text 184,93.5 871×30 ink=185.875,100.062 869.125×22.5 size=30 spacing=1 #efebd7ff "Recovery keeps a safe window for this launch. Mode and resolution choices are"
-rectangle 180,131 920×36 #101c20ff
-text 184,131 369.5×30 ink=184.938,137.562 367.625×17.812 size=30 spacing=1 #efebd7ff "saved for the next normal launch."
-text 184,188.5 278.938×30 ink=185.875,195.062 277.062×22.5 size=30 spacing=1 #efebd7ff "Display mode: Borderless"
-text 184,246 260.125×30 ink=185.875,252.562 258.25×17.812 size=30 spacing=1 #efebd7ff "Resolution: 1920 x 1080"
-text 184,303.5 181.938×30 ink=184,310.062 181×22.5 size=30 spacing=1 #efebd7ff "Vertical sync: On"
-rectangle 184,397 50.812×2 #cdb170ff
-line 167,374→159,379 #cdb170ff stroke=2
-line 159,379→167,384 #cdb170ff stroke=2
-line 167,374→175,379 #cdb170ff stroke=2
-line 175,379→167,384 #cdb170ff stroke=2
-text 184,361 50.812×30 ink=185.875,367.562 49.875×17.812 size=30 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,170.062 960×401.875 #131312f7
+rectangle 160,170.062 960×1 #9d8f66ff
+rectangle 160,170.062 52×3 #cdb170ff
+rectangle 160,570.938 960×1 #9d8f66ff
+rectangle 184,230.312 912×1 #9d8f66ff
+text 184,186.062 97.406×37.5 ink=186.344,194.266 96.234×28.125 size=37.5 spacing=1 #ffe0a6ff "Display"
+text 184,244.938 871×30 ink=185.875,251.5 869.125×22.5 size=30 spacing=1 #cac6baff "Recovery keeps a safe window for this launch. Mode and resolution choices are"
+text 184,282.438 369.5×30 ink=184.938,289 367.625×17.812 size=30 spacing=1 #cac6baff "saved for the next normal launch."
+text 184,339.938 278.938×30 ink=185.875,346.5 277.062×22.5 size=30 spacing=1 #e7e1d2ff "Display mode: Borderless"
+text 184,397.438 260.125×30 ink=185.875,404 258.25×17.812 size=30 spacing=1 #e7e1d2ff "Resolution: 1920 x 1080"
+text 184,454.938 181.938×30 ink=184,461.5 181×22.5 size=30 spacing=1 #e7e1d2ff "Vertical sync: On"
+rectangle 184,548.438 50.812×2 #cdb170ff
+line 167,525.438→159,530.438 #cdb170ff stroke=2
+line 159,530.438→167,535.438 #cdb170ff stroke=2
+line 167,525.438→175,530.438 #cdb170ff stroke=2
+line 175,530.438→167,535.438 #cdb170ff stroke=2
+text 184,512.438 50.812×30 ink=185.875,519 49.875×17.812 size=30 spacing=1 #ffe0a6ff focused "Back"
 
 150% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -413,24 +413,24 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×43.2 #101c20ff
-text 184,56 93.75×36 ink=186.25,63.875 92.625×27 size=36 spacing=1 #efebd7ff "Display"
-rectangle 180,101 920×43.2 #101c20ff
-text 184,101 875.125×36 ink=186.25,108.875 871.75×27 size=36 spacing=1 #efebd7ff "Recovery keeps a safe window for this launch. Mode and resolution"
-rectangle 180,146 920×43.2 #101c20ff
-text 184,146 591.875×36 ink=185.125,153.875 589.625×21.375 size=36 spacing=1 #efebd7ff "choices are saved for the next normal launch."
-rectangle 184,254.2 330.125×2 #cdb170ff
-line 167,227.6→159,232.6 #cdb170ff stroke=2
-line 159,232.6→167,237.6 #cdb170ff stroke=2
-line 167,227.6→175,232.6 #cdb170ff stroke=2
-line 175,232.6→167,237.6 #cdb170ff stroke=2
-text 184,211 330.125×36 ink=186.25,218.875 327.875×27 size=36 spacing=1 #efebd7ff focused "Display mode: Borderless"
-text 184,276 307.75×36 ink=186.25,283.875 305.5×21.375 size=36 spacing=1 #efebd7ff "Resolution: 1920 x 1080"
-text 184,341 215.125×36 ink=184,348.875 214×27 size=36 spacing=1 #efebd7ff "Vertical sync: On"
-text 184,406 60.375×36 ink=186.25,413.875 59.25×21.375 size=36 spacing=1 #efebd7ff "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,142.875 960×456.25 #131312f7
+rectangle 160,142.875 960×1 #9d8f66ff
+rectangle 160,142.875 52×3 #cdb170ff
+rectangle 160,598.125 960×1 #9d8f66ff
+rectangle 184,211.975 912×1 #9d8f66ff
+text 184,158.875 115.688×45 ink=186.812,168.719 114.281×33.75 size=45 spacing=1 #ffe0a6ff "Display"
+text 184,227.125 875.125×36 ink=186.25,235 871.75×27 size=36 spacing=1 #cac6baff "Recovery keeps a safe window for this launch. Mode and resolution"
+text 184,272.125 591.875×36 ink=185.125,280 589.625×21.375 size=36 spacing=1 #cac6baff "choices are saved for the next normal launch."
+rectangle 184,380.325 330.125×2 #cdb170ff
+line 167,353.725→159,358.725 #cdb170ff stroke=2
+line 159,358.725→167,363.725 #cdb170ff stroke=2
+line 167,353.725→175,358.725 #cdb170ff stroke=2
+line 175,358.725→167,363.725 #cdb170ff stroke=2
+text 184,337.125 330.125×36 ink=186.25,345 327.875×27 size=36 spacing=1 #ffe0a6ff focused "Display mode: Borderless"
+text 184,402.125 307.75×36 ink=186.25,410 305.5×21.375 size=36 spacing=1 #e7e1d2ff "Resolution: 1920 x 1080"
+text 184,467.125 215.125×36 ink=184,475 214×27 size=36 spacing=1 #e7e1d2ff "Vertical sync: On"
+text 184,532.125 60.375×36 ink=186.25,540 59.25×21.375 size=36 spacing=1 #e7e1d2ff "Back"
 
 150% · focus 3
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -498,21 +498,21 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×43.2 #101c20ff
-text 184,56 93.75×36 ink=186.25,63.875 92.625×27 size=36 spacing=1 #efebd7ff "Display"
-rectangle 180,101 920×43.2 #101c20ff
-text 184,101 875.125×36 ink=186.25,108.875 871.75×27 size=36 spacing=1 #efebd7ff "Recovery keeps a safe window for this launch. Mode and resolution"
-rectangle 180,146 920×43.2 #101c20ff
-text 184,146 591.875×36 ink=185.125,153.875 589.625×21.375 size=36 spacing=1 #efebd7ff "choices are saved for the next normal launch."
-text 184,211 330.125×36 ink=186.25,218.875 327.875×27 size=36 spacing=1 #efebd7ff "Display mode: Borderless"
-text 184,276 307.75×36 ink=186.25,283.875 305.5×21.375 size=36 spacing=1 #efebd7ff "Resolution: 1920 x 1080"
-text 184,341 215.125×36 ink=184,348.875 214×27 size=36 spacing=1 #efebd7ff "Vertical sync: On"
-rectangle 184,449.2 60.375×2 #cdb170ff
-line 167,422.6→159,427.6 #cdb170ff stroke=2
-line 159,427.6→167,432.6 #cdb170ff stroke=2
-line 167,422.6→175,427.6 #cdb170ff stroke=2
-line 175,427.6→167,432.6 #cdb170ff stroke=2
-text 184,406 60.375×36 ink=186.25,413.875 59.25×21.375 size=36 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,142.875 960×456.25 #131312f7
+rectangle 160,142.875 960×1 #9d8f66ff
+rectangle 160,142.875 52×3 #cdb170ff
+rectangle 160,598.125 960×1 #9d8f66ff
+rectangle 184,211.975 912×1 #9d8f66ff
+text 184,158.875 115.688×45 ink=186.812,168.719 114.281×33.75 size=45 spacing=1 #ffe0a6ff "Display"
+text 184,227.125 875.125×36 ink=186.25,235 871.75×27 size=36 spacing=1 #cac6baff "Recovery keeps a safe window for this launch. Mode and resolution"
+text 184,272.125 591.875×36 ink=185.125,280 589.625×21.375 size=36 spacing=1 #cac6baff "choices are saved for the next normal launch."
+text 184,337.125 330.125×36 ink=186.25,345 327.875×27 size=36 spacing=1 #e7e1d2ff "Display mode: Borderless"
+text 184,402.125 307.75×36 ink=186.25,410 305.5×21.375 size=36 spacing=1 #e7e1d2ff "Resolution: 1920 x 1080"
+text 184,467.125 215.125×36 ink=184,475 214×27 size=36 spacing=1 #e7e1d2ff "Vertical sync: On"
+rectangle 184,575.325 60.375×2 #cdb170ff
+line 167,548.725→159,553.725 #cdb170ff stroke=2
+line 159,553.725→167,558.725 #cdb170ff stroke=2
+line 167,548.725→175,553.725 #cdb170ff stroke=2
+line 175,553.725→167,558.725 #cdb170ff stroke=2
+text 184,532.125 60.375×36 ink=186.25,540 59.25×21.375 size=36 spacing=1 #ffe0a6ff focused "Back"

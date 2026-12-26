@@ -9,19 +9,19 @@ line 79,358.4→87,363.4 #cdb170ff stroke=2
 line 87,353.4→95,358.4 #cdb170ff stroke=2
 line 95,358.4→87,363.4 #cdb170ff stroke=2
 text 104,344 271.5×24 ink=104.75,349.25 270.75×18 size=24 spacing=1 #aeb9b6ff focused "Checking save… — Please wait"
-text 104,394 71.5×24 ink=104.75,399.25 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
-text 104,444 37.5×24 ink=104.75,449.25 36.75×16.5 size=24 spacing=1 #efebd7ff "Quit"
+text 104,394 71.5×24 ink=104.75,399.25 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
+text 104,444 37.5×24 ink=104.75,449.25 36.75×16.5 size=24 spacing=1 #e7e1d2ff "Quit"
 
 100% · focus 2
 p1 0,0 1280×720
 text 104,344 271.5×24 ink=104.75,349.25 270.75×18 size=24 spacing=1 #aeb9b6ff "Checking save… — Please wait"
-text 104,394 71.5×24 ink=104.75,399.25 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
+text 104,394 71.5×24 ink=104.75,399.25 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
 rectangle 104,472.8 37.5×2 #cdb170ff
 line 87,453.4→79,458.4 #cdb170ff stroke=2
 line 79,458.4→87,463.4 #cdb170ff stroke=2
 line 87,453.4→95,458.4 #cdb170ff stroke=2
 line 95,458.4→87,463.4 #cdb170ff stroke=2
-text 104,444 37.5×24 ink=104.75,449.25 36.75×16.5 size=24 spacing=1 #efebd7ff focused "Quit"
+text 104,444 37.5×24 ink=104.75,449.25 36.75×16.5 size=24 spacing=1 #ffe0a6ff focused "Quit"
 
 125% · focus 0
 p1 0,0 1280×720
@@ -31,19 +31,19 @@ line 79,362→87,367 #cdb170ff stroke=2
 line 87,357→95,362 #cdb170ff stroke=2
 line 95,362→87,367 #cdb170ff stroke=2
 text 104,344 332.625×30 ink=104.938,350.562 331.688×22.5 size=30 spacing=1 #aeb9b6ff focused "Checking save… — Please wait"
-text 104,401.5 87.625×30 ink=104.938,408.062 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
-text 104,459 46.125×30 ink=104.938,465.562 45.188×20.625 size=30 spacing=1 #efebd7ff "Quit"
+text 104,401.5 87.625×30 ink=104.938,408.062 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
+text 104,459 46.125×30 ink=104.938,465.562 45.188×20.625 size=30 spacing=1 #e7e1d2ff "Quit"
 
 125% · focus 2
 p1 0,0 1280×720
 text 104,344 332.625×30 ink=104.938,350.562 331.688×22.5 size=30 spacing=1 #aeb9b6ff "Checking save… — Please wait"
-text 104,401.5 87.625×30 ink=104.938,408.062 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
+text 104,401.5 87.625×30 ink=104.938,408.062 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
 rectangle 104,495 46.125×2 #cdb170ff
 line 87,472→79,477 #cdb170ff stroke=2
 line 79,477→87,482 #cdb170ff stroke=2
 line 87,472→95,477 #cdb170ff stroke=2
 line 95,477→87,482 #cdb170ff stroke=2
-text 104,459 46.125×30 ink=104.938,465.562 45.188×20.625 size=30 spacing=1 #efebd7ff focused "Quit"
+text 104,459 46.125×30 ink=104.938,465.562 45.188×20.625 size=30 spacing=1 #ffe0a6ff focused "Quit"
 
 150% · focus 0
 p1 0,0 1280×720
@@ -53,16 +53,16 @@ line 79,365.6→87,370.6 #cdb170ff stroke=2
 line 87,360.6→95,365.6 #cdb170ff stroke=2
 line 95,365.6→87,370.6 #cdb170ff stroke=2
 text 104,344 393.75×36 ink=105.125,351.875 392.625×27 size=36 spacing=1 #aeb9b6ff focused "Checking save… — Please wait"
-text 104,409 103.75×36 ink=105.125,416.875 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
-text 104,474 54.75×36 ink=105.125,481.875 53.625×24.75 size=36 spacing=1 #efebd7ff "Quit"
+text 104,409 103.75×36 ink=105.125,416.875 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
+text 104,474 54.75×36 ink=105.125,481.875 53.625×24.75 size=36 spacing=1 #e7e1d2ff "Quit"
 
 150% · focus 2
 p1 0,0 1280×720
 text 104,344 393.75×36 ink=105.125,351.875 392.625×27 size=36 spacing=1 #aeb9b6ff "Checking save… — Please wait"
-text 104,409 103.75×36 ink=105.125,416.875 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
+text 104,409 103.75×36 ink=105.125,416.875 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
 rectangle 104,517.2 54.75×2 #cdb170ff
 line 87,490.6→79,495.6 #cdb170ff stroke=2
 line 79,495.6→87,500.6 #cdb170ff stroke=2
 line 87,490.6→95,495.6 #cdb170ff stroke=2
 line 95,495.6→87,500.6 #cdb170ff stroke=2
-text 104,474 54.75×36 ink=105.125,481.875 53.625×24.75 size=36 spacing=1 #efebd7ff focused "Quit"
+text 104,474 54.75×36 ink=105.125,481.875 53.625×24.75 size=36 spacing=1 #ffe0a6ff focused "Quit"

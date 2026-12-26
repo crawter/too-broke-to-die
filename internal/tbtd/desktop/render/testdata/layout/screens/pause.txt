@@ -85,147 +85,129 @@ clip 1 0,0 1280×720
   line 169.634,489.846→174.958,508.566 #b9d5dc35 stroke=1
   line 736.103,56.015→742.451,78.335 #b9d5dc35 stroke=1
   soft-oval 595.533,534.641 11.619×3.6 #b9d5dc2d
-  line 447.5,450→366.5,436.5 #101c20ff stroke=9
-  line 447.5,450→366.5,436.5 #efebd7ff stroke=4.5
+  line 454.25,481.5→344,427.5 #101c20ff stroke=5
+  line 454.25,481.5→344,427.5 #9d8f66ff stroke=3
 end clip
-rectangle 0,0 1280×720 #101c2070
-rectangle 0,0 650×720 #0f0f0ee8
-rectangle 649,0 1×720 #9d8f66ff
-rectangle 104,135.4 512×1 #9d8f66ff
-text 104,100 79.062×30 ink=105.875,106.562 76.25×17.812 size=30 spacing=1 #efebd7ff "Paused"
-rectangle 100,149.5 520×28.8 #101c20ff
-text 104,149.5 190.5×24 ink=104.75,154.75 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,179.5 520×28.8 #101c20ff
-text 104,179.5 81.5×24 ink=104,184.75 82.25×14.25 size=24 spacing=1 #efebd7ff "The offer"
-rectangle 100,209.5 520×28.8 #101c20ff
-text 104,209.5 155×24 ink=104.75,214.75 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 104,288.3 69.5×2 #cdb170ff
-line 87,268.9→79,273.9 #cdb170ff stroke=2
-line 79,273.9→87,278.9 #cdb170ff stroke=2
-line 87,268.9→95,273.9 #cdb170ff stroke=2
-line 95,273.9→87,278.9 #cdb170ff stroke=2
-text 104,259.5 69.5×24 ink=105.5,265.5 68×13.5 size=24 spacing=1 #efebd7ff focused "Resume"
-text 104,309.5 63×24 ink=102.5,314.75 63.75×17.25 size=24 spacing=1 #efebd7ff "Journal"
-text 104,359.5 71.5×24 ink=104.75,364.75 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
-text 104,409.5 168.5×24 ink=105.5,414.75 167×18 size=24 spacing=1 #efebd7ff "Restart Checkpoint"
-text 104,459.5 99.5×24 ink=105.5,464.75 97.25×14.25 size=24 spacing=1 #efebd7ff "Main Menu"
+rectangle 0,0 1280×720 #101c2098
+rectangle 672,0 608×720 #111110f2
+rectangle 672,0 1×720 #9d8f66ff
+rectangle 720,135.4 512×1 #9d8f66ff
+text 720,100 79.062×30 ink=721.875,106.562 76.25×17.812 size=30 spacing=1 #ffe0a6ff "Paused"
+text 720,149.5 190.5×24 ink=720.75,154.75 189.75×18 size=24 spacing=1 #cac6baff "Counting House Gate"
+text 720,179.5 81.5×24 ink=720,184.75 82.25×14.25 size=24 spacing=1 #cac6baff "The offer"
+text 720,209.5 155×24 ink=720.75,214.75 154.25×14.25 size=24 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 720,288.3 69.5×2 #cdb170ff
+line 703,268.9→695,273.9 #cdb170ff stroke=2
+line 695,273.9→703,278.9 #cdb170ff stroke=2
+line 703,268.9→711,273.9 #cdb170ff stroke=2
+line 711,273.9→703,278.9 #cdb170ff stroke=2
+text 720,259.5 69.5×24 ink=721.5,265.5 68×13.5 size=24 spacing=1 #ffe0a6ff focused "Resume"
+text 720,309.5 63×24 ink=718.5,314.75 63.75×17.25 size=24 spacing=1 #e7e1d2ff "Journal"
+text 720,359.5 71.5×24 ink=720.75,364.75 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
+text 720,409.5 168.5×24 ink=721.5,414.75 167×18 size=24 spacing=1 #e7e1d2ff "Restart Checkpoint"
+text 720,459.5 99.5×24 ink=721.5,464.75 97.25×14.25 size=24 spacing=1 #e7e1d2ff "Main Menu"
 
 100% · focus 4
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 0,0 650×720 #0f0f0ee8
-rectangle 649,0 1×720 #9d8f66ff
-rectangle 104,135.4 512×1 #9d8f66ff
-text 104,100 79.062×30 ink=105.875,106.562 76.25×17.812 size=30 spacing=1 #efebd7ff "Paused"
-rectangle 100,149.5 520×28.8 #101c20ff
-text 104,149.5 190.5×24 ink=104.75,154.75 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,179.5 520×28.8 #101c20ff
-text 104,179.5 81.5×24 ink=104,184.75 82.25×14.25 size=24 spacing=1 #efebd7ff "The offer"
-rectangle 100,209.5 520×28.8 #101c20ff
-text 104,209.5 155×24 ink=104.75,214.75 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 4/7"
-text 104,259.5 69.5×24 ink=105.5,265.5 68×13.5 size=24 spacing=1 #efebd7ff "Resume"
-text 104,309.5 63×24 ink=102.5,314.75 63.75×17.25 size=24 spacing=1 #efebd7ff "Journal"
-text 104,359.5 71.5×24 ink=104.75,364.75 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
-text 104,409.5 168.5×24 ink=105.5,414.75 167×18 size=24 spacing=1 #efebd7ff "Restart Checkpoint"
-rectangle 104,488.3 99.5×2 #cdb170ff
-line 87,468.9→79,473.9 #cdb170ff stroke=2
-line 79,473.9→87,478.9 #cdb170ff stroke=2
-line 87,468.9→95,473.9 #cdb170ff stroke=2
-line 95,473.9→87,478.9 #cdb170ff stroke=2
-text 104,459.5 99.5×24 ink=105.5,464.75 97.25×14.25 size=24 spacing=1 #efebd7ff focused "Main Menu"
+rectangle 0,0 1280×720 #101c2098
+rectangle 672,0 608×720 #111110f2
+rectangle 672,0 1×720 #9d8f66ff
+rectangle 720,135.4 512×1 #9d8f66ff
+text 720,100 79.062×30 ink=721.875,106.562 76.25×17.812 size=30 spacing=1 #ffe0a6ff "Paused"
+text 720,149.5 190.5×24 ink=720.75,154.75 189.75×18 size=24 spacing=1 #cac6baff "Counting House Gate"
+text 720,179.5 81.5×24 ink=720,184.75 82.25×14.25 size=24 spacing=1 #cac6baff "The offer"
+text 720,209.5 155×24 ink=720.75,214.75 154.25×14.25 size=24 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 720,259.5 69.5×24 ink=721.5,265.5 68×13.5 size=24 spacing=1 #e7e1d2ff "Resume"
+text 720,309.5 63×24 ink=718.5,314.75 63.75×17.25 size=24 spacing=1 #e7e1d2ff "Journal"
+text 720,359.5 71.5×24 ink=720.75,364.75 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
+text 720,409.5 168.5×24 ink=721.5,414.75 167×18 size=24 spacing=1 #e7e1d2ff "Restart Checkpoint"
+rectangle 720,488.3 99.5×2 #cdb170ff
+line 703,468.9→695,473.9 #cdb170ff stroke=2
+line 695,473.9→703,478.9 #cdb170ff stroke=2
+line 703,468.9→711,473.9 #cdb170ff stroke=2
+line 711,473.9→703,478.9 #cdb170ff stroke=2
+text 720,459.5 99.5×24 ink=721.5,464.75 97.25×14.25 size=24 spacing=1 #ffe0a6ff focused "Main Menu"
 
 125% · focus 0
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 0,0 650×720 #0f0f0ee8
-rectangle 649,0 1×720 #9d8f66ff
-rectangle 104,144.25 512×1 #9d8f66ff
-text 104,100 97.578×37.5 ink=106.344,108.203 94.062×22.266 size=37.5 spacing=1 #efebd7ff "Paused"
-rectangle 100,158.875 520×36 #101c20ff
-text 104,158.875 233.625×30 ink=104.938,165.438 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,196.375 520×36 #101c20ff
-text 104,196.375 99.875×30 ink=104,202.938 100.812×17.812 size=30 spacing=1 #efebd7ff "The offer"
-rectangle 100,233.875 520×36 #101c20ff
-text 104,233.875 189.5×30 ink=104.938,240.438 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 104,327.375 85.625×2 #cdb170ff
-line 87,304.375→79,309.375 #cdb170ff stroke=2
-line 79,309.375→87,314.375 #cdb170ff stroke=2
-line 87,304.375→95,309.375 #cdb170ff stroke=2
-line 95,309.375→87,314.375 #cdb170ff stroke=2
-text 104,291.375 85.625×30 ink=105.875,298.875 83.75×16.875 size=30 spacing=1 #efebd7ff focused "Resume"
-text 104,348.875 77.25×30 ink=102.125,355.438 78.188×21.562 size=30 spacing=1 #efebd7ff "Journal"
-text 104,406.375 87.625×30 ink=104.938,412.938 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
-text 104,463.875 206.375×30 ink=105.875,470.438 204.5×22.5 size=30 spacing=1 #efebd7ff "Restart Checkpoint"
-text 104,521.375 122.375×30 ink=105.875,527.938 119.562×17.812 size=30 spacing=1 #efebd7ff "Main Menu"
+rectangle 0,0 1280×720 #101c2098
+rectangle 672,0 608×720 #111110f2
+rectangle 672,0 1×720 #9d8f66ff
+rectangle 720,144.25 512×1 #9d8f66ff
+text 720,100 97.578×37.5 ink=722.344,108.203 94.062×22.266 size=37.5 spacing=1 #ffe0a6ff "Paused"
+text 720,158.875 233.625×30 ink=720.938,165.438 232.688×22.5 size=30 spacing=1 #cac6baff "Counting House Gate"
+text 720,196.375 99.875×30 ink=720,202.938 100.812×17.812 size=30 spacing=1 #cac6baff "The offer"
+text 720,233.875 189.5×30 ink=720.938,240.438 188.562×17.812 size=30 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 720,327.375 85.625×2 #cdb170ff
+line 703,304.375→695,309.375 #cdb170ff stroke=2
+line 695,309.375→703,314.375 #cdb170ff stroke=2
+line 703,304.375→711,309.375 #cdb170ff stroke=2
+line 711,309.375→703,314.375 #cdb170ff stroke=2
+text 720,291.375 85.625×30 ink=721.875,298.875 83.75×16.875 size=30 spacing=1 #ffe0a6ff focused "Resume"
+text 720,348.875 77.25×30 ink=718.125,355.438 78.188×21.562 size=30 spacing=1 #e7e1d2ff "Journal"
+text 720,406.375 87.625×30 ink=720.938,412.938 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
+text 720,463.875 206.375×30 ink=721.875,470.438 204.5×22.5 size=30 spacing=1 #e7e1d2ff "Restart Checkpoint"
+text 720,521.375 122.375×30 ink=721.875,527.938 119.562×17.812 size=30 spacing=1 #e7e1d2ff "Main Menu"
 
 125% · focus 4
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 0,0 650×720 #0f0f0ee8
-rectangle 649,0 1×720 #9d8f66ff
-rectangle 104,144.25 512×1 #9d8f66ff
-text 104,100 97.578×37.5 ink=106.344,108.203 94.062×22.266 size=37.5 spacing=1 #efebd7ff "Paused"
-rectangle 100,158.875 520×36 #101c20ff
-text 104,158.875 233.625×30 ink=104.938,165.438 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,196.375 520×36 #101c20ff
-text 104,196.375 99.875×30 ink=104,202.938 100.812×17.812 size=30 spacing=1 #efebd7ff "The offer"
-rectangle 100,233.875 520×36 #101c20ff
-text 104,233.875 189.5×30 ink=104.938,240.438 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 4/7"
-text 104,291.375 85.625×30 ink=105.875,298.875 83.75×16.875 size=30 spacing=1 #efebd7ff "Resume"
-text 104,348.875 77.25×30 ink=102.125,355.438 78.188×21.562 size=30 spacing=1 #efebd7ff "Journal"
-text 104,406.375 87.625×30 ink=104.938,412.938 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
-text 104,463.875 206.375×30 ink=105.875,470.438 204.5×22.5 size=30 spacing=1 #efebd7ff "Restart Checkpoint"
-rectangle 104,557.375 122.375×2 #cdb170ff
-line 87,534.375→79,539.375 #cdb170ff stroke=2
-line 79,539.375→87,544.375 #cdb170ff stroke=2
-line 87,534.375→95,539.375 #cdb170ff stroke=2
-line 95,539.375→87,544.375 #cdb170ff stroke=2
-text 104,521.375 122.375×30 ink=105.875,527.938 119.562×17.812 size=30 spacing=1 #efebd7ff focused "Main Menu"
+rectangle 0,0 1280×720 #101c2098
+rectangle 672,0 608×720 #111110f2
+rectangle 672,0 1×720 #9d8f66ff
+rectangle 720,144.25 512×1 #9d8f66ff
+text 720,100 97.578×37.5 ink=722.344,108.203 94.062×22.266 size=37.5 spacing=1 #ffe0a6ff "Paused"
+text 720,158.875 233.625×30 ink=720.938,165.438 232.688×22.5 size=30 spacing=1 #cac6baff "Counting House Gate"
+text 720,196.375 99.875×30 ink=720,202.938 100.812×17.812 size=30 spacing=1 #cac6baff "The offer"
+text 720,233.875 189.5×30 ink=720.938,240.438 188.562×17.812 size=30 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 720,291.375 85.625×30 ink=721.875,298.875 83.75×16.875 size=30 spacing=1 #e7e1d2ff "Resume"
+text 720,348.875 77.25×30 ink=718.125,355.438 78.188×21.562 size=30 spacing=1 #e7e1d2ff "Journal"
+text 720,406.375 87.625×30 ink=720.938,412.938 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
+text 720,463.875 206.375×30 ink=721.875,470.438 204.5×22.5 size=30 spacing=1 #e7e1d2ff "Restart Checkpoint"
+rectangle 720,557.375 122.375×2 #cdb170ff
+line 703,534.375→695,539.375 #cdb170ff stroke=2
+line 695,539.375→703,544.375 #cdb170ff stroke=2
+line 703,534.375→711,539.375 #cdb170ff stroke=2
+line 711,539.375→703,544.375 #cdb170ff stroke=2
+text 720,521.375 122.375×30 ink=721.875,527.938 119.562×17.812 size=30 spacing=1 #ffe0a6ff focused "Main Menu"
 
 150% · focus 0
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 0,0 650×720 #0f0f0ee8
-rectangle 649,0 1×720 #9d8f66ff
-rectangle 104,153.1 512×1 #9d8f66ff
-text 104,100 116.094×45 ink=106.812,109.844 111.875×26.719 size=45 spacing=1 #efebd7ff "Paused"
-rectangle 100,168.25 520×43.2 #101c20ff
-text 104,168.25 276.75×36 ink=105.125,176.125 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,213.25 520×43.2 #101c20ff
-text 104,213.25 118.25×36 ink=104,221.125 119.375×21.375 size=36 spacing=1 #efebd7ff "The offer"
-rectangle 100,258.25 520×43.2 #101c20ff
-text 104,258.25 224×36 ink=105.125,266.125 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 4/7"
-rectangle 104,366.45 101.75×2 #cdb170ff
-line 87,339.85→79,344.85 #cdb170ff stroke=2
-line 79,344.85→87,349.85 #cdb170ff stroke=2
-line 87,339.85→95,344.85 #cdb170ff stroke=2
-line 95,344.85→87,349.85 #cdb170ff stroke=2
-text 104,323.25 101.75×36 ink=106.25,332.25 99.5×20.25 size=36 spacing=1 #efebd7ff focused "Resume"
-text 104,388.25 91.5×36 ink=101.75,396.125 92.625×25.875 size=36 spacing=1 #efebd7ff "Journal"
-text 104,453.25 103.75×36 ink=105.125,461.125 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
-text 104,518.25 244.25×36 ink=106.25,526.125 242×27 size=36 spacing=1 #efebd7ff "Restart Checkpoint"
-text 104,583.25 145.25×36 ink=106.25,591.125 141.875×21.375 size=36 spacing=1 #efebd7ff "Main Menu"
+rectangle 0,0 1280×720 #101c2098
+rectangle 672,0 608×720 #111110f2
+rectangle 672,0 1×720 #9d8f66ff
+rectangle 720,153.1 512×1 #9d8f66ff
+text 720,100 116.094×45 ink=722.812,109.844 111.875×26.719 size=45 spacing=1 #ffe0a6ff "Paused"
+text 720,168.25 276.75×36 ink=721.125,176.125 275.625×27 size=36 spacing=1 #cac6baff "Counting House Gate"
+text 720,213.25 118.25×36 ink=720,221.125 119.375×21.375 size=36 spacing=1 #cac6baff "The offer"
+text 720,258.25 224×36 ink=721.125,266.125 222.875×21.375 size=36 spacing=1 #cac6baff "Saved tickets: 4/7"
+rectangle 720,366.45 101.75×2 #cdb170ff
+line 703,339.85→695,344.85 #cdb170ff stroke=2
+line 695,344.85→703,349.85 #cdb170ff stroke=2
+line 703,339.85→711,344.85 #cdb170ff stroke=2
+line 711,344.85→703,349.85 #cdb170ff stroke=2
+text 720,323.25 101.75×36 ink=722.25,332.25 99.5×20.25 size=36 spacing=1 #ffe0a6ff focused "Resume"
+text 720,388.25 91.5×36 ink=717.75,396.125 92.625×25.875 size=36 spacing=1 #e7e1d2ff "Journal"
+text 720,453.25 103.75×36 ink=721.125,461.125 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
+text 720,518.25 244.25×36 ink=722.25,526.125 242×27 size=36 spacing=1 #e7e1d2ff "Restart Checkpoint"
+text 720,583.25 145.25×36 ink=722.25,591.125 141.875×21.375 size=36 spacing=1 #e7e1d2ff "Main Menu"
 
 150% · focus 4
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 0,0 650×720 #0f0f0ee8
-rectangle 649,0 1×720 #9d8f66ff
-rectangle 104,153.1 512×1 #9d8f66ff
-text 104,100 116.094×45 ink=106.812,109.844 111.875×26.719 size=45 spacing=1 #efebd7ff "Paused"
-rectangle 100,168.25 520×43.2 #101c20ff
-text 104,168.25 276.75×36 ink=105.125,176.125 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,213.25 520×43.2 #101c20ff
-text 104,213.25 118.25×36 ink=104,221.125 119.375×21.375 size=36 spacing=1 #efebd7ff "The offer"
-rectangle 100,258.25 520×43.2 #101c20ff
-text 104,258.25 224×36 ink=105.125,266.125 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 4/7"
-text 104,323.25 101.75×36 ink=106.25,332.25 99.5×20.25 size=36 spacing=1 #efebd7ff "Resume"
-text 104,388.25 91.5×36 ink=101.75,396.125 92.625×25.875 size=36 spacing=1 #efebd7ff "Journal"
-text 104,453.25 103.75×36 ink=105.125,461.125 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
-text 104,518.25 244.25×36 ink=106.25,526.125 242×27 size=36 spacing=1 #efebd7ff "Restart Checkpoint"
-rectangle 104,626.45 145.25×2 #cdb170ff
-line 87,599.85→79,604.85 #cdb170ff stroke=2
-line 79,604.85→87,609.85 #cdb170ff stroke=2
-line 87,599.85→95,604.85 #cdb170ff stroke=2
-line 95,604.85→87,609.85 #cdb170ff stroke=2
-text 104,583.25 145.25×36 ink=106.25,591.125 141.875×21.375 size=36 spacing=1 #efebd7ff focused "Main Menu"
+rectangle 0,0 1280×720 #101c2098
+rectangle 672,0 608×720 #111110f2
+rectangle 672,0 1×720 #9d8f66ff
+rectangle 720,153.1 512×1 #9d8f66ff
+text 720,100 116.094×45 ink=722.812,109.844 111.875×26.719 size=45 spacing=1 #ffe0a6ff "Paused"
+text 720,168.25 276.75×36 ink=721.125,176.125 275.625×27 size=36 spacing=1 #cac6baff "Counting House Gate"
+text 720,213.25 118.25×36 ink=720,221.125 119.375×21.375 size=36 spacing=1 #cac6baff "The offer"
+text 720,258.25 224×36 ink=721.125,266.125 222.875×21.375 size=36 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 720,323.25 101.75×36 ink=722.25,332.25 99.5×20.25 size=36 spacing=1 #e7e1d2ff "Resume"
+text 720,388.25 91.5×36 ink=717.75,396.125 92.625×25.875 size=36 spacing=1 #e7e1d2ff "Journal"
+text 720,453.25 103.75×36 ink=721.125,461.125 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
+text 720,518.25 244.25×36 ink=722.25,526.125 242×27 size=36 spacing=1 #e7e1d2ff "Restart Checkpoint"
+rectangle 720,626.45 145.25×2 #cdb170ff
+line 703,599.85→695,604.85 #cdb170ff stroke=2
+line 695,604.85→703,609.85 #cdb170ff stroke=2
+line 703,599.85→711,604.85 #cdb170ff stroke=2
+line 711,604.85→703,609.85 #cdb170ff stroke=2
+text 720,583.25 145.25×36 ink=722.25,591.125 141.875×21.375 size=36 spacing=1 #ffe0a6ff focused "Main Menu"

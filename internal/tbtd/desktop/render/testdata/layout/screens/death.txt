@@ -85,117 +85,109 @@ clip 1 0,0 1280×720
   line 169.634,489.846→174.958,508.566 #b9d5dc35 stroke=1
   line 736.103,56.015→742.451,78.335 #b9d5dc35 stroke=1
   soft-oval 595.533,534.641 11.619×3.6 #b9d5dc2d
-  line 447.5,450→366.5,436.5 #101c20ff stroke=9
-  line 447.5,450→366.5,436.5 #efebd7ff stroke=4.5
 end clip
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×28.8 #101c20ff
-text 280,100 186.25×24 ink=281.5,105.25 184.75×18 size=24 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 276,130 728×28.8 #101c20ff
-text 280,130 354.25×24 ink=280.75,135.25 352.75×18 size=24 spacing=1 #efebd7ff "Saved receipts and checkpoints remain."
-rectangle 276,160 728×28.8 #101c20ff
-text 280,160 354.25×24 ink=281.5,165.25 352×18 size=24 spacing=1 #efebd7ff "Retry from The offer. Saved tickets: 4/7."
-rectangle 276,190 728×28.8 #21393eff
-outline 276,190 728×28.8 #cdb170ff stroke=2
-line 263,199.4→271,204.4 #cdb170ff stroke=2
-line 271,204.4→263,209.4 #cdb170ff stroke=2
-text 280,190 45.25×24 ink=281.5,196 44.5×17.25 size=24 spacing=1 #efebd7ff focused "Retry"
-rectangle 276,220 728×28.8 #101c20ff
-text 280,220 124.25×24 ink=281.5,225.25 122.75×14.25 size=24 spacing=1 #efebd7ff "Return to title"
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,287 768×228 #131312f7
+rectangle 256,287 768×1 #9d8f66ff
+rectangle 256,287 52×3 #cdb170ff
+rectangle 256,514 768×1 #9d8f66ff
+text 280,303 186.25×24 ink=281.5,308.25 184.75×18 size=24 spacing=1 #cac6baff "Return to checkpoint"
+text 280,333 354.25×24 ink=280.75,338.25 352.75×18 size=24 spacing=1 #cac6baff "Saved receipts and checkpoints remain."
+text 280,363 354.25×24 ink=281.5,368.25 352×18 size=24 spacing=1 #cac6baff "Retry from The offer. Saved tickets: 4/7."
+rectangle 280,441.8 45.25×2 #cdb170ff
+line 263,422.4→255,427.4 #cdb170ff stroke=2
+line 255,427.4→263,432.4 #cdb170ff stroke=2
+line 263,422.4→271,427.4 #cdb170ff stroke=2
+line 271,427.4→263,432.4 #cdb170ff stroke=2
+text 280,413 45.25×24 ink=281.5,419 44.5×17.25 size=24 spacing=1 #ffe0a6ff focused "Retry"
+text 280,463 124.25×24 ink=281.5,468.25 122.75×14.25 size=24 spacing=1 #e7e1d2ff "Return to title"
 
 100% · focus 1
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×28.8 #101c20ff
-text 280,100 186.25×24 ink=281.5,105.25 184.75×18 size=24 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 276,130 728×28.8 #101c20ff
-text 280,130 354.25×24 ink=280.75,135.25 352.75×18 size=24 spacing=1 #efebd7ff "Saved receipts and checkpoints remain."
-rectangle 276,160 728×28.8 #101c20ff
-text 280,160 354.25×24 ink=281.5,165.25 352×18 size=24 spacing=1 #efebd7ff "Retry from The offer. Saved tickets: 4/7."
-rectangle 276,190 728×28.8 #101c20ff
-text 280,190 45.25×24 ink=281.5,196 44.5×17.25 size=24 spacing=1 #efebd7ff "Retry"
-rectangle 276,220 728×28.8 #21393eff
-outline 276,220 728×28.8 #cdb170ff stroke=2
-line 263,229.4→271,234.4 #cdb170ff stroke=2
-line 271,234.4→263,239.4 #cdb170ff stroke=2
-text 280,220 124.25×24 ink=281.5,225.25 122.75×14.25 size=24 spacing=1 #efebd7ff focused "Return to title"
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,287 768×228 #131312f7
+rectangle 256,287 768×1 #9d8f66ff
+rectangle 256,287 52×3 #cdb170ff
+rectangle 256,514 768×1 #9d8f66ff
+text 280,303 186.25×24 ink=281.5,308.25 184.75×18 size=24 spacing=1 #cac6baff "Return to checkpoint"
+text 280,333 354.25×24 ink=280.75,338.25 352.75×18 size=24 spacing=1 #cac6baff "Saved receipts and checkpoints remain."
+text 280,363 354.25×24 ink=281.5,368.25 352×18 size=24 spacing=1 #cac6baff "Retry from The offer. Saved tickets: 4/7."
+text 280,413 45.25×24 ink=281.5,419 44.5×17.25 size=24 spacing=1 #e7e1d2ff "Retry"
+rectangle 280,491.8 124.25×2 #cdb170ff
+line 263,472.4→255,477.4 #cdb170ff stroke=2
+line 255,477.4→263,482.4 #cdb170ff stroke=2
+line 263,472.4→271,477.4 #cdb170ff stroke=2
+line 271,477.4→263,482.4 #cdb170ff stroke=2
+text 280,463 124.25×24 ink=281.5,468.25 122.75×14.25 size=24 spacing=1 #ffe0a6ff focused "Return to title"
 
 125% · focus 0
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×36 #101c20ff
-text 280,100 228.062×30 ink=281.875,106.562 226.188×22.5 size=30 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 276,137.5 728×36 #101c20ff
-text 280,137.5 433.562×30 ink=280.938,144.062 431.688×22.5 size=30 spacing=1 #efebd7ff "Saved receipts and checkpoints remain."
-rectangle 276,175 728×36 #101c20ff
-text 280,175 432.812×30 ink=281.875,181.562 430×22.5 size=30 spacing=1 #efebd7ff "Retry from The offer. Saved tickets: 4/7."
-rectangle 276,212.5 728×36 #21393eff
-outline 276,212.5 728×36 #cdb170ff stroke=2
-line 263,225.5→271,230.5 #cdb170ff stroke=2
-line 271,230.5→263,235.5 #cdb170ff stroke=2
-text 280,212.5 55.562×30 ink=281.875,220 54.625×21.562 size=30 spacing=1 #efebd7ff focused "Retry"
-rectangle 276,250 728×36 #101c20ff
-text 280,250 151.812×30 ink=281.875,256.562 149.938×17.812 size=30 spacing=1 #efebd7ff "Return to title"
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,268.25 768×265.5 #131312f7
+rectangle 256,268.25 768×1 #9d8f66ff
+rectangle 256,268.25 52×3 #cdb170ff
+rectangle 256,532.75 768×1 #9d8f66ff
+text 280,284.25 228.062×30 ink=281.875,290.812 226.188×22.5 size=30 spacing=1 #cac6baff "Return to checkpoint"
+text 280,321.75 433.562×30 ink=280.938,328.312 431.688×22.5 size=30 spacing=1 #cac6baff "Saved receipts and checkpoints remain."
+text 280,359.25 432.812×30 ink=281.875,365.812 430×22.5 size=30 spacing=1 #cac6baff "Retry from The offer. Saved tickets: 4/7."
+rectangle 280,452.75 55.562×2 #cdb170ff
+line 263,429.75→255,434.75 #cdb170ff stroke=2
+line 255,434.75→263,439.75 #cdb170ff stroke=2
+line 263,429.75→271,434.75 #cdb170ff stroke=2
+line 271,434.75→263,439.75 #cdb170ff stroke=2
+text 280,416.75 55.562×30 ink=281.875,424.25 54.625×21.562 size=30 spacing=1 #ffe0a6ff focused "Retry"
+text 280,474.25 151.812×30 ink=281.875,480.812 149.938×17.812 size=30 spacing=1 #e7e1d2ff "Return to title"
 
 125% · focus 1
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×36 #101c20ff
-text 280,100 228.062×30 ink=281.875,106.562 226.188×22.5 size=30 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 276,137.5 728×36 #101c20ff
-text 280,137.5 433.562×30 ink=280.938,144.062 431.688×22.5 size=30 spacing=1 #efebd7ff "Saved receipts and checkpoints remain."
-rectangle 276,175 728×36 #101c20ff
-text 280,175 432.812×30 ink=281.875,181.562 430×22.5 size=30 spacing=1 #efebd7ff "Retry from The offer. Saved tickets: 4/7."
-rectangle 276,212.5 728×36 #101c20ff
-text 280,212.5 55.562×30 ink=281.875,220 54.625×21.562 size=30 spacing=1 #efebd7ff "Retry"
-rectangle 276,250 728×36 #21393eff
-outline 276,250 728×36 #cdb170ff stroke=2
-line 263,263→271,268 #cdb170ff stroke=2
-line 271,268→263,273 #cdb170ff stroke=2
-text 280,250 151.812×30 ink=281.875,256.562 149.938×17.812 size=30 spacing=1 #efebd7ff focused "Return to title"
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,268.25 768×265.5 #131312f7
+rectangle 256,268.25 768×1 #9d8f66ff
+rectangle 256,268.25 52×3 #cdb170ff
+rectangle 256,532.75 768×1 #9d8f66ff
+text 280,284.25 228.062×30 ink=281.875,290.812 226.188×22.5 size=30 spacing=1 #cac6baff "Return to checkpoint"
+text 280,321.75 433.562×30 ink=280.938,328.312 431.688×22.5 size=30 spacing=1 #cac6baff "Saved receipts and checkpoints remain."
+text 280,359.25 432.812×30 ink=281.875,365.812 430×22.5 size=30 spacing=1 #cac6baff "Retry from The offer. Saved tickets: 4/7."
+text 280,416.75 55.562×30 ink=281.875,424.25 54.625×21.562 size=30 spacing=1 #e7e1d2ff "Retry"
+rectangle 280,510.25 151.812×2 #cdb170ff
+line 263,487.25→255,492.25 #cdb170ff stroke=2
+line 255,492.25→263,497.25 #cdb170ff stroke=2
+line 263,487.25→271,492.25 #cdb170ff stroke=2
+line 271,492.25→263,497.25 #cdb170ff stroke=2
+text 280,474.25 151.812×30 ink=281.875,480.812 149.938×17.812 size=30 spacing=1 #ffe0a6ff focused "Return to title"
 
 150% · focus 0
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×43.2 #101c20ff
-text 280,100 269.875×36 ink=282.25,107.875 267.625×27 size=36 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 276,145 728×43.2 #101c20ff
-text 280,145 512.875×36 ink=281.125,152.875 510.625×27 size=36 spacing=1 #efebd7ff "Saved receipts and checkpoints remain."
-rectangle 276,190 728×43.2 #101c20ff
-text 280,190 511.375×36 ink=282.25,197.875 508×27 size=36 spacing=1 #efebd7ff "Retry from The offer. Saved tickets: 4/7."
-rectangle 276,235 728×43.2 #21393eff
-outline 276,235 728×43.2 #cdb170ff stroke=2
-line 263,251.6→271,256.6 #cdb170ff stroke=2
-line 271,256.6→263,261.6 #cdb170ff stroke=2
-text 280,235 65.875×36 ink=282.25,244 64.75×25.875 size=36 spacing=1 #efebd7ff focused "Retry"
-rectangle 276,280 728×43.2 #101c20ff
-text 280,280 179.375×36 ink=282.25,287.875 177.125×21.375 size=36 spacing=1 #efebd7ff "Return to title"
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,249.5 768×303 #131312f7
+rectangle 256,249.5 768×1 #9d8f66ff
+rectangle 256,249.5 52×3 #cdb170ff
+rectangle 256,551.5 768×1 #9d8f66ff
+text 280,265.5 269.875×36 ink=282.25,273.375 267.625×27 size=36 spacing=1 #cac6baff "Return to checkpoint"
+text 280,310.5 512.875×36 ink=281.125,318.375 510.625×27 size=36 spacing=1 #cac6baff "Saved receipts and checkpoints remain."
+text 280,355.5 511.375×36 ink=282.25,363.375 508×27 size=36 spacing=1 #cac6baff "Retry from The offer. Saved tickets: 4/7."
+rectangle 280,463.7 65.875×2 #cdb170ff
+line 263,437.1→255,442.1 #cdb170ff stroke=2
+line 255,442.1→263,447.1 #cdb170ff stroke=2
+line 263,437.1→271,442.1 #cdb170ff stroke=2
+line 271,442.1→263,447.1 #cdb170ff stroke=2
+text 280,420.5 65.875×36 ink=282.25,429.5 64.75×25.875 size=36 spacing=1 #ffe0a6ff focused "Retry"
+text 280,485.5 179.375×36 ink=282.25,493.375 177.125×21.375 size=36 spacing=1 #e7e1d2ff "Return to title"
 
 150% · focus 1
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×43.2 #101c20ff
-text 280,100 269.875×36 ink=282.25,107.875 267.625×27 size=36 spacing=1 #efebd7ff "Return to checkpoint"
-rectangle 276,145 728×43.2 #101c20ff
-text 280,145 512.875×36 ink=281.125,152.875 510.625×27 size=36 spacing=1 #efebd7ff "Saved receipts and checkpoints remain."
-rectangle 276,190 728×43.2 #101c20ff
-text 280,190 511.375×36 ink=282.25,197.875 508×27 size=36 spacing=1 #efebd7ff "Retry from The offer. Saved tickets: 4/7."
-rectangle 276,235 728×43.2 #101c20ff
-text 280,235 65.875×36 ink=282.25,244 64.75×25.875 size=36 spacing=1 #efebd7ff "Retry"
-rectangle 276,280 728×43.2 #21393eff
-outline 276,280 728×43.2 #cdb170ff stroke=2
-line 263,296.6→271,301.6 #cdb170ff stroke=2
-line 271,301.6→263,306.6 #cdb170ff stroke=2
-text 280,280 179.375×36 ink=282.25,287.875 177.125×21.375 size=36 spacing=1 #efebd7ff focused "Return to title"
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,249.5 768×303 #131312f7
+rectangle 256,249.5 768×1 #9d8f66ff
+rectangle 256,249.5 52×3 #cdb170ff
+rectangle 256,551.5 768×1 #9d8f66ff
+text 280,265.5 269.875×36 ink=282.25,273.375 267.625×27 size=36 spacing=1 #cac6baff "Return to checkpoint"
+text 280,310.5 512.875×36 ink=281.125,318.375 510.625×27 size=36 spacing=1 #cac6baff "Saved receipts and checkpoints remain."
+text 280,355.5 511.375×36 ink=282.25,363.375 508×27 size=36 spacing=1 #cac6baff "Retry from The offer. Saved tickets: 4/7."
+text 280,420.5 65.875×36 ink=282.25,429.5 64.75×25.875 size=36 spacing=1 #e7e1d2ff "Retry"
+rectangle 280,528.7 179.375×2 #cdb170ff
+line 263,502.1→255,507.1 #cdb170ff stroke=2
+line 255,507.1→263,512.1 #cdb170ff stroke=2
+line 263,502.1→271,507.1 #cdb170ff stroke=2
+line 271,507.1→263,512.1 #cdb170ff stroke=2
+text 280,485.5 179.375×36 ink=282.25,493.375 177.125×21.375 size=36 spacing=1 #ffe0a6ff focused "Return to title"

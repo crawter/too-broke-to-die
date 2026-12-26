@@ -1,37 +1,49 @@
 viewport 0,0 1280×720
 
 100% · focus 0
-rectangle 0,0 1280×720 #101c2070
-rectangle 56,24 1168×672 #122226f4
-outline 56,24 1168×672 #9d8f66ff stroke=1
-rectangle 76,36 1128×28.8 #101c20ff
-text 80,36 168.25×24 ink=81.5,41.25 166.75×14.25 size=24 spacing=1 #efebd7ff "Recorded evidence"
-rectangle 76,88 528×28.8 #21393eff
-outline 76,88 528×28.8 #cdb170ff stroke=2
-line 63,97.4→71,102.4 #cdb170ff stroke=2
-line 71,102.4→63,107.4 #cdb170ff stroke=2
-text 80,88 41.25×24 ink=81.5,93.25 40.5×14.25 size=24 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,317.25 768×167.5 #131312f7
+rectangle 256,317.25 768×1 #9d8f66ff
+rectangle 256,317.25 52×3 #cdb170ff
+rectangle 256,483.75 768×1 #9d8f66ff
+rectangle 280,368.65 720×1 #9d8f66ff
+text 280,333.25 206.312×30 ink=281.875,339.812 204.438×17.812 size=30 spacing=1 #ffe0a6ff "Recorded evidence"
+text 280,382.75 195.25×24 ink=281.5,388 193.75×14.25 size=24 spacing=1 #cac6baff "No recorded evidence"
+rectangle 280,461.55 41.25×2 #cdb170ff
+line 263,442.15→255,447.15 #cdb170ff stroke=2
+line 255,447.15→263,452.15 #cdb170ff stroke=2
+line 263,442.15→271,447.15 #cdb170ff stroke=2
+line 271,447.15→263,452.15 #cdb170ff stroke=2
+text 280,432.75 41.25×24 ink=281.5,438 40.5×14.25 size=24 spacing=1 #ffe0a6ff focused "Back"
 
 125% · focus 0
-rectangle 0,0 1280×720 #101c2070
-rectangle 56,24 1168×672 #122226f4
-outline 56,24 1168×672 #9d8f66ff stroke=1
-rectangle 76,36 1128×36 #101c20ff
-text 80,36 206.312×30 ink=81.875,42.562 204.438×17.812 size=30 spacing=1 #efebd7ff "Recorded evidence"
-rectangle 76,88 528×36 #21393eff
-outline 76,88 528×36 #cdb170ff stroke=2
-line 63,101→71,106 #cdb170ff stroke=2
-line 71,106→63,111 #cdb170ff stroke=2
-text 80,88 50.812×30 ink=81.875,94.562 49.875×17.812 size=30 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,305.062 768×191.875 #131312f7
+rectangle 256,305.062 768×1 #9d8f66ff
+rectangle 256,305.062 52×3 #cdb170ff
+rectangle 256,495.938 768×1 #9d8f66ff
+rectangle 280,365.312 720×1 #9d8f66ff
+text 280,321.062 253.891×37.5 ink=282.344,329.266 251.547×22.266 size=37.5 spacing=1 #ffe0a6ff "Recorded evidence"
+text 280,379.938 239.312×30 ink=281.875,386.5 237.438×17.812 size=30 spacing=1 #cac6baff "No recorded evidence"
+rectangle 280,473.438 50.812×2 #cdb170ff
+line 263,450.438→255,455.438 #cdb170ff stroke=2
+line 255,455.438→263,460.438 #cdb170ff stroke=2
+line 263,450.438→271,455.438 #cdb170ff stroke=2
+line 271,455.438→263,460.438 #cdb170ff stroke=2
+text 280,437.438 50.812×30 ink=281.875,444 49.875×17.812 size=30 spacing=1 #ffe0a6ff focused "Back"
 
 150% · focus 0
-rectangle 0,0 1280×720 #101c2070
-rectangle 56,24 1168×672 #122226f4
-outline 56,24 1168×672 #9d8f66ff stroke=1
-rectangle 76,36 1128×43.2 #101c20ff
-text 80,36 244.375×36 ink=82.25,43.875 242.125×21.375 size=36 spacing=1 #efebd7ff "Recorded evidence"
-rectangle 76,88 528×43.2 #21393eff
-outline 76,88 528×43.2 #cdb170ff stroke=2
-line 63,104.6→71,109.6 #cdb170ff stroke=2
-line 71,109.6→63,114.6 #cdb170ff stroke=2
-text 80,88 60.375×36 ink=82.25,95.875 59.25×21.375 size=36 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,292.875 768×216.25 #131312f7
+rectangle 256,292.875 768×1 #9d8f66ff
+rectangle 256,292.875 52×3 #cdb170ff
+rectangle 256,508.125 768×1 #9d8f66ff
+rectangle 280,361.975 720×1 #9d8f66ff
+text 280,308.875 301.469×45 ink=282.812,318.719 298.656×26.719 size=45 spacing=1 #ffe0a6ff "Recorded evidence"
+text 280,377.125 283.375×36 ink=282.25,385 281.125×21.375 size=36 spacing=1 #cac6baff "No recorded evidence"
+rectangle 280,485.325 60.375×2 #cdb170ff
+line 263,458.725→255,463.725 #cdb170ff stroke=2
+line 255,463.725→263,468.725 #cdb170ff stroke=2
+line 263,458.725→271,463.725 #cdb170ff stroke=2
+line 271,463.725→263,468.725 #cdb170ff stroke=2
+text 280,442.125 60.375×36 ink=282.25,450 59.25×21.375 size=36 spacing=1 #ffe0a6ff focused "Back"

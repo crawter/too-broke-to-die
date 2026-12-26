@@ -73,21 +73,23 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×28.8 #101c20ff
-text 184,56 51.25×24 ink=184,61.25 50.5×14.25 size=24 spacing=1 #efebd7ff "Audio"
-rectangle 184,134.8 179.75×2 #cdb170ff
-line 167,115.4→159,120.4 #cdb170ff stroke=2
-line 159,120.4→167,125.4 #cdb170ff stroke=2
-line 167,115.4→175,120.4 #cdb170ff stroke=2
-line 175,120.4→167,125.4 #cdb170ff stroke=2
-text 184,106 179.75×24 ink=185.5,111.25 178.25×14.25 size=24 spacing=1 #efebd7ff focused "Master volume: 80%"
-text 184,156 99×24 ink=185.5,161.25 97.5×14.25 size=24 spacing=1 #efebd7ff "Music: 65%"
-text 184,206 107.75×24 ink=185.5,211.25 106.25×14.25 size=24 spacing=1 #efebd7ff "Effects: 90%"
-text 184,256 135×24 ink=184,261.25 135×14.25 size=24 spacing=1 #efebd7ff "Ambience: 55%"
-text 184,306 41.25×24 ink=185.5,311.25 40.5×14.25 size=24 spacing=1 #efebd7ff "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,202.25 960×337.5 #131312f7
+rectangle 160,202.25 960×1 #9d8f66ff
+rectangle 160,202.25 52×3 #cdb170ff
+rectangle 160,538.75 960×1 #9d8f66ff
+rectangle 184,253.65 912×1 #9d8f66ff
+text 184,218.25 63.062×30 ink=184,224.812 62.125×17.812 size=30 spacing=1 #ffe0a6ff "Audio"
+rectangle 184,316.55 179.75×2 #cdb170ff
+line 167,297.15→159,302.15 #cdb170ff stroke=2
+line 159,302.15→167,307.15 #cdb170ff stroke=2
+line 167,297.15→175,302.15 #cdb170ff stroke=2
+line 175,302.15→167,307.15 #cdb170ff stroke=2
+text 184,287.75 179.75×24 ink=185.5,293 178.25×14.25 size=24 spacing=1 #ffe0a6ff focused "Master volume: 80%"
+text 184,337.75 99×24 ink=185.5,343 97.5×14.25 size=24 spacing=1 #e7e1d2ff "Music: 65%"
+text 184,387.75 107.75×24 ink=185.5,393 106.25×14.25 size=24 spacing=1 #e7e1d2ff "Effects: 90%"
+text 184,437.75 135×24 ink=184,443 135×14.25 size=24 spacing=1 #e7e1d2ff "Ambience: 55%"
+text 184,487.75 41.25×24 ink=185.5,493 40.5×14.25 size=24 spacing=1 #e7e1d2ff "Back"
 
 100% · focus 4
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -155,21 +157,23 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×28.8 #101c20ff
-text 184,56 51.25×24 ink=184,61.25 50.5×14.25 size=24 spacing=1 #efebd7ff "Audio"
-text 184,106 179.75×24 ink=185.5,111.25 178.25×14.25 size=24 spacing=1 #efebd7ff "Master volume: 80%"
-text 184,156 99×24 ink=185.5,161.25 97.5×14.25 size=24 spacing=1 #efebd7ff "Music: 65%"
-text 184,206 107.75×24 ink=185.5,211.25 106.25×14.25 size=24 spacing=1 #efebd7ff "Effects: 90%"
-text 184,256 135×24 ink=184,261.25 135×14.25 size=24 spacing=1 #efebd7ff "Ambience: 55%"
-rectangle 184,334.8 41.25×2 #cdb170ff
-line 167,315.4→159,320.4 #cdb170ff stroke=2
-line 159,320.4→167,325.4 #cdb170ff stroke=2
-line 167,315.4→175,320.4 #cdb170ff stroke=2
-line 175,320.4→167,325.4 #cdb170ff stroke=2
-text 184,306 41.25×24 ink=185.5,311.25 40.5×14.25 size=24 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,202.25 960×337.5 #131312f7
+rectangle 160,202.25 960×1 #9d8f66ff
+rectangle 160,202.25 52×3 #cdb170ff
+rectangle 160,538.75 960×1 #9d8f66ff
+rectangle 184,253.65 912×1 #9d8f66ff
+text 184,218.25 63.062×30 ink=184,224.812 62.125×17.812 size=30 spacing=1 #ffe0a6ff "Audio"
+text 184,287.75 179.75×24 ink=185.5,293 178.25×14.25 size=24 spacing=1 #e7e1d2ff "Master volume: 80%"
+text 184,337.75 99×24 ink=185.5,343 97.5×14.25 size=24 spacing=1 #e7e1d2ff "Music: 65%"
+text 184,387.75 107.75×24 ink=185.5,393 106.25×14.25 size=24 spacing=1 #e7e1d2ff "Effects: 90%"
+text 184,437.75 135×24 ink=184,443 135×14.25 size=24 spacing=1 #e7e1d2ff "Ambience: 55%"
+rectangle 184,516.55 41.25×2 #cdb170ff
+line 167,497.15→159,502.15 #cdb170ff stroke=2
+line 159,502.15→167,507.15 #cdb170ff stroke=2
+line 167,497.15→175,502.15 #cdb170ff stroke=2
+line 175,502.15→167,507.15 #cdb170ff stroke=2
+text 184,487.75 41.25×24 ink=185.5,493 40.5×14.25 size=24 spacing=1 #ffe0a6ff focused "Back"
 
 125% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -237,21 +241,23 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×36 #101c20ff
-text 184,56 63.062×30 ink=184,62.562 62.125×17.812 size=30 spacing=1 #efebd7ff "Audio"
-rectangle 184,149.5 220.438×2 #cdb170ff
-line 167,126.5→159,131.5 #cdb170ff stroke=2
-line 159,131.5→167,136.5 #cdb170ff stroke=2
-line 167,126.5→175,131.5 #cdb170ff stroke=2
-line 175,131.5→167,136.5 #cdb170ff stroke=2
-text 184,113.5 220.438×30 ink=185.875,120.062 218.562×17.812 size=30 spacing=1 #efebd7ff focused "Master volume: 80%"
-text 184,171 121.5×30 ink=185.875,177.562 119.625×17.812 size=30 spacing=1 #efebd7ff "Music: 65%"
-text 184,228.5 131.938×30 ink=185.875,235.062 130.062×17.812 size=30 spacing=1 #efebd7ff "Effects: 90%"
-text 184,286 165.75×30 ink=184,292.562 165.75×17.812 size=30 spacing=1 #efebd7ff "Ambience: 55%"
-text 184,343.5 50.812×30 ink=185.875,350.062 49.875×17.812 size=30 spacing=1 #efebd7ff "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,178.812 960×384.375 #131312f7
+rectangle 160,178.812 960×1 #9d8f66ff
+rectangle 160,178.812 52×3 #cdb170ff
+rectangle 160,562.188 960×1 #9d8f66ff
+rectangle 184,239.062 912×1 #9d8f66ff
+text 184,194.812 77.828×37.5 ink=184,203.016 76.656×22.266 size=37.5 spacing=1 #ffe0a6ff "Audio"
+rectangle 184,309.688 220.438×2 #cdb170ff
+line 167,286.688→159,291.688 #cdb170ff stroke=2
+line 159,291.688→167,296.688 #cdb170ff stroke=2
+line 167,286.688→175,291.688 #cdb170ff stroke=2
+line 175,291.688→167,296.688 #cdb170ff stroke=2
+text 184,273.688 220.438×30 ink=185.875,280.25 218.562×17.812 size=30 spacing=1 #ffe0a6ff focused "Master volume: 80%"
+text 184,331.188 121.5×30 ink=185.875,337.75 119.625×17.812 size=30 spacing=1 #e7e1d2ff "Music: 65%"
+text 184,388.688 131.938×30 ink=185.875,395.25 130.062×17.812 size=30 spacing=1 #e7e1d2ff "Effects: 90%"
+text 184,446.188 165.75×30 ink=184,452.75 165.75×17.812 size=30 spacing=1 #e7e1d2ff "Ambience: 55%"
+text 184,503.688 50.812×30 ink=185.875,510.25 49.875×17.812 size=30 spacing=1 #e7e1d2ff "Back"
 
 125% · focus 4
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -319,21 +325,23 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×36 #101c20ff
-text 184,56 63.062×30 ink=184,62.562 62.125×17.812 size=30 spacing=1 #efebd7ff "Audio"
-text 184,113.5 220.438×30 ink=185.875,120.062 218.562×17.812 size=30 spacing=1 #efebd7ff "Master volume: 80%"
-text 184,171 121.5×30 ink=185.875,177.562 119.625×17.812 size=30 spacing=1 #efebd7ff "Music: 65%"
-text 184,228.5 131.938×30 ink=185.875,235.062 130.062×17.812 size=30 spacing=1 #efebd7ff "Effects: 90%"
-text 184,286 165.75×30 ink=184,292.562 165.75×17.812 size=30 spacing=1 #efebd7ff "Ambience: 55%"
-rectangle 184,379.5 50.812×2 #cdb170ff
-line 167,356.5→159,361.5 #cdb170ff stroke=2
-line 159,361.5→167,366.5 #cdb170ff stroke=2
-line 167,356.5→175,361.5 #cdb170ff stroke=2
-line 175,361.5→167,366.5 #cdb170ff stroke=2
-text 184,343.5 50.812×30 ink=185.875,350.062 49.875×17.812 size=30 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,178.812 960×384.375 #131312f7
+rectangle 160,178.812 960×1 #9d8f66ff
+rectangle 160,178.812 52×3 #cdb170ff
+rectangle 160,562.188 960×1 #9d8f66ff
+rectangle 184,239.062 912×1 #9d8f66ff
+text 184,194.812 77.828×37.5 ink=184,203.016 76.656×22.266 size=37.5 spacing=1 #ffe0a6ff "Audio"
+text 184,273.688 220.438×30 ink=185.875,280.25 218.562×17.812 size=30 spacing=1 #e7e1d2ff "Master volume: 80%"
+text 184,331.188 121.5×30 ink=185.875,337.75 119.625×17.812 size=30 spacing=1 #e7e1d2ff "Music: 65%"
+text 184,388.688 131.938×30 ink=185.875,395.25 130.062×17.812 size=30 spacing=1 #e7e1d2ff "Effects: 90%"
+text 184,446.188 165.75×30 ink=184,452.75 165.75×17.812 size=30 spacing=1 #e7e1d2ff "Ambience: 55%"
+rectangle 184,539.688 50.812×2 #cdb170ff
+line 167,516.688→159,521.688 #cdb170ff stroke=2
+line 159,521.688→167,526.688 #cdb170ff stroke=2
+line 167,516.688→175,521.688 #cdb170ff stroke=2
+line 175,521.688→167,526.688 #cdb170ff stroke=2
+text 184,503.688 50.812×30 ink=185.875,510.25 49.875×17.812 size=30 spacing=1 #ffe0a6ff focused "Back"
 
 150% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -401,21 +409,23 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×43.2 #101c20ff
-text 184,56 74.875×36 ink=184,63.875 73.75×21.375 size=36 spacing=1 #efebd7ff "Audio"
-rectangle 184,164.2 261.125×2 #cdb170ff
-line 167,137.6→159,142.6 #cdb170ff stroke=2
-line 159,142.6→167,147.6 #cdb170ff stroke=2
-line 167,137.6→175,142.6 #cdb170ff stroke=2
-line 175,142.6→167,147.6 #cdb170ff stroke=2
-text 184,121 261.125×36 ink=186.25,128.875 258.875×21.375 size=36 spacing=1 #efebd7ff focused "Master volume: 80%"
-text 184,186 144×36 ink=186.25,193.875 141.75×21.375 size=36 spacing=1 #efebd7ff "Music: 65%"
-text 184,251 156.125×36 ink=186.25,258.875 153.875×21.375 size=36 spacing=1 #efebd7ff "Effects: 90%"
-text 184,316 196.5×36 ink=184,323.875 196.5×21.375 size=36 spacing=1 #efebd7ff "Ambience: 55%"
-text 184,381 60.375×36 ink=186.25,388.875 59.25×21.375 size=36 spacing=1 #efebd7ff "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,155.375 960×431.25 #131312f7
+rectangle 160,155.375 960×1 #9d8f66ff
+rectangle 160,155.375 52×3 #cdb170ff
+rectangle 160,585.625 960×1 #9d8f66ff
+rectangle 184,224.475 912×1 #9d8f66ff
+text 184,171.375 92.594×45 ink=184,181.219 91.188×26.719 size=45 spacing=1 #ffe0a6ff "Audio"
+rectangle 184,302.825 261.125×2 #cdb170ff
+line 167,276.225→159,281.225 #cdb170ff stroke=2
+line 159,281.225→167,286.225 #cdb170ff stroke=2
+line 167,276.225→175,281.225 #cdb170ff stroke=2
+line 175,281.225→167,286.225 #cdb170ff stroke=2
+text 184,259.625 261.125×36 ink=186.25,267.5 258.875×21.375 size=36 spacing=1 #ffe0a6ff focused "Master volume: 80%"
+text 184,324.625 144×36 ink=186.25,332.5 141.75×21.375 size=36 spacing=1 #e7e1d2ff "Music: 65%"
+text 184,389.625 156.125×36 ink=186.25,397.5 153.875×21.375 size=36 spacing=1 #e7e1d2ff "Effects: 90%"
+text 184,454.625 196.5×36 ink=184,462.5 196.5×21.375 size=36 spacing=1 #e7e1d2ff "Ambience: 55%"
+text 184,519.625 60.375×36 ink=186.25,527.5 59.25×21.375 size=36 spacing=1 #e7e1d2ff "Back"
 
 150% · focus 4
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -483,18 +493,20 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×43.2 #101c20ff
-text 184,56 74.875×36 ink=184,63.875 73.75×21.375 size=36 spacing=1 #efebd7ff "Audio"
-text 184,121 261.125×36 ink=186.25,128.875 258.875×21.375 size=36 spacing=1 #efebd7ff "Master volume: 80%"
-text 184,186 144×36 ink=186.25,193.875 141.75×21.375 size=36 spacing=1 #efebd7ff "Music: 65%"
-text 184,251 156.125×36 ink=186.25,258.875 153.875×21.375 size=36 spacing=1 #efebd7ff "Effects: 90%"
-text 184,316 196.5×36 ink=184,323.875 196.5×21.375 size=36 spacing=1 #efebd7ff "Ambience: 55%"
-rectangle 184,424.2 60.375×2 #cdb170ff
-line 167,397.6→159,402.6 #cdb170ff stroke=2
-line 159,402.6→167,407.6 #cdb170ff stroke=2
-line 167,397.6→175,402.6 #cdb170ff stroke=2
-line 175,402.6→167,407.6 #cdb170ff stroke=2
-text 184,381 60.375×36 ink=186.25,388.875 59.25×21.375 size=36 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,155.375 960×431.25 #131312f7
+rectangle 160,155.375 960×1 #9d8f66ff
+rectangle 160,155.375 52×3 #cdb170ff
+rectangle 160,585.625 960×1 #9d8f66ff
+rectangle 184,224.475 912×1 #9d8f66ff
+text 184,171.375 92.594×45 ink=184,181.219 91.188×26.719 size=45 spacing=1 #ffe0a6ff "Audio"
+text 184,259.625 261.125×36 ink=186.25,267.5 258.875×21.375 size=36 spacing=1 #e7e1d2ff "Master volume: 80%"
+text 184,324.625 144×36 ink=186.25,332.5 141.75×21.375 size=36 spacing=1 #e7e1d2ff "Music: 65%"
+text 184,389.625 156.125×36 ink=186.25,397.5 153.875×21.375 size=36 spacing=1 #e7e1d2ff "Effects: 90%"
+text 184,454.625 196.5×36 ink=184,462.5 196.5×21.375 size=36 spacing=1 #e7e1d2ff "Ambience: 55%"
+rectangle 184,562.825 60.375×2 #cdb170ff
+line 167,536.225→159,541.225 #cdb170ff stroke=2
+line 159,541.225→167,546.225 #cdb170ff stroke=2
+line 167,536.225→175,541.225 #cdb170ff stroke=2
+line 175,541.225→167,546.225 #cdb170ff stroke=2
+text 184,519.625 60.375×36 ink=186.25,527.5 59.25×21.375 size=36 spacing=1 #ffe0a6ff focused "Back"

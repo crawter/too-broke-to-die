@@ -1,47 +1,51 @@
 viewport 0,0 1280×720
 
 100% · focus 0
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,84 768×118 #131312f7
+rectangle 256,84 768×1 #9d8f66ff
+rectangle 256,84 52×3 #cdb170ff
+rectangle 256,201 768×1 #9d8f66ff
 line 264,92→272,100 #cdb170ff stroke=2
 line 264,100→272,92 #cdb170ff stroke=2
-rectangle 276,100 728×28.8 #101c20ff
-text 280,100 671.25×24 ink=280.75,105.25 669.75×18 size=24 spacing=1 #efebd7ff "Graphics are unavailable. Progress remains at the last acknowledged save."
-rectangle 276,130 728×28.8 #21393eff
-outline 276,130 728×28.8 #cdb170ff stroke=2
-line 263,139.4→271,144.4 #cdb170ff stroke=2
-line 271,144.4→263,149.4 #cdb170ff stroke=2
-text 280,130 37.5×24 ink=280.75,135.25 36.75×16.5 size=24 spacing=1 #efebd7ff focused "Quit"
+text 280,100 671.25×24 ink=280.75,105.25 669.75×18 size=24 spacing=1 #cac6baff "Graphics are unavailable. Progress remains at the last acknowledged save."
+rectangle 280,178.8 37.5×2 #cdb170ff
+line 263,159.4→255,164.4 #cdb170ff stroke=2
+line 255,164.4→263,169.4 #cdb170ff stroke=2
+line 263,159.4→271,164.4 #cdb170ff stroke=2
+line 271,164.4→263,169.4 #cdb170ff stroke=2
+text 280,150 37.5×24 ink=280.75,155.25 36.75×16.5 size=24 spacing=1 #ffe0a6ff focused "Quit"
 
 125% · focus 0
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,84 768×170.5 #131312f7
+rectangle 256,84 768×1 #9d8f66ff
+rectangle 256,84 52×3 #cdb170ff
+rectangle 256,253.5 768×1 #9d8f66ff
 line 264,92→272,100 #cdb170ff stroke=2
 line 264,100→272,92 #cdb170ff stroke=2
-rectangle 276,100 728×36 #101c20ff
-text 280,100 593.938×30 ink=280.938,106.562 593×22.5 size=30 spacing=1 #efebd7ff "Graphics are unavailable. Progress remains at the last"
-rectangle 276,137.5 728×36 #101c20ff
-text 280,137.5 219.5×30 ink=280.938,144.062 217.625×22.5 size=30 spacing=1 #efebd7ff "acknowledged save."
-rectangle 276,175 728×36 #21393eff
-outline 276,175 728×36 #cdb170ff stroke=2
-line 263,188→271,193 #cdb170ff stroke=2
-line 271,193→263,198 #cdb170ff stroke=2
-text 280,175 46.125×30 ink=280.938,181.562 45.188×20.625 size=30 spacing=1 #efebd7ff focused "Quit"
+text 280,100 593.938×30 ink=280.938,106.562 593×22.5 size=30 spacing=1 #cac6baff "Graphics are unavailable. Progress remains at the last"
+text 280,137.5 219.5×30 ink=280.938,144.062 217.625×22.5 size=30 spacing=1 #cac6baff "acknowledged save."
+rectangle 280,231 46.125×2 #cdb170ff
+line 263,208→255,213 #cdb170ff stroke=2
+line 255,213→263,218 #cdb170ff stroke=2
+line 263,208→271,213 #cdb170ff stroke=2
+line 271,213→263,218 #cdb170ff stroke=2
+text 280,195 46.125×30 ink=280.938,201.562 45.188×20.625 size=30 spacing=1 #ffe0a6ff focused "Quit"
 
 150% · focus 0
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
+rectangle 0,0 1280×720 #101c2098
+rectangle 256,84 768×193 #131312f7
+rectangle 256,84 768×1 #9d8f66ff
+rectangle 256,84 52×3 #cdb170ff
+rectangle 256,276 768×1 #9d8f66ff
 line 264,92→272,100 #cdb170ff stroke=2
 line 264,100→272,92 #cdb170ff stroke=2
-rectangle 276,100 728×43.2 #101c20ff
-text 280,100 702.125×36 ink=281.125,107.875 701×27 size=36 spacing=1 #efebd7ff "Graphics are unavailable. Progress remains at the last"
-rectangle 276,145 728×43.2 #101c20ff
-text 280,145 260×36 ink=281.125,152.875 257.75×27 size=36 spacing=1 #efebd7ff "acknowledged save."
-rectangle 276,190 728×43.2 #21393eff
-outline 276,190 728×43.2 #cdb170ff stroke=2
-line 263,206.6→271,211.6 #cdb170ff stroke=2
-line 271,211.6→263,216.6 #cdb170ff stroke=2
-text 280,190 54.75×36 ink=281.125,197.875 53.625×24.75 size=36 spacing=1 #efebd7ff focused "Quit"
+text 280,100 702.125×36 ink=281.125,107.875 701×27 size=36 spacing=1 #cac6baff "Graphics are unavailable. Progress remains at the last"
+text 280,145 260×36 ink=281.125,152.875 257.75×27 size=36 spacing=1 #cac6baff "acknowledged save."
+rectangle 280,253.2 54.75×2 #cdb170ff
+line 263,226.6→255,231.6 #cdb170ff stroke=2
+line 255,231.6→263,236.6 #cdb170ff stroke=2
+line 263,226.6→271,231.6 #cdb170ff stroke=2
+line 271,231.6→263,236.6 #cdb170ff stroke=2
+text 280,210 54.75×36 ink=281.125,217.875 53.625×24.75 size=36 spacing=1 #ffe0a6ff focused "Quit"

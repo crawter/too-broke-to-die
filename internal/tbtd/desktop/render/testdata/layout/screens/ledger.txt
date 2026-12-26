@@ -35,1028 +35,174 @@ clip 1 0,0 1280×720
   rectangle 0,0 1280×720 #36384631
   soft-oval 628.75,202.5 450×450 #f9b5582d
   soft-oval 1265.5,137.25 504×504 #f9b55828
-  circle 498.25,263.25 13.5×13.5 #101c20ff
-  circle 498.25,533.25 13.5×13.5 #101c20ff
-  circle 500.5,265.5 9×9 #efebd7ff
-  circle 500.5,535.5 9×9 #efebd7ff
-  circle 516.127,263.25 13.5×13.5 #101c20ff
-  circle 516.127,533.25 13.5×13.5 #101c20ff
-  circle 518.377,265.5 9×9 #efebd7ff
-  circle 518.377,535.5 9×9 #efebd7ff
-  circle 534.003,263.25 13.5×13.5 #101c20ff
-  circle 534.003,533.25 13.5×13.5 #101c20ff
-  circle 536.253,265.5 9×9 #efebd7ff
-  circle 536.253,535.5 9×9 #efebd7ff
-  circle 551.88,263.25 13.5×13.5 #101c20ff
-  circle 551.88,533.25 13.5×13.5 #101c20ff
-  circle 554.13,265.5 9×9 #efebd7ff
-  circle 554.13,535.5 9×9 #efebd7ff
-  circle 569.757,263.25 13.5×13.5 #101c20ff
-  circle 569.757,533.25 13.5×13.5 #101c20ff
-  circle 572.007,265.5 9×9 #efebd7ff
-  circle 572.007,535.5 9×9 #efebd7ff
-  circle 587.634,263.25 13.5×13.5 #101c20ff
-  circle 587.634,533.25 13.5×13.5 #101c20ff
-  circle 589.884,265.5 9×9 #efebd7ff
-  circle 589.884,535.5 9×9 #efebd7ff
-  circle 605.51,263.25 13.5×13.5 #101c20ff
-  circle 605.51,533.25 13.5×13.5 #101c20ff
-  circle 607.76,265.5 9×9 #efebd7ff
-  circle 607.76,535.5 9×9 #efebd7ff
-  circle 623.387,263.25 13.5×13.5 #101c20ff
-  circle 623.387,533.25 13.5×13.5 #101c20ff
-  circle 625.637,265.5 9×9 #efebd7ff
-  circle 625.637,535.5 9×9 #efebd7ff
-  circle 641.264,263.25 13.5×13.5 #101c20ff
-  circle 641.264,533.25 13.5×13.5 #101c20ff
-  circle 643.514,265.5 9×9 #efebd7ff
-  circle 643.514,535.5 9×9 #efebd7ff
-  circle 659.14,263.25 13.5×13.5 #101c20ff
-  circle 659.14,533.25 13.5×13.5 #101c20ff
-  circle 661.39,265.5 9×9 #efebd7ff
-  circle 661.39,535.5 9×9 #efebd7ff
-  circle 677.017,263.25 13.5×13.5 #101c20ff
-  circle 677.017,533.25 13.5×13.5 #101c20ff
-  circle 679.267,265.5 9×9 #efebd7ff
-  circle 679.267,535.5 9×9 #efebd7ff
-  circle 694.894,263.25 13.5×13.5 #101c20ff
-  circle 694.894,533.25 13.5×13.5 #101c20ff
-  circle 697.144,265.5 9×9 #efebd7ff
-  circle 697.144,535.5 9×9 #efebd7ff
-  circle 712.771,263.25 13.5×13.5 #101c20ff
-  circle 712.771,533.25 13.5×13.5 #101c20ff
-  circle 715.021,265.5 9×9 #efebd7ff
-  circle 715.021,535.5 9×9 #efebd7ff
-  circle 730.647,263.25 13.5×13.5 #101c20ff
-  circle 730.647,533.25 13.5×13.5 #101c20ff
-  circle 732.897,265.5 9×9 #efebd7ff
-  circle 732.897,535.5 9×9 #efebd7ff
-  circle 748.524,263.25 13.5×13.5 #101c20ff
-  circle 748.524,533.25 13.5×13.5 #101c20ff
-  circle 750.774,265.5 9×9 #efebd7ff
-  circle 750.774,535.5 9×9 #efebd7ff
-  circle 766.401,263.25 13.5×13.5 #101c20ff
-  circle 766.401,533.25 13.5×13.5 #101c20ff
-  circle 768.651,265.5 9×9 #efebd7ff
-  circle 768.651,535.5 9×9 #efebd7ff
-  circle 784.277,263.25 13.5×13.5 #101c20ff
-  circle 784.277,533.25 13.5×13.5 #101c20ff
-  circle 786.527,265.5 9×9 #efebd7ff
-  circle 786.527,535.5 9×9 #efebd7ff
-  circle 802.154,263.25 13.5×13.5 #101c20ff
-  circle 802.154,533.25 13.5×13.5 #101c20ff
-  circle 804.404,265.5 9×9 #efebd7ff
-  circle 804.404,535.5 9×9 #efebd7ff
-  circle 820.031,263.25 13.5×13.5 #101c20ff
-  circle 820.031,533.25 13.5×13.5 #101c20ff
-  circle 822.281,265.5 9×9 #efebd7ff
-  circle 822.281,535.5 9×9 #efebd7ff
-  circle 837.908,263.25 13.5×13.5 #101c20ff
-  circle 837.908,533.25 13.5×13.5 #101c20ff
-  circle 840.158,265.5 9×9 #efebd7ff
-  circle 840.158,535.5 9×9 #efebd7ff
-  circle 855.784,263.25 13.5×13.5 #101c20ff
-  circle 855.784,533.25 13.5×13.5 #101c20ff
-  circle 858.034,265.5 9×9 #efebd7ff
-  circle 858.034,535.5 9×9 #efebd7ff
-  circle 873.661,263.25 13.5×13.5 #101c20ff
-  circle 873.661,533.25 13.5×13.5 #101c20ff
-  circle 875.911,265.5 9×9 #efebd7ff
-  circle 875.911,535.5 9×9 #efebd7ff
-  circle 891.538,263.25 13.5×13.5 #101c20ff
-  circle 891.538,533.25 13.5×13.5 #101c20ff
-  circle 893.788,265.5 9×9 #efebd7ff
-  circle 893.788,535.5 9×9 #efebd7ff
-  circle 909.414,263.25 13.5×13.5 #101c20ff
-  circle 909.414,533.25 13.5×13.5 #101c20ff
-  circle 911.664,265.5 9×9 #efebd7ff
-  circle 911.664,535.5 9×9 #efebd7ff
-  circle 927.291,263.25 13.5×13.5 #101c20ff
-  circle 927.291,533.25 13.5×13.5 #101c20ff
-  circle 929.541,265.5 9×9 #efebd7ff
-  circle 929.541,535.5 9×9 #efebd7ff
-  circle 945.168,263.25 13.5×13.5 #101c20ff
-  circle 945.168,533.25 13.5×13.5 #101c20ff
-  circle 947.418,265.5 9×9 #efebd7ff
-  circle 947.418,535.5 9×9 #efebd7ff
-  circle 963.045,263.25 13.5×13.5 #101c20ff
-  circle 963.045,533.25 13.5×13.5 #101c20ff
-  circle 965.295,265.5 9×9 #efebd7ff
-  circle 965.295,535.5 9×9 #efebd7ff
-  circle 980.921,263.25 13.5×13.5 #101c20ff
-  circle 980.921,533.25 13.5×13.5 #101c20ff
-  circle 983.171,265.5 9×9 #efebd7ff
-  circle 983.171,535.5 9×9 #efebd7ff
-  circle 998.798,263.25 13.5×13.5 #101c20ff
-  circle 998.798,533.25 13.5×13.5 #101c20ff
-  circle 1001.048,265.5 9×9 #efebd7ff
-  circle 1001.048,535.5 9×9 #efebd7ff
-  circle 1016.675,263.25 13.5×13.5 #101c20ff
-  circle 1016.675,533.25 13.5×13.5 #101c20ff
-  circle 1018.925,265.5 9×9 #efebd7ff
-  circle 1018.925,535.5 9×9 #efebd7ff
-  circle 1034.551,263.25 13.5×13.5 #101c20ff
-  circle 1034.551,533.25 13.5×13.5 #101c20ff
-  circle 1036.801,265.5 9×9 #efebd7ff
-  circle 1036.801,535.5 9×9 #efebd7ff
-  circle 1052.428,263.25 13.5×13.5 #101c20ff
-  circle 1052.428,533.25 13.5×13.5 #101c20ff
-  circle 1054.678,265.5 9×9 #efebd7ff
-  circle 1054.678,535.5 9×9 #efebd7ff
-  circle 1070.305,263.25 13.5×13.5 #101c20ff
-  circle 1070.305,533.25 13.5×13.5 #101c20ff
-  circle 1072.555,265.5 9×9 #efebd7ff
-  circle 1072.555,535.5 9×9 #efebd7ff
-  circle 1088.182,263.25 13.5×13.5 #101c20ff
-  circle 1088.182,533.25 13.5×13.5 #101c20ff
-  circle 1090.432,265.5 9×9 #efebd7ff
-  circle 1090.432,535.5 9×9 #efebd7ff
-  circle 1106.058,263.25 13.5×13.5 #101c20ff
-  circle 1106.058,533.25 13.5×13.5 #101c20ff
-  circle 1108.308,265.5 9×9 #efebd7ff
-  circle 1108.308,535.5 9×9 #efebd7ff
-  circle 1123.935,263.25 13.5×13.5 #101c20ff
-  circle 1123.935,533.25 13.5×13.5 #101c20ff
-  circle 1126.185,265.5 9×9 #efebd7ff
-  circle 1126.185,535.5 9×9 #efebd7ff
-  circle 1141.812,263.25 13.5×13.5 #101c20ff
-  circle 1141.812,533.25 13.5×13.5 #101c20ff
-  circle 1144.062,265.5 9×9 #efebd7ff
-  circle 1144.062,535.5 9×9 #efebd7ff
-  circle 1159.688,263.25 13.5×13.5 #101c20ff
-  circle 1159.688,533.25 13.5×13.5 #101c20ff
-  circle 1161.938,265.5 9×9 #efebd7ff
-  circle 1161.938,535.5 9×9 #efebd7ff
-  circle 1177.565,263.25 13.5×13.5 #101c20ff
-  circle 1177.565,533.25 13.5×13.5 #101c20ff
-  circle 1179.815,265.5 9×9 #efebd7ff
-  circle 1179.815,535.5 9×9 #efebd7ff
-  circle 1195.442,263.25 13.5×13.5 #101c20ff
-  circle 1195.442,533.25 13.5×13.5 #101c20ff
-  circle 1197.692,265.5 9×9 #efebd7ff
-  circle 1197.692,535.5 9×9 #efebd7ff
-  circle 1213.318,263.25 13.5×13.5 #101c20ff
-  circle 1213.318,533.25 13.5×13.5 #101c20ff
-  circle 1215.568,265.5 9×9 #efebd7ff
-  circle 1215.568,535.5 9×9 #efebd7ff
-  circle 1231.195,263.25 13.5×13.5 #101c20ff
-  circle 1231.195,533.25 13.5×13.5 #101c20ff
-  circle 1233.445,265.5 9×9 #efebd7ff
-  circle 1233.445,535.5 9×9 #efebd7ff
-  circle 1249.072,263.25 13.5×13.5 #101c20ff
-  circle 1249.072,533.25 13.5×13.5 #101c20ff
-  circle 1251.322,265.5 9×9 #efebd7ff
-  circle 1251.322,535.5 9×9 #efebd7ff
-  circle 1266.949,263.25 13.5×13.5 #101c20ff
-  circle 1266.949,533.25 13.5×13.5 #101c20ff
-  circle 1269.199,265.5 9×9 #efebd7ff
-  circle 1269.199,535.5 9×9 #efebd7ff
-  circle 1284.825,263.25 13.5×13.5 #101c20ff
-  circle 1284.825,533.25 13.5×13.5 #101c20ff
-  circle 1287.075,265.5 9×9 #efebd7ff
-  circle 1287.075,535.5 9×9 #efebd7ff
-  circle 1302.702,263.25 13.5×13.5 #101c20ff
-  circle 1302.702,533.25 13.5×13.5 #101c20ff
-  circle 1304.952,265.5 9×9 #efebd7ff
-  circle 1304.952,535.5 9×9 #efebd7ff
-  circle 1320.579,263.25 13.5×13.5 #101c20ff
-  circle 1320.579,533.25 13.5×13.5 #101c20ff
-  circle 1322.829,265.5 9×9 #efebd7ff
-  circle 1322.829,535.5 9×9 #efebd7ff
-  circle 1338.456,263.25 13.5×13.5 #101c20ff
-  circle 1338.456,533.25 13.5×13.5 #101c20ff
-  circle 1340.706,265.5 9×9 #efebd7ff
-  circle 1340.706,535.5 9×9 #efebd7ff
-  circle 1356.332,263.25 13.5×13.5 #101c20ff
-  circle 1356.332,533.25 13.5×13.5 #101c20ff
-  circle 1358.582,265.5 9×9 #efebd7ff
-  circle 1358.582,535.5 9×9 #efebd7ff
-  circle 1374.209,263.25 13.5×13.5 #101c20ff
-  circle 1374.209,533.25 13.5×13.5 #101c20ff
-  circle 1376.459,265.5 9×9 #efebd7ff
-  circle 1376.459,535.5 9×9 #efebd7ff
-  circle 1392.086,263.25 13.5×13.5 #101c20ff
-  circle 1392.086,533.25 13.5×13.5 #101c20ff
-  circle 1394.336,265.5 9×9 #efebd7ff
-  circle 1394.336,535.5 9×9 #efebd7ff
-  circle 1409.962,263.25 13.5×13.5 #101c20ff
-  circle 1409.962,533.25 13.5×13.5 #101c20ff
-  circle 1412.212,265.5 9×9 #efebd7ff
-  circle 1412.212,535.5 9×9 #efebd7ff
-  circle 1427.839,263.25 13.5×13.5 #101c20ff
-  circle 1427.839,533.25 13.5×13.5 #101c20ff
-  circle 1430.089,265.5 9×9 #efebd7ff
-  circle 1430.089,535.5 9×9 #efebd7ff
-  circle 1445.716,263.25 13.5×13.5 #101c20ff
-  circle 1445.716,533.25 13.5×13.5 #101c20ff
-  circle 1447.966,265.5 9×9 #efebd7ff
-  circle 1447.966,535.5 9×9 #efebd7ff
-  circle 1463.593,263.25 13.5×13.5 #101c20ff
-  circle 1463.593,533.25 13.5×13.5 #101c20ff
-  circle 1465.843,265.5 9×9 #efebd7ff
-  circle 1465.843,535.5 9×9 #efebd7ff
-  circle 1481.469,263.25 13.5×13.5 #101c20ff
-  circle 1481.469,533.25 13.5×13.5 #101c20ff
-  circle 1483.719,265.5 9×9 #efebd7ff
-  circle 1483.719,535.5 9×9 #efebd7ff
-  circle 1499.346,263.25 13.5×13.5 #101c20ff
-  circle 1499.346,533.25 13.5×13.5 #101c20ff
-  circle 1501.596,265.5 9×9 #efebd7ff
-  circle 1501.596,535.5 9×9 #efebd7ff
-  circle 1517.223,263.25 13.5×13.5 #101c20ff
-  circle 1517.223,533.25 13.5×13.5 #101c20ff
-  circle 1519.473,265.5 9×9 #efebd7ff
-  circle 1519.473,535.5 9×9 #efebd7ff
-  circle 1535.099,263.25 13.5×13.5 #101c20ff
-  circle 1535.099,533.25 13.5×13.5 #101c20ff
-  circle 1537.349,265.5 9×9 #efebd7ff
-  circle 1537.349,535.5 9×9 #efebd7ff
-  circle 1552.976,263.25 13.5×13.5 #101c20ff
-  circle 1552.976,533.25 13.5×13.5 #101c20ff
-  circle 1555.226,265.5 9×9 #efebd7ff
-  circle 1555.226,535.5 9×9 #efebd7ff
-  circle 1570.853,263.25 13.5×13.5 #101c20ff
-  circle 1570.853,533.25 13.5×13.5 #101c20ff
-  circle 1573.103,265.5 9×9 #efebd7ff
-  circle 1573.103,535.5 9×9 #efebd7ff
-  circle 1588.729,263.25 13.5×13.5 #101c20ff
-  circle 1588.729,533.25 13.5×13.5 #101c20ff
-  circle 1590.979,265.5 9×9 #efebd7ff
-  circle 1590.979,535.5 9×9 #efebd7ff
-  circle 1606.606,263.25 13.5×13.5 #101c20ff
-  circle 1606.606,533.25 13.5×13.5 #101c20ff
-  circle 1608.856,265.5 9×9 #efebd7ff
-  circle 1608.856,535.5 9×9 #efebd7ff
-  circle 1624.483,263.25 13.5×13.5 #101c20ff
-  circle 1624.483,533.25 13.5×13.5 #101c20ff
-  circle 1626.733,265.5 9×9 #efebd7ff
-  circle 1626.733,535.5 9×9 #efebd7ff
-  circle 1642.36,263.25 13.5×13.5 #101c20ff
-  circle 1642.36,533.25 13.5×13.5 #101c20ff
-  circle 1644.61,265.5 9×9 #efebd7ff
-  circle 1644.61,535.5 9×9 #efebd7ff
-  circle 1660.236,263.25 13.5×13.5 #101c20ff
-  circle 1660.236,533.25 13.5×13.5 #101c20ff
-  circle 1662.486,265.5 9×9 #efebd7ff
-  circle 1662.486,535.5 9×9 #efebd7ff
-  circle 1678.113,263.25 13.5×13.5 #101c20ff
-  circle 1678.113,533.25 13.5×13.5 #101c20ff
-  circle 1680.363,265.5 9×9 #efebd7ff
-  circle 1680.363,535.5 9×9 #efebd7ff
-  circle 1695.99,263.25 13.5×13.5 #101c20ff
-  circle 1695.99,533.25 13.5×13.5 #101c20ff
-  circle 1698.24,265.5 9×9 #efebd7ff
-  circle 1698.24,535.5 9×9 #efebd7ff
-  circle 1713.866,263.25 13.5×13.5 #101c20ff
-  circle 1713.866,533.25 13.5×13.5 #101c20ff
-  circle 1716.116,265.5 9×9 #efebd7ff
-  circle 1716.116,535.5 9×9 #efebd7ff
-  circle 1731.743,263.25 13.5×13.5 #101c20ff
-  circle 1731.743,533.25 13.5×13.5 #101c20ff
-  circle 1733.993,265.5 9×9 #efebd7ff
-  circle 1733.993,535.5 9×9 #efebd7ff
-  circle 1749.62,263.25 13.5×13.5 #101c20ff
-  circle 1749.62,533.25 13.5×13.5 #101c20ff
-  circle 1751.87,265.5 9×9 #efebd7ff
-  circle 1751.87,535.5 9×9 #efebd7ff
-  circle 1767.497,263.25 13.5×13.5 #101c20ff
-  circle 1767.497,533.25 13.5×13.5 #101c20ff
-  circle 1769.747,265.5 9×9 #efebd7ff
-  circle 1769.747,535.5 9×9 #efebd7ff
-  circle 1785.373,263.25 13.5×13.5 #101c20ff
-  circle 1785.373,533.25 13.5×13.5 #101c20ff
-  circle 1787.623,265.5 9×9 #efebd7ff
-  circle 1787.623,535.5 9×9 #efebd7ff
-  circle 1803.25,263.25 13.5×13.5 #101c20ff
-  circle 1803.25,533.25 13.5×13.5 #101c20ff
-  circle 1805.5,265.5 9×9 #efebd7ff
-  circle 1805.5,535.5 9×9 #efebd7ff
-  circle 498.25,263.25 13.5×13.5 #101c20ff
-  circle 1803.25,263.25 13.5×13.5 #101c20ff
-  circle 500.5,265.5 9×9 #efebd7ff
-  circle 1805.5,265.5 9×9 #efebd7ff
-  circle 498.25,281.25 13.5×13.5 #101c20ff
-  circle 1803.25,281.25 13.5×13.5 #101c20ff
-  circle 500.5,283.5 9×9 #efebd7ff
-  circle 1805.5,283.5 9×9 #efebd7ff
-  circle 498.25,299.25 13.5×13.5 #101c20ff
-  circle 1803.25,299.25 13.5×13.5 #101c20ff
-  circle 500.5,301.5 9×9 #efebd7ff
-  circle 1805.5,301.5 9×9 #efebd7ff
-  circle 498.25,317.25 13.5×13.5 #101c20ff
-  circle 1803.25,317.25 13.5×13.5 #101c20ff
-  circle 500.5,319.5 9×9 #efebd7ff
-  circle 1805.5,319.5 9×9 #efebd7ff
-  circle 498.25,335.25 13.5×13.5 #101c20ff
-  circle 1803.25,335.25 13.5×13.5 #101c20ff
-  circle 500.5,337.5 9×9 #efebd7ff
-  circle 1805.5,337.5 9×9 #efebd7ff
-  circle 498.25,353.25 13.5×13.5 #101c20ff
-  circle 1803.25,353.25 13.5×13.5 #101c20ff
-  circle 500.5,355.5 9×9 #efebd7ff
-  circle 1805.5,355.5 9×9 #efebd7ff
-  circle 498.25,371.25 13.5×13.5 #101c20ff
-  circle 1803.25,371.25 13.5×13.5 #101c20ff
-  circle 500.5,373.5 9×9 #efebd7ff
-  circle 1805.5,373.5 9×9 #efebd7ff
-  circle 498.25,389.25 13.5×13.5 #101c20ff
-  circle 1803.25,389.25 13.5×13.5 #101c20ff
-  circle 500.5,391.5 9×9 #efebd7ff
-  circle 1805.5,391.5 9×9 #efebd7ff
-  circle 498.25,407.25 13.5×13.5 #101c20ff
-  circle 1803.25,407.25 13.5×13.5 #101c20ff
-  circle 500.5,409.5 9×9 #efebd7ff
-  circle 1805.5,409.5 9×9 #efebd7ff
-  circle 498.25,425.25 13.5×13.5 #101c20ff
-  circle 1803.25,425.25 13.5×13.5 #101c20ff
-  circle 500.5,427.5 9×9 #efebd7ff
-  circle 1805.5,427.5 9×9 #efebd7ff
-  circle 498.25,443.25 13.5×13.5 #101c20ff
-  circle 1803.25,443.25 13.5×13.5 #101c20ff
-  circle 500.5,445.5 9×9 #efebd7ff
-  circle 1805.5,445.5 9×9 #efebd7ff
-  circle 498.25,461.25 13.5×13.5 #101c20ff
-  circle 1803.25,461.25 13.5×13.5 #101c20ff
-  circle 500.5,463.5 9×9 #efebd7ff
-  circle 1805.5,463.5 9×9 #efebd7ff
-  circle 498.25,479.25 13.5×13.5 #101c20ff
-  circle 1803.25,479.25 13.5×13.5 #101c20ff
-  circle 500.5,481.5 9×9 #efebd7ff
-  circle 1805.5,481.5 9×9 #efebd7ff
-  circle 498.25,497.25 13.5×13.5 #101c20ff
-  circle 1803.25,497.25 13.5×13.5 #101c20ff
-  circle 500.5,499.5 9×9 #efebd7ff
-  circle 1805.5,499.5 9×9 #efebd7ff
-  circle 498.25,515.25 13.5×13.5 #101c20ff
-  circle 1803.25,515.25 13.5×13.5 #101c20ff
-  circle 500.5,517.5 9×9 #efebd7ff
-  circle 1805.5,517.5 9×9 #efebd7ff
-  circle 498.25,533.25 13.5×13.5 #101c20ff
-  circle 1803.25,533.25 13.5×13.5 #101c20ff
-  circle 500.5,535.5 9×9 #efebd7ff
-  circle 1805.5,535.5 9×9 #efebd7ff
-  circle 634.375,469.125 11.25×11.25 #efebd7ff
-  circle 634.375,469.125 11.25×11.25 #efebd7ff
-  line 640,456.75→658,474.75 #101c20ff stroke=9
-  line 640,456.75→658,474.75 #efebd7ff stroke=4.5
-  line 658,474.75→640,492.75 #101c20ff stroke=9
-  line 658,474.75→640,492.75 #efebd7ff stroke=4.5
-  line 640,492.75→622,474.75 #101c20ff stroke=9
-  line 640,492.75→622,474.75 #efebd7ff stroke=4.5
-  line 622,474.75→640,456.75 #101c20ff stroke=9
-  line 622,474.75→640,456.75 #efebd7ff stroke=4.5
 end clip
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×28.8 #101c20ff
-text 280,100 61.5×24 ink=280,105.25 61.5×14.25 size=24 spacing=1 #efebd7ff "Tickets"
-rectangle 276,130 728×28.8 #101c20ff
-text 280,130 119.75×24 ink=281.5,135.25 119×18 size=24 spacing=1 #efebd7ff "Lantern Quay"
-rectangle 276,160 728×28.8 #101c20ff
-text 280,160 104×24 ink=281.5,165.25 102.5×14.25 size=24 spacing=1 #efebd7ff "Brass Stairs"
-rectangle 276,190 728×28.8 #101c20ff
-text 280,190 81.75×24 ink=280,195.25 81.75×18 size=24 spacing=1 #efebd7ff "Tally Loft"
-rectangle 276,220 728×28.8 #101c20ff
-text 280,220 81.5×24 ink=281.5,225.25 80×14.25 size=24 spacing=1 #efebd7ff "Pier Nine"
-rectangle 276,250 728×28.8 #101c20ff
-text 280,250 190.5×24 ink=280.75,255.25 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 276,280 728×28.8 #101c20ff
-text 280,280 119×24 ink=280.75,285.25 119×14.25 size=24 spacing=1 #efebd7ff "Suture Annex"
-rectangle 276,310 728×28.8 #101c20ff
-text 280,310 146.25×24 ink=281.5,315.25 144.75×18 size=24 spacing=1 #efebd7ff "Drowned Pumps"
-rectangle 276,340 728×28.8 #21393eff
-outline 276,340 728×28.8 #cdb170ff stroke=2
-line 263,349.4→271,354.4 #cdb170ff stroke=2
-line 271,354.4→263,359.4 #cdb170ff stroke=2
-text 280,340 294.5×24 ink=281.5,345.25 292.25×18 size=24 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,370 728×28.8 #101c20ff
-text 280,370 385×24 ink=281.5,375.25 382.75×18 size=24 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,400 728×28.8 #101c20ff
-text 280,400 485×24 ink=280,405.25 484.25×18 size=24 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,430 728×28.8 #101c20ff
-text 280,430 266×24 ink=281.5,435.25 263.75×18 size=24 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,460 728×28.8 #101c20ff
-text 280,460 409.75×24 ink=281.5,465.25 407.5×18 size=24 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,490 728×28.8 #101c20ff
-text 280,490 377×24 ink=281.5,495.25 374.75×18 size=24 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,520 728×28.8 #101c20ff
-text 280,520 468.75×24 ink=280,525.25 468×18 size=24 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
-rectangle 276,550 728×28.8 #101c20ff
-text 280,550 41.25×24 ink=281.5,555.25 40.5×14.25 size=24 spacing=1 #efebd7ff "Back"
-rectangle 276,580 358×28.8 #101c20ff
-text 280,580 76×24 ink=281.5,585.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,580 358×28.8 #101c20ff
-text 650,580 40.5×24 ink=651.5,586 39×13.5 size=24 spacing=1 #efebd7ff "Next"
-rectangle 276,610 728×28.8 #101c20ff
-text 280,610 146×24 ink=281.5,615.25 144.5×18 size=24 spacing=1 #efebd7ff "Page 1/3 — next"
-clip 2 0,0 1280×720
-  ring 847,465.75 18×18 #000000ff
-  ring 849,467.75 14×14 #ffffffff
-  line 844,474.75→868,474.75 #ffffffff stroke=2
-  line 856,462.75→856,486.75 #ffffffff stroke=2
-end clip
+rectangle 0,0 1280×720 #101c2098
+rectangle 48,40 1184×632 #131312f7
+rectangle 48,40 1184×1 #9d8f66ff
+rectangle 48,40 52×3 #cdb170ff
+rectangle 48,671 1184×1 #9d8f66ff
+p10 670,165.5 540×90 src=0,331.25 1671×278.5
+outline 670,165.5 540×90 #9d8f66ff stroke=1
+rectangle 72,91.4 1136×1 #9d8f66ff
+text 72,56 75.375×30 ink=72,62.562 75.375×17.812 size=30 spacing=1 #ffe0a6ff "Tickets"
+rectangle 80,134.3 294.5×2 #cdb170ff
+line 63,114.9→55,119.9 #cdb170ff stroke=2
+line 55,119.9→63,124.9 #cdb170ff stroke=2
+line 63,114.9→71,119.9 #cdb170ff stroke=2
+line 71,119.9→63,124.9 #cdb170ff stroke=2
+text 80,105.5 294.5×24 ink=81.5,110.75 292.25×18 size=24 spacing=1 #ffe0a6ff focused "Freight — Lantern Quay — Saved"
+text 80,150.5 385×24 ink=81.5,155.75 382.75×18 size=24 spacing=1 #e7e1d2ff "Deposit — stair-lift continuity test — Saved"
+text 80,195.5 485×24 ink=80,200.75 484.25×18 size=24 spacing=1 #e7e1d2ff "Witnessed Act — Tally Loft equipment record — Saved"
+text 80,240.5 266×24 ink=81.5,245.75 263.75×18 size=24 spacing=1 #e7e1d2ff "Passage — Pier Nine — Saved"
+text 80,285.5 409.75×24 ink=81.5,290.75 407.5×18 size=24 spacing=1 #e7e1d2ff "Passage — Counting House Gate — Protected"
+text 80,330.5 377×24 ink=81.5,335.75 374.75×18 size=24 spacing=1 #e7e1d2ff "Freight — pump valve weight — Protected"
+text 80,375.5 468.75×24 ink=80,380.75 468×18 size=24 spacing=1 #e7e1d2ff "Witnessed Act — archive timestamp clock — Waiting"
+text 80,620 41.25×24 ink=81.5,625.25 40.5×14.25 size=24 spacing=1 #e7e1d2ff "Back"
+text 680,105.5 119.75×24 ink=681.5,110.75 119×18 size=24 spacing=1 #cac6baff "Lantern Quay"
+text 680,135.5 225.75×24 ink=680.75,140.75 224.25×14.25 size=24 spacing=1 #cac6baff "Select to track this ticket."
+text 680,165.5 463×24 ink=681.5,170.75 460.75×18 size=24 spacing=1 #362419ff "FREIGHT DELIVERED. Fee approved. Loan deduction"
+text 680,195.5 470.25×24 ink=680.75,200.75 469.5×18 size=24 spacing=1 #362419ff "recorded. Witness: Varga. Cross-reference: Pier Nine"
+text 680,225.5 90.75×24 ink=680.75,230.75 89.25×14.25 size=24 spacing=1 #362419ff "clearance."
 
 100% · focus 7
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×28.8 #101c20ff
-text 280,100 61.5×24 ink=280,105.25 61.5×14.25 size=24 spacing=1 #efebd7ff "Tickets"
-rectangle 276,130 728×28.8 #101c20ff
-text 280,130 119.75×24 ink=281.5,135.25 119×18 size=24 spacing=1 #efebd7ff "Lantern Quay"
-rectangle 276,160 728×28.8 #101c20ff
-text 280,160 104×24 ink=281.5,165.25 102.5×14.25 size=24 spacing=1 #efebd7ff "Brass Stairs"
-rectangle 276,190 728×28.8 #101c20ff
-text 280,190 81.75×24 ink=280,195.25 81.75×18 size=24 spacing=1 #efebd7ff "Tally Loft"
-rectangle 276,220 728×28.8 #101c20ff
-text 280,220 81.5×24 ink=281.5,225.25 80×14.25 size=24 spacing=1 #efebd7ff "Pier Nine"
-rectangle 276,250 728×28.8 #101c20ff
-text 280,250 190.5×24 ink=280.75,255.25 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 276,280 728×28.8 #101c20ff
-text 280,280 119×24 ink=280.75,285.25 119×14.25 size=24 spacing=1 #efebd7ff "Suture Annex"
-rectangle 276,310 728×28.8 #101c20ff
-text 280,310 146.25×24 ink=281.5,315.25 144.75×18 size=24 spacing=1 #efebd7ff "Drowned Pumps"
-rectangle 276,340 728×28.8 #101c20ff
-text 280,340 294.5×24 ink=281.5,345.25 292.25×18 size=24 spacing=1 #efebd7ff "Freight — Lantern Quay — Saved"
-rectangle 276,370 728×28.8 #101c20ff
-text 280,370 385×24 ink=281.5,375.25 382.75×18 size=24 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,400 728×28.8 #101c20ff
-text 280,400 485×24 ink=280,405.25 484.25×18 size=24 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,430 728×28.8 #101c20ff
-text 280,430 266×24 ink=281.5,435.25 263.75×18 size=24 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,460 728×28.8 #101c20ff
-text 280,460 409.75×24 ink=281.5,465.25 407.5×18 size=24 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,490 728×28.8 #101c20ff
-text 280,490 377×24 ink=281.5,495.25 374.75×18 size=24 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,520 728×28.8 #101c20ff
-text 280,520 468.75×24 ink=280,525.25 468×18 size=24 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
-rectangle 276,550 728×28.8 #21393eff
-outline 276,550 728×28.8 #cdb170ff stroke=2
-line 263,559.4→271,564.4 #cdb170ff stroke=2
-line 271,564.4→263,569.4 #cdb170ff stroke=2
-text 280,550 41.25×24 ink=281.5,555.25 40.5×14.25 size=24 spacing=1 #efebd7ff focused "Back"
-rectangle 276,580 358×28.8 #101c20ff
-text 280,580 76×24 ink=281.5,585.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,580 358×28.8 #101c20ff
-text 650,580 40.5×24 ink=651.5,586 39×13.5 size=24 spacing=1 #efebd7ff "Next"
-rectangle 276,610 728×28.8 #101c20ff
-text 280,610 146×24 ink=281.5,615.25 144.5×18 size=24 spacing=1 #efebd7ff "Page 1/3 — next"
-reuse clip 2
-
-100% · details page 2
-reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-p10 270,190 740×60 src=0,402.757 1671×135.486
-outline 270,190 740×60 #9d8f66ff stroke=1
-p10 270,250 740×90 src=0,368.885 1671×203.23
-outline 270,250 740×90 #9d8f66ff stroke=1
-rectangle 276,100 728×28.8 #101c20ff
-text 280,100 183.75×24 ink=280.75,105.25 182.25×18 size=24 spacing=1 #efebd7ff "Counting House Hall"
-rectangle 276,130 728×28.8 #101c20ff
-text 280,130 45.25×24 ink=280,135.25 45.25×14.25 size=24 spacing=1 #efebd7ff "Vault"
-rectangle 276,160 728×28.8 #101c20ff
-text 280,160 107.75×24 ink=280.75,165.25 106.25×18 size=24 spacing=1 #efebd7ff "Closing Seal"
-text 280,190 699×24 ink=281.5,195.25 696.75×18 size=24 spacing=1 #362419ff "FREIGHT DELIVERED. Fee approved. Loan deduction recorded. Witness: Varga."
-text 280,220 331.5×24 ink=280.75,225.25 330×14.25 size=24 spacing=1 #362419ff "Cross-reference: Pier Nine clearance."
-text 280,250 691.75×24 ink=281.5,255.25 691×18 size=24 spacing=1 #362419ff "DEPOSIT CERTIFIED. Payer: Brass Stairs hoist office. Work: stair-lift continuity"
-text 280,280 716.75×24 ink=280,285.25 716.75×18 size=24 spacing=1 #362419ff "test. Fee approved. Graft-collar contact and switch operation recorded. Rail cart"
-text 280,310 497.75×24 ink=280.75,315.25 496.25×18 size=24 spacing=1 #362419ff "release authorized. Temporary equipment test; no sale."
-rectangle 276,340 728×28.8 #21393eff
-outline 276,340 728×28.8 #cdb170ff stroke=2
-line 263,349.4→271,354.4 #cdb170ff stroke=2
-line 271,354.4→263,359.4 #cdb170ff stroke=2
-text 280,340 294.5×24 ink=281.5,345.25 292.25×18 size=24 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,370 728×28.8 #101c20ff
-text 280,370 385×24 ink=281.5,375.25 382.75×18 size=24 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,400 728×28.8 #101c20ff
-text 280,400 485×24 ink=280,405.25 484.25×18 size=24 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,430 728×28.8 #101c20ff
-text 280,430 266×24 ink=281.5,435.25 263.75×18 size=24 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,460 728×28.8 #101c20ff
-text 280,460 409.75×24 ink=281.5,465.25 407.5×18 size=24 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,490 728×28.8 #101c20ff
-text 280,490 377×24 ink=281.5,495.25 374.75×18 size=24 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,520 728×28.8 #101c20ff
-text 280,520 468.75×24 ink=280,525.25 468×18 size=24 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
-rectangle 276,550 728×28.8 #101c20ff
-text 280,550 41.25×24 ink=281.5,555.25 40.5×14.25 size=24 spacing=1 #efebd7ff "Back"
-rectangle 276,580 358×28.8 #101c20ff
-text 280,580 76×24 ink=281.5,585.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,580 358×28.8 #101c20ff
-text 650,580 40.5×24 ink=651.5,586 39×13.5 size=24 spacing=1 #efebd7ff "Next"
-rectangle 276,610 728×28.8 #101c20ff
-text 280,610 146×24 ink=281.5,615.25 144.5×18 size=24 spacing=1 #efebd7ff "Page 2/3 — next"
-reuse clip 2
-
-100% · details page 3
-reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-p10 270,100 740×120 src=0,335.014 1671×270.973
-outline 270,100 740×120 #9d8f66ff stroke=1
-p10 270,220 740×60 src=0,402.757 1671×135.486
-outline 270,220 740×60 #9d8f66ff stroke=1
-text 280,100 704.75×24 ink=280,105.25 704.75×18 size=24 spacing=1 #362419ff "WITNESSED ACT CERTIFIED. Tally Loft equipment record. Stamped interval: 120"
-text 280,130 654.5×24 ink=280,135.25 654.5×18 size=24 spacing=1 #362419ff "ticks. Tolerance: +/-12 ticks. Equipment trial passed within tolerance. Fee"
-text 280,160 672.25×24 ink=280.75,165.25 670.75×18 size=24 spacing=1 #362419ff "approved, paid by Wren's cooperative. Equipment certified only; no finding"
-text 280,190 239.5×24 ink=280.75,195.25 238×14.25 size=24 spacing=1 #362419ff "about the clinic or the fire."
-text 280,220 682×24 ink=281.5,225.25 680.5×18 size=24 spacing=1 #362419ff "PASSAGE CERTIFIED. Ansel reached the dry refuge through the maintenance"
-text 280,250 545.25×24 ink=280.75,255.25 543.75×18 size=24 spacing=1 #362419ff "grille. Filing witness: Sol Varga. Historical gate remains shut."
-rectangle 276,280 728×28.8 #21393eff
-outline 276,280 728×28.8 #cdb170ff stroke=2
-line 263,289.4→271,294.4 #cdb170ff stroke=2
-line 271,294.4→263,299.4 #cdb170ff stroke=2
-text 280,280 294.5×24 ink=281.5,285.25 292.25×18 size=24 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,310 728×28.8 #101c20ff
-text 280,310 385×24 ink=281.5,315.25 382.75×18 size=24 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,340 728×28.8 #101c20ff
-text 280,340 485×24 ink=280,345.25 484.25×18 size=24 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,370 728×28.8 #101c20ff
-text 280,370 266×24 ink=281.5,375.25 263.75×18 size=24 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,400 728×28.8 #101c20ff
-text 280,400 409.75×24 ink=281.5,405.25 407.5×18 size=24 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,430 728×28.8 #101c20ff
-text 280,430 377×24 ink=281.5,435.25 374.75×18 size=24 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,460 728×28.8 #101c20ff
-text 280,460 468.75×24 ink=280,465.25 468×18 size=24 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
-rectangle 276,490 728×28.8 #101c20ff
-text 280,490 41.25×24 ink=281.5,495.25 40.5×14.25 size=24 spacing=1 #efebd7ff "Back"
-rectangle 276,520 358×28.8 #101c20ff
-text 280,520 76×24 ink=281.5,525.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,520 358×28.8 #101c20ff
-text 650,520 40.5×24 ink=651.5,526 39×13.5 size=24 spacing=1 #efebd7ff "Next"
-rectangle 276,550 728×28.8 #101c20ff
-text 280,550 146×24 ink=281.5,555.25 144.5×18 size=24 spacing=1 #efebd7ff "Page 3/3 — next"
-reuse clip 2
+rectangle 0,0 1280×720 #101c2098
+rectangle 48,40 1184×632 #131312f7
+rectangle 48,40 1184×1 #9d8f66ff
+rectangle 48,40 52×3 #cdb170ff
+rectangle 48,671 1184×1 #9d8f66ff
+rectangle 72,91.4 1136×1 #9d8f66ff
+text 72,56 75.375×30 ink=72,62.562 75.375×17.812 size=30 spacing=1 #ffe0a6ff "Tickets"
+text 80,105.5 294.5×24 ink=81.5,110.75 292.25×18 size=24 spacing=1 #e7e1d2ff "Freight — Lantern Quay — Saved"
+text 80,150.5 385×24 ink=81.5,155.75 382.75×18 size=24 spacing=1 #e7e1d2ff "Deposit — stair-lift continuity test — Saved"
+text 80,195.5 485×24 ink=80,200.75 484.25×18 size=24 spacing=1 #e7e1d2ff "Witnessed Act — Tally Loft equipment record — Saved"
+text 80,240.5 266×24 ink=81.5,245.75 263.75×18 size=24 spacing=1 #e7e1d2ff "Passage — Pier Nine — Saved"
+text 80,285.5 409.75×24 ink=81.5,290.75 407.5×18 size=24 spacing=1 #e7e1d2ff "Passage — Counting House Gate — Protected"
+text 80,330.5 377×24 ink=81.5,335.75 374.75×18 size=24 spacing=1 #e7e1d2ff "Freight — pump valve weight — Protected"
+text 80,375.5 468.75×24 ink=80,380.75 468×18 size=24 spacing=1 #e7e1d2ff "Witnessed Act — archive timestamp clock — Waiting"
+rectangle 80,648.8 41.25×2 #cdb170ff
+line 63,629.4→55,634.4 #cdb170ff stroke=2
+line 55,634.4→63,639.4 #cdb170ff stroke=2
+line 63,629.4→71,634.4 #cdb170ff stroke=2
+line 71,634.4→63,639.4 #cdb170ff stroke=2
+text 80,620 41.25×24 ink=81.5,625.25 40.5×14.25 size=24 spacing=1 #ffe0a6ff focused "Back"
 
 125% · focus 0
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×36 #101c20ff
-text 280,100 75.375×30 ink=280,106.562 75.375×17.812 size=30 spacing=1 #efebd7ff "Tickets"
-rectangle 276,137.5 728×36 #101c20ff
-text 280,137.5 146.938×30 ink=281.875,144.062 146×22.5 size=30 spacing=1 #efebd7ff "Lantern Quay"
-rectangle 276,175 728×36 #101c20ff
-text 280,175 127.25×30 ink=281.875,181.562 125.375×17.812 size=30 spacing=1 #efebd7ff "Brass Stairs"
-rectangle 276,212.5 728×36 #101c20ff
-text 280,212.5 99.938×30 ink=280,219.062 99.938×22.5 size=30 spacing=1 #efebd7ff "Tally Loft"
-rectangle 276,250 728×36 #101c20ff
-text 280,250 99.875×30 ink=281.875,256.562 98×17.812 size=30 spacing=1 #efebd7ff "Pier Nine"
-rectangle 276,287.5 728×36 #101c20ff
-text 280,287.5 233.625×30 ink=280.938,294.062 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 276,325 728×36 #21393eff
-outline 276,325 728×36 #cdb170ff stroke=2
-line 263,338→271,343 #cdb170ff stroke=2
-line 271,343→263,348 #cdb170ff stroke=2
-text 280,325 360.875×30 ink=281.875,331.562 358.062×22.5 size=30 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,362.5 728×36 #101c20ff
-text 280,362.5 470.5×30 ink=281.875,369.062 467.688×22.5 size=30 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,400 728×36 #101c20ff
-text 280,400 593.75×30 ink=280,406.562 592.812×22.5 size=30 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,437.5 728×36 #101c20ff
-text 280,437.5 326×30 ink=281.875,444.062 323.188×22.5 size=30 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,475 728×36 #101c20ff
-text 280,475 502.188×30 ink=281.875,481.562 499.375×22.5 size=30 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,512.5 728×36 #101c20ff
-text 280,512.5 461.75×30 ink=281.875,519.062 458.938×22.5 size=30 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,550 728×36 #101c20ff
-text 280,550 573.938×30 ink=280,556.562 573×22.5 size=30 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
-rectangle 276,587.5 358×36 #101c20ff
-text 280,587.5 93.25×30 ink=281.875,594.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,587.5 358×36 #101c20ff
-text 650,587.5 49.875×30 ink=651.875,595 48×16.875 size=30 spacing=1 #efebd7ff "Next"
-rectangle 276,625 728×36 #101c20ff
-text 280,625 179×30 ink=281.875,632.5 177.125×21.562 size=30 spacing=1 #efebd7ff "Page 1/4 — next"
-reuse clip 2
+rectangle 0,0 1280×720 #101c2098
+rectangle 48,40 1184×639.5 #131312f7
+rectangle 48,40 1184×1 #9d8f66ff
+rectangle 48,40 52×3 #cdb170ff
+rectangle 48,678.5 1184×1 #9d8f66ff
+p10 670,189.875 540×112.5 src=0,296.438 1671×348.125
+outline 670,189.875 540×112.5 #9d8f66ff stroke=1
+rectangle 72,100.25 1136×1 #9d8f66ff
+text 72,56 92.719×37.5 ink=72,64.203 92.719×22.266 size=37.5 spacing=1 #ffe0a6ff "Tickets"
+rectangle 80,150.875 360.875×2 #cdb170ff
+line 63,127.875→55,132.875 #cdb170ff stroke=2
+line 55,132.875→63,137.875 #cdb170ff stroke=2
+line 63,127.875→71,132.875 #cdb170ff stroke=2
+line 71,132.875→63,137.875 #cdb170ff stroke=2
+text 80,114.875 360.875×30 ink=81.875,121.438 358.062×22.5 size=30 spacing=1 #ffe0a6ff focused "Freight — Lantern Quay — Saved"
+text 80,171.125 470.5×30 ink=81.875,177.688 467.688×22.5 size=30 spacing=1 #e7e1d2ff "Deposit — stair-lift continuity test — Saved"
+text 80,227.375 493.875×30 ink=80,233.938 492.938×22.5 size=30 spacing=1 #e7e1d2ff "Witnessed Act — Tally Loft equipment record"
+text 80,264.875 92.25×30 ink=80,271.438 91.312×17.812 size=30 spacing=1 #e7e1d2ff "— Saved"
+text 80,321.125 326×30 ink=81.875,327.688 323.188×22.5 size=30 spacing=1 #e7e1d2ff "Passage — Pier Nine — Saved"
+text 80,377.375 502.188×30 ink=81.875,383.938 499.375×22.5 size=30 spacing=1 #e7e1d2ff "Passage — Counting House Gate — Protected"
+text 80,433.625 461.75×30 ink=81.875,440.188 458.938×22.5 size=30 spacing=1 #e7e1d2ff "Freight — pump valve weight — Protected"
+text 80,489.875 483.438×30 ink=80,496.438 483.438×22.5 size=30 spacing=1 #e7e1d2ff "Witnessed Act — archive timestamp clock —"
+text 80,527.375 82.875×30 ink=80,533.938 81.938×22.5 size=30 spacing=1 #e7e1d2ff "Waiting"
+text 80,620 50.812×30 ink=81.875,626.562 49.875×17.812 size=30 spacing=1 #e7e1d2ff "Back"
+text 680,114.875 146.938×30 ink=681.875,121.438 146×22.5 size=30 spacing=1 #cac6baff "Lantern Quay"
+text 680,152.375 275.438×30 ink=680.938,158.938 273.562×17.812 size=30 spacing=1 #cac6baff "Select to track this ticket."
+text 680,189.875 450.375×30 ink=681.875,196.438 447.562×22.5 size=30 spacing=1 #362419ff "FREIGHT DELIVERED. Fee approved. Loan"
+text 680,227.375 397.75×30 ink=680.938,233.938 395.875×22.5 size=30 spacing=1 #362419ff "deduction recorded. Witness: Varga."
+text 680,264.875 405.375×30 ink=680.938,271.438 403.5×17.812 size=30 spacing=1 #362419ff "Cross-reference: Pier Nine clearance."
 
 125% · focus 7
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×36 #101c20ff
-text 280,100 75.375×30 ink=280,106.562 75.375×17.812 size=30 spacing=1 #efebd7ff "Tickets"
-rectangle 276,137.5 728×36 #101c20ff
-text 280,137.5 146.938×30 ink=281.875,144.062 146×22.5 size=30 spacing=1 #efebd7ff "Lantern Quay"
-rectangle 276,175 728×36 #101c20ff
-text 280,175 127.25×30 ink=281.875,181.562 125.375×17.812 size=30 spacing=1 #efebd7ff "Brass Stairs"
-rectangle 276,212.5 728×36 #101c20ff
-text 280,212.5 99.938×30 ink=280,219.062 99.938×22.5 size=30 spacing=1 #efebd7ff "Tally Loft"
-rectangle 276,250 728×36 #101c20ff
-text 280,250 99.875×30 ink=281.875,256.562 98×17.812 size=30 spacing=1 #efebd7ff "Pier Nine"
-rectangle 276,287.5 728×36 #101c20ff
-text 280,287.5 233.625×30 ink=280.938,294.062 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 276,325 728×36 #101c20ff
-text 280,325 470.5×30 ink=281.875,331.562 467.688×22.5 size=30 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,362.5 728×36 #101c20ff
-text 280,362.5 593.75×30 ink=280,369.062 592.812×22.5 size=30 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,400 728×36 #101c20ff
-text 280,400 326×30 ink=281.875,406.562 323.188×22.5 size=30 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,437.5 728×36 #101c20ff
-text 280,437.5 502.188×30 ink=281.875,444.062 499.375×22.5 size=30 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,475 728×36 #101c20ff
-text 280,475 461.75×30 ink=281.875,481.562 458.938×22.5 size=30 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,512.5 728×36 #101c20ff
-text 280,512.5 573.938×30 ink=280,519.062 573×22.5 size=30 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
-rectangle 276,550 728×36 #21393eff
-outline 276,550 728×36 #cdb170ff stroke=2
-line 263,563→271,568 #cdb170ff stroke=2
-line 271,568→263,573 #cdb170ff stroke=2
-text 280,550 50.812×30 ink=281.875,556.562 49.875×17.812 size=30 spacing=1 #efebd7ff focused "Back"
-rectangle 276,587.5 358×36 #101c20ff
-text 280,587.5 93.25×30 ink=281.875,594.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,587.5 358×36 #101c20ff
-text 650,587.5 49.875×30 ink=651.875,595 48×16.875 size=30 spacing=1 #efebd7ff "Next"
-rectangle 276,625 728×36 #101c20ff
-text 280,625 179×30 ink=281.875,632.5 177.125×21.562 size=30 spacing=1 #efebd7ff "Page 1/4 — next"
-reuse clip 2
-
-125% · details page 2
-reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-p10 270,287.5 740×37.5 src=0,428.16 1671×84.679
-outline 270,287.5 740×37.5 #9d8f66ff stroke=1
-rectangle 276,100 728×36 #101c20ff
-text 280,100 146×30 ink=280.938,106.562 146×17.812 size=30 spacing=1 #efebd7ff "Suture Annex"
-rectangle 276,137.5 728×36 #101c20ff
-text 280,137.5 179.812×30 ink=281.875,144.062 177.938×22.5 size=30 spacing=1 #efebd7ff "Drowned Pumps"
-rectangle 276,175 728×36 #101c20ff
-text 280,175 225.188×30 ink=280.938,181.562 223.312×22.5 size=30 spacing=1 #efebd7ff "Counting House Hall"
-rectangle 276,212.5 728×36 #101c20ff
-text 280,212.5 55.562×30 ink=280,219.062 55.562×17.812 size=30 spacing=1 #efebd7ff "Vault"
-rectangle 276,250 728×36 #101c20ff
-text 280,250 131.938×30 ink=280.938,256.562 130.062×22.5 size=30 spacing=1 #efebd7ff "Closing Seal"
-text 280,287.5 679.438×30 ink=281.875,294.062 676.625×22.5 size=30 spacing=1 #362419ff "FREIGHT DELIVERED. Fee approved. Loan deduction recorded."
-rectangle 276,325 728×36 #21393eff
-outline 276,325 728×36 #cdb170ff stroke=2
-line 263,338→271,343 #cdb170ff stroke=2
-line 271,343→263,348 #cdb170ff stroke=2
-text 280,325 360.875×30 ink=281.875,331.562 358.062×22.5 size=30 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,362.5 728×36 #101c20ff
-text 280,362.5 470.5×30 ink=281.875,369.062 467.688×22.5 size=30 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,400 728×36 #101c20ff
-text 280,400 593.75×30 ink=280,406.562 592.812×22.5 size=30 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,437.5 728×36 #101c20ff
-text 280,437.5 326×30 ink=281.875,444.062 323.188×22.5 size=30 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,475 728×36 #101c20ff
-text 280,475 502.188×30 ink=281.875,481.562 499.375×22.5 size=30 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,512.5 728×36 #101c20ff
-text 280,512.5 461.75×30 ink=281.875,519.062 458.938×22.5 size=30 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,550 728×36 #101c20ff
-text 280,550 573.938×30 ink=280,556.562 573×22.5 size=30 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
-rectangle 276,587.5 358×36 #101c20ff
-text 280,587.5 93.25×30 ink=281.875,594.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,587.5 358×36 #101c20ff
-text 650,587.5 49.875×30 ink=651.875,595 48×16.875 size=30 spacing=1 #efebd7ff "Next"
-rectangle 276,625 728×36 #101c20ff
-text 280,625 179×30 ink=281.875,631.562 177.125×22.5 size=30 spacing=1 #efebd7ff "Page 2/4 — next"
-reuse clip 2
-
-125% · details page 3
-reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-p10 270,100 740×37.5 src=0,428.16 1671×84.679
-outline 270,100 740×37.5 #9d8f66ff stroke=1
-p10 270,137.5 740×150 src=0,301.142 1671×338.716
-outline 270,137.5 740×150 #9d8f66ff stroke=1
-p10 270,287.5 740×37.5 src=0,428.16 1671×84.679
-outline 270,287.5 740×37.5 #9d8f66ff stroke=1
-text 280,100 581.688×30 ink=280,106.562 580.75×22.5 size=30 spacing=1 #362419ff "Witness: Varga. Cross-reference: Pier Nine clearance."
-text 280,137.5 635.438×30 ink=281.875,144.062 632.625×22.5 size=30 spacing=1 #362419ff "DEPOSIT CERTIFIED. Payer: Brass Stairs hoist office. Work:"
-text 280,175 686.562×30 ink=280.938,181.562 684.688×22.5 size=30 spacing=1 #362419ff "stair-lift continuity test. Fee approved. Graft-collar contact and"
-text 280,212.5 610×30 ink=280.938,219.062 608.125×22.5 size=30 spacing=1 #362419ff "switch operation recorded. Rail cart release authorized."
-text 280,250 390.188×30 ink=280,256.562 389.25×22.5 size=30 spacing=1 #362419ff "Temporary equipment test; no sale."
-text 280,287.5 720×30 ink=280,294.062 719.062×22.5 size=30 spacing=1 #362419ff "WITNESSED ACT CERTIFIED. Tally Loft equipment record. Stamped"
-rectangle 276,325 728×36 #21393eff
-outline 276,325 728×36 #cdb170ff stroke=2
-line 263,338→271,343 #cdb170ff stroke=2
-line 271,343→263,348 #cdb170ff stroke=2
-text 280,325 360.875×30 ink=281.875,331.562 358.062×22.5 size=30 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,362.5 728×36 #101c20ff
-text 280,362.5 470.5×30 ink=281.875,369.062 467.688×22.5 size=30 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,400 728×36 #101c20ff
-text 280,400 593.75×30 ink=280,406.562 592.812×22.5 size=30 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,437.5 728×36 #101c20ff
-text 280,437.5 326×30 ink=281.875,444.062 323.188×22.5 size=30 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,475 728×36 #101c20ff
-text 280,475 502.188×30 ink=281.875,481.562 499.375×22.5 size=30 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,512.5 728×36 #101c20ff
-text 280,512.5 461.75×30 ink=281.875,519.062 458.938×22.5 size=30 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,550 728×36 #101c20ff
-text 280,550 573.938×30 ink=280,556.562 573×22.5 size=30 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
-rectangle 276,587.5 358×36 #101c20ff
-text 280,587.5 93.25×30 ink=281.875,594.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,587.5 358×36 #101c20ff
-text 650,587.5 49.875×30 ink=651.875,595 48×16.875 size=30 spacing=1 #efebd7ff "Next"
-rectangle 276,625 728×36 #101c20ff
-text 280,625 179×30 ink=281.875,631.562 177.125×22.5 size=30 spacing=1 #efebd7ff "Page 3/4 — next"
-reuse clip 2
-
-125% · details page 4
-reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-p10 270,100 740×112.5 src=0,343.481 1671×254.037
-outline 270,100 740×112.5 #9d8f66ff stroke=1
-p10 270,212.5 740×112.5 src=0,343.481 1671×254.037
-outline 270,212.5 740×112.5 #9d8f66ff stroke=1
-text 280,100 705.375×30 ink=280.938,106.562 703.5×22.5 size=30 spacing=1 #362419ff "interval: 120 ticks. Tolerance: +/-12 ticks. Equipment trial passed"
-text 280,137.5 656.125×30 ink=280,144.062 655.188×22.5 size=30 spacing=1 #362419ff "within tolerance. Fee approved, paid by Wren's cooperative."
-text 280,175 695×30 ink=281.875,181.562 692.188×22.5 size=30 spacing=1 #362419ff "Equipment certified only; no finding about the clinic or the fire."
-text 280,212.5 686.125×30 ink=281.875,219.062 684.25×22.5 size=30 spacing=1 #362419ff "PASSAGE CERTIFIED. Ansel reached the dry refuge through the"
-text 280,250 658.188×30 ink=280.938,256.562 657.25×22.5 size=30 spacing=1 #362419ff "maintenance grille. Filing witness: Sol Varga. Historical gate"
-text 280,287.5 148.875×30 ink=280.938,294.062 147×17.812 size=30 spacing=1 #362419ff "remains shut."
-rectangle 276,325 728×36 #21393eff
-outline 276,325 728×36 #cdb170ff stroke=2
-line 263,338→271,343 #cdb170ff stroke=2
-line 271,343→263,348 #cdb170ff stroke=2
-text 280,325 360.875×30 ink=281.875,331.562 358.062×22.5 size=30 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,362.5 728×36 #101c20ff
-text 280,362.5 470.5×30 ink=281.875,369.062 467.688×22.5 size=30 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,400 728×36 #101c20ff
-text 280,400 593.75×30 ink=280,406.562 592.812×22.5 size=30 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,437.5 728×36 #101c20ff
-text 280,437.5 326×30 ink=281.875,444.062 323.188×22.5 size=30 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,475 728×36 #101c20ff
-text 280,475 502.188×30 ink=281.875,481.562 499.375×22.5 size=30 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,512.5 728×36 #101c20ff
-text 280,512.5 461.75×30 ink=281.875,519.062 458.938×22.5 size=30 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,550 728×36 #101c20ff
-text 280,550 573.938×30 ink=280,556.562 573×22.5 size=30 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
-rectangle 276,587.5 358×36 #101c20ff
-text 280,587.5 93.25×30 ink=281.875,594.062 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,587.5 358×36 #101c20ff
-text 650,587.5 49.875×30 ink=651.875,595 48×16.875 size=30 spacing=1 #efebd7ff "Next"
-rectangle 276,625 728×36 #101c20ff
-text 280,625 179×30 ink=281.875,632.5 177.125×21.562 size=30 spacing=1 #efebd7ff "Page 4/4 — next"
-reuse clip 2
+rectangle 0,0 1280×720 #101c2098
+rectangle 48,40 1184×639.5 #131312f7
+rectangle 48,40 1184×1 #9d8f66ff
+rectangle 48,40 52×3 #cdb170ff
+rectangle 48,678.5 1184×1 #9d8f66ff
+rectangle 72,100.25 1136×1 #9d8f66ff
+text 72,56 92.719×37.5 ink=72,64.203 92.719×22.266 size=37.5 spacing=1 #ffe0a6ff "Tickets"
+text 80,114.875 360.875×30 ink=81.875,121.438 358.062×22.5 size=30 spacing=1 #e7e1d2ff "Freight — Lantern Quay — Saved"
+text 80,171.125 470.5×30 ink=81.875,177.688 467.688×22.5 size=30 spacing=1 #e7e1d2ff "Deposit — stair-lift continuity test — Saved"
+text 80,227.375 493.875×30 ink=80,233.938 492.938×22.5 size=30 spacing=1 #e7e1d2ff "Witnessed Act — Tally Loft equipment record"
+text 80,264.875 92.25×30 ink=80,271.438 91.312×17.812 size=30 spacing=1 #e7e1d2ff "— Saved"
+text 80,321.125 326×30 ink=81.875,327.688 323.188×22.5 size=30 spacing=1 #e7e1d2ff "Passage — Pier Nine — Saved"
+text 80,377.375 502.188×30 ink=81.875,383.938 499.375×22.5 size=30 spacing=1 #e7e1d2ff "Passage — Counting House Gate — Protected"
+text 80,433.625 461.75×30 ink=81.875,440.188 458.938×22.5 size=30 spacing=1 #e7e1d2ff "Freight — pump valve weight — Protected"
+text 80,489.875 483.438×30 ink=80,496.438 483.438×22.5 size=30 spacing=1 #e7e1d2ff "Witnessed Act — archive timestamp clock —"
+text 80,527.375 82.875×30 ink=80,533.938 81.938×22.5 size=30 spacing=1 #e7e1d2ff "Waiting"
+rectangle 80,656 50.812×2 #cdb170ff
+line 63,633→55,638 #cdb170ff stroke=2
+line 55,638→63,643 #cdb170ff stroke=2
+line 63,633→71,638 #cdb170ff stroke=2
+line 71,638→63,643 #cdb170ff stroke=2
+text 80,620 50.812×30 ink=81.875,626.562 49.875×17.812 size=30 spacing=1 #ffe0a6ff focused "Back"
 
 150% · focus 0
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×43.2 #101c20ff
-text 280,100 89.25×36 ink=280,107.875 89.25×21.375 size=36 spacing=1 #efebd7ff "Tickets"
-rectangle 276,145 728×43.2 #101c20ff
-text 280,145 174.125×36 ink=282.25,152.875 173×27 size=36 spacing=1 #efebd7ff "Lantern Quay"
-rectangle 276,190 728×43.2 #101c20ff
-text 280,190 150.5×36 ink=282.25,197.875 148.25×21.375 size=36 spacing=1 #efebd7ff "Brass Stairs"
-rectangle 276,235 728×43.2 #101c20ff
-text 280,235 118.125×36 ink=280,242.875 118.125×27 size=36 spacing=1 #efebd7ff "Tally Loft"
-rectangle 276,280 728×43.2 #101c20ff
-text 280,280 118.25×36 ink=282.25,287.875 116×21.375 size=36 spacing=1 #efebd7ff "Pier Nine"
-rectangle 276,325 728×43.2 #21393eff
-outline 276,325 728×43.2 #cdb170ff stroke=2
-line 263,341.6→271,346.6 #cdb170ff stroke=2
-line 271,346.6→263,351.6 #cdb170ff stroke=2
-text 280,325 427.25×36 ink=282.25,332.875 423.875×27 size=36 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,370 728×43.2 #101c20ff
-text 280,370 556×36 ink=282.25,377.875 552.625×27 size=36 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,415 728×43.2 #101c20ff
-text 280,415 702.5×36 ink=280,422.875 701.375×27 size=36 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,460 728×43.2 #101c20ff
-text 280,460 386×36 ink=282.25,467.875 382.625×27 size=36 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,505 728×43.2 #101c20ff
-text 280,505 594.625×36 ink=282.25,512.875 591.25×27 size=36 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,550 728×43.2 #101c20ff
-text 280,550 546.5×36 ink=282.25,557.875 543.125×27 size=36 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,595 358×43.2 #101c20ff
-text 280,595 110.5×36 ink=282.25,602.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,595 358×43.2 #101c20ff
-text 650,595 59.25×36 ink=652.25,604 57×20.25 size=36 spacing=1 #efebd7ff "Next"
-rectangle 276,640 728×43.2 #101c20ff
-text 280,640 212×36 ink=282.25,647.875 209.75×27 size=36 spacing=1 #efebd7ff "Page 1/6 — next"
-reuse clip 2
+rectangle 0,0 1280×720 #101c2098
+rectangle 48,40 1184×647 #131312f7
+rectangle 48,40 1184×1 #9d8f66ff
+rectangle 48,40 52×3 #cdb170ff
+rectangle 48,686 1184×1 #9d8f66ff
+p10 670,214.25 540×180 src=0,192 1671×557
+outline 670,214.25 540×180 #9d8f66ff stroke=1
+rectangle 72,109.1 1136×1 #9d8f66ff
+text 72,56 110.062×45 ink=72,65.844 110.062×26.719 size=45 spacing=1 #ffe0a6ff "Tickets"
+text 80,575 110.5×36 ink=82.25,582.875 108.25×21.375 size=36 spacing=1 #e7e1d2ff "Previous"
+text 350,575 59.25×36 ink=352.25,584 57×20.25 size=36 spacing=1 #e7e1d2ff "Next"
+rectangle 80,167.45 427.25×2 #cdb170ff
+line 63,140.85→55,145.85 #cdb170ff stroke=2
+line 55,145.85→63,150.85 #cdb170ff stroke=2
+line 63,140.85→71,145.85 #cdb170ff stroke=2
+line 71,145.85→63,150.85 #cdb170ff stroke=2
+text 80,124.25 427.25×36 ink=82.25,132.125 423.875×27 size=36 spacing=1 #ffe0a6ff focused "Freight — Lantern Quay — Saved"
+text 80,169.25 472.375×36 ink=82.25,177.125 470.125×27 size=36 spacing=1 #e7e1d2ff "Deposit — stair-lift continuity test —"
+text 80,214.25 74.875×36 ink=81.125,222.125 72.625×21.375 size=36 spacing=1 #e7e1d2ff "Saved"
+text 80,259.25 491.75×36 ink=80,267.125 491.75×27 size=36 spacing=1 #e7e1d2ff "Witnessed Act — Tally Loft equipment"
+text 80,304.25 202×36 ink=81.125,312.125 199.75×21.375 size=36 spacing=1 #e7e1d2ff "record — Saved"
+text 80,349.25 386×36 ink=82.25,357.125 382.625×27 size=36 spacing=1 #e7e1d2ff "Passage — Pier Nine — Saved"
+text 80,394.25 460.875×36 ink=82.25,402.125 458.625×27 size=36 spacing=1 #e7e1d2ff "Passage — Counting House Gate —"
+text 80,439.25 125×36 ink=82.25,447.125 121.625×21.375 size=36 spacing=1 #e7e1d2ff "Protected"
+text 80,484.25 412.75×36 ink=82.25,492.125 410.5×27 size=36 spacing=1 #e7e1d2ff "Freight — pump valve weight —"
+text 80,529.25 125×36 ink=82.25,537.125 121.625×21.375 size=36 spacing=1 #e7e1d2ff "Protected"
+text 80,620 60.375×36 ink=82.25,627.875 59.25×21.375 size=36 spacing=1 #e7e1d2ff "Back"
+text 680,124.25 174.125×36 ink=682.25,132.125 173×27 size=36 spacing=1 #cac6baff "Lantern Quay"
+text 680,169.25 325.125×36 ink=681.125,177.125 322.875×21.375 size=36 spacing=1 #cac6baff "Select to track this ticket."
+text 680,214.25 461.875×36 ink=682.25,222.125 458.5×27 size=36 spacing=1 #362419ff "FREIGHT DELIVERED. Fee approved."
+text 680,259.25 450.5×36 ink=682.25,267.125 447.125×21.375 size=36 spacing=1 #362419ff "Loan deduction recorded. Witness:"
+text 680,304.25 430.25×36 ink=680,312.125 430.25×27 size=36 spacing=1 #362419ff "Varga. Cross-reference: Pier Nine"
+text 680,349.25 131.625×36 ink=681.125,357.125 129.375×21.375 size=36 spacing=1 #362419ff "clearance."
 
 150% · focus 7
 reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×43.2 #101c20ff
-text 280,100 89.25×36 ink=280,107.875 89.25×21.375 size=36 spacing=1 #efebd7ff "Tickets"
-rectangle 276,145 728×43.2 #101c20ff
-text 280,145 174.125×36 ink=282.25,152.875 173×27 size=36 spacing=1 #efebd7ff "Lantern Quay"
-rectangle 276,190 728×43.2 #101c20ff
-text 280,190 150.5×36 ink=282.25,197.875 148.25×21.375 size=36 spacing=1 #efebd7ff "Brass Stairs"
-rectangle 276,235 728×43.2 #101c20ff
-text 280,235 118.125×36 ink=280,242.875 118.125×27 size=36 spacing=1 #efebd7ff "Tally Loft"
-rectangle 276,280 728×43.2 #101c20ff
-text 280,280 118.25×36 ink=282.25,287.875 116×21.375 size=36 spacing=1 #efebd7ff "Pier Nine"
-rectangle 276,325 728×43.2 #101c20ff
-text 280,325 702.5×36 ink=280,332.875 701.375×27 size=36 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,370 728×43.2 #101c20ff
-text 280,370 386×36 ink=282.25,377.875 382.625×27 size=36 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,415 728×43.2 #101c20ff
-text 280,415 594.625×36 ink=282.25,422.875 591.25×27 size=36 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,460 728×43.2 #101c20ff
-text 280,460 546.5×36 ink=282.25,467.875 543.125×27 size=36 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,505 728×43.2 #101c20ff
-text 280,505 679.125×36 ink=280,512.875 678×27 size=36 spacing=1 #efebd7ff "Witnessed Act — archive timestamp clock — Waiting"
-rectangle 276,550 728×43.2 #21393eff
-outline 276,550 728×43.2 #cdb170ff stroke=2
-line 263,566.6→271,571.6 #cdb170ff stroke=2
-line 271,571.6→263,576.6 #cdb170ff stroke=2
-text 280,550 60.375×36 ink=282.25,557.875 59.25×21.375 size=36 spacing=1 #efebd7ff focused "Back"
-rectangle 276,595 358×43.2 #101c20ff
-text 280,595 110.5×36 ink=282.25,602.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,595 358×43.2 #101c20ff
-text 650,595 59.25×36 ink=652.25,604 57×20.25 size=36 spacing=1 #efebd7ff "Next"
-rectangle 276,640 728×43.2 #101c20ff
-text 280,640 212×36 ink=282.25,647.875 209.75×27 size=36 spacing=1 #efebd7ff "Page 1/6 — next"
-reuse clip 2
-
-150% · details page 2
-reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-rectangle 276,100 728×43.2 #101c20ff
-text 280,100 276.75×36 ink=281.125,107.875 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 276,145 728×43.2 #101c20ff
-text 280,145 173×36 ink=281.125,152.875 173×21.375 size=36 spacing=1 #efebd7ff "Suture Annex"
-rectangle 276,190 728×43.2 #101c20ff
-text 280,190 213.375×36 ink=282.25,197.875 211.125×27 size=36 spacing=1 #efebd7ff "Drowned Pumps"
-rectangle 276,235 728×43.2 #101c20ff
-text 280,235 266.625×36 ink=281.125,242.875 264.375×27 size=36 spacing=1 #efebd7ff "Counting House Hall"
-rectangle 276,280 728×43.2 #101c20ff
-text 280,280 65.875×36 ink=280,287.875 65.875×21.375 size=36 spacing=1 #efebd7ff "Vault"
-rectangle 276,325 728×43.2 #21393eff
-outline 276,325 728×43.2 #cdb170ff stroke=2
-line 263,341.6→271,346.6 #cdb170ff stroke=2
-line 271,346.6→263,351.6 #cdb170ff stroke=2
-text 280,325 427.25×36 ink=282.25,332.875 423.875×27 size=36 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,370 728×43.2 #101c20ff
-text 280,370 556×36 ink=282.25,377.875 552.625×27 size=36 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,415 728×43.2 #101c20ff
-text 280,415 702.5×36 ink=280,422.875 701.375×27 size=36 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,460 728×43.2 #101c20ff
-text 280,460 386×36 ink=282.25,467.875 382.625×27 size=36 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,505 728×43.2 #101c20ff
-text 280,505 594.625×36 ink=282.25,512.875 591.25×27 size=36 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,550 728×43.2 #101c20ff
-text 280,550 546.5×36 ink=282.25,557.875 543.125×27 size=36 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,595 358×43.2 #101c20ff
-text 280,595 110.5×36 ink=282.25,602.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,595 358×43.2 #101c20ff
-text 650,595 59.25×36 ink=652.25,604 57×20.25 size=36 spacing=1 #efebd7ff "Next"
-rectangle 276,640 728×43.2 #101c20ff
-text 280,640 212×36 ink=282.25,647.875 209.75×27 size=36 spacing=1 #efebd7ff "Page 2/6 — next"
-reuse clip 2
-
-150% · details page 3
-reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-p10 270,145 740×135 src=0,318.078 1671×304.845
-outline 270,145 740×135 #9d8f66ff stroke=1
-p10 270,280 740×45 src=0,419.693 1671×101.615
-outline 270,280 740×45 #9d8f66ff stroke=1
-rectangle 276,100 728×43.2 #101c20ff
-text 280,100 156.125×36 ink=281.125,107.875 153.875×27 size=36 spacing=1 #efebd7ff "Closing Seal"
-text 280,145 671.5×36 ink=282.25,152.875 668.125×27 size=36 spacing=1 #362419ff "FREIGHT DELIVERED. Fee approved. Loan deduction"
-text 280,190 679.875×36 ink=281.125,197.875 678.75×27 size=36 spacing=1 #362419ff "recorded. Witness: Varga. Cross-reference: Pier Nine"
-text 280,235 131.625×36 ink=281.125,242.875 129.375×21.375 size=36 spacing=1 #362419ff "clearance."
-text 280,280 668.625×36 ink=282.25,287.875 665.25×27 size=36 spacing=1 #362419ff "DEPOSIT CERTIFIED. Payer: Brass Stairs hoist office."
-rectangle 276,325 728×43.2 #21393eff
-outline 276,325 728×43.2 #cdb170ff stroke=2
-line 263,341.6→271,346.6 #cdb170ff stroke=2
-line 271,346.6→263,351.6 #cdb170ff stroke=2
-text 280,325 427.25×36 ink=282.25,332.875 423.875×27 size=36 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,370 728×43.2 #101c20ff
-text 280,370 556×36 ink=282.25,377.875 552.625×27 size=36 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,415 728×43.2 #101c20ff
-text 280,415 702.5×36 ink=280,422.875 701.375×27 size=36 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,460 728×43.2 #101c20ff
-text 280,460 386×36 ink=282.25,467.875 382.625×27 size=36 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,505 728×43.2 #101c20ff
-text 280,505 594.625×36 ink=282.25,512.875 591.25×27 size=36 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,550 728×43.2 #101c20ff
-text 280,550 546.5×36 ink=282.25,557.875 543.125×27 size=36 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,595 358×43.2 #101c20ff
-text 280,595 110.5×36 ink=282.25,602.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,595 358×43.2 #101c20ff
-text 650,595 59.25×36 ink=652.25,604 57×20.25 size=36 spacing=1 #efebd7ff "Next"
-rectangle 276,640 728×43.2 #101c20ff
-text 280,640 212×36 ink=282.25,647.875 209.75×27 size=36 spacing=1 #efebd7ff "Page 3/6 — next"
-reuse clip 2
-
-150% · details page 4
-reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-p10 270,100 740×180 src=0,267.27 1671×406.459
-outline 270,100 740×180 #9d8f66ff stroke=1
-p10 270,280 740×45 src=0,419.693 1671×101.615
-outline 270,280 740×45 #9d8f66ff stroke=1
-text 280,100 577×36 ink=280,107.875 575.875×27 size=36 spacing=1 #362419ff "Work: stair-lift continuity test. Fee approved."
-text 280,145 665.375×36 ink=281.125,152.875 663.125×27 size=36 spacing=1 #362419ff "Graft-collar contact and switch operation recorded."
-text 280,190 660×36 ink=282.25,197.875 657.75×27 size=36 spacing=1 #362419ff "Rail cart release authorized. Temporary equipment"
-text 280,235 164.875×36 ink=280,242.875 163.75×24.75 size=36 spacing=1 #362419ff "test; no sale."
-text 280,280 630.125×36 ink=280,287.875 630.125×27 size=36 spacing=1 #362419ff "WITNESSED ACT CERTIFIED. Tally Loft equipment"
-rectangle 276,325 728×43.2 #21393eff
-outline 276,325 728×43.2 #cdb170ff stroke=2
-line 263,341.6→271,346.6 #cdb170ff stroke=2
-line 271,346.6→263,351.6 #cdb170ff stroke=2
-text 280,325 427.25×36 ink=282.25,332.875 423.875×27 size=36 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,370 728×43.2 #101c20ff
-text 280,370 556×36 ink=282.25,377.875 552.625×27 size=36 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,415 728×43.2 #101c20ff
-text 280,415 702.5×36 ink=280,422.875 701.375×27 size=36 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,460 728×43.2 #101c20ff
-text 280,460 386×36 ink=282.25,467.875 382.625×27 size=36 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,505 728×43.2 #101c20ff
-text 280,505 594.625×36 ink=282.25,512.875 591.25×27 size=36 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,550 728×43.2 #101c20ff
-text 280,550 546.5×36 ink=282.25,557.875 543.125×27 size=36 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,595 358×43.2 #101c20ff
-text 280,595 110.5×36 ink=282.25,602.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,595 358×43.2 #101c20ff
-text 650,595 59.25×36 ink=652.25,604 57×20.25 size=36 spacing=1 #efebd7ff "Next"
-rectangle 276,640 728×43.2 #101c20ff
-text 280,640 212×36 ink=282.25,647.875 209.75×27 size=36 spacing=1 #efebd7ff "Page 4/6 — next"
-reuse clip 2
-
-150% · details page 5
-reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-p10 270,100 740×180 src=0,267.27 1671×406.459
-outline 270,100 740×180 #9d8f66ff stroke=1
-p10 270,280 740×45 src=0,419.693 1671×101.615
-outline 270,280 740×45 #9d8f66ff stroke=1
-text 280,100 673×36 ink=281.125,107.875 671.875×27 size=36 spacing=1 #362419ff "record. Stamped interval: 120 ticks. Tolerance: +/-12"
-text 280,145 653×36 ink=280,152.875 653×27 size=36 spacing=1 #362419ff "ticks. Equipment trial passed within tolerance. Fee"
-text 280,190 644.5×36 ink=281.125,197.875 643.375×27 size=36 spacing=1 #362419ff "approved, paid by Wren's cooperative. Equipment"
-text 280,235 672.625×36 ink=281.125,242.875 670.375×27 size=36 spacing=1 #362419ff "certified only; no finding about the clinic or the fire."
-text 280,280 649×36 ink=282.25,287.875 646.75×27 size=36 spacing=1 #362419ff "PASSAGE CERTIFIED. Ansel reached the dry refuge"
-rectangle 276,325 728×43.2 #21393eff
-outline 276,325 728×43.2 #cdb170ff stroke=2
-line 263,341.6→271,346.6 #cdb170ff stroke=2
-line 271,346.6→263,351.6 #cdb170ff stroke=2
-text 280,325 427.25×36 ink=282.25,332.875 423.875×27 size=36 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,370 728×43.2 #101c20ff
-text 280,370 556×36 ink=282.25,377.875 552.625×27 size=36 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,415 728×43.2 #101c20ff
-text 280,415 702.5×36 ink=280,422.875 701.375×27 size=36 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,460 728×43.2 #101c20ff
-text 280,460 386×36 ink=282.25,467.875 382.625×27 size=36 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,505 728×43.2 #101c20ff
-text 280,505 594.625×36 ink=282.25,512.875 591.25×27 size=36 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,550 728×43.2 #101c20ff
-text 280,550 546.5×36 ink=282.25,557.875 543.125×27 size=36 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,595 358×43.2 #101c20ff
-text 280,595 110.5×36 ink=282.25,602.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,595 358×43.2 #101c20ff
-text 650,595 59.25×36 ink=652.25,604 57×20.25 size=36 spacing=1 #efebd7ff "Next"
-rectangle 276,640 728×43.2 #101c20ff
-text 280,640 212×36 ink=282.25,647.875 209.75×27 size=36 spacing=1 #efebd7ff "Page 5/6 — next"
-reuse clip 2
-
-150% · details page 6
-reuse clip 1
-rectangle 0,0 1280×720 #101c2070
-rectangle 256,84 768×612 #122226f4
-outline 256,84 768×612 #9d8f66ff stroke=1
-p10 270,100 740×90 src=0,368.885 1671×203.23
-outline 270,100 740×90 #9d8f66ff stroke=1
-text 280,100 651.875×36 ink=280,107.875 650.75×27 size=36 spacing=1 #362419ff "through the maintenance grille. Filing witness: Sol"
-text 280,145 464.75×36 ink=280,152.875 463.625×27 size=36 spacing=1 #362419ff "Varga. Historical gate remains shut."
-rectangle 276,190 728×43.2 #21393eff
-outline 276,190 728×43.2 #cdb170ff stroke=2
-line 263,206.6→271,211.6 #cdb170ff stroke=2
-line 271,211.6→263,216.6 #cdb170ff stroke=2
-text 280,190 427.25×36 ink=282.25,197.875 423.875×27 size=36 spacing=1 #efebd7ff focused "Freight — Lantern Quay — Saved"
-rectangle 276,235 728×43.2 #101c20ff
-text 280,235 556×36 ink=282.25,242.875 552.625×27 size=36 spacing=1 #efebd7ff "Deposit — stair-lift continuity test — Saved"
-rectangle 276,280 728×43.2 #101c20ff
-text 280,280 702.5×36 ink=280,287.875 701.375×27 size=36 spacing=1 #efebd7ff "Witnessed Act — Tally Loft equipment record — Saved"
-rectangle 276,325 728×43.2 #101c20ff
-text 280,325 386×36 ink=282.25,332.875 382.625×27 size=36 spacing=1 #efebd7ff "Passage — Pier Nine — Saved"
-rectangle 276,370 728×43.2 #101c20ff
-text 280,370 594.625×36 ink=282.25,377.875 591.25×27 size=36 spacing=1 #efebd7ff "Passage — Counting House Gate — Protected"
-rectangle 276,415 728×43.2 #101c20ff
-text 280,415 546.5×36 ink=282.25,422.875 543.125×27 size=36 spacing=1 #efebd7ff "Freight — pump valve weight — Protected"
-rectangle 276,460 358×43.2 #101c20ff
-text 280,460 110.5×36 ink=282.25,467.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,460 358×43.2 #101c20ff
-text 650,460 59.25×36 ink=652.25,469 57×20.25 size=36 spacing=1 #efebd7ff "Next"
-rectangle 276,505 728×43.2 #101c20ff
-text 280,505 212×36 ink=282.25,512.875 209.75×27 size=36 spacing=1 #efebd7ff "Page 6/6 — next"
-reuse clip 2
+rectangle 0,0 1280×720 #101c2098
+rectangle 48,40 1184×647 #131312f7
+rectangle 48,40 1184×1 #9d8f66ff
+rectangle 48,40 52×3 #cdb170ff
+rectangle 48,686 1184×1 #9d8f66ff
+rectangle 72,109.1 1136×1 #9d8f66ff
+text 72,56 110.062×45 ink=72,65.844 110.062×26.719 size=45 spacing=1 #ffe0a6ff "Tickets"
+text 80,575 110.5×36 ink=82.25,582.875 108.25×21.375 size=36 spacing=1 #e7e1d2ff "Previous"
+text 350,575 59.25×36 ink=352.25,584 57×20.25 size=36 spacing=1 #e7e1d2ff "Next"
+text 80,124.25 491.75×36 ink=80,132.125 491.75×27 size=36 spacing=1 #e7e1d2ff "Witnessed Act — Tally Loft equipment"
+text 80,169.25 202×36 ink=81.125,177.125 199.75×21.375 size=36 spacing=1 #e7e1d2ff "record — Saved"
+text 80,214.25 386×36 ink=82.25,222.125 382.625×27 size=36 spacing=1 #e7e1d2ff "Passage — Pier Nine — Saved"
+text 80,259.25 460.875×36 ink=82.25,267.125 458.625×27 size=36 spacing=1 #e7e1d2ff "Passage — Counting House Gate —"
+text 80,304.25 125×36 ink=82.25,312.125 121.625×21.375 size=36 spacing=1 #e7e1d2ff "Protected"
+text 80,349.25 412.75×36 ink=82.25,357.125 410.5×27 size=36 spacing=1 #e7e1d2ff "Freight — pump valve weight —"
+text 80,394.25 125×36 ink=82.25,402.125 121.625×21.375 size=36 spacing=1 #e7e1d2ff "Protected"
+text 80,439.25 464×36 ink=80,447.125 464×27 size=36 spacing=1 #e7e1d2ff "Witnessed Act — archive timestamp"
+text 80,484.25 206.375×36 ink=81.125,492.125 204.125×27 size=36 spacing=1 #e7e1d2ff "clock — Waiting"
+rectangle 80,663.2 60.375×2 #cdb170ff
+line 63,636.6→55,641.6 #cdb170ff stroke=2
+line 55,641.6→63,646.6 #cdb170ff stroke=2
+line 63,636.6→71,641.6 #cdb170ff stroke=2
+line 71,641.6→63,646.6 #cdb170ff stroke=2
+text 80,620 60.375×36 ink=82.25,627.875 59.25×21.375 size=36 spacing=1 #ffe0a6ff focused "Back"

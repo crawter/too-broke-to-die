@@ -4,113 +4,113 @@ p1 bg-quay-back 1670×941
 100% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,0 1280×720 #101c20c3
-rectangle 240,84 800×612 #122226f4
-outline 240,84 800×612 #9d8f66ff stroke=1
-rectangle 260,100 760×28.8 #101c20ff
-text 264,100 740.5×24 ink=265.5,105.25 738.25×16.5 size=24 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and accounts of medical abuse and a"
-rectangle 260,130 760×28.8 #101c20ff
-text 264,130 82×24 ink=264,135.25 81.25×14.25 size=24 spacing=1 #efebd7ff "fatal fire."
-rectangle 264,208.8 118×2 #cdb170ff
-line 247,189.4→239,194.4 #cdb170ff stroke=2
-line 239,194.4→247,199.4 #cdb170ff stroke=2
-line 247,189.4→255,194.4 #cdb170ff stroke=2
-line 255,194.4→247,199.4 #cdb170ff stroke=2
-text 264,180 118×24 ink=264,185.25 118×18 size=24 spacing=1 #efebd7ff focused "Acknowledge"
-text 264,230 51.25×24 ink=264,235.25 50.5×14.25 size=24 spacing=1 #efebd7ff "Audio"
-text 264,280 108.75×24 ink=264,285.25 109.5×18 size=24 spacing=1 #efebd7ff "Accessibility"
-text 264,330 37.5×24 ink=264.75,335.25 36.75×16.5 size=24 spacing=1 #efebd7ff "Quit"
+rectangle 240,252 800×298 #131312f7
+rectangle 240,252 800×1 #9d8f66ff
+rectangle 240,252 52×3 #cdb170ff
+rectangle 240,549 800×1 #9d8f66ff
+text 264,268 740.5×24 ink=265.5,273.25 738.25×16.5 size=24 spacing=1 #cac6baff "18+. Blood, removable limbs, violence, death and accounts of medical abuse and a"
+text 264,298 82×24 ink=264,303.25 81.25×14.25 size=24 spacing=1 #cac6baff "fatal fire."
+rectangle 264,376.8 118×2 #cdb170ff
+line 247,357.4→239,362.4 #cdb170ff stroke=2
+line 239,362.4→247,367.4 #cdb170ff stroke=2
+line 247,357.4→255,362.4 #cdb170ff stroke=2
+line 255,362.4→247,367.4 #cdb170ff stroke=2
+text 264,348 118×24 ink=264,353.25 118×18 size=24 spacing=1 #ffe0a6ff focused "Acknowledge"
+text 264,398 51.25×24 ink=264,403.25 50.5×14.25 size=24 spacing=1 #e7e1d2ff "Audio"
+text 264,448 108.75×24 ink=264,453.25 109.5×18 size=24 spacing=1 #e7e1d2ff "Accessibility"
+text 264,498 37.5×24 ink=264.75,503.25 36.75×16.5 size=24 spacing=1 #e7e1d2ff "Quit"
 
 100% · focus 3
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,0 1280×720 #101c20c3
-rectangle 240,84 800×612 #122226f4
-outline 240,84 800×612 #9d8f66ff stroke=1
-rectangle 260,100 760×28.8 #101c20ff
-text 264,100 740.5×24 ink=265.5,105.25 738.25×16.5 size=24 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and accounts of medical abuse and a"
-rectangle 260,130 760×28.8 #101c20ff
-text 264,130 82×24 ink=264,135.25 81.25×14.25 size=24 spacing=1 #efebd7ff "fatal fire."
-text 264,180 118×24 ink=264,185.25 118×18 size=24 spacing=1 #efebd7ff "Acknowledge"
-text 264,230 51.25×24 ink=264,235.25 50.5×14.25 size=24 spacing=1 #efebd7ff "Audio"
-text 264,280 108.75×24 ink=264,285.25 109.5×18 size=24 spacing=1 #efebd7ff "Accessibility"
-rectangle 264,358.8 37.5×2 #cdb170ff
-line 247,339.4→239,344.4 #cdb170ff stroke=2
-line 239,344.4→247,349.4 #cdb170ff stroke=2
-line 247,339.4→255,344.4 #cdb170ff stroke=2
-line 255,344.4→247,349.4 #cdb170ff stroke=2
-text 264,330 37.5×24 ink=264.75,335.25 36.75×16.5 size=24 spacing=1 #efebd7ff focused "Quit"
+rectangle 240,252 800×298 #131312f7
+rectangle 240,252 800×1 #9d8f66ff
+rectangle 240,252 52×3 #cdb170ff
+rectangle 240,549 800×1 #9d8f66ff
+text 264,268 740.5×24 ink=265.5,273.25 738.25×16.5 size=24 spacing=1 #cac6baff "18+. Blood, removable limbs, violence, death and accounts of medical abuse and a"
+text 264,298 82×24 ink=264,303.25 81.25×14.25 size=24 spacing=1 #cac6baff "fatal fire."
+text 264,348 118×24 ink=264,353.25 118×18 size=24 spacing=1 #e7e1d2ff "Acknowledge"
+text 264,398 51.25×24 ink=264,403.25 50.5×14.25 size=24 spacing=1 #e7e1d2ff "Audio"
+text 264,448 108.75×24 ink=264,453.25 109.5×18 size=24 spacing=1 #e7e1d2ff "Accessibility"
+rectangle 264,526.8 37.5×2 #cdb170ff
+line 247,507.4→239,512.4 #cdb170ff stroke=2
+line 239,512.4→247,517.4 #cdb170ff stroke=2
+line 247,507.4→255,512.4 #cdb170ff stroke=2
+line 255,512.4→247,517.4 #cdb170ff stroke=2
+text 264,498 37.5×24 ink=264.75,503.25 36.75×16.5 size=24 spacing=1 #ffe0a6ff focused "Quit"
 
 125% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,0 1280×720 #101c20c3
-rectangle 240,84 800×612 #122226f4
-outline 240,84 800×612 #9d8f66ff stroke=1
-rectangle 260,100 760×36 #101c20ff
-text 264,100 673.062×30 ink=265.875,106.562 673.062×20.625 size=30 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and accounts of"
-rectangle 260,137.5 760×36 #101c20ff
-text 264,137.5 332.812×30 ink=264.938,144.062 330.938×17.812 size=30 spacing=1 #efebd7ff "medical abuse and a fatal fire."
-rectangle 264,231 145×2 #cdb170ff
-line 247,208→239,213 #cdb170ff stroke=2
-line 239,213→247,218 #cdb170ff stroke=2
-line 247,208→255,213 #cdb170ff stroke=2
-line 255,213→247,218 #cdb170ff stroke=2
-text 264,195 145×30 ink=264,201.562 145×22.5 size=30 spacing=1 #efebd7ff focused "Acknowledge"
-text 264,252.5 63.062×30 ink=264,259.062 62.125×17.812 size=30 spacing=1 #efebd7ff "Audio"
-text 264,310 132.938×30 ink=264,316.562 133.875×22.5 size=30 spacing=1 #efebd7ff "Accessibility"
-text 264,367.5 46.125×30 ink=264.938,374.062 45.188×20.625 size=30 spacing=1 #efebd7ff "Quit"
+rectangle 240,229.5 800×343 #131312f7
+rectangle 240,229.5 800×1 #9d8f66ff
+rectangle 240,229.5 52×3 #cdb170ff
+rectangle 240,571.5 800×1 #9d8f66ff
+text 264,245.5 673.062×30 ink=265.875,252.062 673.062×20.625 size=30 spacing=1 #cac6baff "18+. Blood, removable limbs, violence, death and accounts of"
+text 264,283 332.812×30 ink=264.938,289.562 330.938×17.812 size=30 spacing=1 #cac6baff "medical abuse and a fatal fire."
+rectangle 264,376.5 145×2 #cdb170ff
+line 247,353.5→239,358.5 #cdb170ff stroke=2
+line 239,358.5→247,363.5 #cdb170ff stroke=2
+line 247,353.5→255,358.5 #cdb170ff stroke=2
+line 255,358.5→247,363.5 #cdb170ff stroke=2
+text 264,340.5 145×30 ink=264,347.062 145×22.5 size=30 spacing=1 #ffe0a6ff focused "Acknowledge"
+text 264,398 63.062×30 ink=264,404.562 62.125×17.812 size=30 spacing=1 #e7e1d2ff "Audio"
+text 264,455.5 132.938×30 ink=264,462.062 133.875×22.5 size=30 spacing=1 #e7e1d2ff "Accessibility"
+text 264,513 46.125×30 ink=264.938,519.562 45.188×20.625 size=30 spacing=1 #e7e1d2ff "Quit"
 
 125% · focus 3
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,0 1280×720 #101c20c3
-rectangle 240,84 800×612 #122226f4
-outline 240,84 800×612 #9d8f66ff stroke=1
-rectangle 260,100 760×36 #101c20ff
-text 264,100 673.062×30 ink=265.875,106.562 673.062×20.625 size=30 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and accounts of"
-rectangle 260,137.5 760×36 #101c20ff
-text 264,137.5 332.812×30 ink=264.938,144.062 330.938×17.812 size=30 spacing=1 #efebd7ff "medical abuse and a fatal fire."
-text 264,195 145×30 ink=264,201.562 145×22.5 size=30 spacing=1 #efebd7ff "Acknowledge"
-text 264,252.5 63.062×30 ink=264,259.062 62.125×17.812 size=30 spacing=1 #efebd7ff "Audio"
-text 264,310 132.938×30 ink=264,316.562 133.875×22.5 size=30 spacing=1 #efebd7ff "Accessibility"
-rectangle 264,403.5 46.125×2 #cdb170ff
-line 247,380.5→239,385.5 #cdb170ff stroke=2
-line 239,385.5→247,390.5 #cdb170ff stroke=2
-line 247,380.5→255,385.5 #cdb170ff stroke=2
-line 255,385.5→247,390.5 #cdb170ff stroke=2
-text 264,367.5 46.125×30 ink=264.938,374.062 45.188×20.625 size=30 spacing=1 #efebd7ff focused "Quit"
+rectangle 240,229.5 800×343 #131312f7
+rectangle 240,229.5 800×1 #9d8f66ff
+rectangle 240,229.5 52×3 #cdb170ff
+rectangle 240,571.5 800×1 #9d8f66ff
+text 264,245.5 673.062×30 ink=265.875,252.062 673.062×20.625 size=30 spacing=1 #cac6baff "18+. Blood, removable limbs, violence, death and accounts of"
+text 264,283 332.812×30 ink=264.938,289.562 330.938×17.812 size=30 spacing=1 #cac6baff "medical abuse and a fatal fire."
+text 264,340.5 145×30 ink=264,347.062 145×22.5 size=30 spacing=1 #e7e1d2ff "Acknowledge"
+text 264,398 63.062×30 ink=264,404.562 62.125×17.812 size=30 spacing=1 #e7e1d2ff "Audio"
+text 264,455.5 132.938×30 ink=264,462.062 133.875×22.5 size=30 spacing=1 #e7e1d2ff "Accessibility"
+rectangle 264,549 46.125×2 #cdb170ff
+line 247,526→239,531 #cdb170ff stroke=2
+line 239,531→247,536 #cdb170ff stroke=2
+line 247,526→255,531 #cdb170ff stroke=2
+line 255,531→247,536 #cdb170ff stroke=2
+text 264,513 46.125×30 ink=264.938,519.562 45.188×20.625 size=30 spacing=1 #ffe0a6ff focused "Quit"
 
 150% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,0 1280×720 #101c20c3
-rectangle 240,84 800×612 #122226f4
-outline 240,84 800×612 #9d8f66ff stroke=1
-rectangle 260,100 760×43.2 #101c20ff
-text 264,100 637.625×36 ink=266.25,107.875 634.25×24.75 size=36 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and"
-rectangle 260,145 760×43.2 #101c20ff
-text 264,145 551.625×36 ink=265.125,152.875 549.375×21.375 size=36 spacing=1 #efebd7ff "accounts of medical abuse and a fatal fire."
-rectangle 264,253.2 172×2 #cdb170ff
-line 247,226.6→239,231.6 #cdb170ff stroke=2
-line 239,231.6→247,236.6 #cdb170ff stroke=2
-line 247,226.6→255,231.6 #cdb170ff stroke=2
-line 255,231.6→247,236.6 #cdb170ff stroke=2
-text 264,210 172×36 ink=264,217.875 172×27 size=36 spacing=1 #efebd7ff focused "Acknowledge"
-text 264,275 74.875×36 ink=264,282.875 73.75×21.375 size=36 spacing=1 #efebd7ff "Audio"
-text 264,340 157.125×36 ink=264,347.875 158.25×27 size=36 spacing=1 #efebd7ff "Accessibility"
-text 264,405 54.75×36 ink=265.125,412.875 53.625×24.75 size=36 spacing=1 #efebd7ff "Quit"
+rectangle 240,207 800×388 #131312f7
+rectangle 240,207 800×1 #9d8f66ff
+rectangle 240,207 52×3 #cdb170ff
+rectangle 240,594 800×1 #9d8f66ff
+text 264,223 637.625×36 ink=266.25,230.875 634.25×24.75 size=36 spacing=1 #cac6baff "18+. Blood, removable limbs, violence, death and"
+text 264,268 551.625×36 ink=265.125,275.875 549.375×21.375 size=36 spacing=1 #cac6baff "accounts of medical abuse and a fatal fire."
+rectangle 264,376.2 172×2 #cdb170ff
+line 247,349.6→239,354.6 #cdb170ff stroke=2
+line 239,354.6→247,359.6 #cdb170ff stroke=2
+line 247,349.6→255,354.6 #cdb170ff stroke=2
+line 255,354.6→247,359.6 #cdb170ff stroke=2
+text 264,333 172×36 ink=264,340.875 172×27 size=36 spacing=1 #ffe0a6ff focused "Acknowledge"
+text 264,398 74.875×36 ink=264,405.875 73.75×21.375 size=36 spacing=1 #e7e1d2ff "Audio"
+text 264,463 157.125×36 ink=264,470.875 158.25×27 size=36 spacing=1 #e7e1d2ff "Accessibility"
+text 264,528 54.75×36 ink=265.125,535.875 53.625×24.75 size=36 spacing=1 #e7e1d2ff "Quit"
 
 150% · focus 3
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
 rectangle 0,0 1280×720 #101c20c3
-rectangle 240,84 800×612 #122226f4
-outline 240,84 800×612 #9d8f66ff stroke=1
-rectangle 260,100 760×43.2 #101c20ff
-text 264,100 637.625×36 ink=266.25,107.875 634.25×24.75 size=36 spacing=1 #efebd7ff "18+. Blood, removable limbs, violence, death and"
-rectangle 260,145 760×43.2 #101c20ff
-text 264,145 551.625×36 ink=265.125,152.875 549.375×21.375 size=36 spacing=1 #efebd7ff "accounts of medical abuse and a fatal fire."
-text 264,210 172×36 ink=264,217.875 172×27 size=36 spacing=1 #efebd7ff "Acknowledge"
-text 264,275 74.875×36 ink=264,282.875 73.75×21.375 size=36 spacing=1 #efebd7ff "Audio"
-text 264,340 157.125×36 ink=264,347.875 158.25×27 size=36 spacing=1 #efebd7ff "Accessibility"
-rectangle 264,448.2 54.75×2 #cdb170ff
-line 247,421.6→239,426.6 #cdb170ff stroke=2
-line 239,426.6→247,431.6 #cdb170ff stroke=2
-line 247,421.6→255,426.6 #cdb170ff stroke=2
-line 255,426.6→247,431.6 #cdb170ff stroke=2
-text 264,405 54.75×36 ink=265.125,412.875 53.625×24.75 size=36 spacing=1 #efebd7ff focused "Quit"
+rectangle 240,207 800×388 #131312f7
+rectangle 240,207 800×1 #9d8f66ff
+rectangle 240,207 52×3 #cdb170ff
+rectangle 240,594 800×1 #9d8f66ff
+text 264,223 637.625×36 ink=266.25,230.875 634.25×24.75 size=36 spacing=1 #cac6baff "18+. Blood, removable limbs, violence, death and"
+text 264,268 551.625×36 ink=265.125,275.875 549.375×21.375 size=36 spacing=1 #cac6baff "accounts of medical abuse and a fatal fire."
+text 264,333 172×36 ink=264,340.875 172×27 size=36 spacing=1 #e7e1d2ff "Acknowledge"
+text 264,398 74.875×36 ink=264,405.875 73.75×21.375 size=36 spacing=1 #e7e1d2ff "Audio"
+text 264,463 157.125×36 ink=264,470.875 158.25×27 size=36 spacing=1 #e7e1d2ff "Accessibility"
+rectangle 264,571.2 54.75×2 #cdb170ff
+line 247,544.6→239,549.6 #cdb170ff stroke=2
+line 239,549.6→247,554.6 #cdb170ff stroke=2
+line 247,544.6→255,549.6 #cdb170ff stroke=2
+line 255,549.6→247,554.6 #cdb170ff stroke=2
+text 264,528 54.75×36 ink=265.125,535.875 53.625×24.75 size=36 spacing=1 #ffe0a6ff focused "Quit"

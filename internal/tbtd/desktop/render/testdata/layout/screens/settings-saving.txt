@@ -73,52 +73,36 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×28.8 #101c20ff
-text 184,56 74.5×24 ink=184.75,61.25 73.75×14.25 size=24 spacing=1 #efebd7ff "Controls"
-rectangle 180,86 920×28.8 #101c20ff
-text 184,86 394.25×24 ink=184.75,91.25 392.75×18 size=24 spacing=1 #efebd7ff "Select a control, then press its replacement."
-rectangle 180,116 920×28.8 #21393eff
-outline 180,116 920×28.8 #cdb170ff stroke=2
-line 167,125.4→175,130.4 #cdb170ff stroke=2
-line 175,130.4→167,135.4 #cdb170ff stroke=2
-text 184,116 220.25×24 ink=185.5,121.25 218.75×14.25 size=24 spacing=1 #efebd7ff focused "Restore Default Controls"
-rectangle 180,146 920×28.8 #101c20ff
-text 184,146 208.75×24 ink=185.5,151.25 207.25×18 size=24 spacing=1 #efebd7ff "Move left (Keyboard): A"
-rectangle 180,176 920×28.8 #101c20ff
-text 184,176 231.25×24 ink=185.5,181.25 229.75×18 size=24 spacing=1 #efebd7ff "Move left (Keyboard): Left"
-rectangle 180,206 920×28.8 #101c20ff
-text 184,206 313.5×24 ink=185.5,211.25 312×16.5 size=24 spacing=1 #efebd7ff "Move left (Controller): LeftStickLeft"
-rectangle 180,236 920×28.8 #101c20ff
-text 184,236 223.25×24 ink=185.5,241.25 221×18 size=24 spacing=1 #efebd7ff "Move right (Keyboard): D"
-rectangle 180,266 920×28.8 #101c20ff
-text 184,266 256.5×24 ink=185.5,271.25 255×18 size=24 spacing=1 #efebd7ff "Move right (Keyboard): Right"
-rectangle 180,296 920×28.8 #101c20ff
-text 184,296 338.75×24 ink=185.5,301.25 337.25×18 size=24 spacing=1 #efebd7ff "Move right (Controller): LeftStickRight"
-rectangle 180,326 920×28.8 #101c20ff
-text 184,326 395×24 ink=185.5,331.25 393.5×18 size=24 spacing=1 #efebd7ff "Down / drop through platform (Keyboard): S"
-rectangle 180,356 920×28.8 #101c20ff
-text 184,356 436.25×24 ink=185.5,361.25 434×18 size=24 spacing=1 #efebd7ff "Down / drop through platform (Keyboard): Down"
-rectangle 180,386 920×28.8 #101c20ff
-text 184,386 518.5×24 ink=185.5,391.25 516.25×18 size=24 spacing=1 #efebd7ff "Down / drop through platform (Controller): LeftStickDown"
-rectangle 180,416 920×28.8 #101c20ff
-text 184,416 210×24 ink=182.5,421.25 211.5×18 size=24 spacing=1 #efebd7ff "Jump (Keyboard): Space"
-rectangle 180,446 920×28.8 #101c20ff
-text 184,446 175.75×24 ink=182.5,451.25 177.25×18 size=24 spacing=1 #efebd7ff "Jump (Controller): A"
-rectangle 180,476 920×28.8 #101c20ff
-text 184,476 391.5×24 ink=184,481.25 391.5×18 size=24 spacing=1 #aeb9b6ff "Aim (Mouse): Motion — Change unavailable"
-rectangle 180,506 920×28.8 #101c20ff
-text 184,506 447×24 ink=184,511.25 447×18 size=24 spacing=1 #aeb9b6ff "Aim (Controller): RightStick — Change unavailable"
-rectangle 180,536 920×28.8 #101c20ff
-text 184,536 232.75×24 ink=185.5,541.25 231.25×16.5 size=24 spacing=1 #efebd7ff "Melee strike (Mouse): Left"
-rectangle 180,566 920×28.8 #101c20ff
-text 184,566 252.25×24 ink=185.5,571.25 250.75×16.5 size=24 spacing=1 #efebd7ff "Melee strike (Controller): RB"
-rectangle 180,596 454×28.8 #101c20ff
-text 184,596 76×24 ink=185.5,601.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,596 454×28.8 #101c20ff
-text 650,596 40.5×24 ink=651.5,602 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,72.25 960×597.5 #131312f7
+rectangle 160,72.25 960×1 #9d8f66ff
+rectangle 160,72.25 52×3 #cdb170ff
+rectangle 160,668.75 960×1 #9d8f66ff
+rectangle 184,123.65 912×1 #9d8f66ff
+text 184,88.25 91.375×30 ink=184.938,94.812 90.438×17.812 size=30 spacing=1 #ffe0a6ff "Controls"
+text 184,137.75 394.25×24 ink=184.75,143 392.75×18 size=24 spacing=1 #cac6baff "Select a control, then press its replacement."
+rectangle 184,196.55 220.25×2 #cdb170ff
+line 167,177.15→159,182.15 #cdb170ff stroke=2
+line 159,182.15→167,187.15 #cdb170ff stroke=2
+line 167,177.15→175,182.15 #cdb170ff stroke=2
+line 175,182.15→167,187.15 #cdb170ff stroke=2
+text 184,167.75 220.25×24 ink=185.5,173 218.75×14.25 size=24 spacing=1 #ffe0a6ff focused "Restore Default Controls"
+text 184,197.75 208.75×24 ink=185.5,203 207.25×18 size=24 spacing=1 #e7e1d2ff "Move left (Keyboard): A"
+text 184,227.75 231.25×24 ink=185.5,233 229.75×18 size=24 spacing=1 #e7e1d2ff "Move left (Keyboard): Left"
+text 184,257.75 313.5×24 ink=185.5,263 312×16.5 size=24 spacing=1 #e7e1d2ff "Move left (Controller): LeftStickLeft"
+text 184,287.75 223.25×24 ink=185.5,293 221×18 size=24 spacing=1 #e7e1d2ff "Move right (Keyboard): D"
+text 184,317.75 256.5×24 ink=185.5,323 255×18 size=24 spacing=1 #e7e1d2ff "Move right (Keyboard): Right"
+text 184,347.75 338.75×24 ink=185.5,353 337.25×18 size=24 spacing=1 #e7e1d2ff "Move right (Controller): LeftStickRight"
+text 184,377.75 395×24 ink=185.5,383 393.5×18 size=24 spacing=1 #e7e1d2ff "Down / drop through platform (Keyboard): S"
+text 184,407.75 436.25×24 ink=185.5,413 434×18 size=24 spacing=1 #e7e1d2ff "Down / drop through platform (Keyboard): Down"
+text 184,437.75 518.5×24 ink=185.5,443 516.25×18 size=24 spacing=1 #e7e1d2ff "Down / drop through platform (Controller): LeftStickDown"
+text 184,467.75 210×24 ink=182.5,473 211.5×18 size=24 spacing=1 #e7e1d2ff "Jump (Keyboard): Space"
+text 184,497.75 175.75×24 ink=182.5,503 177.25×18 size=24 spacing=1 #e7e1d2ff "Jump (Controller): A"
+text 184,527.75 391.5×24 ink=184,533 391.5×18 size=24 spacing=1 #aeb9b6ff "Aim (Mouse): Motion — Change unavailable"
+text 184,557.75 447×24 ink=184,563 447×18 size=24 spacing=1 #aeb9b6ff "Aim (Controller): RightStick — Change unavailable"
+text 184,587.75 232.75×24 ink=185.5,593 231.25×16.5 size=24 spacing=1 #e7e1d2ff "Melee strike (Mouse): Left"
+text 184,617.75 76×24 ink=185.5,623 74.5×14.25 size=24 spacing=1 #e7e1d2ff "Previous"
+text 650,617.75 40.5×24 ink=651.5,623.75 39×13.5 size=24 spacing=1 #e7e1d2ff "Next"
 rectangle 1086,696 174×19.2 #101c20ff
 ring 1073,701 8×8 #cdb170ff
 text 1090,696 50×16 ink=1090.5,699.5 49×12 size=16 spacing=1 #efebd7ff "Saving…"
@@ -189,52 +173,36 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×28.8 #101c20ff
-text 184,56 74.5×24 ink=184.75,61.25 73.75×14.25 size=24 spacing=1 #efebd7ff "Controls"
-rectangle 180,86 920×28.8 #101c20ff
-text 184,86 394.25×24 ink=184.75,91.25 392.75×18 size=24 spacing=1 #efebd7ff "Select a control, then press its replacement."
-rectangle 180,116 920×28.8 #101c20ff
-text 184,116 276×24 ink=185.5,121.25 274.5×16.5 size=24 spacing=1 #efebd7ff "Left arm (Controller): DPadLeft"
-rectangle 180,146 920×28.8 #101c20ff
-text 184,146 211×24 ink=185.5,151.25 209.5×18 size=24 spacing=1 #efebd7ff "Right arm (Keyboard): 2"
-rectangle 180,176 920×28.8 #101c20ff
-text 184,176 300.5×24 ink=185.5,181.25 299×18 size=24 spacing=1 #efebd7ff "Right arm (Controller): DPadRight"
-rectangle 180,206 920×28.8 #101c20ff
-text 184,206 191.25×24 ink=185.5,211.25 189.75×18 size=24 spacing=1 #efebd7ff "Left leg (Keyboard): 3"
-rectangle 180,236 920×28.8 #101c20ff
-text 184,236 285×24 ink=185.5,241.25 282.75×18 size=24 spacing=1 #efebd7ff "Left leg (Controller): DPadDown"
-rectangle 180,266 920×28.8 #101c20ff
-text 184,266 203.5×24 ink=185.5,271.25 202×18 size=24 spacing=1 #efebd7ff "Right leg (Keyboard): 4"
-rectangle 180,296 920×28.8 #101c20ff
-text 184,296 271.25×24 ink=185.5,301.25 269.75×18 size=24 spacing=1 #efebd7ff "Right leg (Controller): DPadUp"
-rectangle 180,326 920×28.8 #101c20ff
-text 184,326 319.5×24 ink=185.5,331.25 318.75×18 size=24 spacing=1 #efebd7ff "Remove selected limb (Keyboard): R"
-rectangle 180,356 920×28.8 #101c20ff
-text 184,356 324.5×24 ink=185.5,361.25 323.75×16.5 size=24 spacing=1 #efebd7ff "Remove selected limb (Controller): Y"
-rectangle 180,386 920×28.8 #101c20ff
-text 184,386 279.5×24 ink=185.5,391.25 278×18 size=24 spacing=1 #efebd7ff "Regenerate limbs (Keyboard): F"
-rectangle 180,416 920×28.8 #101c20ff
-text 184,416 296×24 ink=185.5,421.25 294.5×18 size=24 spacing=1 #efebd7ff "Regenerate limbs (Controller): LT"
-rectangle 180,446 920×28.8 #101c20ff
-text 184,446 257×24 ink=184.75,451.25 256.25×18 size=24 spacing=1 #efebd7ff "Open ledger (Keyboard): Tab"
-rectangle 180,476 920×28.8 #101c20ff
-text 184,476 272×24 ink=184.75,481.25 272×18 size=24 spacing=1 #efebd7ff "Open ledger (Controller): View"
-rectangle 180,506 920×28.8 #101c20ff
-text 184,506 228.5×24 ink=185.5,511.25 227×18 size=24 spacing=1 #efebd7ff "Pause (Keyboard): Escape"
-rectangle 180,536 920×28.8 #101c20ff
-text 184,536 222.5×24 ink=185.5,541.25 220.25×16.5 size=24 spacing=1 #efebd7ff "Pause (Controller): Menu"
-rectangle 180,566 920×28.8 #21393eff
-outline 180,566 920×28.8 #cdb170ff stroke=2
-line 167,575.4→175,580.4 #cdb170ff stroke=2
-line 175,580.4→167,585.4 #cdb170ff stroke=2
-text 184,566 41.25×24 ink=185.5,571.25 40.5×14.25 size=24 spacing=1 #efebd7ff focused "Back"
-rectangle 180,596 454×28.8 #101c20ff
-text 184,596 76×24 ink=185.5,601.25 74.5×14.25 size=24 spacing=1 #efebd7ff "Previous"
-rectangle 646,596 454×28.8 #101c20ff
-text 650,596 40.5×24 ink=651.5,602 39×13.5 size=24 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,72.25 960×597.5 #131312f7
+rectangle 160,72.25 960×1 #9d8f66ff
+rectangle 160,72.25 52×3 #cdb170ff
+rectangle 160,668.75 960×1 #9d8f66ff
+rectangle 184,123.65 912×1 #9d8f66ff
+text 184,88.25 91.375×30 ink=184.938,94.812 90.438×17.812 size=30 spacing=1 #ffe0a6ff "Controls"
+text 184,137.75 394.25×24 ink=184.75,143 392.75×18 size=24 spacing=1 #cac6baff "Select a control, then press its replacement."
+text 184,167.75 211×24 ink=185.5,173 209.5×18 size=24 spacing=1 #e7e1d2ff "Right arm (Keyboard): 2"
+text 184,197.75 300.5×24 ink=185.5,203 299×18 size=24 spacing=1 #e7e1d2ff "Right arm (Controller): DPadRight"
+text 184,227.75 191.25×24 ink=185.5,233 189.75×18 size=24 spacing=1 #e7e1d2ff "Left leg (Keyboard): 3"
+text 184,257.75 285×24 ink=185.5,263 282.75×18 size=24 spacing=1 #e7e1d2ff "Left leg (Controller): DPadDown"
+text 184,287.75 203.5×24 ink=185.5,293 202×18 size=24 spacing=1 #e7e1d2ff "Right leg (Keyboard): 4"
+text 184,317.75 271.25×24 ink=185.5,323 269.75×18 size=24 spacing=1 #e7e1d2ff "Right leg (Controller): DPadUp"
+text 184,347.75 319.5×24 ink=185.5,353 318.75×18 size=24 spacing=1 #e7e1d2ff "Remove selected limb (Keyboard): R"
+text 184,377.75 324.5×24 ink=185.5,383 323.75×16.5 size=24 spacing=1 #e7e1d2ff "Remove selected limb (Controller): Y"
+text 184,407.75 279.5×24 ink=185.5,413 278×18 size=24 spacing=1 #e7e1d2ff "Regenerate limbs (Keyboard): F"
+text 184,437.75 296×24 ink=185.5,443 294.5×18 size=24 spacing=1 #e7e1d2ff "Regenerate limbs (Controller): LT"
+text 184,467.75 257×24 ink=184.75,473 256.25×18 size=24 spacing=1 #e7e1d2ff "Open ledger (Keyboard): Tab"
+text 184,497.75 272×24 ink=184.75,503 272×18 size=24 spacing=1 #e7e1d2ff "Open ledger (Controller): View"
+text 184,527.75 228.5×24 ink=185.5,533 227×18 size=24 spacing=1 #e7e1d2ff "Pause (Keyboard): Escape"
+text 184,557.75 222.5×24 ink=185.5,563 220.25×16.5 size=24 spacing=1 #e7e1d2ff "Pause (Controller): Menu"
+rectangle 184,616.55 41.25×2 #cdb170ff
+line 167,597.15→159,602.15 #cdb170ff stroke=2
+line 159,602.15→167,607.15 #cdb170ff stroke=2
+line 167,597.15→175,602.15 #cdb170ff stroke=2
+line 175,602.15→167,607.15 #cdb170ff stroke=2
+text 184,587.75 41.25×24 ink=185.5,593 40.5×14.25 size=24 spacing=1 #ffe0a6ff focused "Back"
+text 184,617.75 76×24 ink=185.5,623 74.5×14.25 size=24 spacing=1 #e7e1d2ff "Previous"
+text 650,617.75 40.5×24 ink=651.5,623.75 39×13.5 size=24 spacing=1 #e7e1d2ff "Next"
 rectangle 1086,696 174×19.2 #101c20ff
 ring 1073,701 8×8 #cdb170ff
 text 1090,696 50×16 ink=1090.5,699.5 49×12 size=16 spacing=1 #efebd7ff "Saving…"
@@ -305,44 +273,32 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×36 #101c20ff
-text 184,56 91.375×30 ink=184.938,62.562 90.438×17.812 size=30 spacing=1 #efebd7ff "Controls"
-rectangle 180,93.5 920×36 #101c20ff
-text 184,93.5 481.812×30 ink=184.938,100.062 479.938×22.5 size=30 spacing=1 #efebd7ff "Select a control, then press its replacement."
-rectangle 180,131 920×36 #21393eff
-outline 180,131 920×36 #cdb170ff stroke=2
-line 167,144→175,149 #cdb170ff stroke=2
-line 175,149→167,154 #cdb170ff stroke=2
-text 184,131 269.562×30 ink=185.875,137.562 267.688×17.812 size=30 spacing=1 #efebd7ff focused "Restore Default Controls"
-rectangle 180,168.5 920×36 #101c20ff
-text 184,168.5 255.438×30 ink=185.875,175.062 253.562×22.5 size=30 spacing=1 #efebd7ff "Move left (Keyboard): A"
-rectangle 180,206 920×36 #101c20ff
-text 184,206 282.812×30 ink=185.875,212.562 280.938×22.5 size=30 spacing=1 #efebd7ff "Move left (Keyboard): Left"
-rectangle 180,243.5 920×36 #101c20ff
-text 184,243.5 382.875×30 ink=185.875,250.062 381×20.625 size=30 spacing=1 #efebd7ff "Move left (Controller): LeftStickLeft"
-rectangle 180,281 920×36 #101c20ff
-text 184,281 273.312×30 ink=185.875,287.562 270.5×22.5 size=30 spacing=1 #efebd7ff "Move right (Keyboard): D"
-rectangle 180,318.5 920×36 #101c20ff
-text 184,318.5 313.875×30 ink=185.875,325.062 312×22.5 size=30 spacing=1 #efebd7ff "Move right (Keyboard): Right"
-rectangle 180,356 920×36 #101c20ff
-text 184,356 413.938×30 ink=185.875,362.562 412.062×22.5 size=30 spacing=1 #efebd7ff "Move right (Controller): LeftStickRight"
-rectangle 180,393.5 920×36 #101c20ff
-text 184,393.5 483.5×30 ink=185.875,400.062 481.625×22.5 size=30 spacing=1 #efebd7ff "Down / drop through platform (Keyboard): S"
-rectangle 180,431 920×36 #101c20ff
-text 184,431 534.312×30 ink=185.875,437.562 531.5×22.5 size=30 spacing=1 #efebd7ff "Down / drop through platform (Keyboard): Down"
-rectangle 180,468.5 920×36 #101c20ff
-text 184,468.5 634.375×30 ink=185.875,475.062 631.562×22.5 size=30 spacing=1 #efebd7ff "Down / drop through platform (Controller): LeftStickDown"
-rectangle 180,506 920×36 #101c20ff
-text 184,506 257.25×30 ink=182.125,512.562 259.125×22.5 size=30 spacing=1 #efebd7ff "Jump (Keyboard): Space"
-rectangle 180,543.5 920×36 #101c20ff
-text 184,543.5 214.938×30 ink=182.125,550.062 216.812×22.5 size=30 spacing=1 #efebd7ff "Jump (Controller): A"
-rectangle 180,581 454×36 #101c20ff
-text 184,581 93.25×30 ink=185.875,587.562 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,581 454×36 #101c20ff
-text 650,581 49.875×30 ink=651.875,588.5 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,78.812 960×584.375 #131312f7
+rectangle 160,78.812 960×1 #9d8f66ff
+rectangle 160,78.812 52×3 #cdb170ff
+rectangle 160,662.188 960×1 #9d8f66ff
+rectangle 184,139.062 912×1 #9d8f66ff
+text 184,94.812 112.469×37.5 ink=185.172,103.016 111.297×22.266 size=37.5 spacing=1 #ffe0a6ff "Controls"
+text 184,153.688 481.812×30 ink=184.938,160.25 479.938×22.5 size=30 spacing=1 #cac6baff "Select a control, then press its replacement."
+rectangle 184,227.188 269.562×2 #cdb170ff
+line 167,204.188→159,209.188 #cdb170ff stroke=2
+line 159,209.188→167,214.188 #cdb170ff stroke=2
+line 167,204.188→175,209.188 #cdb170ff stroke=2
+line 175,209.188→167,214.188 #cdb170ff stroke=2
+text 184,191.188 269.562×30 ink=185.875,197.75 267.688×17.812 size=30 spacing=1 #ffe0a6ff focused "Restore Default Controls"
+text 184,228.688 255.438×30 ink=185.875,235.25 253.562×22.5 size=30 spacing=1 #e7e1d2ff "Move left (Keyboard): A"
+text 184,266.188 282.812×30 ink=185.875,272.75 280.938×22.5 size=30 spacing=1 #e7e1d2ff "Move left (Keyboard): Left"
+text 184,303.688 382.875×30 ink=185.875,310.25 381×20.625 size=30 spacing=1 #e7e1d2ff "Move left (Controller): LeftStickLeft"
+text 184,341.188 273.312×30 ink=185.875,347.75 270.5×22.5 size=30 spacing=1 #e7e1d2ff "Move right (Keyboard): D"
+text 184,378.688 313.875×30 ink=185.875,385.25 312×22.5 size=30 spacing=1 #e7e1d2ff "Move right (Keyboard): Right"
+text 184,416.188 413.938×30 ink=185.875,422.75 412.062×22.5 size=30 spacing=1 #e7e1d2ff "Move right (Controller): LeftStickRight"
+text 184,453.688 483.5×30 ink=185.875,460.25 481.625×22.5 size=30 spacing=1 #e7e1d2ff "Down / drop through platform (Keyboard): S"
+text 184,491.188 534.312×30 ink=185.875,497.75 531.5×22.5 size=30 spacing=1 #e7e1d2ff "Down / drop through platform (Keyboard): Down"
+text 184,528.688 634.375×30 ink=185.875,535.25 631.562×22.5 size=30 spacing=1 #e7e1d2ff "Down / drop through platform (Controller): LeftStickDown"
+text 184,566.188 257.25×30 ink=182.125,572.75 259.125×22.5 size=30 spacing=1 #e7e1d2ff "Jump (Keyboard): Space"
+text 184,603.688 93.25×30 ink=185.875,610.25 91.375×17.812 size=30 spacing=1 #e7e1d2ff "Previous"
+text 650,603.688 49.875×30 ink=651.875,611.188 48×16.875 size=30 spacing=1 #e7e1d2ff "Next"
 rectangle 1086,696 174×19.2 #101c20ff
 ring 1073,701 8×8 #cdb170ff
 text 1090,696 50×16 ink=1090.5,699.5 49×12 size=16 spacing=1 #efebd7ff "Saving…"
@@ -413,44 +369,32 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×36 #101c20ff
-text 184,56 91.375×30 ink=184.938,62.562 90.438×17.812 size=30 spacing=1 #efebd7ff "Controls"
-rectangle 180,93.5 920×36 #101c20ff
-text 184,93.5 481.812×30 ink=184.938,100.062 479.938×22.5 size=30 spacing=1 #efebd7ff "Select a control, then press its replacement."
-rectangle 180,131 920×36 #101c20ff
-text 184,131 348.75×30 ink=185.875,137.562 345.938×22.5 size=30 spacing=1 #efebd7ff "Left leg (Controller): DPadDown"
-rectangle 180,168.5 920×36 #101c20ff
-text 184,168.5 248.875×30 ink=185.875,175.062 247×22.5 size=30 spacing=1 #efebd7ff "Right leg (Keyboard): 4"
-rectangle 180,206 920×36 #101c20ff
-text 184,206 331.812×30 ink=185.875,212.562 329.938×22.5 size=30 spacing=1 #efebd7ff "Right leg (Controller): DPadUp"
-rectangle 180,243.5 920×36 #101c20ff
-text 184,243.5 391.125×30 ink=185.875,250.062 390.188×22.5 size=30 spacing=1 #efebd7ff "Remove selected limb (Keyboard): R"
-rectangle 180,281 920×36 #101c20ff
-text 184,281 396.875×30 ink=185.875,287.562 395.938×20.625 size=30 spacing=1 #efebd7ff "Remove selected limb (Controller): Y"
-rectangle 180,318.5 920×36 #101c20ff
-text 184,318.5 342.125×30 ink=185.875,325.062 340.25×22.5 size=30 spacing=1 #efebd7ff "Regenerate limbs (Keyboard): F"
-rectangle 180,356 920×36 #101c20ff
-text 184,356 362×30 ink=185.875,362.562 360.125×22.5 size=30 spacing=1 #efebd7ff "Regenerate limbs (Controller): LT"
-rectangle 180,393.5 920×36 #101c20ff
-text 184,393.5 314.75×30 ink=184.938,400.062 313.812×22.5 size=30 spacing=1 #efebd7ff "Open ledger (Keyboard): Tab"
-rectangle 180,431 920×36 #101c20ff
-text 184,431 332.75×30 ink=184.938,437.562 332.75×22.5 size=30 spacing=1 #efebd7ff "Open ledger (Controller): View"
-rectangle 180,468.5 920×36 #101c20ff
-text 184,468.5 279.875×30 ink=185.875,475.062 278×22.5 size=30 spacing=1 #efebd7ff "Pause (Keyboard): Escape"
-rectangle 180,506 920×36 #101c20ff
-text 184,506 272.375×30 ink=185.875,512.562 269.562×20.625 size=30 spacing=1 #efebd7ff "Pause (Controller): Menu"
-rectangle 180,543.5 920×36 #21393eff
-outline 180,543.5 920×36 #cdb170ff stroke=2
-line 167,556.5→175,561.5 #cdb170ff stroke=2
-line 175,561.5→167,566.5 #cdb170ff stroke=2
-text 184,543.5 50.812×30 ink=185.875,550.062 49.875×17.812 size=30 spacing=1 #efebd7ff focused "Back"
-rectangle 180,581 454×36 #101c20ff
-text 184,581 93.25×30 ink=185.875,587.562 91.375×17.812 size=30 spacing=1 #efebd7ff "Previous"
-rectangle 646,581 454×36 #101c20ff
-text 650,581 49.875×30 ink=651.875,588.5 48×16.875 size=30 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,78.812 960×584.375 #131312f7
+rectangle 160,78.812 960×1 #9d8f66ff
+rectangle 160,78.812 52×3 #cdb170ff
+rectangle 160,662.188 960×1 #9d8f66ff
+rectangle 184,139.062 912×1 #9d8f66ff
+text 184,94.812 112.469×37.5 ink=185.172,103.016 111.297×22.266 size=37.5 spacing=1 #ffe0a6ff "Controls"
+text 184,153.688 481.812×30 ink=184.938,160.25 479.938×22.5 size=30 spacing=1 #cac6baff "Select a control, then press its replacement."
+text 184,191.188 248.875×30 ink=185.875,197.75 247×22.5 size=30 spacing=1 #e7e1d2ff "Right leg (Keyboard): 4"
+text 184,228.688 331.812×30 ink=185.875,235.25 329.938×22.5 size=30 spacing=1 #e7e1d2ff "Right leg (Controller): DPadUp"
+text 184,266.188 391.125×30 ink=185.875,272.75 390.188×22.5 size=30 spacing=1 #e7e1d2ff "Remove selected limb (Keyboard): R"
+text 184,303.688 396.875×30 ink=185.875,310.25 395.938×20.625 size=30 spacing=1 #e7e1d2ff "Remove selected limb (Controller): Y"
+text 184,341.188 342.125×30 ink=185.875,347.75 340.25×22.5 size=30 spacing=1 #e7e1d2ff "Regenerate limbs (Keyboard): F"
+text 184,378.688 362×30 ink=185.875,385.25 360.125×22.5 size=30 spacing=1 #e7e1d2ff "Regenerate limbs (Controller): LT"
+text 184,416.188 314.75×30 ink=184.938,422.75 313.812×22.5 size=30 spacing=1 #e7e1d2ff "Open ledger (Keyboard): Tab"
+text 184,453.688 332.75×30 ink=184.938,460.25 332.75×22.5 size=30 spacing=1 #e7e1d2ff "Open ledger (Controller): View"
+text 184,491.188 279.875×30 ink=185.875,497.75 278×22.5 size=30 spacing=1 #e7e1d2ff "Pause (Keyboard): Escape"
+text 184,528.688 272.375×30 ink=185.875,535.25 269.562×20.625 size=30 spacing=1 #e7e1d2ff "Pause (Controller): Menu"
+rectangle 184,602.188 50.812×2 #cdb170ff
+line 167,579.188→159,584.188 #cdb170ff stroke=2
+line 159,584.188→167,589.188 #cdb170ff stroke=2
+line 167,579.188→175,584.188 #cdb170ff stroke=2
+line 175,584.188→167,589.188 #cdb170ff stroke=2
+text 184,566.188 50.812×30 ink=185.875,572.75 49.875×17.812 size=30 spacing=1 #ffe0a6ff focused "Back"
+text 184,603.688 93.25×30 ink=185.875,610.25 91.375×17.812 size=30 spacing=1 #e7e1d2ff "Previous"
+text 650,603.688 49.875×30 ink=651.875,611.188 48×16.875 size=30 spacing=1 #e7e1d2ff "Next"
 rectangle 1086,696 174×19.2 #101c20ff
 ring 1073,701 8×8 #cdb170ff
 text 1090,696 50×16 ink=1090.5,699.5 49×12 size=16 spacing=1 #efebd7ff "Saving…"
@@ -521,38 +465,30 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×43.2 #101c20ff
-text 184,56 108.25×36 ink=185.125,63.875 107.125×21.375 size=36 spacing=1 #efebd7ff "Controls"
-rectangle 180,101 920×43.2 #101c20ff
-text 184,101 569.375×36 ink=185.125,108.875 567.125×27 size=36 spacing=1 #efebd7ff "Select a control, then press its replacement."
-rectangle 180,146 920×43.2 #21393eff
-outline 180,146 920×43.2 #cdb170ff stroke=2
-line 167,162.6→175,167.6 #cdb170ff stroke=2
-line 175,167.6→167,172.6 #cdb170ff stroke=2
-text 184,146 318.875×36 ink=186.25,153.875 316.625×21.375 size=36 spacing=1 #efebd7ff focused "Restore Default Controls"
-rectangle 180,191 920×43.2 #101c20ff
-text 184,191 302.125×36 ink=186.25,198.875 299.875×27 size=36 spacing=1 #efebd7ff "Move left (Keyboard): A"
-rectangle 180,236 920×43.2 #101c20ff
-text 184,236 334.375×36 ink=186.25,243.875 332.125×27 size=36 spacing=1 #efebd7ff "Move left (Keyboard): Left"
-rectangle 180,281 920×43.2 #101c20ff
-text 184,281 452.25×36 ink=186.25,288.875 450×24.75 size=36 spacing=1 #efebd7ff "Move left (Controller): LeftStickLeft"
-rectangle 180,326 920×43.2 #101c20ff
-text 184,326 323.375×36 ink=186.25,333.875 320×27 size=36 spacing=1 #efebd7ff "Move right (Keyboard): D"
-rectangle 180,371 920×43.2 #101c20ff
-text 184,371 371.25×36 ink=186.25,378.875 369×27 size=36 spacing=1 #efebd7ff "Move right (Keyboard): Right"
-rectangle 180,416 920×43.2 #101c20ff
-text 184,416 489.125×36 ink=186.25,423.875 486.875×27 size=36 spacing=1 #efebd7ff "Move right (Controller): LeftStickRight"
-rectangle 180,461 920×43.2 #101c20ff
-text 184,461 572×36 ink=186.25,468.875 569.75×27 size=36 spacing=1 #efebd7ff "Down / drop through platform (Keyboard): S"
-rectangle 180,506 920×43.2 #101c20ff
-text 184,506 632.375×36 ink=186.25,513.875 629×27 size=36 spacing=1 #efebd7ff "Down / drop through platform (Keyboard): Down"
-rectangle 180,551 454×43.2 #101c20ff
-text 184,551 110.5×36 ink=186.25,558.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,551 454×43.2 #101c20ff
-text 650,551 59.25×36 ink=652.25,560 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,70.375 960×601.25 #131312f7
+rectangle 160,70.375 960×1 #9d8f66ff
+rectangle 160,70.375 52×3 #cdb170ff
+rectangle 160,670.625 960×1 #9d8f66ff
+rectangle 184,139.475 912×1 #9d8f66ff
+text 184,86.375 133.562×45 ink=185.406,96.219 132.156×26.719 size=45 spacing=1 #ffe0a6ff "Controls"
+text 184,154.625 569.375×36 ink=185.125,162.5 567.125×27 size=36 spacing=1 #cac6baff "Select a control, then press its replacement."
+rectangle 184,242.825 318.875×2 #cdb170ff
+line 167,216.225→159,221.225 #cdb170ff stroke=2
+line 159,221.225→167,226.225 #cdb170ff stroke=2
+line 167,216.225→175,221.225 #cdb170ff stroke=2
+line 175,221.225→167,226.225 #cdb170ff stroke=2
+text 184,199.625 318.875×36 ink=186.25,207.5 316.625×21.375 size=36 spacing=1 #ffe0a6ff focused "Restore Default Controls"
+text 184,244.625 302.125×36 ink=186.25,252.5 299.875×27 size=36 spacing=1 #e7e1d2ff "Move left (Keyboard): A"
+text 184,289.625 334.375×36 ink=186.25,297.5 332.125×27 size=36 spacing=1 #e7e1d2ff "Move left (Keyboard): Left"
+text 184,334.625 452.25×36 ink=186.25,342.5 450×24.75 size=36 spacing=1 #e7e1d2ff "Move left (Controller): LeftStickLeft"
+text 184,379.625 323.375×36 ink=186.25,387.5 320×27 size=36 spacing=1 #e7e1d2ff "Move right (Keyboard): D"
+text 184,424.625 371.25×36 ink=186.25,432.5 369×27 size=36 spacing=1 #e7e1d2ff "Move right (Keyboard): Right"
+text 184,469.625 489.125×36 ink=186.25,477.5 486.875×27 size=36 spacing=1 #e7e1d2ff "Move right (Controller): LeftStickRight"
+text 184,514.625 572×36 ink=186.25,522.5 569.75×27 size=36 spacing=1 #e7e1d2ff "Down / drop through platform (Keyboard): S"
+text 184,559.625 632.375×36 ink=186.25,567.5 629×27 size=36 spacing=1 #e7e1d2ff "Down / drop through platform (Keyboard): Down"
+text 184,604.625 110.5×36 ink=186.25,612.5 108.25×21.375 size=36 spacing=1 #e7e1d2ff "Previous"
+text 650,604.625 59.25×36 ink=652.25,613.625 57×20.25 size=36 spacing=1 #e7e1d2ff "Next"
 rectangle 1086,696 174×19.2 #101c20ff
 ring 1073,701 8×8 #cdb170ff
 text 1090,696 50×16 ink=1090.5,699.5 49×12 size=16 spacing=1 #efebd7ff "Saving…"
@@ -623,38 +559,30 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×43.2 #101c20ff
-text 184,56 108.25×36 ink=185.125,63.875 107.125×21.375 size=36 spacing=1 #efebd7ff "Controls"
-rectangle 180,101 920×43.2 #101c20ff
-text 184,101 569.375×36 ink=185.125,108.875 567.125×27 size=36 spacing=1 #efebd7ff "Select a control, then press its replacement."
-rectangle 180,146 920×43.2 #101c20ff
-text 184,146 462.75×36 ink=186.25,153.875 461.625×27 size=36 spacing=1 #efebd7ff "Remove selected limb (Keyboard): R"
-rectangle 180,191 920×43.2 #101c20ff
-text 184,191 469.25×36 ink=186.25,198.875 468.125×24.75 size=36 spacing=1 #efebd7ff "Remove selected limb (Controller): Y"
-rectangle 180,236 920×43.2 #101c20ff
-text 184,236 404.75×36 ink=186.25,243.875 402.5×27 size=36 spacing=1 #efebd7ff "Regenerate limbs (Keyboard): F"
-rectangle 180,281 920×43.2 #101c20ff
-text 184,281 428×36 ink=186.25,288.875 425.75×27 size=36 spacing=1 #efebd7ff "Regenerate limbs (Controller): LT"
-rectangle 180,326 920×43.2 #101c20ff
-text 184,326 372.5×36 ink=185.125,333.875 371.375×27 size=36 spacing=1 #efebd7ff "Open ledger (Keyboard): Tab"
-rectangle 180,371 920×43.2 #101c20ff
-text 184,371 393.5×36 ink=185.125,378.875 393.5×27 size=36 spacing=1 #efebd7ff "Open ledger (Controller): View"
-rectangle 180,416 920×43.2 #101c20ff
-text 184,416 331.25×36 ink=186.25,423.875 329×27 size=36 spacing=1 #efebd7ff "Pause (Keyboard): Escape"
-rectangle 180,461 920×43.2 #101c20ff
-text 184,461 322.25×36 ink=186.25,468.875 318.875×24.75 size=36 spacing=1 #efebd7ff "Pause (Controller): Menu"
-rectangle 180,506 920×43.2 #21393eff
-outline 180,506 920×43.2 #cdb170ff stroke=2
-line 167,522.6→175,527.6 #cdb170ff stroke=2
-line 175,527.6→167,532.6 #cdb170ff stroke=2
-text 184,506 60.375×36 ink=186.25,513.875 59.25×21.375 size=36 spacing=1 #efebd7ff focused "Back"
-rectangle 180,551 454×43.2 #101c20ff
-text 184,551 110.5×36 ink=186.25,558.875 108.25×21.375 size=36 spacing=1 #efebd7ff "Previous"
-rectangle 646,551 454×43.2 #101c20ff
-text 650,551 59.25×36 ink=652.25,560 57×20.25 size=36 spacing=1 #efebd7ff "Next"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,70.375 960×601.25 #131312f7
+rectangle 160,70.375 960×1 #9d8f66ff
+rectangle 160,70.375 52×3 #cdb170ff
+rectangle 160,670.625 960×1 #9d8f66ff
+rectangle 184,139.475 912×1 #9d8f66ff
+text 184,86.375 133.562×45 ink=185.406,96.219 132.156×26.719 size=45 spacing=1 #ffe0a6ff "Controls"
+text 184,154.625 569.375×36 ink=185.125,162.5 567.125×27 size=36 spacing=1 #cac6baff "Select a control, then press its replacement."
+text 184,199.625 462.75×36 ink=186.25,207.5 461.625×27 size=36 spacing=1 #e7e1d2ff "Remove selected limb (Keyboard): R"
+text 184,244.625 469.25×36 ink=186.25,252.5 468.125×24.75 size=36 spacing=1 #e7e1d2ff "Remove selected limb (Controller): Y"
+text 184,289.625 404.75×36 ink=186.25,297.5 402.5×27 size=36 spacing=1 #e7e1d2ff "Regenerate limbs (Keyboard): F"
+text 184,334.625 428×36 ink=186.25,342.5 425.75×27 size=36 spacing=1 #e7e1d2ff "Regenerate limbs (Controller): LT"
+text 184,379.625 372.5×36 ink=185.125,387.5 371.375×27 size=36 spacing=1 #e7e1d2ff "Open ledger (Keyboard): Tab"
+text 184,424.625 393.5×36 ink=185.125,432.5 393.5×27 size=36 spacing=1 #e7e1d2ff "Open ledger (Controller): View"
+text 184,469.625 331.25×36 ink=186.25,477.5 329×27 size=36 spacing=1 #e7e1d2ff "Pause (Keyboard): Escape"
+text 184,514.625 322.25×36 ink=186.25,522.5 318.875×24.75 size=36 spacing=1 #e7e1d2ff "Pause (Controller): Menu"
+rectangle 184,602.825 60.375×2 #cdb170ff
+line 167,576.225→159,581.225 #cdb170ff stroke=2
+line 159,581.225→167,586.225 #cdb170ff stroke=2
+line 167,576.225→175,581.225 #cdb170ff stroke=2
+line 175,581.225→167,586.225 #cdb170ff stroke=2
+text 184,559.625 60.375×36 ink=186.25,567.5 59.25×21.375 size=36 spacing=1 #ffe0a6ff focused "Back"
+text 184,604.625 110.5×36 ink=186.25,612.5 108.25×21.375 size=36 spacing=1 #e7e1d2ff "Previous"
+text 650,604.625 59.25×36 ink=652.25,613.625 57×20.25 size=36 spacing=1 #e7e1d2ff "Next"
 rectangle 1086,696 174×19.2 #101c20ff
 ring 1073,701 8×8 #cdb170ff
 text 1090,696 50×16 ink=1090.5,699.5 49×12 size=16 spacing=1 #efebd7ff "Saving…"

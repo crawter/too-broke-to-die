@@ -3,108 +3,90 @@ p1 title-illustration 1600×900
 
 100% · focus 0
 p1 0,0 1280×720
-rectangle 100,324 440×28.8 #101c20ff
-text 104,324 190.5×24 ink=104.75,329.25 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,354 440×28.8 #101c20ff
-text 104,354 81.5×24 ink=104,359.25 82.25×14.25 size=24 spacing=1 #efebd7ff "The offer"
-rectangle 100,384 440×28.8 #101c20ff
-text 104,384 155×24 ink=104.75,389.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 4/7"
+text 104,324 190.5×24 ink=104.75,329.25 189.75×18 size=24 spacing=1 #cac6baff "Counting House Gate"
+text 104,354 81.5×24 ink=104,359.25 82.25×14.25 size=24 spacing=1 #cac6baff "The offer"
+text 104,384 155×24 ink=104.75,389.25 154.25×14.25 size=24 spacing=1 #cac6baff "Saved tickets: 4/7"
 rectangle 104,462.8 79.75×2 #cdb170ff
 line 87,443.4→79,448.4 #cdb170ff stroke=2
 line 79,448.4→87,453.4 #cdb170ff stroke=2
 line 87,443.4→95,448.4 #cdb170ff stroke=2
 line 95,448.4→87,453.4 #cdb170ff stroke=2
-text 104,434 79.75×24 ink=104.75,439.25 79×14.25 size=24 spacing=1 #efebd7ff focused "Continue"
-text 104,484 95.5×24 ink=105.5,489.25 94×14.25 size=24 spacing=1 #efebd7ff "New Game"
-text 104,534 71.5×24 ink=104.75,539.25 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
-text 104,584 37.5×24 ink=104.75,589.25 36.75×16.5 size=24 spacing=1 #efebd7ff "Quit"
+text 104,434 79.75×24 ink=104.75,439.25 79×14.25 size=24 spacing=1 #ffe0a6ff focused "Continue"
+text 104,484 95.5×24 ink=105.5,489.25 94×14.25 size=24 spacing=1 #e7e1d2ff "New Game"
+text 104,534 71.5×24 ink=104.75,539.25 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
+text 104,584 37.5×24 ink=104.75,589.25 36.75×16.5 size=24 spacing=1 #e7e1d2ff "Quit"
 
 100% · focus 3
 p1 0,0 1280×720
-rectangle 100,324 440×28.8 #101c20ff
-text 104,324 190.5×24 ink=104.75,329.25 189.75×18 size=24 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,354 440×28.8 #101c20ff
-text 104,354 81.5×24 ink=104,359.25 82.25×14.25 size=24 spacing=1 #efebd7ff "The offer"
-rectangle 100,384 440×28.8 #101c20ff
-text 104,384 155×24 ink=104.75,389.25 154.25×14.25 size=24 spacing=1 #efebd7ff "Saved tickets: 4/7"
-text 104,434 79.75×24 ink=104.75,439.25 79×14.25 size=24 spacing=1 #efebd7ff "Continue"
-text 104,484 95.5×24 ink=105.5,489.25 94×14.25 size=24 spacing=1 #efebd7ff "New Game"
-text 104,534 71.5×24 ink=104.75,539.25 70.75×18 size=24 spacing=1 #efebd7ff "Settings"
+text 104,324 190.5×24 ink=104.75,329.25 189.75×18 size=24 spacing=1 #cac6baff "Counting House Gate"
+text 104,354 81.5×24 ink=104,359.25 82.25×14.25 size=24 spacing=1 #cac6baff "The offer"
+text 104,384 155×24 ink=104.75,389.25 154.25×14.25 size=24 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 104,434 79.75×24 ink=104.75,439.25 79×14.25 size=24 spacing=1 #e7e1d2ff "Continue"
+text 104,484 95.5×24 ink=105.5,489.25 94×14.25 size=24 spacing=1 #e7e1d2ff "New Game"
+text 104,534 71.5×24 ink=104.75,539.25 70.75×18 size=24 spacing=1 #e7e1d2ff "Settings"
 rectangle 104,612.8 37.5×2 #cdb170ff
 line 87,593.4→79,598.4 #cdb170ff stroke=2
 line 79,598.4→87,603.4 #cdb170ff stroke=2
 line 87,593.4→95,598.4 #cdb170ff stroke=2
 line 95,598.4→87,603.4 #cdb170ff stroke=2
-text 104,584 37.5×24 ink=104.75,589.25 36.75×16.5 size=24 spacing=1 #efebd7ff focused "Quit"
+text 104,584 37.5×24 ink=104.75,589.25 36.75×16.5 size=24 spacing=1 #ffe0a6ff focused "Quit"
 
 125% · focus 0
 p1 0,0 1280×720
-rectangle 100,324 440×36 #101c20ff
-text 104,324 233.625×30 ink=104.938,330.562 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,361.5 440×36 #101c20ff
-text 104,361.5 99.875×30 ink=104,368.062 100.812×17.812 size=30 spacing=1 #efebd7ff "The offer"
-rectangle 100,399 440×36 #101c20ff
-text 104,399 189.5×30 ink=104.938,405.562 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 4/7"
+text 104,324 233.625×30 ink=104.938,330.562 232.688×22.5 size=30 spacing=1 #cac6baff "Counting House Gate"
+text 104,361.5 99.875×30 ink=104,368.062 100.812×17.812 size=30 spacing=1 #cac6baff "The offer"
+text 104,399 189.5×30 ink=104.938,405.562 188.562×17.812 size=30 spacing=1 #cac6baff "Saved tickets: 4/7"
 rectangle 104,492.5 97.938×2 #cdb170ff
 line 87,469.5→79,474.5 #cdb170ff stroke=2
 line 79,474.5→87,479.5 #cdb170ff stroke=2
 line 87,469.5→95,474.5 #cdb170ff stroke=2
 line 95,474.5→87,479.5 #cdb170ff stroke=2
-text 104,456.5 97.938×30 ink=104.938,463.062 97×17.812 size=30 spacing=1 #efebd7ff focused "Continue"
-text 104,514 117.625×30 ink=105.875,520.562 115.75×17.812 size=30 spacing=1 #efebd7ff "New Game"
-text 104,571.5 87.625×30 ink=104.938,578.062 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
-text 104,629 46.125×30 ink=104.938,635.562 45.188×20.625 size=30 spacing=1 #efebd7ff "Quit"
+text 104,456.5 97.938×30 ink=104.938,463.062 97×17.812 size=30 spacing=1 #ffe0a6ff focused "Continue"
+text 104,514 117.625×30 ink=105.875,520.562 115.75×17.812 size=30 spacing=1 #e7e1d2ff "New Game"
+text 104,571.5 87.625×30 ink=104.938,578.062 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
+text 104,629 46.125×30 ink=104.938,635.562 45.188×20.625 size=30 spacing=1 #e7e1d2ff "Quit"
 
 125% · focus 3
 p1 0,0 1280×720
-rectangle 100,324 440×36 #101c20ff
-text 104,324 233.625×30 ink=104.938,330.562 232.688×22.5 size=30 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,361.5 440×36 #101c20ff
-text 104,361.5 99.875×30 ink=104,368.062 100.812×17.812 size=30 spacing=1 #efebd7ff "The offer"
-rectangle 100,399 440×36 #101c20ff
-text 104,399 189.5×30 ink=104.938,405.562 188.562×17.812 size=30 spacing=1 #efebd7ff "Saved tickets: 4/7"
-text 104,456.5 97.938×30 ink=104.938,463.062 97×17.812 size=30 spacing=1 #efebd7ff "Continue"
-text 104,514 117.625×30 ink=105.875,520.562 115.75×17.812 size=30 spacing=1 #efebd7ff "New Game"
-text 104,571.5 87.625×30 ink=104.938,578.062 86.688×22.5 size=30 spacing=1 #efebd7ff "Settings"
+text 104,324 233.625×30 ink=104.938,330.562 232.688×22.5 size=30 spacing=1 #cac6baff "Counting House Gate"
+text 104,361.5 99.875×30 ink=104,368.062 100.812×17.812 size=30 spacing=1 #cac6baff "The offer"
+text 104,399 189.5×30 ink=104.938,405.562 188.562×17.812 size=30 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 104,456.5 97.938×30 ink=104.938,463.062 97×17.812 size=30 spacing=1 #e7e1d2ff "Continue"
+text 104,514 117.625×30 ink=105.875,520.562 115.75×17.812 size=30 spacing=1 #e7e1d2ff "New Game"
+text 104,571.5 87.625×30 ink=104.938,578.062 86.688×22.5 size=30 spacing=1 #e7e1d2ff "Settings"
 rectangle 104,665 46.125×2 #cdb170ff
 line 87,642→79,647 #cdb170ff stroke=2
 line 79,647→87,652 #cdb170ff stroke=2
 line 87,642→95,647 #cdb170ff stroke=2
 line 95,647→87,652 #cdb170ff stroke=2
-text 104,629 46.125×30 ink=104.938,635.562 45.188×20.625 size=30 spacing=1 #efebd7ff focused "Quit"
+text 104,629 46.125×30 ink=104.938,635.562 45.188×20.625 size=30 spacing=1 #ffe0a6ff focused "Quit"
 
 150% · focus 0
 p1 0,0 1280×720
-rectangle 100,324 440×43.2 #101c20ff
-text 104,324 276.75×36 ink=105.125,331.875 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,369 440×43.2 #101c20ff
-text 104,369 118.25×36 ink=104,376.875 119.375×21.375 size=36 spacing=1 #efebd7ff "The offer"
-rectangle 100,414 440×43.2 #101c20ff
-text 104,414 224×36 ink=105.125,421.875 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 4/7"
+text 104,324 276.75×36 ink=105.125,331.875 275.625×27 size=36 spacing=1 #cac6baff "Counting House Gate"
+text 104,369 118.25×36 ink=104,376.875 119.375×21.375 size=36 spacing=1 #cac6baff "The offer"
+text 104,414 224×36 ink=105.125,421.875 222.875×21.375 size=36 spacing=1 #cac6baff "Saved tickets: 4/7"
 rectangle 104,512 116.125×2 #cdb170ff
 line 87,485.4→79,490.4 #cdb170ff stroke=2
 line 79,490.4→87,495.4 #cdb170ff stroke=2
 line 87,485.4→95,490.4 #cdb170ff stroke=2
 line 95,490.4→87,495.4 #cdb170ff stroke=2
-text 104,468.8 116.125×36 ink=105.125,476.675 115×21.375 size=36 spacing=1 #efebd7ff focused "Continue"
-text 104,523.6 139.75×36 ink=106.25,531.475 137.5×21.375 size=36 spacing=1 #efebd7ff "New Game"
-text 104,578.4 103.75×36 ink=105.125,586.275 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
-text 104,633.2 54.75×36 ink=105.125,641.075 53.625×24.75 size=36 spacing=1 #efebd7ff "Quit"
+text 104,468.8 116.125×36 ink=105.125,476.675 115×21.375 size=36 spacing=1 #ffe0a6ff focused "Continue"
+text 104,523.6 139.75×36 ink=106.25,531.475 137.5×21.375 size=36 spacing=1 #e7e1d2ff "New Game"
+text 104,578.4 103.75×36 ink=105.125,586.275 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
+text 104,633.2 54.75×36 ink=105.125,641.075 53.625×24.75 size=36 spacing=1 #e7e1d2ff "Quit"
 
 150% · focus 3
 p1 0,0 1280×720
-rectangle 100,324 440×43.2 #101c20ff
-text 104,324 276.75×36 ink=105.125,331.875 275.625×27 size=36 spacing=1 #efebd7ff "Counting House Gate"
-rectangle 100,369 440×43.2 #101c20ff
-text 104,369 118.25×36 ink=104,376.875 119.375×21.375 size=36 spacing=1 #efebd7ff "The offer"
-rectangle 100,414 440×43.2 #101c20ff
-text 104,414 224×36 ink=105.125,421.875 222.875×21.375 size=36 spacing=1 #efebd7ff "Saved tickets: 4/7"
-text 104,468.8 116.125×36 ink=105.125,476.675 115×21.375 size=36 spacing=1 #efebd7ff "Continue"
-text 104,523.6 139.75×36 ink=106.25,531.475 137.5×21.375 size=36 spacing=1 #efebd7ff "New Game"
-text 104,578.4 103.75×36 ink=105.125,586.275 102.625×27 size=36 spacing=1 #efebd7ff "Settings"
+text 104,324 276.75×36 ink=105.125,331.875 275.625×27 size=36 spacing=1 #cac6baff "Counting House Gate"
+text 104,369 118.25×36 ink=104,376.875 119.375×21.375 size=36 spacing=1 #cac6baff "The offer"
+text 104,414 224×36 ink=105.125,421.875 222.875×21.375 size=36 spacing=1 #cac6baff "Saved tickets: 4/7"
+text 104,468.8 116.125×36 ink=105.125,476.675 115×21.375 size=36 spacing=1 #e7e1d2ff "Continue"
+text 104,523.6 139.75×36 ink=106.25,531.475 137.5×21.375 size=36 spacing=1 #e7e1d2ff "New Game"
+text 104,578.4 103.75×36 ink=105.125,586.275 102.625×27 size=36 spacing=1 #e7e1d2ff "Settings"
 rectangle 104,676.4 54.75×2 #cdb170ff
 line 87,649.8→79,654.8 #cdb170ff stroke=2
 line 79,654.8→87,659.8 #cdb170ff stroke=2
 line 87,649.8→95,654.8 #cdb170ff stroke=2
 line 95,654.8→87,659.8 #cdb170ff stroke=2
-text 104,633.2 54.75×36 ink=105.125,641.075 53.625×24.75 size=36 spacing=1 #efebd7ff focused "Quit"
+text 104,633.2 54.75×36 ink=105.125,641.075 53.625×24.75 size=36 spacing=1 #ffe0a6ff focused "Quit"

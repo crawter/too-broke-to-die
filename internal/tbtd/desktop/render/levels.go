@@ -189,6 +189,8 @@ func (ui *Interface) ledger(ctx context.Context, screen *Screen, data session.Fr
 		if strings.TrimSpace(receipt.Text) == "" {
 			return content.ErrInvalid.New("missing receipt text for %s", receipt.Deed)
 		}
+		// Keep the full receipt transcript available to readers of Screen.Lines.
+		screen.Lines = append(screen.Lines, receipt.Text)
 	}
 	screen.Items = append(screen.Items, Item{Label: "Back", Action: "close_ledger"})
 	return nil

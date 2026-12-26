@@ -264,17 +264,17 @@ Choose a category, then edit its values on a dedicated screen. Back restores the
 
 ### Pause, ledger and evidence
 
-**Pause.** Freeze and dim the scene. The charcoal panel at left gives the location, checkpoint and saved ticket count. Focus Resume. Journal groups available job actions, tickets, receipts and recorded evidence. Settings, Restart Checkpoint and Main Menu follow. Escape backs out one level. At the root it resumes when controls are released. Loss of focus or controller connection never resumes play.
+**Pause.** Freeze and dim the scene. The charcoal panel opposite Sol gives the location, checkpoint and saved ticket count. Focus Resume. Journal groups available job actions, tickets, receipts and recorded evidence. Settings, Restart Checkpoint and Main Menu follow. Escape backs out one level. At the root it resumes when controls are released. Loss of focus or controller connection never resumes play.
 
-**Ticket ledger.** This is the seven-ticket ledger: a wide panel with the seven ordinary tickets on the left, grouped under level names, each with its title and written state plus a state mark. The closing certification is not an eighth row. Choosing a row tracks it, shown by a pin mark. The right side shows the tracked next action and the focused ticket's saved receipt on a paper card, verbatim; an unsaved ticket has no receipt card. Both sides scroll independently. Back is fixed in the footer.
+**Ticket ledger.** Keep the seven-ticket ledger in two columns. The left column names each ticket and its available state. The closing certification remains separate. Focus previews the place and any acknowledged receipt on the right. Choosing a row tracks it. Show the tracked objective only beside its own ticket. Keep Back in the footer.
 
-**Evidence list.** One scrolling column in evidence order, each row naming its identifiers and level, such as "K1, K2 — Lantern Quay". Only acknowledged evidence appears. Choosing a row opens its card with "Rereading recorded evidence does not change saved progress."; closing returns to the same row. With nothing recorded it reads "No recorded evidence" above the back row. Reading is always silent, safe and outside hazard timing.
+**Evidence list.** Display acknowledged entries in evidence order with identifiers and level names. Use a short list for up to three entries and a two-column index for longer lists. Choosing a row opens the recorded card for silent rereading outside hazard timing. With nothing recorded show “No recorded evidence” above Back.
 
 ### Document card and dialogue panel
 
 **Document or receipt card.** The one card template: the card-paper texture, umber text, a brass rule under the heading, centred about 800 px wide over a dimmed paused scene. It serves the writ, offer, work order, chart, register, annex, log plate, declaration, receipts and clock result. All text is game-set. Long text scrolls; Continue and, for recorded scenes, Skip scene stay fixed below. The three-document comparison of L9-S2 uses three such cards in reading order in one scrolling column on one safe screen; see L9-S2 Compare. A receipt card and its saved stamp mark appear only after exact acknowledgment.
 
-**Dialogue panel.** A two-to-three-line dialogue panel at the bottom, x 200–1080, bottom edge at y 696: speaker name, then at most three lines per page, a page mark when there is more, Continue and, where allowed, Skip scene. A perceived sound reads "Sol perceives: …", never as a speaker. The panel grows upward with text size. While it is open the camera may shift vertically, at the same scale, so that the floor line and everyone speaking stay above it.
+**Dialogue panel.** Fit a short line or a two-to-three-line dialogue page above Continue and, when allowed, Skip scene. Keep the speaker with the line. Identify the listener once for perceived sounds. Move the camera up or down at the same scale to keep the actors above the panel. Hide the sight and interaction guides during dialogue and pause. Keep the physical strap in the opening exchange.
 
 ### Confirmations
 

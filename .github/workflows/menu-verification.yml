@@ -30,32 +30,9 @@ jobs:
             libgl1-mesa-dev libxi-dev libxcursor-dev libxrandr-dev libxinerama-dev \
             libwayland-dev libxkbcommon-dev libx11-dev libxxf86vm-dev libasound2-dev \
             xvfb libgl1-mesa-dri imagemagick
-      - name: Verify menu changes and regenerate affected layout snapshots
+      - name: Verify committed menu layouts and desktop interaction
         run: |
-          status=0
-          gofmt -d internal/tbtd/desktop || status=1
-          root=internal/tbtd/desktop/render/testdata/layout/screens
-          rm "$root"/*.txt
-          go test -count=1 -timeout 8m ./internal/tbtd/desktop/render ./internal/tbtd/desktop ./internal/tbtd/desktop/input || status=$?
-          go test -count=1 -run "^TestDrawnLayoutSnapshots$" ./internal/tbtd/desktop/render || status=$?
-          if test -f "$root/journal.txt"; then
-            echo "Layout fixtures"
-            tar -C "$root" -czf - . | base64
-            echo "End fixtures"
-          fi
-          export MENU_PREVIEW_DIR="$RUNNER_TEMP/menu"
-          mkdir -p "$MENU_PREVIEW_DIR"
-          xvfb-run -a go test -count=1 -run '^TestNative(QuayFirstFrame|MenuFrames)$' ./internal/tbtd/desktop/render || status=$?
-          for f in "$MENU_PREVIEW_DIR"/*.png; do
-            test -f "$f" || break
-            size=560
-            case "$(basename "$f")" in
-              ledger-large.png|opening-medium.png|pause-large.png) size=800 ;;
-              *-medium.png|*-large.png) continue ;;
-              ledger.png|opening.png|pause.png|settings.png|journal.png|document.png|perceived-sound.png) size=1280 ;;
-            esac
-            echo "Preview $(basename "$f")"
-            convert "$f" -resize "$size" -quality 83 jpg:- | base64
-            echo "End preview"
-          done
-          exit "$status"
+          test -z "$(gofmt -l internal/tbtd/desktop)"
+          go test -count=1 -timeout 8m ./internal/tbtd/desktop/render ./internal/tbtd/desktop ./internal/tbtd/desktop/input ./docs/the-last-receipt
+          xvfb-run -a go test -count=1 -run '^TestNative(QuayFirstFrame|MenuFrames)$' ./internal/tbtd/desktop/render
+          git diff --exit-code

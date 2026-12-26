@@ -73,21 +73,23 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×28.8 #101c20ff
-text 184,56 80×24 ink=184,61.25 80×14.25 size=24 spacing=1 #efebd7ff "Interface"
-rectangle 184,134.8 136.25×2 #cdb170ff
-line 167,115.4→159,120.4 #cdb170ff stroke=2
-line 159,120.4→167,125.4 #cdb170ff stroke=2
-line 167,115.4→175,120.4 #cdb170ff stroke=2
-line 175,120.4→167,125.4 #cdb170ff stroke=2
-text 184,106 136.25×24 ink=184,111.25 136.25×14.25 size=24 spacing=1 #efebd7ff focused "Text size: 100%"
-text 184,156 157×24 ink=185.5,161.25 154.75×18 size=24 spacing=1 #efebd7ff "Dialogue text: On"
-text 184,206 280.75×24 ink=185.5,211.25 278.5×18 size=24 spacing=1 #efebd7ff "Meaningful sound captions: On"
-text 184,256 298.5×24 ink=184.75,261.25 297.75×18 size=24 spacing=1 #efebd7ff "Caption background opacity: 90%"
-text 184,306 41.25×24 ink=185.5,311.25 40.5×14.25 size=24 spacing=1 #efebd7ff "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,202.25 960×337.5 #131312f7
+rectangle 160,202.25 960×1 #9d8f66ff
+rectangle 160,202.25 52×3 #cdb170ff
+rectangle 160,538.75 960×1 #9d8f66ff
+rectangle 184,253.65 912×1 #9d8f66ff
+text 184,218.25 98×30 ink=184,224.812 98×17.812 size=30 spacing=1 #ffe0a6ff "Interface"
+rectangle 184,316.55 136.25×2 #cdb170ff
+line 167,297.15→159,302.15 #cdb170ff stroke=2
+line 159,302.15→167,307.15 #cdb170ff stroke=2
+line 167,297.15→175,302.15 #cdb170ff stroke=2
+line 175,302.15→167,307.15 #cdb170ff stroke=2
+text 184,287.75 136.25×24 ink=184,293 136.25×14.25 size=24 spacing=1 #ffe0a6ff focused "Text size: 100%"
+text 184,337.75 157×24 ink=185.5,343 154.75×18 size=24 spacing=1 #e7e1d2ff "Dialogue text: On"
+text 184,387.75 280.75×24 ink=185.5,393 278.5×18 size=24 spacing=1 #e7e1d2ff "Meaningful sound captions: On"
+text 184,437.75 298.5×24 ink=184.75,443 297.75×18 size=24 spacing=1 #e7e1d2ff "Caption background opacity: 90%"
+text 184,487.75 41.25×24 ink=185.5,493 40.5×14.25 size=24 spacing=1 #e7e1d2ff "Back"
 
 100% · focus 4
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -155,21 +157,23 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×28.8 #101c20ff
-text 184,56 80×24 ink=184,61.25 80×14.25 size=24 spacing=1 #efebd7ff "Interface"
-text 184,106 136.25×24 ink=184,111.25 136.25×14.25 size=24 spacing=1 #efebd7ff "Text size: 100%"
-text 184,156 157×24 ink=185.5,161.25 154.75×18 size=24 spacing=1 #efebd7ff "Dialogue text: On"
-text 184,206 280.75×24 ink=185.5,211.25 278.5×18 size=24 spacing=1 #efebd7ff "Meaningful sound captions: On"
-text 184,256 298.5×24 ink=184.75,261.25 297.75×18 size=24 spacing=1 #efebd7ff "Caption background opacity: 90%"
-rectangle 184,334.8 41.25×2 #cdb170ff
-line 167,315.4→159,320.4 #cdb170ff stroke=2
-line 159,320.4→167,325.4 #cdb170ff stroke=2
-line 167,315.4→175,320.4 #cdb170ff stroke=2
-line 175,320.4→167,325.4 #cdb170ff stroke=2
-text 184,306 41.25×24 ink=185.5,311.25 40.5×14.25 size=24 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,202.25 960×337.5 #131312f7
+rectangle 160,202.25 960×1 #9d8f66ff
+rectangle 160,202.25 52×3 #cdb170ff
+rectangle 160,538.75 960×1 #9d8f66ff
+rectangle 184,253.65 912×1 #9d8f66ff
+text 184,218.25 98×30 ink=184,224.812 98×17.812 size=30 spacing=1 #ffe0a6ff "Interface"
+text 184,287.75 136.25×24 ink=184,293 136.25×14.25 size=24 spacing=1 #e7e1d2ff "Text size: 100%"
+text 184,337.75 157×24 ink=185.5,343 154.75×18 size=24 spacing=1 #e7e1d2ff "Dialogue text: On"
+text 184,387.75 280.75×24 ink=185.5,393 278.5×18 size=24 spacing=1 #e7e1d2ff "Meaningful sound captions: On"
+text 184,437.75 298.5×24 ink=184.75,443 297.75×18 size=24 spacing=1 #e7e1d2ff "Caption background opacity: 90%"
+rectangle 184,516.55 41.25×2 #cdb170ff
+line 167,497.15→159,502.15 #cdb170ff stroke=2
+line 159,502.15→167,507.15 #cdb170ff stroke=2
+line 167,497.15→175,502.15 #cdb170ff stroke=2
+line 175,502.15→167,507.15 #cdb170ff stroke=2
+text 184,487.75 41.25×24 ink=185.5,493 40.5×14.25 size=24 spacing=1 #ffe0a6ff focused "Back"
 
 125% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -237,21 +241,23 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×36 #101c20ff
-text 184,56 98×30 ink=184,62.562 98×17.812 size=30 spacing=1 #efebd7ff "Interface"
-rectangle 184,149.5 166.812×2 #cdb170ff
-line 167,126.5→159,131.5 #cdb170ff stroke=2
-line 159,131.5→167,136.5 #cdb170ff stroke=2
-line 167,126.5→175,131.5 #cdb170ff stroke=2
-line 175,131.5→167,136.5 #cdb170ff stroke=2
-text 184,113.5 166.812×30 ink=184,120.062 166.812×17.812 size=30 spacing=1 #efebd7ff focused "Text size: 125%"
-text 184,171 192.25×30 ink=185.875,177.562 189.438×22.5 size=30 spacing=1 #efebd7ff "Dialogue text: On"
-text 184,228.5 343.938×30 ink=185.875,235.062 341.125×22.5 size=30 spacing=1 #efebd7ff "Meaningful sound captions: On"
-text 184,286 365.625×30 ink=184.938,292.562 364.688×22.5 size=30 spacing=1 #efebd7ff "Caption background opacity: 90%"
-text 184,343.5 50.812×30 ink=185.875,350.062 49.875×17.812 size=30 spacing=1 #efebd7ff "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,178.812 960×384.375 #131312f7
+rectangle 160,178.812 960×1 #9d8f66ff
+rectangle 160,178.812 52×3 #cdb170ff
+rectangle 160,562.188 960×1 #9d8f66ff
+rectangle 184,239.062 912×1 #9d8f66ff
+text 184,194.812 120.5×37.5 ink=184,203.016 120.5×22.266 size=37.5 spacing=1 #ffe0a6ff "Interface"
+rectangle 184,309.688 166.812×2 #cdb170ff
+line 167,286.688→159,291.688 #cdb170ff stroke=2
+line 159,291.688→167,296.688 #cdb170ff stroke=2
+line 167,286.688→175,291.688 #cdb170ff stroke=2
+line 175,291.688→167,296.688 #cdb170ff stroke=2
+text 184,273.688 166.812×30 ink=184,280.25 166.812×17.812 size=30 spacing=1 #ffe0a6ff focused "Text size: 125%"
+text 184,331.188 192.25×30 ink=185.875,337.75 189.438×22.5 size=30 spacing=1 #e7e1d2ff "Dialogue text: On"
+text 184,388.688 343.938×30 ink=185.875,395.25 341.125×22.5 size=30 spacing=1 #e7e1d2ff "Meaningful sound captions: On"
+text 184,446.188 365.625×30 ink=184.938,452.75 364.688×22.5 size=30 spacing=1 #e7e1d2ff "Caption background opacity: 90%"
+text 184,503.688 50.812×30 ink=185.875,510.25 49.875×17.812 size=30 spacing=1 #e7e1d2ff "Back"
 
 125% · focus 4
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -319,21 +325,23 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×36 #101c20ff
-text 184,56 98×30 ink=184,62.562 98×17.812 size=30 spacing=1 #efebd7ff "Interface"
-text 184,113.5 166.812×30 ink=184,120.062 166.812×17.812 size=30 spacing=1 #efebd7ff "Text size: 125%"
-text 184,171 192.25×30 ink=185.875,177.562 189.438×22.5 size=30 spacing=1 #efebd7ff "Dialogue text: On"
-text 184,228.5 343.938×30 ink=185.875,235.062 341.125×22.5 size=30 spacing=1 #efebd7ff "Meaningful sound captions: On"
-text 184,286 365.625×30 ink=184.938,292.562 364.688×22.5 size=30 spacing=1 #efebd7ff "Caption background opacity: 90%"
-rectangle 184,379.5 50.812×2 #cdb170ff
-line 167,356.5→159,361.5 #cdb170ff stroke=2
-line 159,361.5→167,366.5 #cdb170ff stroke=2
-line 167,356.5→175,361.5 #cdb170ff stroke=2
-line 175,361.5→167,366.5 #cdb170ff stroke=2
-text 184,343.5 50.812×30 ink=185.875,350.062 49.875×17.812 size=30 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,178.812 960×384.375 #131312f7
+rectangle 160,178.812 960×1 #9d8f66ff
+rectangle 160,178.812 52×3 #cdb170ff
+rectangle 160,562.188 960×1 #9d8f66ff
+rectangle 184,239.062 912×1 #9d8f66ff
+text 184,194.812 120.5×37.5 ink=184,203.016 120.5×22.266 size=37.5 spacing=1 #ffe0a6ff "Interface"
+text 184,273.688 166.812×30 ink=184,280.25 166.812×17.812 size=30 spacing=1 #e7e1d2ff "Text size: 125%"
+text 184,331.188 192.25×30 ink=185.875,337.75 189.438×22.5 size=30 spacing=1 #e7e1d2ff "Dialogue text: On"
+text 184,388.688 343.938×30 ink=185.875,395.25 341.125×22.5 size=30 spacing=1 #e7e1d2ff "Meaningful sound captions: On"
+text 184,446.188 365.625×30 ink=184.938,452.75 364.688×22.5 size=30 spacing=1 #e7e1d2ff "Caption background opacity: 90%"
+rectangle 184,539.688 50.812×2 #cdb170ff
+line 167,516.688→159,521.688 #cdb170ff stroke=2
+line 159,521.688→167,526.688 #cdb170ff stroke=2
+line 167,516.688→175,521.688 #cdb170ff stroke=2
+line 175,521.688→167,526.688 #cdb170ff stroke=2
+text 184,503.688 50.812×30 ink=185.875,510.25 49.875×17.812 size=30 spacing=1 #ffe0a6ff focused "Back"
 
 150% · focus 0
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -401,21 +409,23 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×43.2 #101c20ff
-text 184,56 116×36 ink=184,63.875 116×21.375 size=36 spacing=1 #efebd7ff "Interface"
-rectangle 184,164.2 197.375×2 #cdb170ff
-line 167,137.6→159,142.6 #cdb170ff stroke=2
-line 159,142.6→167,147.6 #cdb170ff stroke=2
-line 167,137.6→175,142.6 #cdb170ff stroke=2
-line 175,142.6→167,147.6 #cdb170ff stroke=2
-text 184,121 197.375×36 ink=184,128.875 197.375×21.375 size=36 spacing=1 #efebd7ff focused "Text size: 150%"
-text 184,186 227.5×36 ink=186.25,193.875 224.125×27 size=36 spacing=1 #efebd7ff "Dialogue text: On"
-text 184,251 407.125×36 ink=186.25,258.875 403.75×27 size=36 spacing=1 #efebd7ff "Meaningful sound captions: On"
-text 184,316 432.75×36 ink=185.125,323.875 431.625×27 size=36 spacing=1 #efebd7ff "Caption background opacity: 90%"
-text 184,381 60.375×36 ink=186.25,388.875 59.25×21.375 size=36 spacing=1 #efebd7ff "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,155.375 960×431.25 #131312f7
+rectangle 160,155.375 960×1 #9d8f66ff
+rectangle 160,155.375 52×3 #cdb170ff
+rectangle 160,585.625 960×1 #9d8f66ff
+rectangle 184,224.475 912×1 #9d8f66ff
+text 184,171.375 143×45 ink=184,181.219 143×26.719 size=45 spacing=1 #ffe0a6ff "Interface"
+rectangle 184,302.825 197.375×2 #cdb170ff
+line 167,276.225→159,281.225 #cdb170ff stroke=2
+line 159,281.225→167,286.225 #cdb170ff stroke=2
+line 167,276.225→175,281.225 #cdb170ff stroke=2
+line 175,281.225→167,286.225 #cdb170ff stroke=2
+text 184,259.625 197.375×36 ink=184,267.5 197.375×21.375 size=36 spacing=1 #ffe0a6ff focused "Text size: 150%"
+text 184,324.625 227.5×36 ink=186.25,332.5 224.125×27 size=36 spacing=1 #e7e1d2ff "Dialogue text: On"
+text 184,389.625 407.125×36 ink=186.25,397.5 403.75×27 size=36 spacing=1 #e7e1d2ff "Meaningful sound captions: On"
+text 184,454.625 432.75×36 ink=185.125,462.5 431.625×27 size=36 spacing=1 #e7e1d2ff "Caption background opacity: 90%"
+text 184,519.625 60.375×36 ink=186.25,527.5 59.25×21.375 size=36 spacing=1 #e7e1d2ff "Back"
 
 150% · focus 4
 p1 0,0 1280×720 src=0,0.813 1670×939.375 #a3bec1ff
@@ -483,18 +493,20 @@ line 988,443→985,455 #8bb7bb32 stroke=1
 line 1181,496→1178,508 #8bb7bb32 stroke=1
 line 122,549→119,561 #8bb7bb32 stroke=1
 line 315,602→312,614 #8bb7bb32 stroke=1
-rectangle 0,0 1280×720 #101c2070
-rectangle 160,40 960×640 #122226f4
-outline 160,40 960×640 #9d8f66ff stroke=1
-rectangle 180,56 920×43.2 #101c20ff
-text 184,56 116×36 ink=184,63.875 116×21.375 size=36 spacing=1 #efebd7ff "Interface"
-text 184,121 197.375×36 ink=184,128.875 197.375×21.375 size=36 spacing=1 #efebd7ff "Text size: 150%"
-text 184,186 227.5×36 ink=186.25,193.875 224.125×27 size=36 spacing=1 #efebd7ff "Dialogue text: On"
-text 184,251 407.125×36 ink=186.25,258.875 403.75×27 size=36 spacing=1 #efebd7ff "Meaningful sound captions: On"
-text 184,316 432.75×36 ink=185.125,323.875 431.625×27 size=36 spacing=1 #efebd7ff "Caption background opacity: 90%"
-rectangle 184,424.2 60.375×2 #cdb170ff
-line 167,397.6→159,402.6 #cdb170ff stroke=2
-line 159,402.6→167,407.6 #cdb170ff stroke=2
-line 167,397.6→175,402.6 #cdb170ff stroke=2
-line 175,402.6→167,407.6 #cdb170ff stroke=2
-text 184,381 60.375×36 ink=186.25,388.875 59.25×21.375 size=36 spacing=1 #efebd7ff focused "Back"
+rectangle 0,0 1280×720 #101c2098
+rectangle 160,155.375 960×431.25 #131312f7
+rectangle 160,155.375 960×1 #9d8f66ff
+rectangle 160,155.375 52×3 #cdb170ff
+rectangle 160,585.625 960×1 #9d8f66ff
+rectangle 184,224.475 912×1 #9d8f66ff
+text 184,171.375 143×45 ink=184,181.219 143×26.719 size=45 spacing=1 #ffe0a6ff "Interface"
+text 184,259.625 197.375×36 ink=184,267.5 197.375×21.375 size=36 spacing=1 #e7e1d2ff "Text size: 150%"
+text 184,324.625 227.5×36 ink=186.25,332.5 224.125×27 size=36 spacing=1 #e7e1d2ff "Dialogue text: On"
+text 184,389.625 407.125×36 ink=186.25,397.5 403.75×27 size=36 spacing=1 #e7e1d2ff "Meaningful sound captions: On"
+text 184,454.625 432.75×36 ink=185.125,462.5 431.625×27 size=36 spacing=1 #e7e1d2ff "Caption background opacity: 90%"
+rectangle 184,562.825 60.375×2 #cdb170ff
+line 167,536.225→159,541.225 #cdb170ff stroke=2
+line 159,541.225→167,546.225 #cdb170ff stroke=2
+line 167,536.225→175,541.225 #cdb170ff stroke=2
+line 175,541.225→167,546.225 #cdb170ff stroke=2
+text 184,519.625 60.375×36 ink=186.25,527.5 59.25×21.375 size=36 spacing=1 #ffe0a6ff focused "Back"
